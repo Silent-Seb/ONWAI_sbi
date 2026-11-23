@@ -1,8 +1,32 @@
 //! Hand-written runtime shared by every generated 3GPP SBI crate.
 //!
-//! Planned contents (see the repository README, Phase 2): `Nullable<T>` for the 3GPP `…Rm`
-//! attributes, `ExtEnum<E>` for extensible enums, `ProblemDetails`, `multipart/related`,
-//! JSON-Patch, OAuth2 token provider, `3gpp-Sbi-*` headers, and the client/server transports.
+//! | Module | Purpose |
+//! |---|---|
+//! | [`nullable`] | `Nullable<T>` — 3GPP "removable attribute" (`…Rm`): absent / `null` / value |
+//! | [`ext_enum`] | `ExtEnum<E>` — extensible enums that tolerate values from later releases |
+//! | [`multipart_related`] | `multipart/related` codec for JSON + binary (N1/N2/SMS) payloads |
+//! | [`headers`] | media types and the `3gpp-Sbi-*` custom header names |
+//! | [`uri`] | `apiRoot` + base path + path templates, query-string building |
+//! | [`client`] | `Request`/`Response`, `Transport` seam, `SbiClient`, `ReqwestTransport` (feature `reqwest`) |
+//! | [`auth`] | `TokenProvider` seam for OAuth2 client-credentials |
+//! | [`problem`] | minimal `application/problem+json` body for framework-generated errors |
+//! | `server` | axum helpers for generated routers (feature `axum`) |
+
+pub mod auth;
+pub mod client;
+pub mod error;
+pub mod ext_enum;
+pub mod headers;
+pub mod multipart_related;
+pub mod nullable;
+pub mod problem;
+#[cfg(feature = "axum")]
+pub mod server;
+pub mod uri;
+
+pub use error::{Error, Result};
+pub use ext_enum::ExtEnum;
+pub use nullable::Nullable;
 
 /// 3GPP release the generated code is derived from.
 pub const SPEC_RELEASE: &str = "Rel-20";

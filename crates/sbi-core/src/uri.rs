@@ -1,0 +1,171 @@
+//! URL construction: `apiRoot` + base path + path template, path-segment and query encoding.
+
+use std::fmt::Display;
+
+use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
+use serde::Serialize;
+
+use crate::error::{Error, Result};
+
+/// RFC 3986 unreserved characters stay as they are; everything else is percent-encoded.
+const ENCODE: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'.')
+    .remove(b'_')
+    .remove(b'~');
+
+/// Percent-encodes one path segment or query component.
+pub fn encode_component(s: &str) -> String {
+    utf8_percent_encode(s, ENCODE).to_string()
+}
+
+/// Joins `apiRoot` (e.g. `https://amf.example.com:8080`), the service base path (`/namf-comm/v1`) and a
+/// path (`/ue-contexts/imsi-001010000000001`), normalising the slashes between them.
+pub fn join_url(api_root: &str, base_path: &str, path: &str) -> String {
+    let mut url = api_root.trim_end_matches('/').to_string();
+    for part in [base_path, path] {
+        let part = part.trim_matches('/');
+        if !part.is_empty() {
+            url.push('/');
+            url.push_str(part);
+        }
+    }
+    url
+}
+
+/// Expands a path template (`/ue-contexts/{ueContextId}`) with encoded values.
+///
+/// Returns an error if a placeholder has no value or a value is unused.
+pub fn expand_path(template: &str, params: &[(&str, &str)]) -> Result<String> {
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    let mut used = 0;
+    while let Some(start) = rest.find('{') {
+        out.push_str(&rest[..start]);
+        let end = rest[start..]
+            .find('}')
+            .ok_or_else(|| Error::Url(format!("unclosed `{{` in path template `{template}`")))?
+            + start;
+        let name = &rest[start + 1..end];
+        let (_, value) = params
+            .iter()
+            .find(|(n, _)| *n == name)
+            .ok_or_else(|| Error::Url(format!("no value for path parameter `{name}`")))?;
+        out.push_str(&encode_component(value));
+        used += 1;
+        rest = &rest[end + 1..];
+    }
+    out.push_str(rest);
+    if used != params.len() {
+        return Err(Error::Url(format!(
+            "unused path parameter(s) for template `{template}`"
+        )));
+    }
+    Ok(out)
+}
+
+/// Query-string builder following OpenAPI `style: form`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Query(Vec<(String, String)>);
+
+impl Query {
+    pub fn new() -> Self {
+        Self::default()
+    }
+    pub fn push(&mut self, name: &str, value: impl Display) -> &mut Self {
+        self.0.push((name.to_string(), value.to_string()));
+        self
+    }
+    pub fn push_opt(&mut self, name: &str, value: Option<impl Display>) -> &mut Self {
+        if let Some(v) = value {
+            self.push(name, v);
+        }
+        self
+    }
+    /// `explode: true` (the OpenAPI default for `form`): `?a=1&a=2`.
+    pub fn push_exploded<T: Display>(&mut self, name: &str, values: &[T]) -> &mut Self {
+        for v in values {
+            self.push(name, v);
+        }
+        self
+    }
+    /// `explode: false`: `?a=1,2`. Nothing is added for an empty slice.
+    pub fn push_csv<T: Display>(&mut self, name: &str, values: &[T]) -> &mut Self {
+        if !values.is_empty() {
+            let joined: Vec<String> = values.iter().map(ToString::to_string).collect();
+            self.push(name, joined.join(","));
+        }
+        self
+    }
+    /// Parameters declared with `content: application/json` carry JSON text in the query value.
+    pub fn push_json<T: Serialize>(&mut self, name: &str, value: &T) -> Result<&mut Self> {
+        let text = serde_json::to_string(value).map_err(Error::Encode)?;
+        Ok(self.push(name, text))
+    }
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+    /// `a=1&b=x%20y` (no leading `?`).
+    pub fn encode(&self) -> String {
+        self.0
+            .iter()
+            .map(|(k, v)| format!("{}={}", encode_component(k), encode_component(v)))
+            .collect::<Vec<_>>()
+            .join("&")
+    }
+    /// Appends the encoded query to `url` (if non-empty).
+    pub fn append_to(&self, url: &mut String) {
+        if !self.is_empty() {
+            url.push(if url.contains('?') { '&' } else { '?' });
+            url.push_str(&self.encode());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn joins_urls() {
+        assert_eq!(
+            join_url("https://h:80/", "/namf-comm/v1", "/ue-contexts/x"),
+            "https://h:80/namf-comm/v1/ue-contexts/x"
+        );
+        assert_eq!(join_url("https://h", "", "/"), "https://h");
+    }
+
+    #[test]
+    fn expands_and_encodes_path_params() {
+        assert_eq!(
+            expand_path(
+                "/ue-contexts/{id}/n1/{x}",
+                &[("id", "imsi-001/01"), ("x", "a b")]
+            )
+            .unwrap(),
+            "/ue-contexts/imsi-001%2F01/n1/a%20b"
+        );
+        assert!(expand_path("/a/{id}", &[]).is_err());
+        assert!(expand_path("/a", &[("id", "1")]).is_err());
+        assert!(expand_path("/a/{id", &[("id", "1")]).is_err());
+    }
+
+    #[test]
+    fn builds_queries() {
+        let mut q = Query::new();
+        q.push("target-nf-type", "AMF")
+            .push_opt("limit", Some(5))
+            .push_opt("none", None::<u8>)
+            .push_exploded("snssais", &["1", "2"])
+            .push_csv("tai", &["a", "b"])
+            .push_csv("empty", &[] as &[u8]);
+        q.push_json("filter", &serde_json::json!({"a": 1})).unwrap();
+        assert_eq!(
+            q.encode(),
+            "target-nf-type=AMF&limit=5&snssais=1&snssais=2&tai=a%2Cb&filter=%7B%22a%22%3A1%7D"
+        );
+        let mut url = "https://h/x".to_string();
+        q.append_to(&mut url);
+        assert!(url.starts_with("https://h/x?target-nf-type=AMF"));
+    }
+}

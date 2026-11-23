@@ -7,9 +7,10 @@ AUSF, UDR, NSSF, CHF, NWDAF, NEF, …).
 The library is **generated from the official 3GPP OpenAPI specifications**, not transcribed by hand, so it
 can follow each 3GPP release by re-running the generator.
 
-> **Status: pre-alpha.** Done so far (Phase 0–1): the Cargo workspace, the pinned spec submodule, and the
-> spec **loader / `$ref` resolver / dependency-graph analysis** (`cargo xtask stats`), which parses all 495
-> files and resolves all 57,462 `$ref`s. Not done yet: the `sbi-core` runtime and the code emitters, so
+> **Status: pre-alpha.** Done so far (Phase 0–2): the Cargo workspace, the pinned spec submodule, the spec
+> **loader / `$ref` resolver / dependency-graph analysis and crate partitioner** (`cargo xtask stats`,
+> `cargo xtask crates`), which parse all 495 files and resolve all 57,462 `$ref`s, and the hand-written
+> **`sbi-core` runtime** (tested, incl. a real client↔server loopback test). Not done yet: the code emitters, so
 > there are no generated crates to depend on today. Sections marked *(planned)* describe the target state.
 
 ---
@@ -52,9 +53,21 @@ A library for implementing or consuming SBI services in a 5G Core network functi
   service, plus an optional [axum](https://github.com/tokio-rs/axum) adapter.
 - **Callbacks/notifications**: handler traits for receiving notifications, and helpers for sending them
   to the callback URI carried in a request body.
-- **Runtime support** (`sbi-core`, hand-written): `ProblemDetails` errors, OAuth2 client-credentials
-  token provider with per-service scopes, `3gpp-Sbi-*` custom headers, `multipart/related` (binary N1/N2/SMS
-  parts), `application/json-patch+json`, and base-path/`apiRoot` handling.
+- **Runtime support** (`sbi-core`, hand-written, implemented): see the table below.
+
+### `sbi-core` runtime (implemented)
+
+| Module | What it provides |
+|---|---|
+| `nullable` | `Nullable<T>` for the 3GPP removable-attribute (`…Rm`) pattern: absent / `null` / value, via `#[serde(with = "sbi_core::nullable::field")]` |
+| `ext_enum` | `ExtEnum<E>`: extensible enums that accept values defined in later releases |
+| `multipart_related` | `multipart/related` encode/decode (JSON root part + binary parts by `Content-Id`) |
+| `headers` | media-type constants and the 39 `3gpp-Sbi-*` / `3gpp-Connect-*` header names from the spec's ABNF files |
+| `uri` | `apiRoot` + base path joining, path-template expansion with encoding, query builder (form/explode/CSV/JSON) |
+| `client` | `Request`/`Response`, `Transport` trait, `SbiClient` (bearer token injection), `ReqwestTransport` (feature `reqwest`; rustls, HTTP/2, h2c, redirects *not* followed) |
+| `auth` | `TokenProvider` trait with `NoAuth` / `StaticToken` (the NRF client-credentials exchange needs generated types and will live above `sbi-core`) |
+| `problem` | `GenericProblem`: wire-compatible *subset* of `ProblemDetails` for errors raised by the framework itself. The full TS 29.571 `ProblemDetails` is generated and used in operation response enums |
+| `server` | axum helpers (feature `axum`): problem responses, JSON body decoding with 400/415 errors, `ScopeAuthorizer` hook |
 
 Not in scope: NF business logic, the PFCP/N2/NAS/GTP-U protocols (non-HTTP), and the non-YAML assets
 in the 3GPP repo (`.xsd`, `.xml`, `.json`). The `TS29500_CustomHeaders.abnf` headers are implemented by
@@ -224,7 +237,9 @@ generated output.
 0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, submodule pinned at `a781a631`, CI, licence/NOTICE.
 1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. Crate grouping frozen in
    `codegen/crates.toml` and validated (acyclic) by `cargo xtask crates`.
-2. `sbi-core` runtime (Nullable, ExtEnum, multipart/related, JSON-Patch, ProblemDetails, OAuth2, headers).
+2. ✅ `sbi-core` runtime (Nullable, ExtEnum, multipart/related, headers, URI/query, client transport, auth seam,
+   axum helpers; 20 unit tests + 5 loopback tests). Deferred until the generator needs them: `validation`
+   (newtype `validate()`), and callback helpers (generated per API on top of `SbiClient`).
 3. Type generation, starting with a slice of `sbi-base` (TS29571, TS29122), then all 7,356 schemas.
 4. Client generation, starting with `Nnrf_*`, `Namf_Communication`, `Nudm_SDM`, `Npcf_PolicyAuthorization`.
 5. Server traits, axum adapter, callbacks, examples.
