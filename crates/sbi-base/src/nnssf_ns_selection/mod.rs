@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnssf-nsselection";
 
 #[cfg(feature = "nnssf-ns-selection")]
 pub mod client;
+#[cfg(feature = "nnssf-ns-selection")]
+pub mod ops;
+#[cfg(all(feature = "nnssf-ns-selection", feature = "server"))]
+pub mod server;

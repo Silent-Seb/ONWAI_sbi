@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-ueid/v1";
 pub const SCOPE: &str = "nnef-ueid";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

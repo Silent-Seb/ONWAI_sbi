@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nudm-mt/v1";
 pub const SCOPE: &str = "nudm-mt";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

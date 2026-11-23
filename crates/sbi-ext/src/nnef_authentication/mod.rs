@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-authentication/v1";
 pub const SCOPE: &str = "nnef-authentication";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

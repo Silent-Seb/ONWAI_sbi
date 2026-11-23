@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "pfd-management")]
 pub mod client;
+#[cfg(feature = "pfd-management")]
+pub mod ops;
+#[cfg(all(feature = "pfd-management", feature = "server"))]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nadrf-mlmodelmanagement/v1";
 pub const SCOPE: &str = "nadrf-mlmodelmanagement";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

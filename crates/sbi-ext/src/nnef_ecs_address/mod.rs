@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-ecs-addr-cfg-info/v1";
 pub const SCOPE: &str = "nnef-ecs-addr-cfg-info";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

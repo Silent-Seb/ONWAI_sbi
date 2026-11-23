@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-vfl-training/v1";
 pub const SCOPE: &str = "nnef-vfl-training";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

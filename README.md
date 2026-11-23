@@ -7,12 +7,14 @@ AUSF, UDR, NSSF, CHF, NWDAF, NEF, …).
 The library is **generated from the official 3GPP OpenAPI specifications**, not transcribed by hand, so it
 can follow each 3GPP release by re-running the generator.
 
-> **Status: pre-alpha.** Done so far (Phase 0–3): workspace and pinned spec submodule; the spec analysis tooling
-> (`cargo xtask stats | crates`); the hand-written **`sbi-core` runtime**; and the **type generator**: all 7,356
-> schemas of the 495 spec files are generated as serde types into `sbi-base` / `sbi-ext` / `sbi-mgmt`
-> (9,288 Rust items including synthesised inline types), every item compile-checked, with runtime semantics tests.
-> Also generated: a **typed async client per service** (441 clients, 2,283 operations), compile-checked and
-> exercised end-to-end against a mock NRF. Not done yet: server traits, the axum adapter and callbacks. Sections marked *(planned)* describe the target state.
+> **Status: pre-alpha.** Phases 0–5 are done: workspace and pinned spec submodule; spec analysis tooling
+> (`cargo xtask stats | crates`); the hand-written **`sbi-core` runtime**; and the **generator**, which turns
+> all 495 spec files into three crates:
+> 7,356 schemas as serde types, **441 typed async clients (2,283 operations)**, **provider-side service traits with
+> axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
+> Every generated item is compile-checked, and clients, servers and callbacks are exercised end-to-end against each
+> other (see *Verification*). Not done yet: OAuth2 scope enforcement on the provider side, richer string formats
+> (`chrono`/`uuid`), constraint validation, and a facade crate. Sections marked *(planned)* describe the target state.
 
 ---
 
@@ -128,51 +130,64 @@ If two files collapse to the same module name inside a crate (for example `Commo
 its spec prefix (`ts29571_common_data`).
 
 ```
-sbi-base/src/namf_communication/
-├── mod.rs         # SERVICE_NAME, API_VERSION, BASE_PATH ("/namf-comm/v1"), OAUTH_SCOPES, spec reference
-├── types.rs       # components/schemas -> structs / enums
-├── params.rs      # path / query / header parameters and per-operation response enums
-├── client.rs      # NamfCommunicationClient<T: Transport>
-├── server.rs      # trait NamfCommunicationService  (+ axum router, feature `server`)
-└── callbacks.rs   # notification handler traits and "send to callback URI" helpers
+sbi-base/src/nnrf_nf_management/
+├── mod.rs      # BASE_PATH ("/nnrf-nfm/v1"), SCOPE ("nnrf-nfm"), spec reference
+├── types.rs    # components/schemas -> structs / enums
+├── ops.rs      # per operation: <Op>Options, request-body enum, <Op>Response enum (from_response / into_outgoing)
+├── client.rs   # NnrfNfManagementClient<T, A> (+ NnrfNfManagementNotifier for callbacks)
+└── server.rs   # trait NnrfNfManagementService + router(); trait …Notifications + callback_router()
 ```
 
 ---
 
-## Usage *(planned API, subject to change)*
+## Usage
+
+The generated crates are not published yet; use them as path/git dependencies of this workspace. Feature names are the
+module name in kebab-case (`nnrf-nf-management`).
 
 ```toml
 [dependencies]
-onwai-sbi = { version = "0.1", features = ["nnrf-nfmanagement", "nnrf-nfdiscovery", "client"] }
+sbi-base = { path = "crates/sbi-base", features = ["nnrf-nf-management", "server"] }
+sbi-core = { path = "crates/sbi-core", features = ["reqwest"] }
 ```
 
-Consume a service:
+**Consume a service** (adapted from `crates/sbi-base/tests/client_loopback.rs`):
 
 ```rust
-use onwai_sbi::base::nnrf_nfdiscovery::{NnrfNfDiscoveryClient, params::SearchNfInstancesParams};
-use onwai_sbi::core::client::ReqwestTransport;
+use sbi_base::nnrf_nf_management::client::NnrfNfManagementClient;
+use sbi_base::nnrf_nf_management::ops::{GetNfInstanceOptions, GetNfInstanceResponse};
+use sbi_core::client::ReqwestTransport;
 
-let nrf = NnrfNfDiscoveryClient::new(ReqwestTransport::new("https://nrf.example.com")?);
-let found = nrf
-    .search_nf_instances(SearchNfInstancesParams::new("AMF", "SMF"))
-    .await?;
-```
-
-Provide a service:
-
-```rust
-use onwai_sbi::base::namf_communication::server::{NamfCommunicationService, router};
-
-struct Amf;
-impl NamfCommunicationService for Amf {
-    // implement the operations you support; the rest return 501 / ProblemDetails by default
+let nrf = NnrfNfManagementClient::new(ReqwestTransport::new()?, "https://nrf.example.com")
+    .with_auth(my_token_provider);                       // optional OAuth2 (`sbi_core::auth::TokenProvider`)
+match nrf.get_nf_instance("4947a69a-…", &GetNfInstanceOptions::default()).await? {
+    GetNfInstanceResponse::Ok200(reply) => println!("{:?}", reply.body),            // typed NFProfile
+    GetNfInstanceResponse::TemporaryRedirect307(r) => println!("{:?}", r.headers["location"]),
+    GetNfInstanceResponse::Problem(p) => println!("{} {:?}", p.status, p.details), // any other 4xx/5xx
+    GetNfInstanceResponse::Other(raw) => println!("undeclared status {}", raw.status),
 }
-
-let app = router(Amf);                      // axum::Router
 ```
 
-Operations return a per-operation response enum that mirrors the OpenAPI responses (`Ok200(T)`,
-`NoContent204`, redirect `307`/`308` with `Location`, `Problem { status, ProblemDetails }`, …).
+**Provide a service** (adapted from `crates/sbi-base/tests/server_roundtrip.rs`):
+
+```rust
+use sbi_base::nnrf_nf_management::server::{NnrfNfManagementService, router};
+
+struct MyNrf { /* … */ }
+impl NnrfNfManagementService for MyNrf {
+    // implement what you provide; every other operation answers 501 Not Implemented
+    async fn get_nf_instance(&self, id: String, options: GetNfInstanceOptions) -> GetNfInstanceResponse { /* … */ }
+}
+let app = router(std::sync::Arc::new(MyNrf { /* … */ }));        // axum::Router, nested under /nnrf-nfm/v1
+axum::serve(listener, app).await?;
+```
+
+**Notifications** (callbacks; `crates/sbi-base/tests/callbacks_roundtrip.rs`): the producer sends with
+`NnrfNfManagementNotifier::on_nf_status_event(callback_uri, body, options)`; the consumer implements
+`NnrfNfManagementNotifications` and mounts `callback_router(...)`.
+
+Handlers return the same `<Op>Response` enum a client receives, so a producer and a consumer written with this library
+agree on encoding by construction.
 
 ### Cargo features
 
@@ -180,7 +195,7 @@ Operations return a per-operation response enum that mirrors the OpenAPI respons
   and callback code. In `sbi-ext` and `sbi-mgmt` it also gates the API's data types; in `sbi-base` the data types
   are always compiled (see above). Cross-file dependencies enable the required features automatically.
   `default` enables none.
-- `client` (default): typed HTTP clients. `server`: server traits plus the axum adapter.
+- `server`: provider-side traits and axum routers (enables `sbi-core/axum`). Clients need no extra feature.
 - `all`: everything. It is very large (7,356 schemas), so use it for CI rather than applications.
 
 ---
@@ -249,7 +264,9 @@ generated output.
    `<module>` in `sbi-base`). Typed `Ok200`/`Created201`/`TemporaryRedirect307`… variants, standard problem responses
    collapsed into `Problem`, `Other` for undeclared statuses. Checked by `cargo xtask verify` (36 slices incl. clients)
    and an end-to-end test of the generated `Nnrf_NFManagement` client against a mock NRF.
-5. Server traits, axum adapter, callbacks, examples.
+5. ✅ Provider side: `<Module>Service` traits (default `501`), `router()` for axum, callbacks (`…Notifier`,
+   `…Notifications`, `callback_router`). Verified by a generated client talking to a generated server over loopback.
+   *Remaining:* runnable `examples/`.
 6. Scale-out to all crates plus a facade crate; `tests/spec_coverage.rs` asserts every YAML file is mapped.
 7. Docs, rustdoc links back to the spec files, and a release process.
 

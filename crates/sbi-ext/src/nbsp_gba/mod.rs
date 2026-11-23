@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nbsp-gba/v1";
 pub const SCOPE: &str = "nbsp-gba";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

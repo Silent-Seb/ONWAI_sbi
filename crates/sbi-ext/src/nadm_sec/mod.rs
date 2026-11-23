@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nadm-sec/v1";
 pub const SCOPE: &str = "nadm-sec";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

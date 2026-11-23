@@ -107,6 +107,16 @@ paths:
           content:
             application/json: {schema: {$ref: '#/components/schemas/Thing'}}
             multipart/related: {schema: {type: object}}
+      callbacks:
+        onThingChange:
+          '{$request.body#/notifyUri}':
+            post:
+              operationId: ThingChangeNotify
+              requestBody:
+                content:
+                  application/json: {schema: {$ref: '#/components/schemas/Thing'}}
+              responses:
+                '204': {description: ok}
   /moved:
     $ref: 'Other.yaml#/paths/~1moved'
 components:
@@ -250,30 +260,43 @@ fn client_source_parses_and_has_the_expected_surface() {
         aliases: &b.aliases,
         crate_name: &m.crate_name,
     };
-    let src = client_rs(m, &ctx, "deadbeef").unwrap();
+    let client = client_rs(m, &ctx, "deadbeef").unwrap();
     for needle in [
+        "use super::ops::*;",
         "pub struct ThingsClient<T, A",
         "pub async fn get_thing(",
         "thing_id: &str",
         "options: &GetThingOptions",
-        "pub struct GetThingOptions",
         "query.push_values_csv(\"tags\"",
         "query.push_values_exploded(\"ids\"",
         "query.push_json(\"filter\"",
         "req.header_named(\"If-None-Match\"",
+        "req.multipart_related(body)",
+        "\"application/merge-patch+json\"",
+    ] {
+        assert!(
+            client.contains(needle),
+            "missing `{needle}` in generated client:\n{client}"
+        );
+    }
+    // the types shared with the server live in ops.rs
+    let ops = sbi_codegen::emit_client::ops_rs(m, &ctx, "deadbeef").unwrap();
+    for needle in [
+        "pub struct GetThingOptions",
         "pub enum GetThingResponse",
         "TemporaryRedirect307(",
         "Problem(::sbi_core::client::ProblemReply<",
         "Other(::sbi_core::client::Response)",
         "pub enum UpdateThingBody",
-        "req.multipart_related(body)",
-        "\"application/merge-patch+json\"",
+        "pub fn from_response",
+        "pub fn into_outgoing",
     ] {
         assert!(
-            src.contains(needle),
-            "missing `{needle}` in generated client:\n{src}"
+            ops.contains(needle),
+            "missing `{needle}` in generated ops:\n{ops}"
         );
     }
+    assert!(!client.contains("pub enum GetThingResponse"));
     let _ = BTreeMap::<u8, u8>::new();
 }
 
@@ -306,5 +329,53 @@ fn verification_slices_include_clients() {
         files.contains_key("src/things/client.rs"),
         "slice crate must contain the client: {:?}",
         files.keys()
+    );
+}
+
+#[test]
+fn callbacks_become_notifier_and_receiver_code() {
+    let b = built();
+    let m = things(&b);
+    assert_eq!(m.callbacks.len(), 1);
+    let cb = &m.callbacks[0];
+    assert_eq!(cb.name, "onThingChange");
+    assert_eq!(cb.expression, "{$request.body#/notifyUri}");
+    assert_eq!(cb.op.name, "thing_change_notify");
+    assert!(
+        cb.op.params.is_empty(),
+        "the runtime expression is not a path parameter: {:?}",
+        cb.op.params
+    );
+    assert!(
+        !b.warnings.iter().any(|w| w.contains("has no parameter")),
+        "{:?}",
+        b.warnings
+    );
+
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: &m.crate_name,
+    };
+    let client = client_rs(m, &ctx, "deadbeef").unwrap();
+    for needle in [
+        "pub struct ThingsNotifier<T, A",
+        "pub async fn thing_change_notify(&self, callback_uri: &str",
+        "callback_uri.to_string()",
+    ] {
+        assert!(client.contains(needle), "missing `{needle}` in:\n{client}");
+    }
+    let server = sbi_codegen::emit_server::server_rs(m, &ctx, "deadbeef").unwrap();
+    for needle in [
+        "pub trait ThingsNotifications",
+        "pub fn callback_router",
+        "\"/thing_change_notify\"",
+    ] {
+        assert!(server.contains(needle), "missing `{needle}` in:\n{server}");
+    }
+    let ops = sbi_codegen::emit_client::ops_rs(m, &ctx, "deadbeef").unwrap();
+    assert!(
+        ops.contains("pub enum ThingChangeNotifyResponse"),
+        "callback response types live in ops.rs"
     );
 }

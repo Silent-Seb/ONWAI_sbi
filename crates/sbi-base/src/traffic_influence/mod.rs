@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "traffic-influence")]
 pub mod client;
+#[cfg(feature = "traffic-influence")]
+pub mod ops;
+#[cfg(all(feature = "traffic-influence", feature = "server"))]
+pub mod server;

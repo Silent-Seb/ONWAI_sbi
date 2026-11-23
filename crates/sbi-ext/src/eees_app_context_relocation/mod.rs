@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/eees-appctxtreloc/v1";
 pub const SCOPE: &str = "eees-appctxtreloc";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/npkmf-discovery/v1";
 pub const SCOPE: &str = "npkmf-discovery";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

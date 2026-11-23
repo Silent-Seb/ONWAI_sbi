@@ -2035,3 +2035,10 @@ pub enum CorrelationTypeKnown {
 /// Indicates that a common DNAI or common EAS should be selected.
 pub type CorrelationType =
     ::sbi_core::ExtEnum<crate::application_data::types::CorrelationTypeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum TrafficInfluenceDataChangeNotificationRequestJsonItem {
+    TrafficInfluData(crate::application_data::types::TrafficInfluData),
+    TrafficInfluDataNotif(crate::application_data::types::TrafficInfluDataNotif),
+}

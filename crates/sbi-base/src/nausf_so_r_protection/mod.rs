@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nausf-sorprotection";
 
 #[cfg(feature = "nausf-so-r-protection")]
 pub mod client;
+#[cfg(feature = "nausf-so-r-protection")]
+pub mod ops;
+#[cfg(all(feature = "nausf-so-r-protection", feature = "server"))]
+pub mod server;

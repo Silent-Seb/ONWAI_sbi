@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nhss-gba-ueau/v1";
 pub const SCOPE: &str = "nhss-gba-ueau";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

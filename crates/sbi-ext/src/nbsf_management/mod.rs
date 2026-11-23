@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nbsf-management/v1";
 pub const SCOPE: &str = "nbsf-management";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

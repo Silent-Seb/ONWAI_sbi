@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "monitoring-event")]
 pub mod client;
+#[cfg(feature = "monitoring-event")]
+pub mod ops;
+#[cfg(all(feature = "monitoring-event", feature = "server"))]
+pub mod server;

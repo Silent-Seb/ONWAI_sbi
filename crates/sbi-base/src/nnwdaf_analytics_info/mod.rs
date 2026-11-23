@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnwdaf-analyticsinfo";
 
 #[cfg(feature = "nnwdaf-analytics-info")]
 pub mod client;
+#[cfg(feature = "nnwdaf-analytics-info")]
+pub mod ops;
+#[cfg(all(feature = "nnwdaf-analytics-info", feature = "server"))]
+pub mod server;

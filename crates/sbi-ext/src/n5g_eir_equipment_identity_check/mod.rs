@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/n5g-eir-eic/v1";
 pub const SCOPE: &str = "n5g-eir-eic";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -132,11 +132,15 @@ fn param_value(p: &Param, expr: &str) -> String {
     }
 }
 
-fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation) {
+/// `callback`: a notification sent to a consumer-supplied URI (first argument) instead of a service path.
+fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation, callback: bool) {
     // ---- signature
     let required: Vec<&Param> = op.params.iter().filter(|p| p.required).collect();
     let optional: Vec<&Param> = op.params.iter().filter(|p| !p.required).collect();
     let mut args: Vec<String> = Vec::new();
+    if callback {
+        args.push("callback_uri: &str".to_string());
+    }
     for p in &required {
         args.push(format!("{}: {}", p.ident, ctx.arg_ty(&p.ty)));
     }
@@ -182,12 +186,14 @@ fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation) {
         .iter()
         .map(|p| format!("({:?}, p_{}.as_str())", p.name, p.ident))
         .collect();
-    let _ = writeln!(
-        out,
-        "        let path = {CORE}::uri::expand_path({:?}, &[{}])?;",
-        op.path,
-        pairs.join(", ")
-    );
+    if !callback {
+        let _ = writeln!(
+            out,
+            "        let path = {CORE}::uri::expand_path({:?}, &[{}])?;",
+            op.path,
+            pairs.join(", ")
+        );
+    }
 
     // ---- query
     let has_query = op.params.iter().any(|p| p.location == ParamIn::Query);
@@ -206,9 +212,14 @@ fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation) {
             }
         }
     }
+    let url = if callback {
+        "callback_uri.to_string()"
+    } else {
+        "self.inner.url(super::BASE_PATH, &path)"
+    };
     let _ = writeln!(
         out,
-        "        let mut req = {CORE}::client::Request::new({CORE}::http::Method::{}, self.inner.url(super::BASE_PATH, &path)){};",
+        "        let mut req = {CORE}::client::Request::new({CORE}::http::Method::{}, {url}){};",
         op.method,
         if has_query { ".query(&query)" } else { "" }
     );
@@ -268,7 +279,8 @@ fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation) {
 
     let _ = writeln!(
         out,
-        "        let resp = self.inner.execute(req, super::SCOPE).await?;"
+        "        let resp = self.inner.execute(req, {}).await?;",
+        if callback { "\"\"" } else { "super::SCOPE" }
     );
     let _ = writeln!(
         out,
@@ -371,7 +383,7 @@ fn responses(out: &mut String, ctx: &EmitCtx, op: &Operation) {
 
     let _ = writeln!(
         out,
-        "impl {} {{\n    fn from_response(resp: {CORE}::client::Response) -> {CORE}::Result<Self> {{",
+        "impl {} {{\n    /// Interprets a received HTTP response (client side).\n    pub fn from_response(resp: {CORE}::client::Response) -> {CORE}::Result<Self> {{",
         op.response_ident
     );
     let _ = writeln!(out, "        match resp.status.as_u16() {{");
@@ -392,6 +404,56 @@ fn responses(out: &mut String, ctx: &EmitCtx, op: &Operation) {
         out,
         "            _ => ::std::result::Result::Ok(Self::Other(resp)),\n        }}\n    }}\n}}\n"
     );
+
+    // provider side: turn a handler's answer into the reply to send
+    let _ = writeln!(
+        out,
+        "impl {} {{\n    /// Converts a handler's answer into the HTTP reply to send (server side).\n    pub fn into_outgoing(self) -> {CORE}::serve::Outgoing {{\n        match self {{",
+        op.response_ident
+    );
+    for v in &op.responses {
+        let _ = writeln!(
+            out,
+            "            Self::{}(r) => {},",
+            v.ident,
+            encode_body(v.status, &v.enum_ident, &v.bodies)
+        );
+    }
+    let _ = writeln!(
+        out,
+        "            Self::Problem(p) => {CORE}::serve::problem_outgoing(p),\n            Self::Other(r) => r,\n        }}\n    }}\n}}\n"
+    );
+}
+
+/// Expression turning `r: Reply<body>` into an `Outgoing` with status `status`.
+fn encode_body(status: u16, enum_ident: &Option<String>, bodies: &[Body]) -> String {
+    let one = |class: MediaClass, ct: &str, body: &str| match class {
+        MediaClass::Multipart => {
+            format!("{CORE}::serve::multipart_reply({status}, r.headers, &{body})")
+        }
+        MediaClass::Binary => {
+            format!("{CORE}::serve::bytes_reply({status}, r.headers, {ct:?}, {body})")
+        }
+        _ => format!("{CORE}::serve::json_reply({status}, r.headers, {ct:?}, &{body})"),
+    };
+    match (enum_ident, bodies) {
+        (_, []) => format!("{CORE}::serve::empty_reply({status}, r.headers)"),
+        (None, [b]) => one(b.class, &b.content_type, "r.body"),
+        (Some(e), bodies) => {
+            let arms: Vec<String> = bodies
+                .iter()
+                .map(|b| {
+                    format!(
+                        "{e}::{}(b) => {}",
+                        class_variant(b.class),
+                        one(b.class, &b.content_type, "b")
+                    )
+                })
+                .collect();
+            format!("match r.body {{ {} }}", arms.join(", "))
+        }
+        (None, _) => unreachable!("several bodies always get an enum"),
+    }
 }
 
 fn options(out: &mut String, ctx: &EmitCtx, op: &Operation) {
@@ -436,17 +498,7 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
         m.file
     );
 
-    for op in &m.ops {
-        if let Some(e) = op
-            .request
-            .as_ref()
-            .and_then(|r| r.enum_ident.as_ref().map(|e| (e, r)))
-        {
-            body_enum(&mut out, ctx, e.0, &e.1.bodies);
-        }
-        options(&mut out, ctx, op);
-        responses(&mut out, ctx, op);
-    }
+    let _ = writeln!(out, "use super::ops::*;\n");
 
     let _ = writeln!(
         out,
@@ -466,10 +518,70 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
         "impl<T: {CORE}::client::Transport, A: {CORE}::auth::TokenProvider> {c}<T, A> {{\n    /// Adds an OAuth2 token provider (called with the service's scope before every request).\n    pub fn with_auth<B: {CORE}::auth::TokenProvider>(self, auth: B) -> {c}<T, B> {{\n        {c} {{ inner: self.inner.with_auth(auth) }}\n    }}\n"
     );
     for op in &m.ops {
-        operation(&mut out, ctx, op);
+        operation(&mut out, ctx, op, false);
     }
     let _ = writeln!(out, "}}");
 
+    if !m.callbacks.is_empty() {
+        let n = crate::emit_server::notifier_ident(c);
+        let _ = writeln!(
+            out,
+            "\n/// Sends the notifications (callbacks) of this service to the URIs consumers supplied.\n#[derive(Debug, Clone)]\npub struct {n}<T, A = {CORE}::auth::NoAuth> {{\n    inner: {CORE}::client::SbiClient<T, A>,\n}}\n"
+        );
+        let _ = writeln!(
+            out,
+            "impl<T: {CORE}::client::Transport> {n}<T> {{\n    pub fn new(transport: T) -> Self {{\n        Self {{ inner: {CORE}::client::SbiClient::new(transport, \"\") }}\n    }}\n}}\n"
+        );
+        let _ = writeln!(
+            out,
+            "impl<T: {CORE}::client::Transport, A: {CORE}::auth::TokenProvider> {n}<T, A> {{\n    /// Adds an OAuth2 token provider (called with an empty scope before every notification).\n    pub fn with_auth<B: {CORE}::auth::TokenProvider>(self, auth: B) -> {n}<T, B> {{\n        {n} {{ inner: self.inner.with_auth(auth) }}\n    }}\n"
+        );
+        for cb in &m.callbacks {
+            let mut op = cb.op.clone();
+            // document where the URI comes from
+            op.doc = Some(format!(
+                "Callback `{}`: the URI is taken from `{}`.{}",
+                cb.name,
+                cb.expression,
+                op.doc
+                    .as_deref()
+                    .map(|d| format!("\n\n{d}"))
+                    .unwrap_or_default()
+            ));
+            operation(&mut out, ctx, &op, true);
+        }
+        let _ = writeln!(out, "}}");
+    }
+
     emit::validate(&out).with_context(|| format!("emitting client for {}", m.file))?;
+    Ok(out)
+}
+
+/// Source of `<module>/ops.rs`: the types shared by client and server (options structs, body enums and
+/// response enums).
+pub fn ops_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "//! Operation types of `{}` (module `{}`): shared by the client and the server.",
+        m.file, m.ident
+    );
+    let _ = writeln!(
+        out,
+        "//!\n//! @generated by sbi-codegen from `{}` (3GPP 5G_APIs commit `{commit}`). DO NOT EDIT.\n",
+        m.file
+    );
+    for op in m.all_ops() {
+        if let Some((e, r)) = op
+            .request
+            .as_ref()
+            .and_then(|r| r.enum_ident.as_ref().map(|e| (e, r)))
+        {
+            body_enum(&mut out, ctx, e, &r.bodies);
+        }
+        options(&mut out, ctx, op);
+        responses(&mut out, ctx, op);
+    }
+    emit::validate(&out).with_context(|| format!("emitting operation types for {}", m.file))?;
     Ok(out)
 }

@@ -17,3 +17,7 @@ pub const SCOPE: &str = "npcf-pdtq-policy-control";
 
 #[cfg(feature = "npcf-pdtq-policy-control")]
 pub mod client;
+#[cfg(feature = "npcf-pdtq-policy-control")]
+pub mod ops;
+#[cfg(all(feature = "npcf-pdtq-policy-control", feature = "server"))]
+pub mod server;

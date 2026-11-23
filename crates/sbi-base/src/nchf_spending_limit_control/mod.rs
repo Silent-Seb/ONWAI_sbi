@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nchf-spendinglimitcontrol";
 
 #[cfg(feature = "nchf-spending-limit-control")]
 pub mod client;
+#[cfg(feature = "nchf-spending-limit-control")]
+pub mod ops;
+#[cfg(all(feature = "nchf-spending-limit-control", feature = "server"))]
+pub mod server;

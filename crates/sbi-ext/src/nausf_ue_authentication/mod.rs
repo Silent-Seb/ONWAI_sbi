@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nausf-auth/v1";
 pub const SCOPE: &str = "nausf-auth";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

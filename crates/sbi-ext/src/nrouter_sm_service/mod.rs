@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nrouter-smservice/v1";
 pub const SCOPE: &str = "nrouter-smservice";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

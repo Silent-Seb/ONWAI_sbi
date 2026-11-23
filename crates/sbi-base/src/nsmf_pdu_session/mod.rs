@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nsmf-pdusession";
 
 #[cfg(feature = "nsmf-pdu-session")]
 pub mod client;
+#[cfg(feature = "nsmf-pdu-session")]
+pub mod ops;
+#[cfg(all(feature = "nsmf-pdu-session", feature = "server"))]
+pub mod server;

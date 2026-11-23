@@ -6,6 +6,7 @@
 pub mod boxing;
 pub mod emit;
 pub mod emit_client;
+pub mod emit_server;
 pub mod generate;
 pub mod graph;
 pub mod ir;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nmf-mrm/v1";
 pub const SCOPE: &str = "nmf-mrm";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

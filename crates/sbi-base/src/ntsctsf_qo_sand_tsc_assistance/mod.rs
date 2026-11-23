@@ -17,3 +17,7 @@ pub const SCOPE: &str = "ntsctsf-qos-tscai";
 
 #[cfg(feature = "ntsctsf-qo-sand-tsc-assistance")]
 pub mod client;
+#[cfg(feature = "ntsctsf-qo-sand-tsc-assistance")]
+pub mod ops;
+#[cfg(all(feature = "ntsctsf-qo-sand-tsc-assistance", feature = "server"))]
+pub mod server;

@@ -10,7 +10,8 @@
 //! | [`client`] | `Request`/`Response`, `Transport` seam, `SbiClient`, `ReqwestTransport` (feature `reqwest`) |
 //! | [`auth`] | `TokenProvider` seam for OAuth2 client-credentials |
 //! | [`problem`] | minimal `application/problem+json` body for framework-generated errors |
-//! | `server` | axum helpers for generated routers (feature `axum`) |
+//! | [`serve`] | provider side, framework-agnostic: `Incoming` request parsing, reply builders |
+//! | `server` | axum glue for generated routers (feature `axum`) |
 
 pub mod auth;
 pub mod client;
@@ -20,6 +21,7 @@ pub mod headers;
 pub mod multipart_related;
 pub mod nullable;
 pub mod problem;
+pub mod serve;
 #[cfg(feature = "axum")]
 pub mod server;
 pub mod uri;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nipsmgw-smservice/v1";
 pub const SCOPE: &str = "nipsmgw-smservice";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

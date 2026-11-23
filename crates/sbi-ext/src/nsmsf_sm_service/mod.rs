@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nsmsf-sms/v2";
 pub const SCOPE: &str = "nsmsf-sms";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

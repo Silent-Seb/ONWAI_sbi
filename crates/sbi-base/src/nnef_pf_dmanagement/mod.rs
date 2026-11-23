@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnef-pfdmanagement";
 
 #[cfg(feature = "nnef-pf-dmanagement")]
 pub mod client;
+#[cfg(feature = "nnef-pf-dmanagement")]
+pub mod ops;
+#[cfg(all(feature = "nnef-pf-dmanagement", feature = "server"))]
+pub mod server;

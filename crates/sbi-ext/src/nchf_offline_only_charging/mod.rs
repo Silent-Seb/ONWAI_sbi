@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nchf-offlineonlycharging/v1";
 pub const SCOPE: &str = "nchf-offlineonlycharging";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

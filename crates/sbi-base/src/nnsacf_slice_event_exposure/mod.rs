@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnsacf-slice-ee";
 
 #[cfg(feature = "nnsacf-slice-event-exposure")]
 pub mod client;
+#[cfg(feature = "nnsacf-slice-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "nnsacf-slice-event-exposure", feature = "server"))]
+pub mod server;

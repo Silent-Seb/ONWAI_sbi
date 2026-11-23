@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnrf-nfm";
 
 #[cfg(feature = "nnrf-nf-management")]
 pub mod client;
+#[cfg(feature = "nnrf-nf-management")]
+pub mod ops;
+#[cfg(all(feature = "nnrf-nf-management", feature = "server"))]
+pub mod server;

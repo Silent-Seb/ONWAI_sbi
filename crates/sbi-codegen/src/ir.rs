@@ -179,6 +179,16 @@ pub struct Service {
     pub client_ident: String,
 }
 
+/// A notification the *producer* sends to a URI the consumer supplied (`callbacks:` of an operation).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CallbackOp {
+    /// Key under `callbacks:` (e.g. `onNfStatusNotify`).
+    pub name: String,
+    /// Runtime expression naming where the URI comes from, e.g. `{$request.body#/nfStatusNotificationUri}`.
+    pub expression: String,
+    pub op: Operation,
+}
+
 /// All generated items of one spec file.
 #[derive(Debug, Clone)]
 pub struct Module {
@@ -192,6 +202,7 @@ pub struct Module {
     pub items: Vec<Item>,
     pub service: Service,
     pub ops: Vec<Operation>,
+    pub callbacks: Vec<CallbackOp>,
 }
 
 impl Ty {
@@ -203,5 +214,16 @@ impl Ty {
             Ty::Nullable(t) | Ty::Ext(t) => t.by_value_refs(out),
             Ty::Prim(_) | Ty::Vec(_) | Ty::Map(_) | Ty::Boxed(_) => {}
         }
+    }
+}
+
+impl Module {
+    /// Every operation that needs types in `ops.rs`: service operations, then callback operations.
+    pub fn all_ops(&self) -> impl Iterator<Item = &Operation> {
+        self.ops.iter().chain(self.callbacks.iter().map(|c| &c.op))
+    }
+    /// Does the module generate any client/server code?
+    pub fn has_ops(&self) -> bool {
+        !self.ops.is_empty() || !self.callbacks.is_empty()
     }
 }

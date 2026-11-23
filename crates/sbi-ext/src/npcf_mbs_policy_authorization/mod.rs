@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/npcf-mbspolicyauth/v1";
 pub const SCOPE: &str = "npcf-mbspolicyauth";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

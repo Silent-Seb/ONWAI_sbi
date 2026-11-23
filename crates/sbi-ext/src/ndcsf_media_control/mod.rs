@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/ndcsf-mc/v1";
 pub const SCOPE: &str = "ndcsf-mc";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

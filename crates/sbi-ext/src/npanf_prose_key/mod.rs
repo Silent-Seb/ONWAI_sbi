@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/npanf-prosekey/v1";
 pub const SCOPE: &str = "npanf-prosekey";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

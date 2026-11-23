@@ -16,3 +16,7 @@ pub const SCOPE: &str = "nchf-convergedcharging";
 
 #[cfg(feature = "nchf-converged-charging")]
 pub mod client;
+#[cfg(feature = "nchf-converged-charging")]
+pub mod ops;
+#[cfg(all(feature = "nchf-converged-charging", feature = "server"))]
+pub mod server;

@@ -383,11 +383,12 @@ fn main() -> Result<()> {
                 eprintln!("warning: {w}");
             }
             println!(
-                "{} modules, {} items, {} clients with {} operations, {} by-value edges boxed, {} warnings, {} files",
+                "{} modules, {} items, {} clients with {} operations and {} callbacks, {} by-value edges boxed, {} warnings, {} files",
                 out.summary.modules,
                 out.summary.items,
                 out.summary.clients,
                 out.summary.operations,
+                out.summary.callbacks,
                 out.summary.boxed_edges,
                 out.warnings.len(),
                 out.files.len()

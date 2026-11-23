@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nscp-ee/v1";
 pub const SCOPE: &str = "nscp-ee";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

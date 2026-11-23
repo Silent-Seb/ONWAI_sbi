@@ -17,3 +17,7 @@ pub const SCOPE: &str = "namf-comm";
 
 #[cfg(feature = "namf-communication")]
 pub mod client;
+#[cfg(feature = "namf-communication")]
+pub mod ops;
+#[cfg(all(feature = "namf-communication", feature = "server"))]
+pub mod server;

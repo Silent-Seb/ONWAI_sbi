@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/ntsctsf-asti/v1";
 pub const SCOPE: &str = "ntsctsf-asti";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nslpkmf-keyrequest/v1";
 pub const SCOPE: &str = "nslpkmf-keyrequest";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

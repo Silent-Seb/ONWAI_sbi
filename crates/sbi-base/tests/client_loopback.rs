@@ -7,8 +7,9 @@ use axum::extract::Path;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use sbi_base::nnrf_nf_management::client::{
-    GetNfInstanceOptions, GetNfInstanceResponse, NnrfNfManagementClient, RegisterNfInstanceOptions,
+use sbi_base::nnrf_nf_management::client::NnrfNfManagementClient;
+use sbi_base::nnrf_nf_management::ops::{
+    GetNfInstanceOptions, GetNfInstanceResponse, RegisterNfInstanceOptions,
     RegisterNfInstanceResponse,
 };
 use sbi_base::nnrf_nf_management::types::NFProfile;

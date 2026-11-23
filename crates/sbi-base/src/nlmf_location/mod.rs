@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nlmf-loc";
 
 #[cfg(feature = "nlmf-location")]
 pub mod client;
+#[cfg(feature = "nlmf-location")]
+pub mod ops;
+#[cfg(all(feature = "nlmf-location", feature = "server"))]
+pub mod server;

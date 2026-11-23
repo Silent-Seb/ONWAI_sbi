@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "resource-management-of-bdt")]
 pub mod client;
+#[cfg(feature = "resource-management-of-bdt")]
+pub mod ops;
+#[cfg(all(feature = "resource-management-of-bdt", feature = "server"))]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/vae-v2P-app-req/v1";
 pub const SCOPE: &str = "";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

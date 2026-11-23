@@ -47,9 +47,9 @@ pub fn reference_graph(modules: &[Module]) -> HashMap<TypeId, Vec<TypeId>> {
                 refs.into_iter().cloned().collect(),
             );
         }
-        if !m.ops.is_empty() {
+        if m.has_ops() {
             let mut refs = Vec::new();
-            for op in &m.ops {
+            for op in m.all_ops() {
                 op.params.iter().for_each(|p| named(&p.ty, &mut refs));
                 let request = op.request.iter().flat_map(|r| &r.bodies);
                 let responses = op.responses.iter().flat_map(|r| &r.bodies);
@@ -133,14 +133,21 @@ pub fn restrict(modules: &[Module], keep: &BTreeSet<TypeId>) -> Vec<Module> {
                 })
                 .cloned()
                 .collect();
-            let ops = if keep.contains(&client_node(&m.file)) {
+            let with_client = keep.contains(&client_node(&m.file));
+            let ops = if with_client {
                 m.ops.clone()
             } else {
                 Vec::new()
             };
-            (!items.is_empty() || !ops.is_empty()).then(|| Module {
+            let callbacks = if with_client {
+                m.callbacks.clone()
+            } else {
+                Vec::new()
+            };
+            (!items.is_empty() || with_client).then(|| Module {
                 items,
                 ops,
+                callbacks,
                 ..m.clone()
             })
         })

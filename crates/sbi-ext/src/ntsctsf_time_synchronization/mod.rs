@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/ntsctsf-time-sync/v1";
 pub const SCOPE: &str = "ntsctsf-time-sync";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

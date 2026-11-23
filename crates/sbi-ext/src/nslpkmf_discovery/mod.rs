@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/Nslpkmf-discovery/v1";
 pub const SCOPE: &str = "Nslpkmf-discovery";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -87,8 +87,31 @@ Each file with `paths` gets `<module>/client.rs` with a `<Module>Client<T, A>` a
 | any status the operation does not declare | `Other(Response)` — never an error, so servers adding statuses do not break clients |
 | `default` response | documentation only; handled by `Problem` / `Other` |
 
-Callbacks (`callbacks:`, 295 operations) and server-side traits are not generated yet.
+## Provider side (servers) and callbacks
 
+Each module with operations has four files: `ops.rs` (options structs, body enums, `<Op>Response` enums — shared),
+`client.rs`, `server.rs`, and `types.rs`. `server.rs` (crate feature `server`, which enables `sbi-core/axum`) contains:
+
+| Generated | Meaning |
+|---|---|
+| `trait <Module>Service` | one `fn <op>(&self, args…) -> impl Future<Output = <Op>Response> + Send` per operation; **default body answers `501`**, so implement only what your NF provides |
+| arguments | owned values: path params, required query/header params, the body (`T`, the body enum, `MultipartRelated`, `Vec<u8>`; `Option<…>` if optional), then `<Op>Options` for the optional ones |
+| return value | the *same* `<Op>Response` enum a client receives; `into_outgoing()` encodes it (status from the variant, headers from `Reply`, body by media type; `Problem` serialises the typed `ProblemDetails`) |
+| request parsing | `sbi_core::serve::Incoming`: path/query/header values parse as a string first, then as JSON text (numbers, bools); arrays follow `explode`/CSV; `content: application/json` parameters use the `*_json` accessors; malformed input → `400` problem, wrong media type → `415` |
+| `fn router(Arc<S>) -> axum::Router` | all routes, nested under the service's `BASE_PATH` |
+
+Callbacks (`callbacks:` of an operation; 359 in Rel-20) are notifications the *producer* sends to a URI the *consumer*
+put in a request body:
+
+| Generated | Meaning |
+|---|---|
+| `<Module>Notifier<T, A>` (in `client.rs`) | one method per callback, `async fn <name>(&self, callback_uri: &str, body, options)`; the method is named after the `operationId`, else after the callback key (`onNFStatusEvent` → `on_nf_status_event`) |
+| `trait <Module>Notifications` (in `server.rs`) | receiver side, same shape as the service trait, default `501` |
+| `fn callback_router(Arc<S>) -> axum::Router` | mounts each callback at `/<method name>`; publish the full URL of that route as the callback URI |
+
+OAuth2 scope enforcement on the provider side is not wired in yet (`sbi_core::server::ScopeAuthorizer` is the hook).
+
+## Recursion
 ## Recursion
 
 A type that contains itself *by value* (directly, or through `Option`/`Nullable`/`ExtEnum`) has infinite

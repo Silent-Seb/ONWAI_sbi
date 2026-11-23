@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnwdaf-eventssubscription";
 
 #[cfg(feature = "nnwdaf-events-subscription")]
 pub mod client;
+#[cfg(feature = "nnwdaf-events-subscription")]
+pub mod ops;
+#[cfg(all(feature = "nnwdaf-events-subscription", feature = "server"))]
+pub mod server;

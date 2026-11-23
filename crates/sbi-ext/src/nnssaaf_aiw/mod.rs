@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnssaaf-aiw/v1";
 pub const SCOPE: &str = "nnssaaf-aiw";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

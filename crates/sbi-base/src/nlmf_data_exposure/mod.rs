@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nlmf-dataexposure";
 
 #[cfg(feature = "nlmf-data-exposure")]
 pub mod client;
+#[cfg(feature = "nlmf-data-exposure")]
+pub mod ops;
+#[cfg(all(feature = "nlmf-data-exposure", feature = "server"))]
+pub mod server;

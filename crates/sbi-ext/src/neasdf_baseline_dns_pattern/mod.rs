@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/neasdf-baselinednspattern/v1";
 pub const SCOPE: &str = "neasdf-baselinednspattern";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -15,3 +15,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "prov-mn-s")]
 pub mod client;
+#[cfg(feature = "prov-mn-s")]
+pub mod ops;
+#[cfg(all(feature = "prov-mn-s", feature = "server"))]
+pub mod server;

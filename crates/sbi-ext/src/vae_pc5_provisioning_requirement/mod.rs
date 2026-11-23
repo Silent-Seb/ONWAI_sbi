@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/vae-pc5-prov-req/v1";
 pub const SCOPE: &str = "";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nudr-group-id-map/v1";
 pub const SCOPE: &str = "nudr-group-id-map";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

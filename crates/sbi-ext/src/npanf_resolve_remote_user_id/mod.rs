@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/npanf-userid/v1";
 pub const SCOPE: &str = "npanf-userid";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

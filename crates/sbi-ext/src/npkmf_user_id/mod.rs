@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/npkmf-userid/v1";
 pub const SCOPE: &str = "npkmf-userid";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

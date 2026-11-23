@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nmfaf-3dadatamanagement/v1";
 pub const SCOPE: &str = "nmfaf-3dadatamanagement";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

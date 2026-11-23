@@ -15,3 +15,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "file-data-reporting-mn-s")]
 pub mod client;
+#[cfg(feature = "file-data-reporting-mn-s")]
+pub mod ops;
+#[cfg(all(feature = "file-data-reporting-mn-s", feature = "server"))]
+pub mod server;

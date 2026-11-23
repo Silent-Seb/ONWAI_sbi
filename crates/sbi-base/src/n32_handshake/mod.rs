@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "n32-handshake")]
 pub mod client;
+#[cfg(feature = "n32-handshake")]
+pub mod ops;
+#[cfg(all(feature = "n32-handshake", feature = "server"))]
+pub mod server;

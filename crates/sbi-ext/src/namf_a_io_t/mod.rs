@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/namf-aiot/v1";
 pub const SCOPE: &str = "namf-aiot";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nmbstf-distsession/v1";
 pub const SCOPE: &str = "nmbstf-distsession";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

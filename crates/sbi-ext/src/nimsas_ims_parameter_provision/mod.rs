@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nimsas-ipp/v1";
 pub const SCOPE: &str = "nimsas-ipp";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

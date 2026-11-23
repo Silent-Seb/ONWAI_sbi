@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnwdaf-roamingdata/v1";
 pub const SCOPE: &str = "nnwdaf-roamingdata";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

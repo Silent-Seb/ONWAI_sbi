@@ -17,3 +17,7 @@ pub const SCOPE: &str = "namf-evts";
 
 #[cfg(feature = "namf-event-exposure")]
 pub mod client;
+#[cfg(feature = "namf-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "namf-event-exposure", feature = "server"))]
+pub mod server;

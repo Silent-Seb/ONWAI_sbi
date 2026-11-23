@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nudr-dr/v2";
 pub const SCOPE: &str = "nudr-dr";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

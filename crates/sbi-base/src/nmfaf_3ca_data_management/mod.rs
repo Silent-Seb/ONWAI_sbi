@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nmfaf-3cadatamanagement";
 
 #[cfg(feature = "nmfaf-3ca-data-management")]
 pub mod client;
+#[cfg(feature = "nmfaf-3ca-data-management")]
+pub mod ops;
+#[cfg(all(feature = "nmfaf-3ca-data-management", feature = "server"))]
+pub mod server;

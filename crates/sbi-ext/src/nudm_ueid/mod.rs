@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nudm-ueid/v1";
 pub const SCOPE: &str = "nudm-ueid";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

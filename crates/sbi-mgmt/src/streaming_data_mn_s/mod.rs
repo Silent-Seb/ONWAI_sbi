@@ -12,3 +12,6 @@ pub const BASE_PATH: &str = "/StreamingDataReportingMnS/{MnSVersion}";
 pub const SCOPE: &str = "";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

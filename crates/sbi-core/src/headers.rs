@@ -29,6 +29,39 @@ pub fn is_json(content_type: &str) -> bool {
     m == APPLICATION_JSON || m.ends_with("+json")
 }
 
+/// What a media type means to generated code; mirrors `sbi-codegen`'s classification.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MediaKind {
+    /// `application/json` and other `+json` types
+    Json,
+    JsonPatch,
+    MergePatch,
+    /// `application/problem+json`
+    Problem,
+    /// `multipart/related`
+    Multipart,
+    /// anything else: raw bytes
+    Binary,
+}
+
+/// Classifies a `Content-Type` header value.
+pub fn media_kind(content_type: &str) -> MediaKind {
+    let e = media_essence(content_type);
+    if e.contains("json-patch") {
+        MediaKind::JsonPatch
+    } else if e.contains("merge-patch") {
+        MediaKind::MergePatch
+    } else if e == APPLICATION_PROBLEM_JSON {
+        MediaKind::Problem
+    } else if e == MULTIPART_RELATED {
+        MediaKind::Multipart
+    } else if e == APPLICATION_JSON || e.ends_with("+json") {
+        MediaKind::Json
+    } else {
+        MediaKind::Binary
+    }
+}
+
 macro_rules! sbi_headers {
     ($($(#[$m:meta])* $ident:ident => $name:literal,)*) => {
         $($(#[$m])* pub const $ident: HeaderName = HeaderName::from_static($name);)*
@@ -88,6 +121,29 @@ sbi_headers! {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classifies_media_kinds() {
+        assert_eq!(media_kind("application/json"), MediaKind::Json);
+        assert_eq!(media_kind("application/3gppHal+json"), MediaKind::Json);
+        assert_eq!(
+            media_kind("application/3gpp-json-patch+json"),
+            MediaKind::JsonPatch
+        );
+        assert_eq!(
+            media_kind("application/merge-patch+json"),
+            MediaKind::MergePatch
+        );
+        assert_eq!(
+            media_kind("application/problem+json; charset=utf-8"),
+            MediaKind::Problem
+        );
+        assert_eq!(
+            media_kind("Multipart/Related; boundary=x"),
+            MediaKind::Multipart
+        );
+        assert_eq!(media_kind("application/x-pem-file"), MediaKind::Binary);
+    }
 
     #[test]
     fn media_types() {

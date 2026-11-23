@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nsmf-nidd/v1";
 pub const SCOPE: &str = "nsmf-nidd";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

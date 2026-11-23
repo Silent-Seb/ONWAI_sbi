@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nspaf-secured-packet";
 
 #[cfg(feature = "nspaf-secured-packet")]
 pub mod client;
+#[cfg(feature = "nspaf-secured-packet")]
+pub mod ops;
+#[cfg(all(feature = "nspaf-secured-packet", feature = "server"))]
+pub mod server;

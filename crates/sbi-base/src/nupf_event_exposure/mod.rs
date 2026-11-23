@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nupf-ee";
 
 #[cfg(feature = "nupf-event-exposure")]
 pub mod client;
+#[cfg(feature = "nupf-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "nupf-event-exposure", feature = "server"))]
+pub mod server;

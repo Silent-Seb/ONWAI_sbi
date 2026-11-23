@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/naanf-akma/v1";
 pub const SCOPE: &str = "naanf-akma";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

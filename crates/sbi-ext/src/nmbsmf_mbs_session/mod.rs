@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nmbsmf-mbssession/v1";
 pub const SCOPE: &str = "nmbsmf-mbssession";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

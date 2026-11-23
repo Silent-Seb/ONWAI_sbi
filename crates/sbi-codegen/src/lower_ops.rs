@@ -6,7 +6,8 @@
 //! catch-all `Problem` variant, because enumerating ~25,000 repeated `$ref`s would only bloat the code.
 
 use crate::ir::{
-    Body, MediaClass, Operation, Param, ParamIn, Prim, RequestBody, ResponseVariant, Service, Ty,
+    Body, CallbackOp, MediaClass, Operation, Param, ParamIn, Prim, RequestBody, ResponseVariant,
+    Service, Ty,
 };
 use crate::loader::Value;
 use crate::lower::{Cx, description, seq};
@@ -132,7 +133,12 @@ fn placeholders(path: &str) -> Vec<&str> {
     let mut rest = path;
     while let Some(i) = rest.find('{') {
         let Some(j) = rest[i..].find('}') else { break };
-        out.push(&rest[i + 1..i + j]);
+        let name = &rest[i + 1..i + j];
+        // `{$request.body#/uri}` (some specs forget the `$`) is an OpenAPI runtime expression for callbacks,
+        // not a path parameter
+        if !name.starts_with('$') && !name.contains(['#', '/']) {
+            out.push(name);
+        }
         rest = &rest[i + j + 1..];
     }
     out
@@ -152,7 +158,7 @@ impl<'a> Cx<'a> {
         &mut self,
         doc: &'a Value,
         module_ident: &str,
-    ) -> (Service, Vec<Operation>) {
+    ) -> (Service, Vec<Operation>, Vec<CallbackOp>) {
         let client_ident = self.creg.alloc(&format!("{}Client", pascal(module_ident)));
         let mut service = Service {
             base_path: base_path(doc),
@@ -160,7 +166,9 @@ impl<'a> Cx<'a> {
             client_ident,
         };
         let mut ops = Vec::new();
+        let mut callbacks = Vec::new();
         let mut names = Registry::new();
+        let mut callback_names = Registry::new();
         let mut skipped = 0;
         if let Some(paths) = doc.get("paths").and_then(Value::as_mapping) {
             for (p, item) in paths {
@@ -175,8 +183,9 @@ impl<'a> Cx<'a> {
                     let Some(m) = m.as_str().filter(|m| METHODS.contains(m)) else {
                         continue;
                     };
-                    let o = self.lower_op(p, m, op, item, &mut names);
+                    let o = self.lower_op(p, m, op, item, &mut names, None);
                     ops.push(o);
+                    self.lower_callbacks(op, &mut callback_names, &mut callbacks);
                 }
             }
         }
@@ -196,7 +205,40 @@ impl<'a> Cx<'a> {
                 .flat_map(|i| i.values())
                 .find_map(|op| scope_of(op.get("security")));
         }
-        (service, ops)
+        (service, ops, callbacks)
+    }
+
+    /// The `callbacks:` of one operation: notifications the producer sends to consumer-supplied URIs.
+    fn lower_callbacks(&mut self, op: &'a Value, names: &mut Registry, out: &mut Vec<CallbackOp>) {
+        let Some(callbacks) = op.get("callbacks").and_then(Value::as_mapping) else {
+            return;
+        };
+        for (name, by_expression) in callbacks {
+            let Some(name) = name.as_str() else { continue };
+            let Some(by_expression) = by_expression.as_mapping() else {
+                self.warnings.push(format!(
+                    "callback `{name}` is not an inline definition and was skipped"
+                ));
+                continue;
+            };
+            for (expression, item) in by_expression {
+                let (Some(expression), Some(item_map)) = (expression.as_str(), item.as_mapping())
+                else {
+                    continue;
+                };
+                for (m, cop) in item_map {
+                    let Some(m) = m.as_str().filter(|m| METHODS.contains(m)) else {
+                        continue;
+                    };
+                    let o = self.lower_op(expression, m, cop, item, names, Some(name));
+                    out.push(CallbackOp {
+                        name: name.to_string(),
+                        expression: expression.to_string(),
+                        op: o,
+                    });
+                }
+            }
+        }
     }
 
     fn lower_op(
@@ -206,15 +248,15 @@ impl<'a> Cx<'a> {
         op: &'a Value,
         item: &'a Value,
         names: &mut Registry,
+        fallback_name: Option<&str>,
     ) -> Operation {
         let operation_id = op
             .get("operationId")
             .and_then(Value::as_str)
             .map(str::to_string);
-        let base = operation_id
-            .as_deref()
-            .map(snake)
-            .unwrap_or_else(|| snake(&format!("{method}_{path}")));
+        let base = operation_id.as_deref().map(snake).unwrap_or_else(|| {
+            snake(&fallback_name.map_or_else(|| format!("{method}_{path}"), str::to_string))
+        });
         let name = names.alloc(&base);
         let pas = pascal(&name);
         let response_ident = self.creg.alloc(&format!("{pas}Response"));

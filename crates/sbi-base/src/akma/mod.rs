@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "akma")]
 pub mod client;
+#[cfg(feature = "akma")]
+pub mod ops;
+#[cfg(all(feature = "akma", feature = "server"))]
+pub mod server;

@@ -17,3 +17,7 @@ pub const SCOPE: &str = "ngmlc-loc";
 
 #[cfg(feature = "ngmlc-location")]
 pub mod client;
+#[cfg(feature = "ngmlc-location")]
+pub mod ops;
+#[cfg(all(feature = "ngmlc-location", feature = "server"))]
+pub mod server;

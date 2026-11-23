@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-traffic-influence-data/v1";
 pub const SCOPE: &str = "nnef-traffic-influence-data";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

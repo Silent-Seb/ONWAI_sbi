@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "iptv-configuration")]
 pub mod client;
+#[cfg(feature = "iptv-configuration")]
+pub mod ops;
+#[cfg(all(feature = "iptv-configuration", feature = "server"))]
+pub mod server;

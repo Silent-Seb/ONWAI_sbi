@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nhss-ims-sdm/v1";
 pub const SCOPE: &str = "nhss-ims-sdm";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

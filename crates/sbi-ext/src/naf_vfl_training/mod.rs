@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/naf-vfl-train/v1";
 pub const SCOPE: &str = "naf-vfl-train";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

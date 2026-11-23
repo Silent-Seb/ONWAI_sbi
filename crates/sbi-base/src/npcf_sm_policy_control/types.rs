@@ -4810,3 +4810,15 @@ pub enum PolChangeReasonKnown {
 /// - ENERGY_SAVING: Indicates that the reason for the policy change is energy saving.
 pub type PolChangeReason =
     ::sbi_core::ExtEnum<crate::npcf_sm_policy_control::types::PolChangeReasonKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum SmPolicyUpdateNotificationResponse200Json {
+    UeCampingRep(crate::npcf_sm_policy_control::types::UeCampingRep),
+    PartialSuccessReportList(
+        ::std::vec::Vec<crate::npcf_sm_policy_control::types::PartialSuccessReport>,
+    ),
+    PolicyDecisionFailureCodeList(
+        ::std::vec::Vec<crate::npcf_sm_policy_control::types::PolicyDecisionFailureCode>,
+    ),
+}

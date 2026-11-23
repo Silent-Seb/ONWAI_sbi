@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-vfl-inference/v1";
 pub const SCOPE: &str = "nnef-vfl-inference";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

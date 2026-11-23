@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nmnpf-npstatus/v1";
 pub const SCOPE: &str = "nmnpf-npstatus";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

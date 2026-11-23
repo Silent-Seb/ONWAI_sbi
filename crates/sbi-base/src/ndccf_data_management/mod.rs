@@ -17,3 +17,7 @@ pub const SCOPE: &str = "ndccf-datamanagement";
 
 #[cfg(feature = "ndccf-data-management")]
 pub mod client;
+#[cfg(feature = "ndccf-data-management")]
+pub mod ops;
+#[cfg(all(feature = "ndccf-data-management", feature = "server"))]
+pub mod server;

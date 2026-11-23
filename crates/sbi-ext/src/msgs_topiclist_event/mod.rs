@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/msgs-topiclistevent/v1";
 pub const SCOPE: &str = "msgs-topiclistevent";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

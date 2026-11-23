@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "group-parameters-provisioning")]
 pub mod client;
+#[cfg(feature = "group-parameters-provisioning")]
+pub mod ops;
+#[cfg(all(feature = "group-parameters-provisioning", feature = "server"))]
+pub mod server;

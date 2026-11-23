@@ -17,3 +17,7 @@ pub const SCOPE: &str = "npcf-bdtpolicycontrol";
 
 #[cfg(feature = "npcf-bdt-policy-control")]
 pub mod client;
+#[cfg(feature = "npcf-bdt-policy-control")]
+pub mod ops;
+#[cfg(all(feature = "npcf-bdt-policy-control", feature = "server"))]
+pub mod server;

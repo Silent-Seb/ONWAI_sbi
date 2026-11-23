@@ -17,3 +17,7 @@ pub const SCOPE: &str = "namf-loc";
 
 #[cfg(feature = "namf-location")]
 pub mod client;
+#[cfg(feature = "namf-location")]
+pub mod ops;
+#[cfg(all(feature = "namf-location", feature = "server"))]
+pub mod server;

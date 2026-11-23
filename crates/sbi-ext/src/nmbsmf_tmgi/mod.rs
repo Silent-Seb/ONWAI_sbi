@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nmbsmf-tmgi/v1";
 pub const SCOPE: &str = "nmbsmf-tmgi";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

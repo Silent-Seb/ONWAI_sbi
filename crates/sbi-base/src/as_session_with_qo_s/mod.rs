@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "as-session-with-qo-s")]
 pub mod client;
+#[cfg(feature = "as-session-with-qo-s")]
+pub mod ops;
+#[cfg(all(feature = "as-session-with-qo-s", feature = "server"))]
+pub mod server;

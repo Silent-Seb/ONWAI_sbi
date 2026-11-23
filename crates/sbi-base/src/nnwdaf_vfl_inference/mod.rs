@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnwdaf-vflinference";
 
 #[cfg(feature = "nnwdaf-vfl-inference")]
 pub mod client;
+#[cfg(feature = "nnwdaf-vfl-inference")]
+pub mod ops;
+#[cfg(all(feature = "nnwdaf-vfl-inference", feature = "server"))]
+pub mod server;

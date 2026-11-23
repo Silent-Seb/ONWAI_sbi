@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "eas-deployment")]
 pub mod client;
+#[cfg(feature = "eas-deployment")]
+pub mod ops;
+#[cfg(all(feature = "eas-deployment", feature = "server"))]
+pub mod server;

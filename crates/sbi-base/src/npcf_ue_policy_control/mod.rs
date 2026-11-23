@@ -17,3 +17,7 @@ pub const SCOPE: &str = "npcf-ue-policy-control";
 
 #[cfg(feature = "npcf-ue-policy-control")]
 pub mod client;
+#[cfg(feature = "npcf-ue-policy-control")]
+pub mod ops;
+#[cfg(all(feature = "npcf-ue-policy-control", feature = "server"))]
+pub mod server;

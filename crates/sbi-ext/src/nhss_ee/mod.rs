@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nhss-ee/v1";
 pub const SCOPE: &str = "nhss-ee";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

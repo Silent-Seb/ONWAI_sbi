@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/3gpp-mbar-management/v1";
 pub const SCOPE: &str = "avatar_create";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "naf-event-exposure")]
 pub mod client;
+#[cfg(feature = "naf-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "naf-event-exposure", feature = "server"))]
+pub mod server;

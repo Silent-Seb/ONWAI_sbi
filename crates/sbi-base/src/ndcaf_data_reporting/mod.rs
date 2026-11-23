@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "ndcaf-data-reporting")]
 pub mod client;
+#[cfg(feature = "ndcaf-data-reporting")]
+pub mod ops;
+#[cfg(all(feature = "ndcaf-data-reporting", feature = "server"))]
+pub mod server;

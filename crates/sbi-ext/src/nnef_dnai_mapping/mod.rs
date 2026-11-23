@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-dnai-mapping/v1";
 pub const SCOPE: &str = "nnef-dnai-mapping";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

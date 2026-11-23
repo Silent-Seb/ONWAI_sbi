@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nupf-gueip/v1";
 pub const SCOPE: &str = "nupf-gueip";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

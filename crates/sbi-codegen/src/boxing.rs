@@ -151,6 +151,7 @@ mod tests {
             items,
             service: Default::default(),
             ops: Vec::new(),
+            callbacks: Vec::new(),
         }
     }
     fn first_ty(m: &Module, i: usize) -> &Ty {

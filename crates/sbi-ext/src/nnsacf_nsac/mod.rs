@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnsacf-nsac/v1";
 pub const SCOPE: &str = "nnsacf-nsac";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

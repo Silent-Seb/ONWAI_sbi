@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "am-policy-authorization")]
 pub mod client;
+#[cfg(feature = "am-policy-authorization")]
+pub mod ops;
+#[cfg(all(feature = "am-policy-authorization", feature = "server"))]
+pub mod server;

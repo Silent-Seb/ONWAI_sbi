@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/namf-mbs-bc/v1";
 pub const SCOPE: &str = "namf-mbs-bc";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

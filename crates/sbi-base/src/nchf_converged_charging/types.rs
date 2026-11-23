@@ -6495,6 +6495,13 @@ pub enum PostChargingdataResponse404Problem {
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
+pub enum ChargingNotificationResponse400Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingNotifyResponse(crate::nchf_converged_charging::types::ChargingNotifyResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
 pub enum PostChargingdataChargingDataRefUpdateResponse400Problem {
     ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),

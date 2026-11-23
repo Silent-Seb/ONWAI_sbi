@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnef-smcontext/v1";
 pub const SCOPE: &str = "nnef-smcontext";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

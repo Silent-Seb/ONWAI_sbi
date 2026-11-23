@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnwdaf-mlmodelmonitor";
 
 #[cfg(feature = "nnwdaf-ml-model-monitor")]
 pub mod client;
+#[cfg(feature = "nnwdaf-ml-model-monitor")]
+pub mod ops;
+#[cfg(all(feature = "nnwdaf-ml-model-monitor", feature = "server"))]
+pub mod server;

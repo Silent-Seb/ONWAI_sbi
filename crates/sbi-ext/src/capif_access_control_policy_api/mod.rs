@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/access-control-policy/v1";
 pub const SCOPE: &str = "";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

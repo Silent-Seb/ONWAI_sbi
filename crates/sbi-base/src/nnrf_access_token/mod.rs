@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "nnrf-access-token")]
 pub mod client;
+#[cfg(feature = "nnrf-access-token")]
+pub mod ops;
+#[cfg(all(feature = "nnrf-access-token", feature = "server"))]
+pub mod server;

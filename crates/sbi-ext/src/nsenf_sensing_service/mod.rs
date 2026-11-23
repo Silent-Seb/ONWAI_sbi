@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nsenf-sensing/v1";
 pub const SCOPE: &str = "nsenf-sensing";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

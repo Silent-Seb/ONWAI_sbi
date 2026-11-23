@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nhss-ims-uecm/v1";
 pub const SCOPE: &str = "nhss-ims-uecm";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

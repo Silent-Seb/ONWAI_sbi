@@ -1,0 +1,441 @@
+//! Provider side, framework-agnostic: parsing of an incoming request into typed values and building of
+//! outgoing replies. Generated server code (`<module>::server`) is written against this module; only the
+//! thin [`crate::server`] glue (feature `axum`) knows about a concrete HTTP framework.
+
+use std::collections::HashMap;
+
+use bytes::Bytes;
+use http::header::CONTENT_TYPE;
+use http::{HeaderMap, HeaderName, HeaderValue};
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+
+use crate::client::{ProblemReply, Response};
+use crate::headers::{self, APPLICATION_JSON, APPLICATION_PROBLEM_JSON, MediaKind, media_kind};
+use crate::multipart_related::{MultipartRelated, new_boundary};
+use crate::problem::GenericProblem;
+
+/// What a handler produces: the same shape the client side sees.
+pub type Outgoing = Response;
+
+/// A received request, after routing.
+#[derive(Debug, Clone, Default)]
+pub struct Incoming {
+    /// Values of the path template's `{placeholders}`, percent-decoded.
+    pub path_params: HashMap<String, String>,
+    /// Raw query string (without `?`).
+    pub query: Option<String>,
+    pub headers: HeaderMap,
+    pub body: Bytes,
+}
+
+type Parsed<T> = Result<T, GenericProblem>;
+
+/// Parses a parameter written as text: a string value first (`"internet"`, enum names), then as JSON
+/// text (numbers, booleans, objects).
+pub fn parse_scalar<T: DeserializeOwned>(raw: &str) -> Result<T, serde_json::Error> {
+    serde_json::from_value(serde_json::Value::String(raw.to_string()))
+        .or_else(|_| serde_json::from_str(raw))
+}
+
+fn bad(name: &str, what: &str, e: impl std::fmt::Display) -> GenericProblem {
+    GenericProblem::bad_request(format!("{what} `{name}`: {e}"))
+}
+
+impl Incoming {
+    /// A path parameter.
+    pub fn path<T: DeserializeOwned>(&self, name: &str) -> Parsed<T> {
+        let raw = self
+            .path_params
+            .get(name)
+            .ok_or_else(|| bad(name, "path parameter", "missing"))?;
+        parse_scalar(raw).map_err(|e| bad(name, "path parameter", e))
+    }
+
+    pub fn query(&self) -> QueryParams {
+        QueryParams::parse(self.query.as_deref())
+    }
+
+    /// An optional header (name case-insensitive).
+    pub fn header<T: DeserializeOwned>(&self, name: &str) -> Parsed<Option<T>> {
+        let Some(v) = self.headers.get(name) else {
+            return Ok(None);
+        };
+        let raw = v.to_str().map_err(|e| bad(name, "header", e))?;
+        parse_scalar(raw)
+            .map(Some)
+            .map_err(|e| bad(name, "header", e))
+    }
+
+    /// Header declared with `content: application/json`: the value is JSON text.
+    pub fn header_json<T: DeserializeOwned>(&self, name: &str) -> Parsed<Option<T>> {
+        let Some(v) = self.headers.get(name) else {
+            return Ok(None);
+        };
+        let raw = v.to_str().map_err(|e| bad(name, "header", e))?;
+        serde_json::from_str(raw)
+            .map(Some)
+            .map_err(|e| bad(name, "header", e))
+    }
+
+    pub fn require_header_json<T: DeserializeOwned>(&self, name: &str) -> Parsed<T> {
+        self.header_json(name)?
+            .ok_or_else(|| bad(name, "header", "missing"))
+    }
+
+    pub fn require_header<T: DeserializeOwned>(&self, name: &str) -> Parsed<T> {
+        self.header(name)?
+            .ok_or_else(|| bad(name, "header", "missing"))
+    }
+
+    /// Media class of the request body, if a `Content-Type` was sent.
+    pub fn media_kind(&self) -> Option<MediaKind> {
+        self.headers
+            .get(CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .map(media_kind)
+    }
+
+    pub fn has_body(&self) -> bool {
+        !self.body.is_empty()
+    }
+
+    /// The body as JSON (`application/json`, `+json`, JSON Patch, merge patch).
+    pub fn json<T: DeserializeOwned>(&self) -> Parsed<T> {
+        match self.media_kind() {
+            Some(
+                MediaKind::Json | MediaKind::JsonPatch | MediaKind::MergePatch | MediaKind::Problem,
+            ) => {}
+            other => {
+                return Err(GenericProblem::unsupported_media_type(format!(
+                    "expected a JSON body, got {other:?}"
+                )));
+            }
+        }
+        serde_json::from_slice(&self.body)
+            .map_err(|e| GenericProblem::bad_request(format!("invalid JSON body: {e}")))
+    }
+
+    /// The body as `multipart/related`.
+    pub fn multipart(&self) -> Parsed<MultipartRelated> {
+        let ct = self
+            .headers
+            .get(CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .ok_or_else(|| GenericProblem::unsupported_media_type("missing Content-Type"))?;
+        MultipartRelated::decode(ct, &self.body)
+            .map_err(|e| GenericProblem::bad_request(e.to_string()))
+    }
+
+    /// The raw body.
+    pub fn bytes(&self) -> Vec<u8> {
+        self.body.to_vec()
+    }
+}
+
+/// Decoded query string. Repeated names keep their order.
+#[derive(Debug, Clone, Default)]
+pub struct QueryParams(Vec<(String, String)>);
+
+impl QueryParams {
+    pub fn parse(query: Option<&str>) -> Self {
+        let decode = |s: &str| {
+            percent_encoding::percent_decode_str(s)
+                .decode_utf8_lossy()
+                .into_owned()
+        };
+        QueryParams(
+            query
+                .unwrap_or("")
+                .split('&')
+                .filter(|p| !p.is_empty())
+                .map(|p| match p.split_once('=') {
+                    Some((k, v)) => (decode(k), decode(v)),
+                    None => (decode(p), String::new()),
+                })
+                .collect(),
+        )
+    }
+
+    fn all<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a str> {
+        self.0
+            .iter()
+            .filter(move |(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
+    }
+
+    /// First value of `name`, parsed.
+    pub fn get<T: DeserializeOwned>(&self, name: &str) -> Parsed<Option<T>> {
+        match self.all(name).next() {
+            None => Ok(None),
+            Some(raw) => parse_scalar(raw)
+                .map(Some)
+                .map_err(|e| bad(name, "query parameter", e)),
+        }
+    }
+
+    pub fn require<T: DeserializeOwned>(&self, name: &str) -> Parsed<T> {
+        self.get(name)?
+            .ok_or_else(|| bad(name, "query parameter", "missing"))
+    }
+
+    /// Parameter declared with `content: application/json`: the value is JSON text.
+    pub fn get_json<T: DeserializeOwned>(&self, name: &str) -> Parsed<Option<T>> {
+        match self.all(name).next() {
+            None => Ok(None),
+            Some(raw) => serde_json::from_str(raw)
+                .map(Some)
+                .map_err(|e| bad(name, "query parameter", e)),
+        }
+    }
+
+    pub fn require_json<T: DeserializeOwned>(&self, name: &str) -> Parsed<T> {
+        self.get_json(name)?
+            .ok_or_else(|| bad(name, "query parameter", "missing"))
+    }
+
+    /// `?a=1&a=2` → `[1, 2]`; `None` when the parameter is absent.
+    pub fn get_exploded<T: DeserializeOwned>(&self, name: &str) -> Parsed<Option<Vec<T>>> {
+        let values: Vec<&str> = self.all(name).collect();
+        if values.is_empty() {
+            return Ok(None);
+        }
+        values
+            .into_iter()
+            .map(|raw| parse_scalar(raw).map_err(|e| bad(name, "query parameter", e)))
+            .collect::<Result<Vec<T>, _>>()
+            .map(Some)
+    }
+
+    pub fn require_exploded<T: DeserializeOwned>(&self, name: &str) -> Parsed<Vec<T>> {
+        self.get_exploded(name)?
+            .ok_or_else(|| bad(name, "query parameter", "missing"))
+    }
+
+    /// `?a=1,2` → `[1, 2]`; `None` when the parameter is absent.
+    pub fn get_csv<T: DeserializeOwned>(&self, name: &str) -> Parsed<Option<Vec<T>>> {
+        let Some(raw) = self.all(name).next() else {
+            return Ok(None);
+        };
+        if raw.is_empty() {
+            return Ok(Some(Vec::new()));
+        }
+        raw.split(',')
+            .map(|p| parse_scalar(p).map_err(|e| bad(name, "query parameter", e)))
+            .collect::<Result<Vec<T>, _>>()
+            .map(Some)
+    }
+
+    pub fn require_csv<T: DeserializeOwned>(&self, name: &str) -> Parsed<Vec<T>> {
+        self.get_csv(name)?
+            .ok_or_else(|| bad(name, "query parameter", "missing"))
+    }
+}
+
+// ---- replies
+
+fn reply(status: u16, mut headers: HeaderMap, content_type: Option<&str>, body: Bytes) -> Outgoing {
+    if let Some(ct) = content_type.and_then(|c| HeaderValue::from_str(c).ok()) {
+        headers.insert(CONTENT_TYPE, ct);
+    }
+    Response {
+        status: http::StatusCode::from_u16(status)
+            .unwrap_or(http::StatusCode::INTERNAL_SERVER_ERROR),
+        headers,
+        body,
+    }
+}
+
+pub fn empty_reply(status: u16, headers: HeaderMap) -> Outgoing {
+    reply(status, headers, None, Bytes::new())
+}
+
+/// JSON reply; a serialisation failure becomes a `500` problem.
+pub fn json_reply<T: Serialize + ?Sized>(
+    status: u16,
+    headers: HeaderMap,
+    content_type: &str,
+    body: &T,
+) -> Outgoing {
+    match serde_json::to_vec(body) {
+        Ok(b) => reply(status, headers, Some(content_type), Bytes::from(b)),
+        Err(e) => problem_reply(GenericProblem::internal(format!(
+            "response serialisation failed: {e}"
+        ))),
+    }
+}
+
+pub fn bytes_reply(status: u16, headers: HeaderMap, content_type: &str, body: Vec<u8>) -> Outgoing {
+    reply(status, headers, Some(content_type), Bytes::from(body))
+}
+
+pub fn multipart_reply(status: u16, headers: HeaderMap, message: &MultipartRelated) -> Outgoing {
+    match message.encode(&new_boundary()) {
+        Ok((ct, body)) => reply(status, headers, Some(&ct), body),
+        Err(e) => problem_reply(GenericProblem::internal(e.to_string())),
+    }
+}
+
+/// A runtime-generated error (`GenericProblem` carries its own status).
+pub fn problem_reply(p: GenericProblem) -> Outgoing {
+    let status = p.status.unwrap_or(500);
+    json_reply(status, HeaderMap::new(), APPLICATION_PROBLEM_JSON, &p)
+}
+
+/// An error status chosen by the handler: serialises the typed `ProblemDetails` when present, otherwise
+/// replays the raw body.
+pub fn problem_outgoing<P: Serialize>(p: ProblemReply<P>) -> Outgoing {
+    match p.details {
+        Some(d) => json_reply(p.status.as_u16(), p.headers, APPLICATION_PROBLEM_JSON, &d),
+        None => Response {
+            status: p.status,
+            headers: p.headers,
+            body: p.body,
+        },
+    }
+}
+
+/// Default for trait methods the implementer did not override.
+pub fn not_implemented(operation: &str) -> Outgoing {
+    problem_reply(GenericProblem::not_implemented(operation))
+}
+
+/// Header map from `(name, value)` pairs (tests and handlers).
+pub fn headers_of<'a>(pairs: impl IntoIterator<Item = (&'a str, &'a str)>) -> HeaderMap {
+    let mut h = HeaderMap::new();
+    for (k, v) in pairs {
+        if let (Ok(k), Ok(v)) = (
+            HeaderName::from_bytes(k.as_bytes()),
+            HeaderValue::from_str(v),
+        ) {
+            h.insert(k, v);
+        }
+    }
+    h
+}
+
+/// `application/json` constant re-exported for generated code.
+pub const JSON: &str = APPLICATION_JSON;
+
+#[doc(hidden)]
+pub use headers::MediaKind as Kind;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn incoming(query: &str, headers: &[(&str, &str)], body: &str) -> Incoming {
+        Incoming {
+            path_params: HashMap::from([
+                ("id".to_string(), "42".to_string()),
+                ("name".to_string(), "a b".to_string()),
+            ]),
+            query: Some(query.to_string()),
+            headers: headers_of(headers.iter().copied()),
+            body: Bytes::from(body.to_string()),
+        }
+    }
+
+    #[test]
+    fn scalars_parse_as_strings_then_json() {
+        assert_eq!(parse_scalar::<String>("internet").unwrap(), "internet");
+        assert_eq!(parse_scalar::<i64>("42").unwrap(), 42);
+        assert!(parse_scalar::<bool>("true").unwrap());
+        // quoted strings keep their quotes (ETags!); JSON-valued parameters use the *_json accessors
+        assert_eq!(parse_scalar::<String>("\"tag\"").unwrap(), "\"tag\"");
+        assert!(
+            parse_scalar::<serde_json::Value>(r#"{"a":1}"#)
+                .unwrap()
+                .is_string()
+        );
+        assert!(parse_scalar::<i64>("x").is_err());
+    }
+
+    #[test]
+    fn path_header_and_query_params() {
+        let r = incoming(
+            "limit=5&tags=a,b&ids=1&ids=2&q=x%20y&flag",
+            &[("If-Match", "\"tag\"")],
+            "",
+        );
+        assert_eq!(r.path::<i64>("id").unwrap(), 42);
+        assert_eq!(r.path::<String>("name").unwrap(), "a b");
+        assert_eq!(r.path::<String>("nope").unwrap_err().status, Some(400));
+        let q = r.query();
+        assert_eq!(q.get::<i64>("limit").unwrap(), Some(5));
+        assert_eq!(q.get::<i64>("absent").unwrap(), None);
+        assert_eq!(q.require::<String>("q").unwrap(), "x y");
+        assert_eq!(
+            q.get_csv::<String>("tags").unwrap(),
+            Some(vec!["a".to_string(), "b".to_string()])
+        );
+        assert_eq!(q.get_exploded::<i64>("ids").unwrap(), Some(vec![1, 2]));
+        assert!(q.require::<i64>("absent").is_err());
+        let j = incoming("filter=%7B%22a%22%3A1%7D", &[("x-json", r#"{"b":2}"#)], "");
+        assert_eq!(
+            j.query()
+                .get_json::<serde_json::Value>("filter")
+                .unwrap()
+                .unwrap()["a"],
+            1
+        );
+        assert_eq!(
+            j.header_json::<serde_json::Value>("x-json")
+                .unwrap()
+                .unwrap()["b"],
+            2
+        );
+        assert!(
+            j.query()
+                .require_json::<serde_json::Value>("absent")
+                .is_err()
+        );
+        assert!(
+            q.get::<i64>("q").is_err(),
+            "wrong type is a 400, not a panic"
+        );
+        assert_eq!(
+            r.header::<String>("if-match").unwrap().as_deref(),
+            Some("\"tag\"")
+        );
+        assert!(r.require_header::<String>("x-missing").is_err());
+    }
+
+    #[test]
+    fn bodies() {
+        let r = incoming("", &[("content-type", "application/json")], r#"{"a":1}"#);
+        assert_eq!(r.json::<serde_json::Value>().unwrap()["a"], 1);
+        assert_eq!(r.media_kind(), Some(MediaKind::Json));
+        let r = incoming("", &[("content-type", "text/plain")], "x");
+        assert_eq!(r.json::<serde_json::Value>().unwrap_err().status, Some(415));
+        let r = incoming("", &[("content-type", "application/json")], "{");
+        assert_eq!(r.json::<serde_json::Value>().unwrap_err().status, Some(400));
+        assert!(!incoming("", &[], "").has_body());
+    }
+
+    #[test]
+    fn replies() {
+        let r = json_reply(
+            201,
+            headers_of([("location", "/x")]),
+            "application/json",
+            &serde_json::json!({"a": 1}),
+        );
+        assert_eq!(r.status.as_u16(), 201);
+        assert_eq!(r.headers["location"], "/x");
+        assert_eq!(r.headers[CONTENT_TYPE], "application/json");
+        let p = not_implemented("Foo");
+        assert_eq!(p.status.as_u16(), 501);
+        assert_eq!(p.headers[CONTENT_TYPE], APPLICATION_PROBLEM_JSON);
+        let e = empty_reply(204, HeaderMap::new());
+        assert!(e.body.is_empty() && e.headers.get(CONTENT_TYPE).is_none());
+        let pr = problem_outgoing(ProblemReply {
+            status: http::StatusCode::NOT_FOUND,
+            headers: HeaderMap::new(),
+            details: Some(serde_json::json!({"cause": "X"})),
+            body: Bytes::new(),
+        });
+        assert_eq!(pr.status.as_u16(), 404);
+        assert_eq!(pr.headers[CONTENT_TYPE], APPLICATION_PROBLEM_JSON);
+    }
+}

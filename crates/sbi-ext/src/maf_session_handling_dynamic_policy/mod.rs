@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/3gpp-maf-session-handling/v1";
 pub const SCOPE: &str = "dynamic-policy_create";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

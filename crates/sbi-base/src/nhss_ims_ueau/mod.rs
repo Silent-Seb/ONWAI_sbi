@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nhss-ims-ueau";
 
 #[cfg(feature = "nhss-ims-ueau")]
 pub mod client;
+#[cfg(feature = "nhss-ims-ueau")]
+pub mod ops;
+#[cfg(all(feature = "nhss-ims-ueau", feature = "server"))]
+pub mod server;

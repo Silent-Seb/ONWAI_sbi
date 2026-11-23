@@ -17,3 +17,7 @@ pub const SCOPE: &str = "n5g-ddnmf-disc";
 
 #[cfg(feature = "n5g-ddnmf-discovery")]
 pub mod client;
+#[cfg(feature = "n5g-ddnmf-discovery")]
+pub mod ops;
+#[cfg(all(feature = "n5g-ddnmf-discovery", feature = "server"))]
+pub mod server;

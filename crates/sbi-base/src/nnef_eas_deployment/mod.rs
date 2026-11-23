@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnef-eas-deployment";
 
 #[cfg(feature = "nnef-eas-deployment")]
 pub mod client;
+#[cfg(feature = "nnef-eas-deployment")]
+pub mod ops;
+#[cfg(all(feature = "nnef-eas-deployment", feature = "server"))]
+pub mod server;

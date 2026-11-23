@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnef-eventexposure";
 
 #[cfg(feature = "nnef-event-exposure")]
 pub mod client;
+#[cfg(feature = "nnef-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "nnef-event-exposure", feature = "server"))]
+pub mod server;

@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nudsf-dr/v1";
 pub const SCOPE: &str = "nudsf-dr";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nudm-niddau";
 
 #[cfg(feature = "nudm-niddau")]
 pub mod client;
+#[cfg(feature = "nudm-niddau")]
+pub mod ops;
+#[cfg(all(feature = "nudm-niddau", feature = "server"))]
+pub mod server;

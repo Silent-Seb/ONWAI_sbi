@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nnwdaf-vfltraining/v1";
 pub const SCOPE: &str = "nnwdaf-vfltraining";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

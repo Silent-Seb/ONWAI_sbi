@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/nsoraf-sor/v1";
 pub const SCOPE: &str = "nsoraf-sor";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

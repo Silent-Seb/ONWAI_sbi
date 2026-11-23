@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nsmf-event-exposure";
 
 #[cfg(feature = "nsmf-event-exposure")]
 pub mod client;
+#[cfg(feature = "nsmf-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "nsmf-event-exposure", feature = "server"))]
+pub mod server;

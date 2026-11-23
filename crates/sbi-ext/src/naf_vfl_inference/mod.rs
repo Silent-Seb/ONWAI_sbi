@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/naf-vflinference/v1";
 pub const SCOPE: &str = "naf-vflinference";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

@@ -144,7 +144,7 @@ fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
             });
         }
     }
-    let (service, ops) = cx.lower_service(&f.doc, &info.ident);
+    let (service, ops, callbacks) = cx.lower_service(&f.doc, &info.ident);
     let info_s = |key: &str| {
         f.doc
             .get("info")
@@ -174,6 +174,7 @@ fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
             items: cx.items,
             service,
             ops,
+            callbacks,
         },
     }
 }

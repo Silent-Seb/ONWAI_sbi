@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnwdaf-mlmodelprovision";
 
 #[cfg(feature = "nnwdaf-ml-model-provision")]
 pub mod client;
+#[cfg(feature = "nnwdaf-ml-model-provision")]
+pub mod ops;
+#[cfg(all(feature = "nnwdaf-ml-model-provision", feature = "server"))]
+pub mod server;

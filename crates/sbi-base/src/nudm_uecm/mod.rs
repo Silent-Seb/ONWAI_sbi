@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nudm-uecm";
 
 #[cfg(feature = "nudm-uecm")]
 pub mod client;
+#[cfg(feature = "nudm-uecm")]
+pub mod ops;
+#[cfg(all(feature = "nudm-uecm", feature = "server"))]
+pub mod server;

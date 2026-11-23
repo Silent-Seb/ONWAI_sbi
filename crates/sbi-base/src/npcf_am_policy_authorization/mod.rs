@@ -17,3 +17,7 @@ pub const SCOPE: &str = "npcf-am-policyauthorization";
 
 #[cfg(feature = "npcf-am-policy-authorization")]
 pub mod client;
+#[cfg(feature = "npcf-am-policy-authorization")]
+pub mod ops;
+#[cfg(all(feature = "npcf-am-policy-authorization", feature = "server"))]
+pub mod server;

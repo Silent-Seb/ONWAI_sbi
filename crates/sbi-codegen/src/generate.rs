@@ -20,6 +20,7 @@ pub struct Summary {
     pub boxed_edges: usize,
     pub clients: usize,
     pub operations: usize,
+    pub callbacks: usize,
 }
 
 #[derive(Debug, Default)]
@@ -43,7 +44,14 @@ struct ModuleFiles {
     ident: String,
     types: String,
     mod_rs: String,
-    client: Option<String>,
+    ops: Option<OpsFiles>,
+}
+
+/// Emitted text of a module's operation files.
+struct OpsFiles {
+    ops: String,
+    client: String,
+    server: String,
 }
 
 /// Everything after lowering: names, IR (boxed), and the alias index used when emitting.
@@ -117,8 +125,9 @@ pub fn generate(
     out.summary.boxed_edges = boxed_edges;
     out.summary.modules = modules.len();
     out.summary.items = modules.iter().map(|m| m.items.len()).sum();
-    out.summary.clients = modules.iter().filter(|m| !m.ops.is_empty()).count();
+    out.summary.clients = modules.iter().filter(|m| m.has_ops()).count();
     out.summary.operations = modules.iter().map(|m| m.ops.len()).sum();
+    out.summary.callbacks = modules.iter().map(|m| m.callbacks.len()).sum();
 
     // per-module files, in parallel
     let emitted: Vec<Result<ModuleFiles>> = modules
@@ -130,18 +139,27 @@ pub fn generate(
                 crate_name: &m.crate_name,
             };
             let types = emit::types_rs(m, &ctx, commit)?;
-            let client = if m.ops.is_empty() {
+            let ops = if !m.has_ops() {
                 None
             } else {
-                Some(crate::emit_client::client_rs(m, &ctx, commit)?)
+                Some(OpsFiles {
+                    ops: crate::emit_client::ops_rs(m, &ctx, commit)?,
+                    client: crate::emit_client::client_rs(m, &ctx, commit)?,
+                    server: crate::emit_server::server_rs(m, &ctx, commit)?,
+                })
             };
-            let gate = (m.crate_name == plan.kernel_crate).then(|| kebab(&m.ident));
+            let feature = kebab(&m.ident);
+            let gate = if m.crate_name == plan.kernel_crate {
+                ModGate::Kernel(&feature)
+            } else {
+                ModGate::Module
+            };
             Ok(ModuleFiles {
                 crate_name: m.crate_name.clone(),
                 ident: m.ident.clone(),
                 types,
-                mod_rs: mod_rs(m, gate.as_deref()),
-                client,
+                mod_rs: mod_rs(m, gate),
+                ops,
             })
         })
         .collect();
@@ -152,13 +170,18 @@ pub fn generate(
             ident,
             types,
             mod_rs: modrs,
-            client,
+            ops,
         } = e?;
         crate_text.entry(c.clone()).or_default().push_str(&types);
-        if let Some(client) = client {
-            crate_text.entry(c.clone()).or_default().push_str(&client);
-            out.files
-                .insert(format!("crates/{c}/src/{ident}/client.rs"), client);
+        if let Some(o) = ops {
+            let text = crate_text.entry(c.clone()).or_default();
+            text.push_str(&o.ops);
+            text.push_str(&o.client);
+            text.push_str(&o.server);
+            for (name, body) in [("ops", o.ops), ("client", o.client), ("server", o.server)] {
+                out.files
+                    .insert(format!("crates/{c}/src/{ident}/{name}.rs"), body);
+            }
         }
         out.files
             .insert(format!("crates/{c}/src/{ident}/types.rs"), types);
@@ -201,8 +224,18 @@ pub fn generate(
     Ok(out)
 }
 
-/// `gate`: feature that enables the client (kernel crate only; elsewhere the whole module is gated).
-pub fn mod_rs(m: &crate::ir::Module, gate: Option<&str>) -> String {
+/// How a module's operation submodules are feature-gated.
+#[derive(Debug, Clone, Copy)]
+pub enum ModGate<'a> {
+    /// Verification slices: everything compiled.
+    Slice,
+    /// Kernel crate: `ops`/`client` behind the module's own feature, `server` additionally behind `server`.
+    Kernel(&'a str),
+    /// Other crates: the whole module is already feature-gated; only `server` is optional.
+    Module,
+}
+
+pub fn mod_rs(m: &crate::ir::Module, gate: ModGate) -> String {
     fn one_line(t: &str) -> String {
         t.split_whitespace().collect::<Vec<_>>().join(" ")
     }
@@ -229,13 +262,26 @@ pub fn mod_rs(m: &crate::ir::Module, gate: Option<&str>) -> String {
         block(&mut s, d);
     }
     s.push_str("\npub mod types;\n");
-    if !m.ops.is_empty() {
-        s.push_str(&format!("\n/// Path prefix of the service after `apiRoot`.\npub const BASE_PATH: &str = {:?};\n", m.service.base_path));
-        s.push_str(&format!("/// OAuth2 scope requested for this service (empty when the spec names none).\npub const SCOPE: &str = {:?};\n", m.service.scope.as_deref().unwrap_or("")));
-        if let Some(g) = gate {
-            s.push_str(&format!("\n#[cfg(feature = {g:?})]"));
-        }
-        s.push_str("\npub mod client;\n");
+    if m.has_ops() {
+        s.push_str(&format!(
+            "\n/// Path prefix of the service after `apiRoot`.\npub const BASE_PATH: &str = {:?};\n",
+            m.service.base_path
+        ));
+        s.push_str(&format!(
+            "/// OAuth2 scope requested for this service (empty when the spec names none).\npub const SCOPE: &str = {:?};\n",
+            m.service.scope.as_deref().unwrap_or("")
+        ));
+        let (ops_gate, server_gate) = match gate {
+            ModGate::Slice => (String::new(), String::new()),
+            ModGate::Kernel(g) => (
+                format!("#[cfg(feature = {g:?})]\n"),
+                format!("#[cfg(all(feature = {g:?}, feature = \"server\"))]\n"),
+            ),
+            ModGate::Module => (String::new(), "#[cfg(feature = \"server\")]\n".to_string()),
+        };
+        s.push_str(&format!(
+            "\n{ops_gate}pub mod ops;\n{ops_gate}pub mod client;\n{server_gate}pub mod server;\n"
+        ));
     }
     s
 }
@@ -263,7 +309,7 @@ fn lib_rs_and_features(
         // each module's client is behind a feature of the same name
         let features = sorted
             .iter()
-            .filter(|m| !m.ops.is_empty())
+            .filter(|m| m.has_ops())
             .map(|m| (kebab(&m.ident), Vec::new()))
             .collect();
         return (lib, features);
@@ -327,10 +373,19 @@ fn cargo_toml(
     let mut s = format!(
         "# @generated by sbi-codegen — DO NOT EDIT\n[package]\nname = \"{name}\"\ndescription = \"Generated 3GPP 5G SBI data types ({n_mods} API modules)\"\nversion.workspace = true\nedition.workspace = true\nrust-version.workspace = true\nlicense.workspace = true\nauthors.workspace = true\npublish.workspace = true\n\n[lib]\n# 3GPP descriptions contain indented text that rustdoc would treat as code blocks\ndoctest = false\n\n"
     );
-    if !features.is_empty() {
+    let has_server = text.contains("::sbi_core::server::");
+    if !features.is_empty() || has_server {
         s.push_str("[features]\ndefault = []\n");
-        let all: Vec<String> = features.iter().map(|(f, _)| format!("\"{f}\"")).collect();
+        let mut all: Vec<String> = features.iter().map(|(f, _)| format!("\"{f}\"")).collect();
+        if has_server {
+            all.push("\"server\"".to_string());
+        }
         s.push_str(&format!("all = [{}]\n", all.join(", ")));
+        if has_server {
+            s.push_str(
+                "# provider side: server traits and axum routers\nserver = [\"sbi-core/axum\"]\n",
+            );
+        }
         for (f, d) in features {
             let d: Vec<String> = d.iter().map(|x| format!("\"{x}\"")).collect();
             s.push_str(&format!("{f} = [{}]\n", d.join(", ")));
@@ -386,11 +441,19 @@ pub fn emit_slice(
             format!("src/{}/types.rs", m.ident),
             emit::types_rs(m, &ctx, commit)?,
         );
-        files.insert(format!("src/{}/mod.rs", m.ident), mod_rs(m, None));
-        if !m.ops.is_empty() {
+        files.insert(format!("src/{}/mod.rs", m.ident), mod_rs(m, ModGate::Slice));
+        if m.has_ops() {
+            files.insert(
+                format!("src/{}/ops.rs", m.ident),
+                crate::emit_client::ops_rs(m, &ctx, commit)?,
+            );
             files.insert(
                 format!("src/{}/client.rs", m.ident),
                 crate::emit_client::client_rs(m, &ctx, commit)?,
+            );
+            files.insert(
+                format!("src/{}/server.rs", m.ident),
+                crate::emit_server::server_rs(m, &ctx, commit)?,
             );
         }
     }
@@ -399,7 +462,7 @@ pub fn emit_slice(
     files.insert(
         "Cargo.toml".into(),
         format!(
-            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\" }}\n\n[dev-dependencies]\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"reqwest\", \"axum\"] }}\ntokio = {{ version = \"1\", features = [\"macros\", \"rt-multi-thread\", \"net\"] }}\naxum = {{ version = \"0.8\", default-features = false, features = [\"tokio\", \"http1\", \"http2\"] }}\n\n[workspace]\n"
+            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"axum\"] }}\n\n[dev-dependencies]\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"reqwest\", \"axum\"] }}\ntokio = {{ version = \"1\", features = [\"macros\", \"rt-multi-thread\", \"net\"] }}\naxum = {{ version = \"0.8\", default-features = false, features = [\"tokio\", \"http1\", \"http2\"] }}\n\n[workspace]\n"
         ),
     );
     Ok(files)

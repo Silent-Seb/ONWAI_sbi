@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/npcf-mbspolicycontrol/v1";
 pub const SCOPE: &str = "npcf-mbspolicycontrol";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

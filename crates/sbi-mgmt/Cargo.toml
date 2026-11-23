@@ -15,7 +15,9 @@ doctest = false
 
 [features]
 default = []
-all = ["fault-notifications", "ns-prov-mn-s", "nss-prov-mn-s", "perf-meas-job-ctrl-mn-s", "plan-management", "streaming-data-mn-s"]
+all = ["fault-notifications", "ns-prov-mn-s", "nss-prov-mn-s", "perf-meas-job-ctrl-mn-s", "plan-management", "streaming-data-mn-s", "server"]
+# provider side: server traits and axum routers
+server = ["sbi-core/axum"]
 fault-notifications = []
 ns-prov-mn-s = []
 nss-prov-mn-s = []

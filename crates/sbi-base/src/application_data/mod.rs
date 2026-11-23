@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nudr-dr";
 
 #[cfg(feature = "application-data")]
 pub mod client;
+#[cfg(feature = "application-data")]
+pub mod ops;
+#[cfg(all(feature = "application-data", feature = "server"))]
+pub mod server;

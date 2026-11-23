@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/3gpp-mas-configuration/v3";
 pub const SCOPE: &str = "content-hosting-configuration_enumerate";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

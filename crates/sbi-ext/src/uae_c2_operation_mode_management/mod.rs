@@ -16,3 +16,6 @@ pub const BASE_PATH: &str = "/uae-c2opmode-mngt/v1";
 pub const SCOPE: &str = "";
 
 pub mod client;
+pub mod ops;
+#[cfg(feature = "server")]
+pub mod server;

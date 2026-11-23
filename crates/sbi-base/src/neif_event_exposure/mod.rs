@@ -17,3 +17,7 @@ pub const SCOPE: &str = "neif-ee";
 
 #[cfg(feature = "neif-event-exposure")]
 pub mod client;
+#[cfg(feature = "neif-event-exposure")]
+pub mod ops;
+#[cfg(all(feature = "neif-event-exposure", feature = "server"))]
+pub mod server;

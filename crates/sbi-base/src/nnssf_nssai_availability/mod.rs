@@ -17,3 +17,7 @@ pub const SCOPE: &str = "nnssf-nssaiavailability";
 
 #[cfg(feature = "nnssf-nssai-availability")]
 pub mod client;
+#[cfg(feature = "nnssf-nssai-availability")]
+pub mod ops;
+#[cfg(all(feature = "nnssf-nssai-availability", feature = "server"))]
+pub mod server;

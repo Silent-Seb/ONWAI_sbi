@@ -17,3 +17,7 @@ pub const SCOPE: &str = "";
 
 #[cfg(feature = "5-glan-parameter-provision")]
 pub mod client;
+#[cfg(feature = "5-glan-parameter-provision")]
+pub mod ops;
+#[cfg(all(feature = "5-glan-parameter-provision", feature = "server"))]
+pub mod server;
