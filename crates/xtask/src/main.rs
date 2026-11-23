@@ -25,6 +25,15 @@ enum Command {
     },
     /// List the YAML files found in the spec directory.
     List,
+    /// Assign every spec file to a crate (rules in `codegen/crates.toml`) and validate the result.
+    Crates {
+        /// Rules file (default: `codegen/crates.toml`).
+        #[arg(long)]
+        config: Option<PathBuf>,
+        /// Also list every file per crate.
+        #[arg(long)]
+        files: bool,
+    },
 }
 
 fn workspace_root() -> PathBuf {
@@ -48,6 +57,26 @@ fn main() -> Result<()> {
                 println!("{}", serde_json::to_string_pretty(&stats)?);
             } else {
                 print!("{}", stats.render_text());
+            }
+        }
+        Command::Crates { config, files } => {
+            let cfg_path = config.unwrap_or_else(|| workspace_root().join("codegen/crates.toml"));
+            let cfg = sbi_codegen::partition::Config::parse(&std::fs::read_to_string(&cfg_path)?)?;
+            let names: Vec<String> = corpus.files.keys().cloned().collect();
+            let edges = sbi_codegen::graph::file_edges(&corpus);
+            let plan = sbi_codegen::partition::plan(&names, &edges, &cfg);
+            for (c, fs) in &plan.crates {
+                let deps: Vec<&String> = plan.deps.get(c).into_iter().flatten().collect();
+                println!("{c}: {} files, depends on {deps:?}", fs.len());
+                if files {
+                    fs.iter().for_each(|f| println!("    {f}"));
+                }
+            }
+            if !plan.problems.is_empty() {
+                for p in &plan.problems {
+                    eprintln!("PROBLEM: {p}");
+                }
+                std::process::exit(1);
             }
         }
         Command::List => {

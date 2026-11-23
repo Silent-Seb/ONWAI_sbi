@@ -1,9 +1,31 @@
 //! File-level dependency graph (edge `A → B` = "A references B", weighted by `$ref` count).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use petgraph::algo::tarjan_scc;
 use petgraph::graph::{DiGraph, NodeIndex};
+
+use crate::loader::Corpus;
+use crate::refs::{RefTarget, collect_refs};
+
+/// Counts cross-file `$ref`s: `(referencing file, referenced file) → count`. Self-references and
+/// references to files outside the corpus are omitted.
+pub fn file_edges(corpus: &Corpus) -> BTreeMap<(String, String), usize> {
+    let mut edges = BTreeMap::new();
+    for (name, file) in &corpus.files {
+        let mut raw = Vec::new();
+        collect_refs(&file.doc, &mut raw);
+        for r in raw {
+            if let Some(f) = RefTarget::parse(&r).file
+                && &f != name
+                && corpus.files.contains_key(&f)
+            {
+                *edges.entry((name.clone(), f)).or_default() += 1;
+            }
+        }
+    }
+    edges
+}
 
 #[derive(Debug, Default)]
 pub struct FileGraph {
@@ -35,6 +57,36 @@ impl FileGraph {
 
     pub fn edge_count(&self) -> usize {
         self.graph.edge_count()
+    }
+
+    /// All strongly connected components (including single files), each sorted; the list is
+    /// ordered largest component first, then alphabetically.
+    pub fn components(&self) -> Vec<Vec<String>> {
+        let mut comps: Vec<Vec<String>> = tarjan_scc(&self.graph)
+            .into_iter()
+            .map(|c| {
+                let mut v: Vec<String> = c.into_iter().map(|i| self.graph[i].clone()).collect();
+                v.sort();
+                v
+            })
+            .collect();
+        comps.sort_by(|a, b| b.len().cmp(&a.len()).then_with(|| a.cmp(b)));
+        comps
+    }
+
+    /// Every file reachable from `roots` by following references (roots included).
+    pub fn reachable_from(&self, roots: &[String]) -> BTreeSet<String> {
+        let mut seen: BTreeSet<NodeIndex> = BTreeSet::new();
+        let mut stack: Vec<NodeIndex> = roots
+            .iter()
+            .filter_map(|r| self.index.get(r).copied())
+            .collect();
+        while let Some(n) = stack.pop() {
+            if seen.insert(n) {
+                stack.extend(self.graph.neighbors(n));
+            }
+        }
+        seen.into_iter().map(|i| self.graph[i].clone()).collect()
     }
 
     /// Strongly connected components with more than one file (mutually-referencing files that

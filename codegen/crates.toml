@@ -1,0 +1,25 @@
+# Which generated crate each spec file goes into. See crates/sbi-codegen/src/partition.rs.
+#
+# - The `kernel` crate receives the largest strongly connected component of the spec file graph
+#   (mutually-referencing files) plus every file it references. These cannot be split across crates.
+# - Every other strongly connected component goes, as a whole, to the first crate below whose
+#   `files` patterns match one of its members; unmatched ones go to the `default` crate.
+# - Patterns: trailing `*` = prefix match, otherwise exact file name.
+# - Validate with: cargo xtask crates [--files]
+#
+# Why only three crates: the spec corpus is densely cross-referenced between topics (SEAL <-> AI/ML,
+# exposure <-> edge <-> media <-> NF services, ...). Every split by topic that was tried produced a
+# crate dependency cycle, which Cargo forbids. TS 28 management files are the one group that only
+# depends on the kernel, so they can be split off safely.
+
+[[crate]]
+name = "sbi-base"          # kernel: Namf/Nsmf/Nudm/Npcf/Nnrf/... + TS28 NRMs + CommonData (cyclic)
+kernel = true
+
+[[crate]]
+name = "sbi-mgmt"          # remaining management (NRM / MnS) files
+files = ["TS28*"]
+
+[[crate]]
+name = "sbi-ext"           # everything else: NEF/CAPIF exposure, SA6 edge/SEAL/V2X/UAS, AI/ML, 5GMS, ...
+default = true

@@ -81,11 +81,8 @@ ONWAI_sbi/
 │   ├── sbi-codegen/             # the generator: load -> resolve $refs -> IR -> emit Rust
 │   ├── xtask/                   # `cargo xtask gen | check | list | stats | bump-spec`
 │   ├── sbi-base/                # GENERATED: the 122-file mutually-referencing "kernel" (see below)
-│   ├── sbi-exposure/            # GENERATED: remaining NEF / CAPIF exposure APIs   (acyclic files)
-│   ├── sbi-edge-vertical/       # GENERATED: remaining SA6 edge, SEAL, V2X, UAS, NSCE, messaging
-│   ├── sbi-aiml/                # GENERATED: remaining AI/ML enablement and analytics APIs
-│   ├── sbi-media/               # GENERATED: remaining 5G Media Streaming / MBS (TS 26.xxx)
-│   ├── sbi-mgmt/                # GENERATED: remaining management models and MnS (TS 28.xxx)
+│   ├── sbi-ext/                 # GENERATED: the other 367 files — NEF/CAPIF exposure, SA6 edge/SEAL/V2X/UAS, AI/ML, 5GMS, ...
+│   ├── sbi-mgmt/                # GENERATED: 6 acyclic TS 28 management (MnS) files
 │   └── onwai-sbi/               # facade crate: re-exports everything behind feature flags
 ├── examples/                    # NRF register/discover, AMF client, SMF server (axum), notifications
 ├── tests/                       # spec-coverage test and golden tests for the generator
@@ -103,8 +100,10 @@ dependency graph and fails if the crate graph would not be acyclic.
 connected component** (73 TS 29, 38 TS 28, 10 TS 26, 1 TS 32 — including `Namf_*`, `Nudm_*`, `Npcf_*`,
 `Nnrf_*`, `Nsmf_*` and the TS 28 NRMs), plus eight small cycles of 2–5 files; the other 349 files are
 acyclic. Rust crates cannot depend on each other cyclically (modules inside one crate can), so every
-strongly connected group is generated into a single crate, and the domain crates sit on top of
-`sbi-base`. Because the kernel's data types reference each other, they are always compiled together;
+strongly connected group is generated into a single crate: `sbi-base` holds the kernel and nothing it
+depends on is outside it; `sbi-ext` (367 files) and `sbi-mgmt` (6 files) sit on top of it. Splitting `sbi-ext`
+further by topic (SEAL, AI/ML, edge, media, …) was tried and always produced crate dependency cycles, because
+the topics reference each other, so `cargo xtask crates` validates the grouping instead. Because the kernel's data types reference each other, they are always compiled together;
 **clients, servers and callbacks stay individually feature-gated per API.** Reproduce the numbers with
 `cargo xtask stats`.
 
@@ -164,7 +163,7 @@ Operations return a per-operation response enum that mirrors the OpenAPI respons
 ### Cargo features
 
 - One feature per API, in kebab-case (e.g. `namf-communication`), enabling that API's client, server
-  and callback code. In domain crates it also gates the API's data types; in `sbi-base` the data types
+  and callback code. In `sbi-ext` and `sbi-mgmt` it also gates the API's data types; in `sbi-base` the data types
   are always compiled (see above). Cross-file dependencies enable the required features automatically.
   `default` enables none.
 - `client` (default): typed HTTP clients. `server`: server traits plus the axum adapter.
@@ -223,8 +222,8 @@ generated output.
 ## Roadmap
 
 0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, submodule pinned at `a781a631`, CI, licence/NOTICE.
-1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. *Remaining:*
-   freeze the crate grouping in `codegen/crates.toml`.
+1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. Crate grouping frozen in
+   `codegen/crates.toml` and validated (acyclic) by `cargo xtask crates`.
 2. `sbi-core` runtime (Nullable, ExtEnum, multipart/related, JSON-Patch, ProblemDetails, OAuth2, headers).
 3. Type generation, starting with a slice of `sbi-base` (TS29571, TS29122), then all 7,356 schemas.
 4. Client generation, starting with `Nnrf_*`, `Namf_Communication`, `Nudm_SDM`, `Npcf_PolicyAuthorization`.
