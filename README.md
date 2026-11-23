@@ -7,9 +7,10 @@ AUSF, UDR, NSSF, CHF, NWDAF, NEF, …).
 The library is **generated from the official 3GPP OpenAPI specifications**, not transcribed by hand, so it
 can follow each 3GPP release by re-running the generator.
 
-> **Status: pre-alpha / design stage.** The architecture below is the agreed plan. The workspace, the
-> generator and the generated crates are not implemented yet, so nothing here can be built or depended on
-> today. Sections marked *(planned)* describe the target state.
+> **Status: pre-alpha.** Done so far (Phase 0–1): the Cargo workspace, the pinned spec submodule, and the
+> spec **loader / `$ref` resolver / dependency-graph analysis** (`cargo xtask stats`), which parses all 495
+> files and resolves all 57,462 `$ref`s. Not done yet: the `sbi-core` runtime and the code emitters, so
+> there are no generated crates to depend on today. Sections marked *(planned)* describe the target state.
 
 ---
 
@@ -25,7 +26,7 @@ All interface definitions come from the 3GPP OpenAPI repository:
 | Upstream repository | <https://forge.3gpp.org/rep/all/5G_APIs> (`https://forge.3gpp.org/rep/all/5G_APIs.git`) |
 | Release / branch | Rel-20 (`REL-20`, status "Open"), API version "September 2026" |
 | Pinned commit | `a781a631e6f0096224040e08b1dd2fd4bdd071b5` (2026-10-03) |
-| Scope | **495 OpenAPI 3.0.x YAML files** (~10.9 MB, ~6,600 schemas, ~2,200 operations) |
+| Scope | **495 OpenAPI 3.0.x YAML files** (~10.9 MB, 7,356 schemas, 2,214 operations, 57,462 `$ref`s) |
 | Normative text | Each file's `externalDocs` points at the defining 3GPP TS (e.g. TS 29.518 for `Namf_*`) |
 
 The YAML files are consumed as a **read-only git submodule** at `specs/5G_APIs` *(planned)*. They are the
@@ -79,13 +80,12 @@ ONWAI_sbi/
 │   ├── sbi-core/                # hand-written runtime shared by all generated code
 │   ├── sbi-codegen/             # the generator: load -> resolve $refs -> IR -> emit Rust
 │   ├── xtask/                   # `cargo xtask gen | check | list | stats | bump-spec`
-│   ├── sbi-common/              # GENERATED: TS29571 / TS29122 / TS28623 common data types
-│   ├── sbi-5gc/                 # GENERATED: core NF services (Namf, Nsmf, Nudm, Npcf, Nnrf, Nausf, ...)
-│   ├── sbi-exposure/            # GENERATED: NEF / CAPIF exposure APIs
-│   ├── sbi-edge-vertical/       # GENERATED: SA6 edge, SEAL, V2X, UAS, NSCE, messaging
-│   ├── sbi-aiml/                # GENERATED: AI/ML enablement, analytics, data/context management
-│   ├── sbi-media/               # GENERATED: 5G Media Streaming / MBS (TS 26.xxx)
-│   ├── sbi-mgmt/                # GENERATED: management models and MnS (TS 28.xxx)
+│   ├── sbi-base/                # GENERATED: the 122-file mutually-referencing "kernel" (see below)
+│   ├── sbi-exposure/            # GENERATED: remaining NEF / CAPIF exposure APIs   (acyclic files)
+│   ├── sbi-edge-vertical/       # GENERATED: remaining SA6 edge, SEAL, V2X, UAS, NSCE, messaging
+│   ├── sbi-aiml/                # GENERATED: remaining AI/ML enablement and analytics APIs
+│   ├── sbi-media/               # GENERATED: remaining 5G Media Streaming / MBS (TS 26.xxx)
+│   ├── sbi-mgmt/                # GENERATED: remaining management models and MnS (TS 28.xxx)
 │   └── onwai-sbi/               # facade crate: re-exports everything behind feature flags
 ├── examples/                    # NRF register/discover, AMF client, SMF server (axum), notifications
 ├── tests/                       # spec-coverage test and golden tests for the generator
@@ -95,17 +95,27 @@ ONWAI_sbi/
 ```
 
 The split between crates is configured in `codegen/crates.toml`. The generator builds the cross-file
-dependency graph (many APIs reference `TS29571_CommonData.yaml`, about 24,000 times) and fails if the
-crate graph would not be acyclic.
+dependency graph and fails if the crate graph would not be acyclic.
+
+**Why a `sbi-base` kernel crate.** 3GPP's "CommonData" files are not leaves: `TS29571_CommonData.yaml`
+(referenced ~24,000 times) itself references types in `TS29572_Nlmf_Location`, `TS29514_Npcf_PolicyAuthorization`,
+`TS29503_Nudm_SDM`, …, which reference it back. Measured on the pinned commit, **122 files form one strongly
+connected component** (73 TS 29, 38 TS 28, 10 TS 26, 1 TS 32 — including `Namf_*`, `Nudm_*`, `Npcf_*`,
+`Nnrf_*`, `Nsmf_*` and the TS 28 NRMs), plus eight small cycles of 2–5 files; the other 349 files are
+acyclic. Rust crates cannot depend on each other cyclically (modules inside one crate can), so every
+strongly connected group is generated into a single crate, and the domain crates sit on top of
+`sbi-base`. Because the kernel's data types reference each other, they are always compiled together;
+**clients, servers and callbacks stay individually feature-gated per API.** Reproduce the numbers with
+`cargo xtask stats`.
 
 ### Layout of a generated API module
 
-Each YAML file becomes one feature-gated module (`TS29518_Namf_Communication.yaml` → `namf_communication`).
+Each YAML file becomes one module (`TS29518_Namf_Communication.yaml` → `namf_communication`).
 If two files collapse to the same module name inside a crate (for example `CommonData`), the module name keeps
 its spec prefix (`ts29571_common_data`).
 
 ```
-sbi-5gc/src/namf_communication/
+sbi-base/src/namf_communication/
 ├── mod.rs         # SERVICE_NAME, API_VERSION, BASE_PATH ("/namf-comm/v1"), OAUTH_SCOPES, spec reference
 ├── types.rs       # components/schemas -> structs / enums
 ├── params.rs      # path / query / header parameters and per-operation response enums
@@ -126,7 +136,7 @@ onwai-sbi = { version = "0.1", features = ["nnrf-nfmanagement", "nnrf-nfdiscover
 Consume a service:
 
 ```rust
-use onwai_sbi::sbi_5gc::nnrf_nfdiscovery::{NnrfNfDiscoveryClient, params::SearchNfInstancesParams};
+use onwai_sbi::base::nnrf_nfdiscovery::{NnrfNfDiscoveryClient, params::SearchNfInstancesParams};
 use onwai_sbi::core::client::ReqwestTransport;
 
 let nrf = NnrfNfDiscoveryClient::new(ReqwestTransport::new("https://nrf.example.com")?);
@@ -138,7 +148,7 @@ let found = nrf
 Provide a service:
 
 ```rust
-use onwai_sbi::sbi_5gc::namf_communication::server::{NamfCommunicationService, router};
+use onwai_sbi::base::namf_communication::server::{NamfCommunicationService, router};
 
 struct Amf;
 impl NamfCommunicationService for Amf {
@@ -153,10 +163,12 @@ Operations return a per-operation response enum that mirrors the OpenAPI respons
 
 ### Cargo features
 
-- One feature per API module, in kebab-case (e.g. `namf-communication`). Cross-file dependencies enable
-  the required features automatically. `default` enables none, which keeps compile times reasonable.
+- One feature per API, in kebab-case (e.g. `namf-communication`), enabling that API's client, server
+  and callback code. In domain crates it also gates the API's data types; in `sbi-base` the data types
+  are always compiled (see above). Cross-file dependencies enable the required features automatically.
+  `default` enables none.
 - `client` (default): typed HTTP clients. `server`: server traits plus the axum adapter.
-- `all`: everything. It is very large (~6,600 schemas), so use it for CI rather than applications.
+- `all`: everything. It is very large (7,356 schemas), so use it for CI rather than applications.
 
 ---
 
@@ -210,10 +222,11 @@ generated output.
 
 ## Roadmap
 
-0. Bootstrap: Rust toolchain, workspace, submodule pinned at `a781a631`, CI, licence/NOTICE.
-1. Spec analysis: load all 495 files; ref graph, cycles, unsupported constructs; freeze crate grouping.
+0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, submodule pinned at `a781a631`, CI, licence/NOTICE.
+1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. *Remaining:*
+   freeze the crate grouping in `codegen/crates.toml`.
 2. `sbi-core` runtime (Nullable, ExtEnum, multipart/related, JSON-Patch, ProblemDetails, OAuth2, headers).
-3. Type generation, starting with `sbi-common` (TS29571, TS29122), then all ~6,600 schemas.
+3. Type generation, starting with a slice of `sbi-base` (TS29571, TS29122), then all 7,356 schemas.
 4. Client generation, starting with `Nnrf_*`, `Namf_Communication`, `Nudm_SDM`, `Npcf_PolicyAuthorization`.
 5. Server traits, axum adapter, callbacks, examples.
 6. Scale-out to all crates plus a facade crate; `tests/spec_coverage.rs` asserts every YAML file is mapped.

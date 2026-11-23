@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+.idea/
+.vscode/
+*.swp
+# scratch output of `cargo xtask gen --out`/`check`
+/.xtask-tmp/
