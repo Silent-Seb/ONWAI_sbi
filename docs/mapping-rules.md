@@ -59,7 +59,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | `discriminator` (2 files) | still untagged (the discriminating property is part of each member struct) |
 | `allOf` | struct: `$ref` members that are objects become `#[serde(flatten)]` fields, inline members contribute their properties, `required` lists are merged |
 | `allOf` with one member | the member itself |
-| `oneOf`/`anyOf` *inside* `allOf` | dropped with a warning — in these specs it only expresses "at least one of these properties is required" |
+| `oneOf`/`anyOf` *inside* `allOf` | dropped: in 43 of 44 cases it only expresses "at least one of these properties is required" (silent); the one with real alternatives (`AreaScope` in TS 28.623) is dropped with a warning |
 | `allOf` member that is not an object | dropped with a warning (8 cases in Rel-20) |
 
 ## Operations (clients)

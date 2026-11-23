@@ -288,7 +288,8 @@ impl<'a> Cx<'a> {
         let response_ident = self.creg.alloc(&format!("{pas}Response"));
         let options_ident = self.creg.alloc(&format!("{pas}Options"));
 
-        let params = self.lower_params(path, &pas, item, op);
+        // a callback's "path" is a runtime expression naming the URI: the whole URL, no path parameters
+        let params = self.lower_params(path, &pas, item, op, fallback_name.is_some());
         let request = self.lower_request(&pas, op);
         let (responses, problem_ty) = self.lower_responses(&pas, op);
 
@@ -318,6 +319,7 @@ impl<'a> Cx<'a> {
         pas: &str,
         item: &'a Value,
         op: &'a Value,
+        callback: bool,
     ) -> Vec<Param> {
         // path-item parameters first, operation parameters override by (name, in)
         let mut raw: Vec<(&'a str, &'a Value)> = Vec::new();
@@ -406,7 +408,11 @@ impl<'a> Cx<'a> {
         }
 
         // path params in template order, then query, then header
-        let order = placeholders(path);
+        let order = if callback {
+            Vec::new()
+        } else {
+            placeholders(path)
+        };
         let rank = |p: &Param| match p.location {
             ParamIn::Path => (
                 0,

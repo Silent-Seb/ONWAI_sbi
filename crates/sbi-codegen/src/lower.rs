@@ -679,9 +679,16 @@ impl<'a> Cx<'a> {
             } else if let Some(inner) = seq(m, "allOf") {
                 self.collect_allof(name, m, inner, raws, required, flattened);
             } else {
-                if seq(m, "oneOf").is_some() || seq(m, "anyOf").is_some() {
-                    self.warnings
-                        .push(format!("{name}: oneOf/anyOf inside allOf was dropped"));
+                // `required`-only alternatives are validation, not shape: dropping them is lossless and
+                // silent; real alternatives would be lost, so say so
+                let real_alternatives = ["oneOf", "anyOf"]
+                    .iter()
+                    .filter_map(|k| seq(m, k))
+                    .any(|alts| !alts.iter().all(is_constraint_only));
+                if real_alternatives {
+                    self.warnings.push(format!(
+                        "{name}: oneOf/anyOf alternatives inside allOf were dropped"
+                    ));
                 }
                 let (r, req) = self.properties(name, m);
                 raws.extend(r);
