@@ -84,10 +84,22 @@ pub trait NdcsfEventExposureService: ::std::marker::Send + ::std::marker::Sync +
     }
 }
 
-async fn h_create_dcsf_events_subscription<S: NdcsfEventExposureService>(
-    svc: &S,
+const SCOPES_CREATE_DCSF_EVENTS_SUBSCRIPTION: &[&[&str]] = &[&["ndcsf-ee"]];
+
+async fn h_create_dcsf_events_subscription<
+    S: NdcsfEventExposureService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DCSF_EVENTS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ndcsf_event_exposure::types::DcsfEventsSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -101,10 +113,22 @@ async fn h_create_dcsf_events_subscription<S: NdcsfEventExposureService>(
     }
 }
 
-async fn h_get_dcsf_events_subscription<S: NdcsfEventExposureService>(
-    svc: &S,
+const SCOPES_GET_DCSF_EVENTS_SUBSCRIPTION: &[&[&str]] = &[&["ndcsf-ee"]];
+
+async fn h_get_dcsf_events_subscription<
+    S: NdcsfEventExposureService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_DCSF_EVENTS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -118,10 +142,22 @@ async fn h_get_dcsf_events_subscription<S: NdcsfEventExposureService>(
     }
 }
 
-async fn h_replace_dcsf_events_subscription<S: NdcsfEventExposureService>(
-    svc: &S,
+const SCOPES_REPLACE_DCSF_EVENTS_SUBSCRIPTION: &[&[&str]] = &[&["ndcsf-ee"]];
+
+async fn h_replace_dcsf_events_subscription<
+    S: NdcsfEventExposureService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_DCSF_EVENTS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ndcsf_event_exposure::types::DcsfEventsSubscription = req.json()?;
@@ -136,10 +172,22 @@ async fn h_replace_dcsf_events_subscription<S: NdcsfEventExposureService>(
     }
 }
 
-async fn h_modify_dcsf_events_subscription<S: NdcsfEventExposureService>(
-    svc: &S,
+const SCOPES_MODIFY_DCSF_EVENTS_SUBSCRIPTION: &[&[&str]] = &[&["ndcsf-ee"]];
+
+async fn h_modify_dcsf_events_subscription<
+    S: NdcsfEventExposureService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_DCSF_EVENTS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -155,10 +203,22 @@ async fn h_modify_dcsf_events_subscription<S: NdcsfEventExposureService>(
     }
 }
 
-async fn h_delete_dcsf_events_subscription<S: NdcsfEventExposureService>(
-    svc: &S,
+const SCOPES_DELETE_DCSF_EVENTS_SUBSCRIPTION: &[&[&str]] = &[&["ndcsf-ee"]];
+
+async fn h_delete_dcsf_events_subscription<
+    S: NdcsfEventExposureService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_DCSF_EVENTS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -172,17 +232,31 @@ async fn h_delete_dcsf_events_subscription<S: NdcsfEventExposureService>(
     }
 }
 
-/// Routes of the service (including its base path `/ndcsf-ee/v1`) as an axum router.
+/// Routes of the service (including its base path `/ndcsf-ee/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NdcsfEventExposureService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NdcsfEventExposureService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_dcsf_events_subscription(&*s, req).await
         },
     );
@@ -190,8 +264,9 @@ pub fn router<S: NdcsfEventExposureService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_dcsf_events_subscription(&*s, req).await
         },
     );
@@ -199,8 +274,9 @@ pub fn router<S: NdcsfEventExposureService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_dcsf_events_subscription(&*s, req).await
         },
     );
@@ -208,8 +284,9 @@ pub fn router<S: NdcsfEventExposureService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_dcsf_events_subscription(&*s, req).await
         },
     );
@@ -217,8 +294,9 @@ pub fn router<S: NdcsfEventExposureService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_dcsf_events_subscription(&*s, req).await
         },
     );

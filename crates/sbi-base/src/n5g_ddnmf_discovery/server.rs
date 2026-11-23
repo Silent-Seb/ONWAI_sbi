@@ -96,10 +96,25 @@ pub trait N5gDdnmfDiscoveryService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_obtain_announce_auth<S: N5gDdnmfDiscoveryService>(
-    svc: &S,
+const SCOPES_OBTAIN_ANNOUNCE_AUTH: &[&[&str]] = &[
+    &["n5g-ddnmf-disc"],
+    &["n5g-ddnmf-disc", "n5g-ddnmf-disc:announce-authorize:modify"],
+];
+
+async fn h_obtain_announce_auth<
+    S: N5gDdnmfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_ANNOUNCE_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let disc_entry_id: crate::n5g_ddnmf_discovery::types::DiscoveryEntryId =
@@ -116,10 +131,25 @@ async fn h_obtain_announce_auth<S: N5gDdnmfDiscoveryService>(
     }
 }
 
-async fn h_update_announce_auth<S: N5gDdnmfDiscoveryService>(
-    svc: &S,
+const SCOPES_UPDATE_ANNOUNCE_AUTH: &[&[&str]] = &[
+    &["n5g-ddnmf-disc"],
+    &["n5g-ddnmf-disc", "n5g-ddnmf-disc:announce-authorize:modify"],
+];
+
+async fn h_update_announce_auth<
+    S: N5gDdnmfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_ANNOUNCE_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let disc_entry_id: crate::n5g_ddnmf_discovery::types::DiscoveryEntryId =
@@ -136,10 +166,25 @@ async fn h_update_announce_auth<S: N5gDdnmfDiscoveryService>(
     }
 }
 
-async fn h_obtain_monitor_auth<S: N5gDdnmfDiscoveryService>(
-    svc: &S,
+const SCOPES_OBTAIN_MONITOR_AUTH: &[&[&str]] = &[
+    &["n5g-ddnmf-disc"],
+    &["n5g-ddnmf-disc", "n5g-ddnmf-disc:monitor-authorize:modify"],
+];
+
+async fn h_obtain_monitor_auth<
+    S: N5gDdnmfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_MONITOR_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let disc_entry_id: crate::n5g_ddnmf_discovery::types::DiscoveryEntryId =
@@ -156,10 +201,25 @@ async fn h_obtain_monitor_auth<S: N5gDdnmfDiscoveryService>(
     }
 }
 
-async fn h_update_monitor_auth<S: N5gDdnmfDiscoveryService>(
-    svc: &S,
+const SCOPES_UPDATE_MONITOR_AUTH: &[&[&str]] = &[
+    &["n5g-ddnmf-disc"],
+    &["n5g-ddnmf-disc", "n5g-ddnmf-disc:monitor-authorize:modify"],
+];
+
+async fn h_update_monitor_auth<
+    S: N5gDdnmfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_MONITOR_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let disc_entry_id: crate::n5g_ddnmf_discovery::types::DiscoveryEntryId =
@@ -176,10 +236,25 @@ async fn h_update_monitor_auth<S: N5gDdnmfDiscoveryService>(
     }
 }
 
-async fn h_obtain_disc_auth<S: N5gDdnmfDiscoveryService>(
-    svc: &S,
+const SCOPES_OBTAIN_DISC_AUTH: &[&[&str]] = &[
+    &["n5g-ddnmf-disc"],
+    &[
+        "n5g-ddnmf-disc",
+        "n5g-ddnmf-disc:discovery-authorize:modify",
+    ],
+];
+
+async fn h_obtain_disc_auth<S: N5gDdnmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_DISC_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let disc_entry_id: crate::n5g_ddnmf_discovery::types::DiscoveryEntryId =
@@ -196,10 +271,22 @@ async fn h_obtain_disc_auth<S: N5gDdnmfDiscoveryService>(
     }
 }
 
-async fn h_match_report<S: N5gDdnmfDiscoveryService>(
-    svc: &S,
+const SCOPES_MATCH_REPORT: &[&[&str]] = &[
+    &["n5g-ddnmf-disc"],
+    &["n5g-ddnmf-disc", "n5g-ddnmf-disc:match-report:modify"],
+];
+
+async fn h_match_report<S: N5gDdnmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MATCH_REPORT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: ::std::option::Option<crate::n5g_ddnmf_discovery::types::MatchReportReqData> =
@@ -218,64 +305,71 @@ async fn h_match_report<S: N5gDdnmfDiscoveryService>(
     }
 }
 
-/// Routes of the service (including its base path `/n5g-ddnmf-disc/v1`) as an axum router.
+/// Routes of the service (including its base path `/n5g-ddnmf-disc/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: N5gDdnmfDiscoveryService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: N5gDdnmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/announce-authorize/{discEntryId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_obtain_announce_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_obtain_announce_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/announce-authorize/{discEntryId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_announce_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_announce_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/monitor-authorize/{discEntryId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_obtain_monitor_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_obtain_monitor_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/monitor-authorize/{discEntryId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_monitor_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_monitor_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/discovery-authorize/{discEntryId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_obtain_disc_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_obtain_disc_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/match-report",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_match_report(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_match_report(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

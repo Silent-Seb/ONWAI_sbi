@@ -36,10 +36,22 @@ pub trait MsgsAsRegistrationService: ::std::marker::Send + ::std::marker::Sync +
     }
 }
 
-async fn h_post_registrations<S: MsgsAsRegistrationService>(
-    svc: &S,
+const SCOPES_POST_REGISTRATIONS: &[&[&str]] = &[];
+
+async fn h_post_registrations<
+    S: MsgsAsRegistrationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_REGISTRATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_as_registration::types::ASRegistration = req.json()?;
         ::std::result::Result::Ok(body)
@@ -50,10 +62,22 @@ async fn h_post_registrations<S: MsgsAsRegistrationService>(
     }
 }
 
-async fn h_delete_registrations_registration_id<S: MsgsAsRegistrationService>(
-    svc: &S,
+const SCOPES_DELETE_REGISTRATIONS_REGISTRATION_ID: &[&[&str]] = &[];
+
+async fn h_delete_registrations_registration_id<
+    S: MsgsAsRegistrationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_REGISTRATIONS_REGISTRATION_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let registration_id: ::std::string::String = req.path("registrationId")?;
         ::std::result::Result::Ok(registration_id)
@@ -67,26 +91,39 @@ async fn h_delete_registrations_registration_id<S: MsgsAsRegistrationService>(
     }
 }
 
-/// Routes of the service (including its base path `/msgs-asregistration/v1`) as an axum router.
+/// Routes of the service (including its base path `/msgs-asregistration/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MsgsAsRegistrationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MsgsAsRegistrationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/registrations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_registrations(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_registrations(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/registrations/{registrationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_registrations_registration_id(&*s, req).await
         },
     );

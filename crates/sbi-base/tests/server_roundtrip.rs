@@ -12,10 +12,13 @@ use sbi_base::nnrf_nf_management::ops::{
     GetNfInstanceOptions, GetNfInstanceResponse, RegisterNfInstanceOptions,
     RegisterNfInstanceResponse,
 };
-use sbi_base::nnrf_nf_management::server::{NnrfNfManagementService, router};
+use sbi_base::nnrf_nf_management::server::{NnrfNfManagementService, router, router_with};
 use sbi_base::nnrf_nf_management::types::NFProfile;
+use sbi_core::auth::StaticToken;
 use sbi_core::client::{ProblemReply, ReqwestTransport};
 use sbi_core::http::{HeaderMap, HeaderValue, StatusCode};
+use sbi_core::problem::GenericProblem;
+use sbi_core::serve::ScopeAuthorizer;
 use serde_json::{Value, json};
 
 /// A toy NRF: stores registered profiles. Everything else keeps its default (`501`).
@@ -159,4 +162,71 @@ async fn unimplemented_operations_answer_501() {
         }
         other => panic!("expected 501, got {other:?}"),
     }
+}
+
+/// Requires a bearer token and remembers the scope alternatives the generated router offers.
+#[derive(Default)]
+struct RequireToken {
+    offered: Arc<Mutex<Vec<Vec<Vec<String>>>>>,
+}
+
+impl ScopeAuthorizer for RequireToken {
+    fn authorize(
+        &self,
+        headers: &HeaderMap,
+        alternatives: &[&[&str]],
+    ) -> Result<(), GenericProblem> {
+        self.offered.lock().unwrap().push(
+            alternatives
+                .iter()
+                .map(|a| a.iter().map(|s| s.to_string()).collect())
+                .collect(),
+        );
+        if headers.contains_key("authorization") {
+            Ok(())
+        } else {
+            Err(GenericProblem::new(401, "Unauthorized").cause("NO_TOKEN"))
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_authorizer_guards_every_operation_and_sees_the_specs_scopes() {
+    let authorizer = RequireToken::default();
+    let offered = authorizer.offered.clone();
+    let app = router_with(Arc::new(Nrf::default()), authorizer);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let root = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+    // without a token the handler is never reached
+    let anonymous = NnrfNfManagementClient::new(ReqwestTransport::new().unwrap(), root.clone());
+    match anonymous
+        .get_nf_instance("x", &GetNfInstanceOptions::default())
+        .await
+        .unwrap()
+    {
+        GetNfInstanceResponse::Problem(p) => assert_eq!(p.status, StatusCode::UNAUTHORIZED),
+        other => panic!("expected 401, got {other:?}"),
+    }
+
+    // with a token the request is served (404 comes from the handler itself)
+    let authorised = NnrfNfManagementClient::new(ReqwestTransport::new().unwrap(), root)
+        .with_auth(StaticToken("t".into()));
+    match authorised
+        .get_nf_instance("x", &GetNfInstanceOptions::default())
+        .await
+        .unwrap()
+    {
+        GetNfInstanceResponse::Problem(p) => assert_eq!(p.status, StatusCode::NOT_FOUND),
+        other => panic!("expected the handler's 404, got {other:?}"),
+    }
+
+    // the NRF spec accepts `nnrf-nfm` (and `nnrf-nfm:nf-instances:read` for reads)
+    let seen = offered.lock().unwrap();
+    assert!(
+        seen.iter()
+            .all(|alts| alts.iter().any(|a| a.contains(&"nnrf-nfm".to_string()))),
+        "{seen:?}"
+    );
 }

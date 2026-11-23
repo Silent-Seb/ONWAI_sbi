@@ -91,10 +91,22 @@ pub trait MafProvisioningMetricsReportingService:
     }
 }
 
-async fn h_activate_metrics_reporting<S: MafProvisioningMetricsReportingService>(
-    svc: &S,
+const SCOPES_ACTIVATE_METRICS_REPORTING: &[&[&str]] = &[&["metrics-reporting-configuraton_create"]];
+
+async fn h_activate_metrics_reporting<
+    S: MafProvisioningMetricsReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ACTIVATE_METRICS_REPORTING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -111,10 +123,23 @@ async fn h_activate_metrics_reporting<S: MafProvisioningMetricsReportingService>
     }
 }
 
-async fn h_retrieve_metrics_reporting_configuration<S: MafProvisioningMetricsReportingService>(
-    svc: &S,
+const SCOPES_RETRIEVE_METRICS_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["metrics-reporting-configuraton_retrieve"]];
+
+async fn h_retrieve_metrics_reporting_configuration<
+    S: MafProvisioningMetricsReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_RETRIEVE_METRICS_REPORTING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -137,10 +162,23 @@ async fn h_retrieve_metrics_reporting_configuration<S: MafProvisioningMetricsRep
     }
 }
 
-async fn h_replace_metrics_reporting_configuration<S: MafProvisioningMetricsReportingService>(
-    svc: &S,
+const SCOPES_REPLACE_METRICS_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["metrics-reporting-configuraton_replace"]];
+
+async fn h_replace_metrics_reporting_configuration<
+    S: MafProvisioningMetricsReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_METRICS_REPORTING_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -171,10 +209,23 @@ async fn h_replace_metrics_reporting_configuration<S: MafProvisioningMetricsRepo
     }
 }
 
-async fn h_patch_metrics_reporting_configuration<S: MafProvisioningMetricsReportingService>(
-    svc: &S,
+const SCOPES_PATCH_METRICS_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["metrics-reporting-configuraton_patch"]];
+
+async fn h_patch_metrics_reporting_configuration<
+    S: MafProvisioningMetricsReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PATCH_METRICS_REPORTING_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -209,10 +260,23 @@ async fn h_patch_metrics_reporting_configuration<S: MafProvisioningMetricsReport
     }
 }
 
-async fn h_destroy_metrics_reporting_configuration<S: MafProvisioningMetricsReportingService>(
-    svc: &S,
+const SCOPES_DESTROY_METRICS_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["metrics-reporting-configuraton_destroy"]];
+
+async fn h_destroy_metrics_reporting_configuration<
+    S: MafProvisioningMetricsReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_METRICS_REPORTING_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -235,17 +299,34 @@ async fn h_destroy_metrics_reporting_configuration<S: MafProvisioningMetricsRepo
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MafProvisioningMetricsReportingService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MafProvisioningMetricsReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_activate_metrics_reporting(&*s, req).await
         },
     );
@@ -253,8 +334,9 @@ pub fn router<S: MafProvisioningMetricsReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_metrics_reporting_configuration(&*s, req).await
         },
     );
@@ -262,8 +344,9 @@ pub fn router<S: MafProvisioningMetricsReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_metrics_reporting_configuration(&*s, req).await
         },
     );
@@ -271,8 +354,9 @@ pub fn router<S: MafProvisioningMetricsReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_patch_metrics_reporting_configuration(&*s, req).await
         },
     );
@@ -280,8 +364,9 @@ pub fn router<S: MafProvisioningMetricsReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_metrics_reporting_configuration(&*s, req).await
         },
     );

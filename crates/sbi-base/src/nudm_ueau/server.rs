@@ -91,10 +91,25 @@ pub trait NudmUeauService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_generate_auth_data<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_GENERATE_AUTH_DATA: &[&[&str]] = &[
+    &["nudm-ueau"],
+    &[
+        "nudm-ueau",
+        "nudm-ueau:security-information:generate-auth-data:invoke",
+    ],
+];
+
+async fn h_generate_auth_data<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GENERATE_AUTH_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi_or_suci: crate::ts29571_common_data::types::SupiOrSuci = req.path("supiOrSuci")?;
         let body: crate::nudm_ueau::types::AuthenticationInfoRequest = req.json()?;
@@ -109,10 +124,22 @@ async fn h_generate_auth_data<S: NudmUeauService>(
     }
 }
 
-async fn h_get_rg_auth_data<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_GET_RG_AUTH_DATA: &[&[&str]] = &[
+    &["nudm-ueau"],
+    &["nudm-ueau", "nudm-ueau:security-information-rg:read"],
+];
+
+async fn h_get_rg_auth_data<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_RG_AUTH_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let supi_or_suci: crate::ts29571_common_data::types::SupiOrSuci = req.path("supiOrSuci")?;
@@ -135,10 +162,22 @@ async fn h_get_rg_auth_data<S: NudmUeauService>(
     }
 }
 
-async fn h_confirm_auth<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_CONFIRM_AUTH: &[&[&str]] = &[
+    &["nudm-ueau"],
+    &["nudm-ueau", "nudm-ueau:auth-events:create"],
+];
+
+async fn h_confirm_auth<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONFIRM_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi: crate::ts29571_common_data::types::Supi = req.path("supi")?;
         let body: crate::nudm_ueau::types::AuthEvent = req.json()?;
@@ -152,10 +191,24 @@ async fn h_confirm_auth<S: NudmUeauService>(
     }
 }
 
-async fn h_generate_av<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_GENERATE_AV: &[&[&str]] = &[
+    &["nudm-ueau"],
+    &[
+        "nudm-ueau",
+        "nudm-ueau:hss-security-information:generate-av:invoke",
+    ],
+];
+
+async fn h_generate_av<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GENERATE_AV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi: crate::ts29571_common_data::types::Supi = req.path("supi")?;
         let hss_auth_type: crate::nudm_ueau::types::HssAuthTypeInUri = req.path("hssAuthType")?;
@@ -171,10 +224,21 @@ async fn h_generate_av<S: NudmUeauService>(
     }
 }
 
-async fn h_delete_auth<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_DELETE_AUTH: &[&[&str]] = &[
+    &["nudm-ueau"],
+    &["nudm-ueau", "nudm-ueau:auth-event-id:modify"],
+];
+
+async fn h_delete_auth<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_DELETE_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi: crate::ts29571_common_data::types::Supi = req.path("supi")?;
         let auth_event_id: ::std::string::String = req.path("authEventId")?;
@@ -190,10 +254,25 @@ async fn h_delete_auth<S: NudmUeauService>(
     }
 }
 
-async fn h_generate_gba_av<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_GENERATE_GBA_AV: &[&[&str]] = &[
+    &["nudm-ueau"],
+    &[
+        "nudm-ueau",
+        "nudm-ueau:gba-security-information:generate-av:invoke",
+    ],
+];
+
+async fn h_generate_gba_av<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GENERATE_GBA_AV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi: crate::ts29571_common_data::types::Supi = req.path("supi")?;
         let body: crate::nudm_ueau::types::GbaAuthenticationInfoRequest = req.json()?;
@@ -207,10 +286,19 @@ async fn h_generate_gba_av<S: NudmUeauService>(
     }
 }
 
-async fn h_generate_prose_av<S: NudmUeauService>(
-    svc: &S,
+const SCOPES_GENERATE_PROSE_AV: &[&[&str]] = &[&["nudm-ueau"]];
+
+async fn h_generate_prose_av<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GENERATE_PROSE_AV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi_or_suci: crate::ts29571_common_data::types::SupiOrSuci = req.path("supiOrSuci")?;
         let body: crate::nudm_ueau::types::ProSeAuthenticationInfoRequest = req.json()?;
@@ -225,71 +313,77 @@ async fn h_generate_prose_av<S: NudmUeauService>(
     }
 }
 
-/// Routes of the service (including its base path `/nudm-ueau/v1`) as an axum router.
+/// Routes of the service (including its base path `/nudm-ueau/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NudmUeauService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NudmUeauService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{supiOrSuci}/security-information/generate-auth-data",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_generate_auth_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_generate_auth_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supiOrSuci}/security-information-rg",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_rg_auth_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_rg_auth_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/auth-events",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_confirm_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_confirm_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/hss-security-information/{hssAuthType}/generate-av",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_generate_av(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_generate_av(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/auth-events/{authEventId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/gba-security-information/generate-av",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_generate_gba_av(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_generate_gba_av(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supiOrSuci}/prose-security-information/generate-av",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_generate_prose_av(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_generate_prose_av(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

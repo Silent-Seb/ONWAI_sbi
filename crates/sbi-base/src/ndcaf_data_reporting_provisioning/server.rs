@@ -125,10 +125,22 @@ pub trait NdcafDataReportingProvisioningService:
     }
 }
 
-async fn h_create_session<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_SESSION: &[&[&str]] = &[];
+
+async fn h_create_session<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ndcaf_data_reporting_provisioning::types::DataReportingProvisioningSession = req.json()?;
         ::std::result::Result::Ok(body)
@@ -139,10 +151,22 @@ async fn h_create_session<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_retrieve_session<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_RETRIEVE_SESSION: &[&[&str]] = &[];
+
+async fn h_retrieve_session<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -155,10 +179,22 @@ async fn h_retrieve_session<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_destroy_session<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_DESTROY_SESSION: &[&[&str]] = &[];
+
+async fn h_destroy_session<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -171,10 +207,22 @@ async fn h_destroy_session<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_create_configuration<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_create_configuration<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         let body: crate::ndcaf_data_reporting_provisioning::types::DataReportingConfiguration =
@@ -190,10 +238,22 @@ async fn h_create_configuration<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_retrieve_configuration<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_RETRIEVE_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_retrieve_configuration<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         let configuration_id: crate::ts26510_common_data::types::ResourceId =
@@ -209,10 +269,22 @@ async fn h_retrieve_configuration<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_update_configuration<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_update_configuration<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         let configuration_id: crate::ts26510_common_data::types::ResourceId =
@@ -230,10 +302,22 @@ async fn h_update_configuration<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_modify_configuration<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_MODIFY_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_modify_configuration<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         let configuration_id: crate::ts26510_common_data::types::ResourceId =
@@ -251,10 +335,22 @@ async fn h_modify_configuration<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-async fn h_destroy_configuration<S: NdcafDataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_DESTROY_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_destroy_configuration<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: crate::ts26510_common_data::types::ResourceId = req.path("sessionId")?;
         let configuration_id: crate::ts26510_common_data::types::ResourceId =
@@ -270,53 +366,66 @@ async fn h_destroy_configuration<S: NdcafDataReportingProvisioningService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-ndcaf_data-reporting-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-ndcaf_data-reporting-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NdcafDataReportingProvisioningService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: NdcafDataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_retrieve_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_retrieve_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_destroy_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_destroy_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sessions/{sessionId}/configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_configuration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_configuration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_configuration(&*s, req).await
         },
     );
@@ -324,26 +433,25 @@ pub fn router<S: NdcafDataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_configuration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_configuration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify_configuration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify_configuration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_configuration(&*s, req).await
         },
     );

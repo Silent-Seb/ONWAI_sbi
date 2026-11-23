@@ -49,10 +49,22 @@ pub trait NpkmfDiscoveryService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_obtain_announce_auth<S: NpkmfDiscoveryService>(
-    svc: &S,
+const SCOPES_OBTAIN_ANNOUNCE_AUTH: &[&[&str]] = &[
+    &["npkmf-disc"],
+    &["npkmf-disc", "npkmf-disc:announce-authorize:modify"],
+];
+
+async fn h_obtain_announce_auth<S: NpkmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_ANNOUNCE_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let user_info_id: crate::npkmf_discovery::types::UserInfoId = req.path("userInfoId")?;
@@ -68,10 +80,22 @@ async fn h_obtain_announce_auth<S: NpkmfDiscoveryService>(
     }
 }
 
-async fn h_obtain_monitor_key<S: NpkmfDiscoveryService>(
-    svc: &S,
+const SCOPES_OBTAIN_MONITOR_KEY: &[&[&str]] = &[
+    &["npkmf-disc"],
+    &["npkmf-disc", "npkmf-disc:monitor-key:modify"],
+];
+
+async fn h_obtain_monitor_key<S: NpkmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_MONITOR_KEY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let user_info_id: crate::npkmf_discovery::types::UserInfoId = req.path("userInfoId")?;
@@ -87,10 +111,22 @@ async fn h_obtain_monitor_key<S: NpkmfDiscoveryService>(
     }
 }
 
-async fn h_obtain_disc_key<S: NpkmfDiscoveryService>(
-    svc: &S,
+const SCOPES_OBTAIN_DISC_KEY: &[&[&str]] = &[
+    &["npkmf-disc"],
+    &["npkmf-disc", "npkmf-disc:discovery-authorize:modify"],
+];
+
+async fn h_obtain_disc_key<S: NpkmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_DISC_KEY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let user_info_id: crate::npkmf_discovery::types::UserInfoId = req.path("userInfoId")?;
@@ -106,37 +142,47 @@ async fn h_obtain_disc_key<S: NpkmfDiscoveryService>(
     }
 }
 
-/// Routes of the service (including its base path `/npkmf-discovery/v1`) as an axum router.
+/// Routes of the service (including its base path `/npkmf-discovery/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NpkmfDiscoveryService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NpkmfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/announce-authorize/{userInfoId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_obtain_announce_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_obtain_announce_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/monitor-key/{userInfoId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_obtain_monitor_key(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_obtain_monitor_key(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/discovery-key/{userInfoId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_obtain_disc_key(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_obtain_disc_key(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

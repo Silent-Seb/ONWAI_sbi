@@ -35,10 +35,22 @@ pub trait EeesEecContextRelocationService:
     }
 }
 
-async fn h_push_eec_contexts<S: EeesEecContextRelocationService>(
-    svc: &S,
+const SCOPES_PUSH_EEC_CONTEXTS: &[&[&str]] = &[];
+
+async fn h_push_eec_contexts<
+    S: EeesEecContextRelocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PUSH_EEC_CONTEXTS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::eees_eec_context_relocation::types::EECContextPush = req.json()?;
         ::std::result::Result::Ok(body)
@@ -49,10 +61,22 @@ async fn h_push_eec_contexts<S: EeesEecContextRelocationService>(
     }
 }
 
-async fn h_pull_eec_contexts<S: EeesEecContextRelocationService>(
-    svc: &S,
+const SCOPES_PULL_EEC_CONTEXTS: &[&[&str]] = &[];
+
+async fn h_pull_eec_contexts<
+    S: EeesEecContextRelocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PULL_EEC_CONTEXTS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ees_id: ::std::string::String = query.require("ees-id")?;
@@ -71,28 +95,39 @@ async fn h_pull_eec_contexts<S: EeesEecContextRelocationService>(
     }
 }
 
-/// Routes of the service (including its base path `/eees-eeccontextreloc/v1`) as an axum router.
+/// Routes of the service (including its base path `/eees-eeccontextreloc/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: EeesEecContextRelocationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: EeesEecContextRelocationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/eec-contexts",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_push_eec_contexts(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_push_eec_contexts(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/eec-contexts",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_pull_eec_contexts(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_pull_eec_contexts(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

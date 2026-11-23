@@ -42,10 +42,19 @@ pub trait NhssUecmService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_deregister_sn<S: NhssUecmService>(
-    svc: &S,
+const SCOPES_DEREGISTER_SN: &[&[&str]] = &[&["nhss-uecm"]];
+
+async fn h_deregister_sn<S: NhssUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DEREGISTER_SN)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nhss_uecm::types::DeregistrationRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -56,10 +65,18 @@ async fn h_deregister_sn<S: NhssUecmService>(
     }
 }
 
-async fn h_imei_update<S: NhssUecmService>(
-    svc: &S,
+const SCOPES_IMEI_UPDATE: &[&[&str]] = &[&["nhss-uecm"]];
+
+async fn h_imei_update<S: NhssUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_IMEI_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nhss_uecm::types::ImeiUpdateInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -70,10 +87,19 @@ async fn h_imei_update<S: NhssUecmService>(
     }
 }
 
-async fn h_roaming_status_update<S: NhssUecmService>(
-    svc: &S,
+const SCOPES_ROAMING_STATUS_UPDATE: &[&[&str]] = &[&["nhss-uecm"]];
+
+async fn h_roaming_status_update<S: NhssUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ROAMING_STATUS_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nhss_uecm::types::RoamingStatusUpdateInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -84,33 +110,45 @@ async fn h_roaming_status_update<S: NhssUecmService>(
     }
 }
 
-/// Routes of the service (including its base path `/nhss-uecm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nhss-uecm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NhssUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NhssUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/deregister-sn",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_deregister_sn(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_deregister_sn(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/imei-update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_imei_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_imei_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/roaming-status-update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_roaming_status_update(&*s, req).await
         },
     );

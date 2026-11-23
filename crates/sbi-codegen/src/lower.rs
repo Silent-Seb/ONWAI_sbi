@@ -104,6 +104,7 @@ fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
     let mut cx = Cx {
         home,
         creg: Registry::new(),
+        root_security: f.doc.get("security"),
         res: Resolver {
             corpus,
             names,
@@ -440,6 +441,8 @@ pub(crate) struct Cx<'a> {
     pub(crate) reg: Registry,
     /// Names inside `client.rs` (clients, response enums, option structs).
     pub(crate) creg: Registry,
+    /// The document's root-level `security` (default for operations without their own).
+    pub(crate) root_security: Option<&'a Value>,
     pub(crate) items: Vec<Item>,
     pub(crate) warnings: Vec<String>,
 }

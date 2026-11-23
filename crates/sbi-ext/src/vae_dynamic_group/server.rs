@@ -52,10 +52,22 @@ pub trait VaeDynamicGroupService: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_create_group_configuration<S: VaeDynamicGroupService>(
-    svc: &S,
+const SCOPES_CREATE_GROUP_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_create_group_configuration<
+    S: VaeDynamicGroupService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_GROUP_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::vae_dynamic_group::types::GroupConfigurationData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -68,10 +80,22 @@ async fn h_create_group_configuration<S: VaeDynamicGroupService>(
     }
 }
 
-async fn h_read_dynamic_group_configuration<S: VaeDynamicGroupService>(
-    svc: &S,
+const SCOPES_READ_DYNAMIC_GROUP_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_read_dynamic_group_configuration<
+    S: VaeDynamicGroupService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_DYNAMIC_GROUP_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let config_id: ::std::string::String = req.path("configId")?;
         ::std::result::Result::Ok(config_id)
@@ -85,10 +109,22 @@ async fn h_read_dynamic_group_configuration<S: VaeDynamicGroupService>(
     }
 }
 
-async fn h_delete_group_configuration<S: VaeDynamicGroupService>(
-    svc: &S,
+const SCOPES_DELETE_GROUP_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_delete_group_configuration<
+    S: VaeDynamicGroupService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_GROUP_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let config_id: ::std::string::String = req.path("configId")?;
         ::std::result::Result::Ok(config_id)
@@ -102,17 +138,31 @@ async fn h_delete_group_configuration<S: VaeDynamicGroupService>(
     }
 }
 
-/// Routes of the service (including its base path `/vae-dynamic-group/v1`) as an axum router.
+/// Routes of the service (including its base path `/vae-dynamic-group/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: VaeDynamicGroupService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: VaeDynamicGroupService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/group-configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_group_configuration(&*s, req).await
         },
     );
@@ -120,8 +170,9 @@ pub fn router<S: VaeDynamicGroupService>(
         router,
         "/group-configurations/{configId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_dynamic_group_configuration(&*s, req).await
         },
     );
@@ -129,8 +180,9 @@ pub fn router<S: VaeDynamicGroupService>(
         router,
         "/group-configurations/{configId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_group_configuration(&*s, req).await
         },
     );

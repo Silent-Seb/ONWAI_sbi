@@ -59,10 +59,22 @@ pub trait SsAadrfDataManagementService:
     }
 }
 
-async fn h_create_aadrf_event_subscription<S: SsAadrfDataManagementService>(
-    svc: &S,
+const SCOPES_CREATE_AADRF_EVENT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_aadrf_event_subscription<
+    S: SsAadrfDataManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AADRF_EVENT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_aadrf_data_management::types::DataManageSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -76,10 +88,22 @@ async fn h_create_aadrf_event_subscription<S: SsAadrfDataManagementService>(
     }
 }
 
-async fn h_unsubscribe_aadrf_event_subscription<S: SsAadrfDataManagementService>(
-    svc: &S,
+const SCOPES_UNSUBSCRIBE_AADRF_EVENT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_unsubscribe_aadrf_event_subscription<
+    S: SsAadrfDataManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UNSUBSCRIBE_AADRF_EVENT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -93,10 +117,18 @@ async fn h_unsubscribe_aadrf_event_subscription<S: SsAadrfDataManagementService>
     }
 }
 
-async fn h_store_data<S: SsAadrfDataManagementService>(
-    svc: &S,
+const SCOPES_STORE_DATA: &[&[&str]] = &[];
+
+async fn h_store_data<S: SsAadrfDataManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_STORE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_aadrf_data_management::types::DataStoreReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -107,10 +139,18 @@ async fn h_store_data<S: SsAadrfDataManagementService>(
     }
 }
 
-async fn h_remove_data<S: SsAadrfDataManagementService>(
-    svc: &S,
+const SCOPES_REMOVE_DATA: &[&[&str]] = &[];
+
+async fn h_remove_data<S: SsAadrfDataManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_REMOVE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_aadrf_data_management::types::DataRemovalReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -121,17 +161,31 @@ async fn h_remove_data<S: SsAadrfDataManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/ss-aadrf-datamanagement/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-aadrf-datamanagement/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsAadrfDataManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SsAadrfDataManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_aadrf_event_subscription(&*s, req).await
         },
     );
@@ -139,8 +193,9 @@ pub fn router<S: SsAadrfDataManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_unsubscribe_aadrf_event_subscription(&*s, req).await
         },
     );
@@ -148,19 +203,17 @@ pub fn router<S: SsAadrfDataManagementService>(
         router,
         "/store",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_store_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_store_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/remove",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_remove_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_remove_data(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

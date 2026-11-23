@@ -29,10 +29,22 @@ pub trait AimlesAimlTaskTransferService:
     }
 }
 
-async fn h_aiml_tt_assist<S: AimlesAimlTaskTransferService>(
-    svc: &S,
+const SCOPES_AIML_TT_ASSIST: &[&[&str]] = &[];
+
+async fn h_aiml_tt_assist<
+    S: AimlesAimlTaskTransferService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AIML_TT_ASSIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::aimles_aiml_task_transfer::types::AimlesTaskTransferAssistReq =
             req.json()?;
@@ -44,10 +56,19 @@ async fn h_aiml_tt_assist<S: AimlesAimlTaskTransferService>(
     }
 }
 
-async fn h_ctld_aiml_tt<S: AimlesAimlTaskTransferService>(
-    svc: &S,
+const SCOPES_CTLD_AIML_TT: &[&[&str]] = &[];
+
+async fn h_ctld_aiml_tt<S: AimlesAimlTaskTransferService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CTLD_AIML_TT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::aimles_aiml_task_transfer::types::AimlesControlledTaskTransferReq =
             req.json()?;
@@ -59,28 +80,39 @@ async fn h_ctld_aiml_tt<S: AimlesAimlTaskTransferService>(
     }
 }
 
-/// Routes of the service (including its base path `/aimles-task-transfer/v1`) as an axum router.
+/// Routes of the service (including its base path `/aimles-task-transfer/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AimlesAimlTaskTransferService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AimlesAimlTaskTransferService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/assist-tt",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_aiml_tt_assist(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_aiml_tt_assist(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/request-ctld",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ctld_aiml_tt(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ctld_aiml_tt(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

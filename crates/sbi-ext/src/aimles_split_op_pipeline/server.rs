@@ -82,10 +82,22 @@ pub trait AimlesSplitOpPipelineService:
     }
 }
 
-async fn h_split_op_pipe_create<S: AimlesSplitOpPipelineService>(
-    svc: &S,
+const SCOPES_SPLIT_OP_PIPE_CREATE: &[&[&str]] = &[];
+
+async fn h_split_op_pipe_create<
+    S: AimlesSplitOpPipelineService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SPLIT_OP_PIPE_CREATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::aimles_split_op_pipeline::types::SplitOpPipelineCreateReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -96,10 +108,22 @@ async fn h_split_op_pipe_create<S: AimlesSplitOpPipelineService>(
     }
 }
 
-async fn h_split_op_pipe_update<S: AimlesSplitOpPipelineService>(
-    svc: &S,
+const SCOPES_SPLIT_OP_PIPE_UPDATE: &[&[&str]] = &[];
+
+async fn h_split_op_pipe_update<
+    S: AimlesSplitOpPipelineService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SPLIT_OP_PIPE_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let request_id: ::std::string::String = req.path("requestId")?;
         let body: crate::aimles_split_op_pipeline::types::SplitOpPipelineCreateReq = req.json()?;
@@ -114,10 +138,22 @@ async fn h_split_op_pipe_update<S: AimlesSplitOpPipelineService>(
     }
 }
 
-async fn h_split_op_pipe_modify<S: AimlesSplitOpPipelineService>(
-    svc: &S,
+const SCOPES_SPLIT_OP_PIPE_MODIFY: &[&[&str]] = &[];
+
+async fn h_split_op_pipe_modify<
+    S: AimlesSplitOpPipelineService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SPLIT_OP_PIPE_MODIFY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let request_id: ::std::string::String = req.path("requestId")?;
         let body: crate::aimles_split_op_pipeline::types::SplitOpPipelinePatch = req.json()?;
@@ -132,10 +168,22 @@ async fn h_split_op_pipe_modify<S: AimlesSplitOpPipelineService>(
     }
 }
 
-async fn h_split_op_pipe_delete<S: AimlesSplitOpPipelineService>(
-    svc: &S,
+const SCOPES_SPLIT_OP_PIPE_DELETE: &[&[&str]] = &[];
+
+async fn h_split_op_pipe_delete<
+    S: AimlesSplitOpPipelineService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SPLIT_OP_PIPE_DELETE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let request_id: ::std::string::String = req.path("requestId")?;
         ::std::result::Result::Ok(request_id)
@@ -148,10 +196,22 @@ async fn h_split_op_pipe_delete<S: AimlesSplitOpPipelineService>(
     }
 }
 
-async fn h_split_op_pipe_discovery<S: AimlesSplitOpPipelineService>(
-    svc: &S,
+const SCOPES_SPLIT_OP_PIPE_DISCOVERY: &[&[&str]] = &[];
+
+async fn h_split_op_pipe_discovery<
+    S: AimlesSplitOpPipelineService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SPLIT_OP_PIPE_DISCOVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::aimles_split_op_pipeline::types::SplitOpPipelineDiscReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -162,53 +222,63 @@ async fn h_split_op_pipe_discovery<S: AimlesSplitOpPipelineService>(
     }
 }
 
-/// Routes of the service (including its base path `/aimles-sopl/v1`) as an axum router.
+/// Routes of the service (including its base path `/aimles-sopl/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AimlesSplitOpPipelineService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AimlesSplitOpPipelineService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/request",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_split_op_pipe_create(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_split_op_pipe_create(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/request/{requestId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_split_op_pipe_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_split_op_pipe_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/request/{requestId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_split_op_pipe_modify(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_split_op_pipe_modify(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/request/{requestId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_split_op_pipe_delete(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_split_op_pipe_delete(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/discovery",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_split_op_pipe_discovery(&*s, req).await
         },
     );

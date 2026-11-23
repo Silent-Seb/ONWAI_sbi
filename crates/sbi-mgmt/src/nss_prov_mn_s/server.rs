@@ -37,10 +37,19 @@ pub trait NssProvMnSService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_post_slice_profiles<S: NssProvMnSService>(
-    svc: &S,
+const SCOPES_POST_SLICE_PROFILES: &[&[&str]] = &[];
+
+async fn h_post_slice_profiles<S: NssProvMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_SLICE_PROFILES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nss_prov_mn_s::types::ServiceProfileIdType = req.json()?;
         ::std::result::Result::Ok(body)
@@ -51,10 +60,22 @@ async fn h_post_slice_profiles<S: NssProvMnSService>(
     }
 }
 
-async fn h_delete_slice_profiles_slice_profile_id<S: NssProvMnSService>(
-    svc: &S,
+const SCOPES_DELETE_SLICE_PROFILES_SLICE_PROFILE_ID: &[&[&str]] = &[];
+
+async fn h_delete_slice_profiles_slice_profile_id<
+    S: NssProvMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SLICE_PROFILES_SLICE_PROFILE_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let slice_profile_id: crate::nss_prov_mn_s::types::SliceProfileIdType =
@@ -72,24 +93,37 @@ async fn h_delete_slice_profiles_slice_profile_id<S: NssProvMnSService>(
     }
 }
 
-/// Routes of the service (including its base path `/NSSProvMnS/{MnSVersion}`) as an axum router.
+/// Routes of the service (including its base path `/NSSProvMnS/{MnSVersion}`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NssProvMnSService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NssProvMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/SliceProfiles",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_slice_profiles(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_slice_profiles(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/SliceProfiles/{SliceProfileId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_slice_profiles_slice_profile_id(&*s, req).await
         },
     );

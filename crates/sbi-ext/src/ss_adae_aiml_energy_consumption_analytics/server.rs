@@ -95,12 +95,22 @@ pub trait SsAdaeAimlEnergyConsumptionAnalyticsService:
     }
 }
 
+const SCOPES_SUBSCRIBE_AIML_ENERGY_CONSUMPTION_ANALYTICS: &[&[&str]] = &[];
+
 async fn h_subscribe_aiml_energy_consumption_analytics<
     S: SsAdaeAimlEnergyConsumptionAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_SUBSCRIBE_AIML_ENERGY_CONSUMPTION_ANALYTICS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_aiml_energy_consumption_analytics::types::AimlEngConpSub =
             req.json()?;
@@ -115,12 +125,22 @@ async fn h_subscribe_aiml_energy_consumption_analytics<
     }
 }
 
+const SCOPES_READ_AIMLE_ENERGY_CONSUMPTION_SUBSCRIPTION: &[&[&str]] = &[];
+
 async fn h_read_aimle_energy_consumption_subscription<
     S: SsAdaeAimlEnergyConsumptionAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_READ_AIMLE_ENERGY_CONSUMPTION_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -134,12 +154,22 @@ async fn h_read_aimle_energy_consumption_subscription<
     }
 }
 
+const SCOPES_UPDATE_AIML_ENERGY_CONSUMPTION_ANALYTICS_SUBSCRIPTION: &[&[&str]] = &[];
+
 async fn h_update_aiml_energy_consumption_analytics_subscription<
     S: SsAdaeAimlEnergyConsumptionAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UPDATE_AIML_ENERGY_CONSUMPTION_ANALYTICS_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_adae_aiml_energy_consumption_analytics::types::AimlEngConpSub =
@@ -155,12 +185,22 @@ async fn h_update_aiml_energy_consumption_analytics_subscription<
     }
 }
 
+const SCOPES_MODIFY_AIML_ENERGY_CONSUMPTION_ANALYTICS_SUBSCRIPTION: &[&[&str]] = &[];
+
 async fn h_modify_aiml_energy_consumption_analytics_subscription<
     S: SsAdaeAimlEnergyConsumptionAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_AIML_ENERGY_CONSUMPTION_ANALYTICS_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_adae_aiml_energy_consumption_analytics::types::AimlEngConpSubPatch =
@@ -176,12 +216,22 @@ async fn h_modify_aiml_energy_consumption_analytics_subscription<
     }
 }
 
+const SCOPES_REMOVE_AIML_ENERGY_CONSUMPTION_ANALYTICS_SUBSCRIPTION: &[&[&str]] = &[];
+
 async fn h_remove_aiml_energy_consumption_analytics_subscription<
     S: SsAdaeAimlEnergyConsumptionAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REMOVE_AIML_ENERGY_CONSUMPTION_ANALYTICS_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -195,17 +245,34 @@ async fn h_remove_aiml_energy_consumption_analytics_subscription<
     }
 }
 
-/// Routes of the service (including its base path `/ss-adae-aeca/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-adae-aeca/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsAdaeAimlEnergyConsumptionAnalyticsService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: SsAdaeAimlEnergyConsumptionAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_subscribe_aiml_energy_consumption_analytics(&*s, req).await
         },
     );
@@ -213,8 +280,9 @@ pub fn router<S: SsAdaeAimlEnergyConsumptionAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_aimle_energy_consumption_subscription(&*s, req).await
         },
     );
@@ -222,8 +290,9 @@ pub fn router<S: SsAdaeAimlEnergyConsumptionAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_aiml_energy_consumption_analytics_subscription(&*s, req).await
         },
     );
@@ -231,8 +300,9 @@ pub fn router<S: SsAdaeAimlEnergyConsumptionAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_aiml_energy_consumption_analytics_subscription(&*s, req).await
         },
     );
@@ -240,8 +310,9 @@ pub fn router<S: SsAdaeAimlEnergyConsumptionAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_aiml_energy_consumption_analytics_subscription(&*s, req).await
         },
     );

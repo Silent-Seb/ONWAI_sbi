@@ -86,10 +86,22 @@ pub trait SsAdaeUeRatConnectivityAnalyticsService:
     }
 }
 
-async fn h_create_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnalyticsService>(
-    svc: &S,
+const SCOPES_CREATE_UE_RAT_CONN_ANALYTICS_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_ue_rat_conn_analytics_subsc<
+    S: SsAdaeUeRatConnectivityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_UE_RAT_CONN_ANALYTICS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_ue_rat_connectivity_analytics::types::UeRatConnectivitySub =
             req.json()?;
@@ -104,10 +116,22 @@ async fn h_create_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnalytic
     }
 }
 
-async fn h_get_ind_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnalyticsService>(
-    svc: &S,
+const SCOPES_GET_IND_UE_RAT_CONN_ANALYTICS_SUBSC: &[&[&str]] = &[];
+
+async fn h_get_ind_ue_rat_conn_analytics_subsc<
+    S: SsAdaeUeRatConnectivityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_UE_RAT_CONN_ANALYTICS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -121,10 +145,22 @@ async fn h_get_ind_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnalyti
     }
 }
 
-async fn h_update_ind_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnalyticsService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_UE_RAT_CONN_ANALYTICS_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_ue_rat_conn_analytics_subsc<
+    S: SsAdaeUeRatConnectivityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_UE_RAT_CONN_ANALYTICS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_adae_ue_rat_connectivity_analytics::types::UeRatConnectivitySub =
@@ -140,10 +176,22 @@ async fn h_update_ind_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnal
     }
 }
 
-async fn h_modify_ind_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnalyticsService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_UE_RAT_CONN_ANALYTICS_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_ue_rat_conn_analytics_subsc<
+    S: SsAdaeUeRatConnectivityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_UE_RAT_CONN_ANALYTICS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_adae_ue_rat_connectivity_analytics::types::UeRatConnectivitySubPatch =
@@ -159,10 +207,22 @@ async fn h_modify_ind_ue_rat_conn_analytics_subsc<S: SsAdaeUeRatConnectivityAnal
     }
 }
 
-async fn h_remove_ue_rat_connectivity_analytics<S: SsAdaeUeRatConnectivityAnalyticsService>(
-    svc: &S,
+const SCOPES_REMOVE_UE_RAT_CONNECTIVITY_ANALYTICS: &[&[&str]] = &[];
+
+async fn h_remove_ue_rat_connectivity_analytics<
+    S: SsAdaeUeRatConnectivityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_UE_RAT_CONNECTIVITY_ANALYTICS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -176,17 +236,34 @@ async fn h_remove_ue_rat_connectivity_analytics<S: SsAdaeUeRatConnectivityAnalyt
     }
 }
 
-/// Routes of the service (including its base path `/ss-adae-uerat/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-adae-uerat/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsAdaeUeRatConnectivityAnalyticsService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: SsAdaeUeRatConnectivityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_ue_rat_conn_analytics_subsc(&*s, req).await
         },
     );
@@ -194,8 +271,9 @@ pub fn router<S: SsAdaeUeRatConnectivityAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_ue_rat_conn_analytics_subsc(&*s, req).await
         },
     );
@@ -203,8 +281,9 @@ pub fn router<S: SsAdaeUeRatConnectivityAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_ue_rat_conn_analytics_subsc(&*s, req).await
         },
     );
@@ -212,8 +291,9 @@ pub fn router<S: SsAdaeUeRatConnectivityAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_ue_rat_conn_analytics_subsc(&*s, req).await
         },
     );
@@ -221,8 +301,9 @@ pub fn router<S: SsAdaeUeRatConnectivityAnalyticsService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_ue_rat_connectivity_analytics(&*s, req).await
         },
     );

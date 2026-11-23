@@ -55,10 +55,22 @@ pub trait NdccfContextManagementService:
     }
 }
 
-async fn h_create_dccf_data_collection_profile<S: NdccfContextManagementService>(
-    svc: &S,
+const SCOPES_CREATE_DCCF_DATA_COLLECTION_PROFILE: &[&[&str]] = &[&["ndccf-contextmanagement"]];
+
+async fn h_create_dccf_data_collection_profile<
+    S: NdccfContextManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DCCF_DATA_COLLECTION_PROFILE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ndccf_context_management::types::NdccfDataCollectionProfile =
             req.json()?;
@@ -73,10 +85,22 @@ async fn h_create_dccf_data_collection_profile<S: NdccfContextManagementService>
     }
 }
 
-async fn h_delete_dccf_data_collection_profile<S: NdccfContextManagementService>(
-    svc: &S,
+const SCOPES_DELETE_DCCF_DATA_COLLECTION_PROFILE: &[&[&str]] = &[&["ndccf-contextmanagement"]];
+
+async fn h_delete_dccf_data_collection_profile<
+    S: NdccfContextManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_DCCF_DATA_COLLECTION_PROFILE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let profile_id: ::std::string::String = req.path("profileId")?;
         ::std::result::Result::Ok(profile_id)
@@ -90,10 +114,22 @@ async fn h_delete_dccf_data_collection_profile<S: NdccfContextManagementService>
     }
 }
 
-async fn h_update_dccf_data_collection_profile<S: NdccfContextManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_DCCF_DATA_COLLECTION_PROFILE: &[&[&str]] = &[&["ndccf-contextmanagement"]];
+
+async fn h_update_dccf_data_collection_profile<
+    S: NdccfContextManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_DCCF_DATA_COLLECTION_PROFILE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let profile_id: ::std::string::String = req.path("profileId")?;
         let body: crate::ndccf_context_management::types::NdccfDataCollectionProfile =
@@ -109,17 +145,31 @@ async fn h_update_dccf_data_collection_profile<S: NdccfContextManagementService>
     }
 }
 
-/// Routes of the service (including its base path `/ndccf-contextmanagement/v1`) as an axum router.
+/// Routes of the service (including its base path `/ndccf-contextmanagement/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NdccfContextManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NdccfContextManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/data-collection-profiles",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_dccf_data_collection_profile(&*s, req).await
         },
     );
@@ -127,8 +177,9 @@ pub fn router<S: NdccfContextManagementService>(
         router,
         "/data-collection-profiles/{profileId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_dccf_data_collection_profile(&*s, req).await
         },
     );
@@ -136,8 +187,9 @@ pub fn router<S: NdccfContextManagementService>(
         router,
         "/data-collection-profiles/{profileId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_dccf_data_collection_profile(&*s, req).await
         },
     );

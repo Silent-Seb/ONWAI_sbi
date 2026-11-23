@@ -84,10 +84,22 @@ pub trait SddBroadcastMulticastDeliveryService:
     }
 }
 
-async fn h_create_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
-    svc: &S,
+const SCOPES_CREATE_MBS_DELIVERY: &[&[&str]] = &[];
+
+async fn h_create_mbs_delivery<
+    S: SddBroadcastMulticastDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MBS_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::sdd_broadcast_multicast_delivery::types::MBSDelivery = req.json()?;
         ::std::result::Result::Ok(body)
@@ -98,10 +110,22 @@ async fn h_create_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
     }
 }
 
-async fn h_get_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
-    svc: &S,
+const SCOPES_GET_IND_MBS_DELIVERY: &[&[&str]] = &[];
+
+async fn h_get_ind_mbs_delivery<
+    S: SddBroadcastMulticastDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_MBS_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_del_id: ::std::string::String = req.path("mbsDelId")?;
         ::std::result::Result::Ok(mbs_del_id)
@@ -114,10 +138,22 @@ async fn h_get_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
     }
 }
 
-async fn h_update_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_MBS_DELIVERY: &[&[&str]] = &[];
+
+async fn h_update_ind_mbs_delivery<
+    S: SddBroadcastMulticastDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_MBS_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_del_id: ::std::string::String = req.path("mbsDelId")?;
         let body: crate::sdd_broadcast_multicast_delivery::types::MBSDelivery = req.json()?;
@@ -132,10 +168,22 @@ async fn h_update_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
     }
 }
 
-async fn h_modify_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_MBS_DELIVERY: &[&[&str]] = &[];
+
+async fn h_modify_ind_mbs_delivery<
+    S: SddBroadcastMulticastDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_MBS_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_del_id: ::std::string::String = req.path("mbsDelId")?;
         let body: crate::sdd_broadcast_multicast_delivery::types::MBSDeliveryPatch = req.json()?;
@@ -150,10 +198,22 @@ async fn h_modify_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
     }
 }
 
-async fn h_delete_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
-    svc: &S,
+const SCOPES_DELETE_IND_MBS_DELIVERY: &[&[&str]] = &[];
+
+async fn h_delete_ind_mbs_delivery<
+    S: SddBroadcastMulticastDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_MBS_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_del_id: ::std::string::String = req.path("mbsDelId")?;
         ::std::result::Result::Ok(mbs_del_id)
@@ -167,35 +227,50 @@ async fn h_delete_ind_mbs_delivery<S: SddBroadcastMulticastDeliveryService>(
     }
 }
 
-/// Routes of the service (including its base path `/sdd-mbs/v1`) as an axum router.
+/// Routes of the service (including its base path `/sdd-mbs/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SddBroadcastMulticastDeliveryService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: SddBroadcastMulticastDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-deliveries",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_mbs_delivery(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_mbs_delivery(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-deliveries/{mbsDelId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ind_mbs_delivery(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ind_mbs_delivery(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-deliveries/{mbsDelId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_mbs_delivery(&*s, req).await
         },
     );
@@ -203,8 +278,9 @@ pub fn router<S: SddBroadcastMulticastDeliveryService>(
         router,
         "/mbs-deliveries/{mbsDelId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_mbs_delivery(&*s, req).await
         },
     );
@@ -212,8 +288,9 @@ pub fn router<S: SddBroadcastMulticastDeliveryService>(
         router,
         "/mbs-deliveries/{mbsDelId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_mbs_delivery(&*s, req).await
         },
     );

@@ -175,10 +175,22 @@ pub trait PfdManagementService: ::std::marker::Send + ::std::marker::Sync + 'sta
     }
 }
 
-async fn h_fetch_all_pfd_management_transactions<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_PFD_MANAGEMENT_TRANSACTIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_pfd_management_transactions<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_PFD_MANAGEMENT_TRANSACTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
@@ -197,10 +209,22 @@ async fn h_fetch_all_pfd_management_transactions<S: PfdManagementService>(
     }
 }
 
-async fn h_create_pfd_management_transaction<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_CREATE_PFD_MANAGEMENT_TRANSACTION: &[&[&str]] = &[];
+
+async fn h_create_pfd_management_transaction<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PFD_MANAGEMENT_TRANSACTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::pfd_management::types::PfdManagement = req.json()?;
@@ -215,10 +239,22 @@ async fn h_create_pfd_management_transaction<S: PfdManagementService>(
     }
 }
 
-async fn h_fetch_ind_pfd_management_transaction<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_FETCH_IND_PFD_MANAGEMENT_TRANSACTION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_pfd_management_transaction<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_PFD_MANAGEMENT_TRANSACTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -233,10 +269,22 @@ async fn h_fetch_ind_pfd_management_transaction<S: PfdManagementService>(
     }
 }
 
-async fn h_update_ind_pfd_management_transaction<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_PFD_MANAGEMENT_TRANSACTION: &[&[&str]] = &[];
+
+async fn h_update_ind_pfd_management_transaction<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_PFD_MANAGEMENT_TRANSACTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -252,10 +300,22 @@ async fn h_update_ind_pfd_management_transaction<S: PfdManagementService>(
     }
 }
 
-async fn h_modify_ind_pfd_management_transaction<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_PFD_MANAGEMENT_TRANSACTION: &[&[&str]] = &[];
+
+async fn h_modify_ind_pfd_management_transaction<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_PFD_MANAGEMENT_TRANSACTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -271,10 +331,22 @@ async fn h_modify_ind_pfd_management_transaction<S: PfdManagementService>(
     }
 }
 
-async fn h_delete_ind_pfd_management_transaction<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_PFD_MANAGEMENT_TRANSACTION: &[&[&str]] = &[];
+
+async fn h_delete_ind_pfd_management_transaction<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_PFD_MANAGEMENT_TRANSACTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -289,10 +361,22 @@ async fn h_delete_ind_pfd_management_transaction<S: PfdManagementService>(
     }
 }
 
-async fn h_fetch_ind_application_pfd_management<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_FETCH_IND_APPLICATION_PFD_MANAGEMENT: &[&[&str]] = &[];
+
+async fn h_fetch_ind_application_pfd_management<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_APPLICATION_PFD_MANAGEMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -308,10 +392,22 @@ async fn h_fetch_ind_application_pfd_management<S: PfdManagementService>(
     }
 }
 
-async fn h_update_ind_application_pfd_management<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_APPLICATION_PFD_MANAGEMENT: &[&[&str]] = &[];
+
+async fn h_update_ind_application_pfd_management<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_APPLICATION_PFD_MANAGEMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -328,10 +424,22 @@ async fn h_update_ind_application_pfd_management<S: PfdManagementService>(
     }
 }
 
-async fn h_modify_ind_application_pfd_management<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_APPLICATION_PFD_MANAGEMENT: &[&[&str]] = &[];
+
+async fn h_modify_ind_application_pfd_management<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_APPLICATION_PFD_MANAGEMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -348,10 +456,22 @@ async fn h_modify_ind_application_pfd_management<S: PfdManagementService>(
     }
 }
 
-async fn h_delete_ind_application_pfd_management<S: PfdManagementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_APPLICATION_PFD_MANAGEMENT: &[&[&str]] = &[];
+
+async fn h_delete_ind_application_pfd_management<
+    S: PfdManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_APPLICATION_PFD_MANAGEMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let transaction_id: ::std::string::String = req.path("transactionId")?;
@@ -367,15 +487,29 @@ async fn h_delete_ind_application_pfd_management<S: PfdManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-pfd-management/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-pfd-management/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: PfdManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/transactions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_pfd_management_transactions(&*s, req).await
         },
     );
@@ -383,8 +517,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_pfd_management_transaction(&*s, req).await
         },
     );
@@ -392,8 +527,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_pfd_management_transaction(&*s, req).await
         },
     );
@@ -401,8 +537,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_pfd_management_transaction(&*s, req).await
         },
     );
@@ -410,8 +547,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_pfd_management_transaction(&*s, req).await
         },
     );
@@ -419,8 +557,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_pfd_management_transaction(&*s, req).await
         },
     );
@@ -428,8 +567,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}/applications/{appId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_application_pfd_management(&*s, req).await
         },
     );
@@ -437,8 +577,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}/applications/{appId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_application_pfd_management(&*s, req).await
         },
     );
@@ -446,8 +587,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}/applications/{appId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_application_pfd_management(&*s, req).await
         },
     );
@@ -455,8 +597,9 @@ pub fn router<S: PfdManagementService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{scsAsId}/transactions/{transactionId}/applications/{appId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_application_pfd_management(&*s, req).await
         },
     );

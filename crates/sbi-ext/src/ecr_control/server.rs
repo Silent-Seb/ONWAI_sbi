@@ -27,10 +27,18 @@ pub trait EcrControlService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_post_query<S: EcrControlService>(
-    svc: &S,
+const SCOPES_POST_QUERY: &[&[&str]] = &[];
+
+async fn h_post_query<S: EcrControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_POST_QUERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ecr_control::types::ECRControl = req.json()?;
         ::std::result::Result::Ok(body)
@@ -41,10 +49,19 @@ async fn h_post_query<S: EcrControlService>(
     }
 }
 
-async fn h_post_configure<S: EcrControlService>(
-    svc: &S,
+const SCOPES_POST_CONFIGURE: &[&[&str]] = &[];
+
+async fn h_post_configure<S: EcrControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_CONFIGURE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ecr_control::types::ECRControl = req.json()?;
         ::std::result::Result::Ok(body)
@@ -55,26 +72,37 @@ async fn h_post_configure<S: EcrControlService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-ecr-control/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-ecr-control/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: EcrControlService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: EcrControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/query",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_query(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_query(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/configure",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_configure(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_configure(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

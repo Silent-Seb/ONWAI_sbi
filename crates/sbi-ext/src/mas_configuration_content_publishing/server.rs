@@ -119,12 +119,23 @@ pub trait MasConfigurationContentPublishingService:
     }
 }
 
+const SCOPES_ENUMERATE_CONTENT_PUBLISHING_CONFIGURATIONS: &[&[&str]] =
+    &[&["content-publishing-configuration_enumerate"]];
+
 async fn h_enumerate_content_publishing_configurations<
     S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_ENUMERATE_CONTENT_PUBLISHING_CONFIGURATIONS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -137,10 +148,23 @@ async fn h_enumerate_content_publishing_configurations<
     }
 }
 
-async fn h_create_content_publishing_configuration<S: MasConfigurationContentPublishingService>(
-    svc: &S,
+const SCOPES_CREATE_CONTENT_PUBLISHING_CONFIGURATION: &[&[&str]] =
+    &[&["content-publishing-configuration_create"]];
+
+async fn h_create_content_publishing_configuration<
+    S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_CONTENT_PUBLISHING_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -156,10 +180,23 @@ async fn h_create_content_publishing_configuration<S: MasConfigurationContentPub
     }
 }
 
-async fn h_replace_content_publishing_configuration<S: MasConfigurationContentPublishingService>(
-    svc: &S,
+const SCOPES_REPLACE_CONTENT_PUBLISHING_CONFIGURATION: &[&[&str]] =
+    &[&["content-publishing-configuration_replace"]];
+
+async fn h_replace_content_publishing_configuration<
+    S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_CONTENT_PUBLISHING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -175,10 +212,23 @@ async fn h_replace_content_publishing_configuration<S: MasConfigurationContentPu
     }
 }
 
-async fn h_destroy_content_publishing_configuration<S: MasConfigurationContentPublishingService>(
-    svc: &S,
+const SCOPES_DESTROY_CONTENT_PUBLISHING_CONFIGURATION: &[&[&str]] =
+    &[&["content-publishing-configuration_destroy"]];
+
+async fn h_destroy_content_publishing_configuration<
+    S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DESTROY_CONTENT_PUBLISHING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -193,12 +243,23 @@ async fn h_destroy_content_publishing_configuration<S: MasConfigurationContentPu
     }
 }
 
+const SCOPES_MODIFY_CONTENT_PUBLISHING_CONFIGURATION_STATE: &[&[&str]] =
+    &[&["content-publishing-configuration_modify-state"]];
+
 async fn h_modify_content_publishing_configuration_state<
     S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_CONTENT_PUBLISHING_CONFIGURATION_STATE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -214,12 +275,23 @@ async fn h_modify_content_publishing_configuration_state<
     }
 }
 
+const SCOPES_INTERROGATE_CONTENT_PUBLISHING_CONFIGURATION_STATE: &[&[&str]] =
+    &[&["content-publishing-configuration_interrogate-state"]];
+
 async fn h_interrogate_content_publishing_configuration_state<
     S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_INTERROGATE_CONTENT_PUBLISHING_CONFIGURATION_STATE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -234,10 +306,23 @@ async fn h_interrogate_content_publishing_configuration_state<
     }
 }
 
-async fn h_purge_content_publishing_cache<S: MasConfigurationContentPublishingService>(
-    svc: &S,
+const SCOPES_PURGE_CONTENT_PUBLISHING_CACHE: &[&[&str]] =
+    &[&["content-publishing-configuration_purge-cache"]];
+
+async fn h_purge_content_publishing_cache<
+    S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PURGE_CONTENT_PUBLISHING_CACHE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -253,17 +338,34 @@ async fn h_purge_content_publishing_cache<S: MasConfigurationContentPublishingSe
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-mas-configuration/v3`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-mas-configuration/v3`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MasConfigurationContentPublishingService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MasConfigurationContentPublishingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/content-publishing-configurations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_enumerate_content_publishing_configurations(&*s, req).await
         },
     );
@@ -271,8 +373,9 @@ pub fn router<S: MasConfigurationContentPublishingService>(
         router,
         "/content-publishing-configurations/{afResourceId}",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_content_publishing_configuration(&*s, req).await
         },
     );
@@ -280,8 +383,9 @@ pub fn router<S: MasConfigurationContentPublishingService>(
         router,
         "/content-publishing-configurations/{afResourceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_content_publishing_configuration(&*s, req).await
         },
     );
@@ -289,8 +393,9 @@ pub fn router<S: MasConfigurationContentPublishingService>(
         router,
         "/content-publishing-configurations/{afResourceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_content_publishing_configuration(&*s, req).await
         },
     );
@@ -298,8 +403,9 @@ pub fn router<S: MasConfigurationContentPublishingService>(
         router,
         "/content-publishing-configurations/{afResourceId}/active",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_content_publishing_configuration_state(&*s, req).await
         },
     );
@@ -307,8 +413,9 @@ pub fn router<S: MasConfigurationContentPublishingService>(
         router,
         "/content-publishing-configurations/{afResourceId}/active",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_interrogate_content_publishing_configuration_state(&*s, req).await
         },
     );
@@ -316,8 +423,9 @@ pub fn router<S: MasConfigurationContentPublishingService>(
         router,
         "/content-publishing-configurations/{afResourceId}/purge",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_purge_content_publishing_cache(&*s, req).await
         },
     );

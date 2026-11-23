@@ -84,10 +84,22 @@ pub trait NsceSliceCommServiceService: ::std::marker::Send + ::std::marker::Sync
     }
 }
 
-async fn h_create_slice_comm_serv<S: NsceSliceCommServiceService>(
-    svc: &S,
+const SCOPES_CREATE_SLICE_COMM_SERV: &[&[&str]] = &[];
+
+async fn h_create_slice_comm_serv<
+    S: NsceSliceCommServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SLICE_COMM_SERV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nsce_slice_comm_service::types::SliceCommService = req.json()?;
         ::std::result::Result::Ok(body)
@@ -98,10 +110,22 @@ async fn h_create_slice_comm_serv<S: NsceSliceCommServiceService>(
     }
 }
 
-async fn h_get_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
-    svc: &S,
+const SCOPES_GET_IND_SLICE_COMM_SERV: &[&[&str]] = &[];
+
+async fn h_get_ind_slice_comm_serv<
+    S: NsceSliceCommServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_SLICE_COMM_SERV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let serv_id: ::std::string::String = req.path("servId")?;
         ::std::result::Result::Ok(serv_id)
@@ -114,10 +138,22 @@ async fn h_get_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
     }
 }
 
-async fn h_update_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_SLICE_COMM_SERV: &[&[&str]] = &[];
+
+async fn h_update_ind_slice_comm_serv<
+    S: NsceSliceCommServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_SLICE_COMM_SERV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let serv_id: ::std::string::String = req.path("servId")?;
         let body: crate::nsce_slice_comm_service::types::SliceCommService = req.json()?;
@@ -132,10 +168,22 @@ async fn h_update_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
     }
 }
 
-async fn h_modify_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_SLICE_COMM_SERV: &[&[&str]] = &[];
+
+async fn h_modify_ind_slice_comm_serv<
+    S: NsceSliceCommServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_SLICE_COMM_SERV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let serv_id: ::std::string::String = req.path("servId")?;
         let body: crate::nsce_slice_comm_service::types::SliceCommServicePatch = req.json()?;
@@ -150,10 +198,22 @@ async fn h_modify_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
     }
 }
 
-async fn h_delete_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
-    svc: &S,
+const SCOPES_DELETE_IND_SLICE_COMM_SERV: &[&[&str]] = &[];
+
+async fn h_delete_ind_slice_comm_serv<
+    S: NsceSliceCommServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_SLICE_COMM_SERV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let serv_id: ::std::string::String = req.path("servId")?;
         ::std::result::Result::Ok(serv_id)
@@ -167,17 +227,31 @@ async fn h_delete_ind_slice_comm_serv<S: NsceSliceCommServiceService>(
     }
 }
 
-/// Routes of the service (including its base path `/nsce-scs/v1`) as an axum router.
+/// Routes of the service (including its base path `/nsce-scs/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NsceSliceCommServiceService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NsceSliceCommServiceService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/services",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_slice_comm_serv(&*s, req).await
         },
     );
@@ -185,8 +259,9 @@ pub fn router<S: NsceSliceCommServiceService>(
         router,
         "/services/{servId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_slice_comm_serv(&*s, req).await
         },
     );
@@ -194,8 +269,9 @@ pub fn router<S: NsceSliceCommServiceService>(
         router,
         "/services/{servId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_slice_comm_serv(&*s, req).await
         },
     );
@@ -203,8 +279,9 @@ pub fn router<S: NsceSliceCommServiceService>(
         router,
         "/services/{servId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_slice_comm_serv(&*s, req).await
         },
     );
@@ -212,8 +289,9 @@ pub fn router<S: NsceSliceCommServiceService>(
         router,
         "/services/{servId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_slice_comm_serv(&*s, req).await
         },
     );

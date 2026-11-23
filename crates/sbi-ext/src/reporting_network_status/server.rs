@@ -106,10 +106,22 @@ pub trait ReportingNetworkStatusService:
     }
 }
 
-async fn h_fetch_all_nw_status_report_subscriptions<S: ReportingNetworkStatusService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_NW_STATUS_REPORT_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_nw_status_report_subscriptions<
+    S: ReportingNetworkStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_FETCH_ALL_NW_STATUS_REPORT_SUBSCRIPTIONS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::sbi_base::ts29122_common_data::types::ScsAsId = req.path("scsAsId")?;
         ::std::result::Result::Ok(scs_as_id)
@@ -123,10 +135,22 @@ async fn h_fetch_all_nw_status_report_subscriptions<S: ReportingNetworkStatusSer
     }
 }
 
-async fn h_create_nw_status_report_subscription<S: ReportingNetworkStatusService>(
-    svc: &S,
+const SCOPES_CREATE_NW_STATUS_REPORT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_nw_status_report_subscription<
+    S: ReportingNetworkStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_NW_STATUS_REPORT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::sbi_base::ts29122_common_data::types::ScsAsId = req.path("scsAsId")?;
         let body: crate::reporting_network_status::types::NetworkStatusReportingSubscription =
@@ -142,10 +166,22 @@ async fn h_create_nw_status_report_subscription<S: ReportingNetworkStatusService
     }
 }
 
-async fn h_fetch_ind_nw_status_report_subscription<S: ReportingNetworkStatusService>(
-    svc: &S,
+const SCOPES_FETCH_IND_NW_STATUS_REPORT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_nw_status_report_subscription<
+    S: ReportingNetworkStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_NW_STATUS_REPORT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::sbi_base::ts29122_common_data::types::ScsAsId = req.path("scsAsId")?;
         let subscription_id: ::sbi_base::ts29122_common_data::types::ResourceId =
@@ -161,10 +197,22 @@ async fn h_fetch_ind_nw_status_report_subscription<S: ReportingNetworkStatusServ
     }
 }
 
-async fn h_update_ind_nw_status_report_subscription<S: ReportingNetworkStatusService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_NW_STATUS_REPORT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_ind_nw_status_report_subscription<
+    S: ReportingNetworkStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UPDATE_IND_NW_STATUS_REPORT_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::sbi_base::ts29122_common_data::types::ScsAsId = req.path("scsAsId")?;
         let subscription_id: ::sbi_base::ts29122_common_data::types::ResourceId =
@@ -182,10 +230,22 @@ async fn h_update_ind_nw_status_report_subscription<S: ReportingNetworkStatusSer
     }
 }
 
-async fn h_modify_ind_nw_status_report_subscription<S: ReportingNetworkStatusService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_NW_STATUS_REPORT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_modify_ind_nw_status_report_subscription<
+    S: ReportingNetworkStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_IND_NW_STATUS_REPORT_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::sbi_base::ts29122_common_data::types::ScsAsId = req.path("scsAsId")?;
         let subscription_id: ::sbi_base::ts29122_common_data::types::ResourceId =
@@ -202,10 +262,22 @@ async fn h_modify_ind_nw_status_report_subscription<S: ReportingNetworkStatusSer
     }
 }
 
-async fn h_delete_ind_nw_status_report_subscription<S: ReportingNetworkStatusService>(
-    svc: &S,
+const SCOPES_DELETE_IND_NW_STATUS_REPORT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_ind_nw_status_report_subscription<
+    S: ReportingNetworkStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_IND_NW_STATUS_REPORT_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::sbi_base::ts29122_common_data::types::ScsAsId = req.path("scsAsId")?;
         let subscription_id: ::sbi_base::ts29122_common_data::types::ResourceId =
@@ -221,17 +293,31 @@ async fn h_delete_ind_nw_status_report_subscription<S: ReportingNetworkStatusSer
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-net-stat-report/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-net-stat-report/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: ReportingNetworkStatusService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: ReportingNetworkStatusService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_nw_status_report_subscriptions(&*s, req).await
         },
     );
@@ -239,8 +325,9 @@ pub fn router<S: ReportingNetworkStatusService>(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_nw_status_report_subscription(&*s, req).await
         },
     );
@@ -248,8 +335,9 @@ pub fn router<S: ReportingNetworkStatusService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_nw_status_report_subscription(&*s, req).await
         },
     );
@@ -257,8 +345,9 @@ pub fn router<S: ReportingNetworkStatusService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_nw_status_report_subscription(&*s, req).await
         },
     );
@@ -266,8 +355,9 @@ pub fn router<S: ReportingNetworkStatusService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_nw_status_report_subscription(&*s, req).await
         },
     );
@@ -275,8 +365,9 @@ pub fn router<S: ReportingNetworkStatusService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_nw_status_report_subscription(&*s, req).await
         },
     );

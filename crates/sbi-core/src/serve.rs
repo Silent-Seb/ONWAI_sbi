@@ -314,6 +314,37 @@ pub fn headers_of<'a>(pairs: impl IntoIterator<Item = (&'a str, &'a str)>) -> He
     h
 }
 
+/// Decides whether a request may proceed for the OAuth2 scopes an operation accepts.
+///
+/// The specs list, per operation, *alternatives* (any one suffices); each alternative is a set of scopes
+/// the access token must carry. Alternatives with no scope (`security: [{}]` — OAuth2 is optional in
+/// 3GPP) are not passed here: a deployment that does not enforce OAuth2 uses [`AllowAll`]. Validating
+/// the token is deployment-specific (JWT keys, NRF), hence a hook.
+pub trait ScopeAuthorizer: Send + Sync + 'static {
+    fn authorize(
+        &self,
+        request_headers: &HeaderMap,
+        alternatives: &[&[&str]],
+    ) -> Result<(), GenericProblem>;
+}
+
+/// Accepts every request (OAuth2 not enforced).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct AllowAll;
+
+impl ScopeAuthorizer for AllowAll {
+    fn authorize(&self, _: &HeaderMap, _: &[&[&str]]) -> Result<(), GenericProblem> {
+        Ok(())
+    }
+}
+
+/// A service plus its authorizer: the state of a generated router.
+#[derive(Debug)]
+pub struct Guarded<S, A> {
+    pub service: std::sync::Arc<S>,
+    pub authorizer: A,
+}
+
 /// `application/json` constant re-exported for generated code.
 pub const JSON: &str = APPLICATION_JSON;
 
@@ -411,6 +442,34 @@ mod tests {
         let r = incoming("", &[("content-type", "application/json")], "{");
         assert_eq!(r.json::<serde_json::Value>().unwrap_err().status, Some(400));
         assert!(!incoming("", &[], "").has_body());
+    }
+
+    #[test]
+    fn allow_all_and_custom_authorizers() {
+        struct NeedsBearer;
+        impl ScopeAuthorizer for NeedsBearer {
+            fn authorize(&self, h: &HeaderMap, alts: &[&[&str]]) -> Result<(), GenericProblem> {
+                if alts.is_empty() || h.contains_key("authorization") {
+                    Ok(())
+                } else {
+                    Err(GenericProblem::new(401, "Unauthorized").cause("NO_TOKEN"))
+                }
+            }
+        }
+        let none = HeaderMap::new();
+        assert!(AllowAll.authorize(&none, &[&["nnrf-nfm"]]).is_ok());
+        assert_eq!(
+            NeedsBearer
+                .authorize(&none, &[&["nnrf-nfm"]])
+                .unwrap_err()
+                .status,
+            Some(401)
+        );
+        assert!(
+            NeedsBearer
+                .authorize(&headers_of([("authorization", "Bearer x")]), &[&["a"]])
+                .is_ok()
+        );
     }
 
     #[test]

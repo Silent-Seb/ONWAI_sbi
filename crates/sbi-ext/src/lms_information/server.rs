@@ -70,10 +70,18 @@ pub trait LmsInformationService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_request_lmc<S: LmsInformationService>(
-    svc: &S,
+const SCOPES_REQUEST_LMC: &[&[&str]] = &[];
+
+async fn h_request_lmc<S: LmsInformationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_REQUEST_LMC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::lms_information::types::ClientOriginatingLocationRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -84,10 +92,19 @@ async fn h_request_lmc<S: LmsInformationService>(
     }
 }
 
-async fn h_lm_ssubscriptions<S: LmsInformationService>(
-    svc: &S,
+const SCOPES_LM_SSUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_lm_ssubscriptions<S: LmsInformationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_LM_SSUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::lms_information::types::LocationSubscriptionRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -98,10 +115,19 @@ async fn h_lm_ssubscriptions<S: LmsInformationService>(
     }
 }
 
-async fn h_update_location_sub<S: LmsInformationService>(
-    svc: &S,
+const SCOPES_UPDATE_LOCATION_SUB: &[&[&str]] = &[];
+
+async fn h_update_location_sub<S: LmsInformationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_LOCATION_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::lms_information::types::LocationSubscriptionRequest = req.json()?;
@@ -116,10 +142,19 @@ async fn h_update_location_sub<S: LmsInformationService>(
     }
 }
 
-async fn h_delete_location_sub<S: LmsInformationService>(
-    svc: &S,
+const SCOPES_DELETE_LOCATION_SUB: &[&[&str]] = &[];
+
+async fn h_delete_location_sub<S: LmsInformationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_LOCATION_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -133,10 +168,19 @@ async fn h_delete_location_sub<S: LmsInformationService>(
     }
 }
 
-async fn h_configrequest_lmc<S: LmsInformationService>(
-    svc: &S,
+const SCOPES_CONFIGREQUEST_LMC: &[&[&str]] = &[];
+
+async fn h_configrequest_lmc<S: LmsInformationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONFIGREQUEST_LMC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::lms_reporting::types::LocationConfiguration = req.json()?;
         ::std::result::Result::Ok(body)
@@ -147,55 +191,63 @@ async fn h_configrequest_lmc<S: LmsInformationService>(
     }
 }
 
-/// Routes of the service (including its base path `/lms-information/v1`) as an axum router.
+/// Routes of the service (including its base path `/lms-information/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: LmsInformationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: LmsInformationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/requests",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_request_lmc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_request_lmc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_lm_ssubscriptions(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_lm_ssubscriptions(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_location_sub(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_location_sub(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_location_sub(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_location_sub(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/configrequest",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_configrequest_lmc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_configrequest_lmc(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

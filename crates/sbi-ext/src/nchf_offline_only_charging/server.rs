@@ -56,10 +56,22 @@ pub trait NchfOfflineOnlyChargingService:
     }
 }
 
-async fn h_post_offlinechargingdata<S: NchfOfflineOnlyChargingService>(
-    svc: &S,
+const SCOPES_POST_OFFLINECHARGINGDATA: &[&[&str]] = &[&["nchf-offlineonlycharging"]];
+
+async fn h_post_offlinechargingdata<
+    S: NchfOfflineOnlyChargingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_OFFLINECHARGINGDATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nchf_offline_only_charging::types::ChargingDataRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -70,12 +82,23 @@ async fn h_post_offlinechargingdata<S: NchfOfflineOnlyChargingService>(
     }
 }
 
+const SCOPES_POST_OFFLINECHARGINGDATA_OFFLINE_CHARGING_DATA_REF_UPDATE: &[&[&str]] =
+    &[&["nchf-offlineonlycharging"]];
+
 async fn h_post_offlinechargingdata_offline_charging_data_ref_update<
     S: NchfOfflineOnlyChargingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_POST_OFFLINECHARGINGDATA_OFFLINE_CHARGING_DATA_REF_UPDATE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let offline_charging_data_ref: ::std::string::String =
             req.path("OfflineChargingDataRef")?;
@@ -94,12 +117,23 @@ async fn h_post_offlinechargingdata_offline_charging_data_ref_update<
     }
 }
 
+const SCOPES_POST_OFFLINECHARGINGDATA_OFFLINE_CHARGING_DATA_REF_RELEASE: &[&[&str]] =
+    &[&["nchf-offlineonlycharging"]];
+
 async fn h_post_offlinechargingdata_offline_charging_data_ref_release<
     S: NchfOfflineOnlyChargingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_POST_OFFLINECHARGINGDATA_OFFLINE_CHARGING_DATA_REF_RELEASE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let offline_charging_data_ref: ::std::string::String =
             req.path("OfflineChargingDataRef")?;
@@ -118,17 +152,31 @@ async fn h_post_offlinechargingdata_offline_charging_data_ref_release<
     }
 }
 
-/// Routes of the service (including its base path `/nchf-offlineonlycharging/v1`) as an axum router.
+/// Routes of the service (including its base path `/nchf-offlineonlycharging/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NchfOfflineOnlyChargingService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NchfOfflineOnlyChargingService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/offlinechargingdata",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_offlinechargingdata(&*s, req).await
         },
     );
@@ -136,8 +184,9 @@ pub fn router<S: NchfOfflineOnlyChargingService>(
         router,
         "/offlinechargingdata/{OfflineChargingDataRef}/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_offlinechargingdata_offline_charging_data_ref_update(&*s, req).await
         },
     );
@@ -145,8 +194,9 @@ pub fn router<S: NchfOfflineOnlyChargingService>(
         router,
         "/offlinechargingdata/{OfflineChargingDataRef}/release",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_offlinechargingdata_offline_charging_data_ref_release(&*s, req).await
         },
     );

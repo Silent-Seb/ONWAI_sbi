@@ -55,10 +55,22 @@ pub trait Nmfaf3daDataManagementService:
     }
 }
 
-async fn h_create_mfaf_configuration<S: Nmfaf3daDataManagementService>(
-    svc: &S,
+const SCOPES_CREATE_MFAF_CONFIGURATION: &[&[&str]] = &[&["nmfaf-3dadatamanagement"]];
+
+async fn h_create_mfaf_configuration<
+    S: Nmfaf3daDataManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MFAF_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmfaf_3da_data_management::types::MfafConfiguration = req.json()?;
         ::std::result::Result::Ok(body)
@@ -71,10 +83,22 @@ async fn h_create_mfaf_configuration<S: Nmfaf3daDataManagementService>(
     }
 }
 
-async fn h_update_mfaf_configuration<S: Nmfaf3daDataManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_MFAF_CONFIGURATION: &[&[&str]] = &[&["nmfaf-3dadatamanagement"]];
+
+async fn h_update_mfaf_configuration<
+    S: Nmfaf3daDataManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_MFAF_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let trans_ref_id: ::std::string::String = req.path("transRefId")?;
         let body: crate::nmfaf_3da_data_management::types::MfafConfiguration = req.json()?;
@@ -89,10 +113,22 @@ async fn h_update_mfaf_configuration<S: Nmfaf3daDataManagementService>(
     }
 }
 
-async fn h_delete_mfaf_configuration<S: Nmfaf3daDataManagementService>(
-    svc: &S,
+const SCOPES_DELETE_MFAF_CONFIGURATION: &[&[&str]] = &[&["nmfaf-3dadatamanagement"]];
+
+async fn h_delete_mfaf_configuration<
+    S: Nmfaf3daDataManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_MFAF_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let trans_ref_id: ::std::string::String = req.path("transRefId")?;
         ::std::result::Result::Ok(trans_ref_id)
@@ -106,17 +142,31 @@ async fn h_delete_mfaf_configuration<S: Nmfaf3daDataManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/nmfaf-3dadatamanagement/v1`) as an axum router.
+/// Routes of the service (including its base path `/nmfaf-3dadatamanagement/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: Nmfaf3daDataManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: Nmfaf3daDataManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_mfaf_configuration(&*s, req).await
         },
     );
@@ -124,8 +174,9 @@ pub fn router<S: Nmfaf3daDataManagementService>(
         router,
         "/configurations/{transRefId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_mfaf_configuration(&*s, req).await
         },
     );
@@ -133,8 +184,9 @@ pub fn router<S: Nmfaf3daDataManagementService>(
         router,
         "/configurations/{transRefId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_mfaf_configuration(&*s, req).await
         },
     );

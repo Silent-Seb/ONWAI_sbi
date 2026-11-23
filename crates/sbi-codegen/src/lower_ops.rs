@@ -128,6 +128,32 @@ fn scope_of(sec: Option<&Value>) -> Option<String> {
         .next()
 }
 
+/// OAuth2 scope sets of a `security` list; alternatives without scopes (`{}`) and non-OAuth2 schemes are
+/// dropped.
+fn scope_sets(sec: Option<&Value>) -> Vec<Vec<String>> {
+    let mut out: Vec<Vec<String>> = Vec::new();
+    for alt in sec.and_then(Value::as_sequence).into_iter().flatten() {
+        for (k, v) in alt.as_mapping().into_iter().flatten() {
+            if !k
+                .as_str()
+                .is_some_and(|k| k.to_ascii_lowercase().contains("oauth"))
+            {
+                continue;
+            }
+            let scopes: Vec<String> = v
+                .as_sequence()
+                .into_iter()
+                .flatten()
+                .filter_map(|s| s.as_str().map(str::to_string))
+                .collect();
+            if !scopes.is_empty() && !out.contains(&scopes) {
+                out.push(scopes);
+            }
+        }
+    }
+    out
+}
+
 fn placeholders(path: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut rest = path;
@@ -282,6 +308,7 @@ impl<'a> Cx<'a> {
             problem_ty,
             response_ident,
             options_ident,
+            security: scope_sets(op.get("security").or(self.root_security)),
         }
     }
 

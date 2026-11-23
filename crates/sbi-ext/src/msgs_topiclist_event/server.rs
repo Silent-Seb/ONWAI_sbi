@@ -67,10 +67,22 @@ pub trait MsgsTopiclistEventService: ::std::marker::Send + ::std::marker::Sync +
     }
 }
 
-async fn h_post_topiclist_subscriptions<S: MsgsTopiclistEventService>(
-    svc: &S,
+const SCOPES_POST_TOPICLIST_SUBSCRIPTIONS: &[&[&str]] = &[&["msgs-topiclistevent"]];
+
+async fn h_post_topiclist_subscriptions<
+    S: MsgsTopiclistEventService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_TOPICLIST_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_topiclist_event::types::TopicListSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -83,10 +95,22 @@ async fn h_post_topiclist_subscriptions<S: MsgsTopiclistEventService>(
     }
 }
 
-async fn h_delete_ind_topic_list_subsc<S: MsgsTopiclistEventService>(
-    svc: &S,
+const SCOPES_DELETE_IND_TOPIC_LIST_SUBSC: &[&[&str]] = &[&["msgs-topiclistevent"]];
+
+async fn h_delete_ind_topic_list_subsc<
+    S: MsgsTopiclistEventService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_TOPIC_LIST_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -100,10 +124,22 @@ async fn h_delete_ind_topic_list_subsc<S: MsgsTopiclistEventService>(
     }
 }
 
-async fn h_post_request_topic_subscription<S: MsgsTopiclistEventService>(
-    svc: &S,
+const SCOPES_POST_REQUEST_TOPIC_SUBSCRIPTION: &[&[&str]] = &[&["msgs-topiclistevent"]];
+
+async fn h_post_request_topic_subscription<
+    S: MsgsTopiclistEventService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_REQUEST_TOPIC_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_topiclist_event::types::TopicSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -117,10 +153,22 @@ async fn h_post_request_topic_subscription<S: MsgsTopiclistEventService>(
     }
 }
 
-async fn h_post_request_topic_unsubscription<S: MsgsTopiclistEventService>(
-    svc: &S,
+const SCOPES_POST_REQUEST_TOPIC_UNSUBSCRIPTION: &[&[&str]] = &[&["msgs-topiclistevent"]];
+
+async fn h_post_request_topic_unsubscription<
+    S: MsgsTopiclistEventService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_REQUEST_TOPIC_UNSUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_topiclist_event::types::TopicUnsubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -134,17 +182,31 @@ async fn h_post_request_topic_unsubscription<S: MsgsTopiclistEventService>(
     }
 }
 
-/// Routes of the service (including its base path `/msgs-topiclistevent/v1`) as an axum router.
+/// Routes of the service (including its base path `/msgs-topiclistevent/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MsgsTopiclistEventService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MsgsTopiclistEventService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/topiclist-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_topiclist_subscriptions(&*s, req).await
         },
     );
@@ -152,8 +214,9 @@ pub fn router<S: MsgsTopiclistEventService>(
         router,
         "/topiclist-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_topic_list_subsc(&*s, req).await
         },
     );
@@ -161,8 +224,9 @@ pub fn router<S: MsgsTopiclistEventService>(
         router,
         "/request-topic-subscription",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_request_topic_subscription(&*s, req).await
         },
     );
@@ -170,8 +234,9 @@ pub fn router<S: MsgsTopiclistEventService>(
         router,
         "/request-topic-unsubscription",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_request_topic_unsubscription(&*s, req).await
         },
     );

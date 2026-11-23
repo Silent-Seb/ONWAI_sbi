@@ -113,10 +113,19 @@ pub trait StreamingDataMnSService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_post_connections<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_POST_CONNECTIONS: &[&[&str]] = &[];
+
+async fn h_post_connections<S: StreamingDataMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_CONNECTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::streaming_data_mn_s::types::ConnectionRequestType = req.json()?;
         ::std::result::Result::Ok(body)
@@ -127,10 +136,19 @@ async fn h_post_connections<S: StreamingDataMnSService>(
     }
 }
 
-async fn h_get_connections<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_GET_CONNECTIONS: &[&[&str]] = &[];
+
+async fn h_get_connections<S: StreamingDataMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_CONNECTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetConnectionsOptions {
@@ -144,10 +162,22 @@ async fn h_get_connections<S: StreamingDataMnSService>(
     }
 }
 
-async fn h_get_connections_connection_id<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_GET_CONNECTIONS_CONNECTION_ID: &[&[&str]] = &[];
+
+async fn h_get_connections_connection_id<
+    S: StreamingDataMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_CONNECTIONS_CONNECTION_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let connection_id: crate::streaming_data_mn_s::types::ConnectionIdType =
             req.path("connectionId")?;
@@ -169,10 +199,22 @@ async fn h_get_connections_connection_id<S: StreamingDataMnSService>(
     }
 }
 
-async fn h_post_connections_connection_id_streams<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_POST_CONNECTIONS_CONNECTION_ID_STREAMS: &[&[&str]] = &[];
+
+async fn h_post_connections_connection_id_streams<
+    S: StreamingDataMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_CONNECTIONS_CONNECTION_ID_STREAMS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let connection_id: crate::streaming_data_mn_s::types::ConnectionIdType =
             req.path("connectionId")?;
@@ -189,10 +231,22 @@ async fn h_post_connections_connection_id_streams<S: StreamingDataMnSService>(
     }
 }
 
-async fn h_delete_connections_connection_id_streams<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_DELETE_CONNECTIONS_CONNECTION_ID_STREAMS: &[&[&str]] = &[];
+
+async fn h_delete_connections_connection_id_streams<
+    S: StreamingDataMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_CONNECTIONS_CONNECTION_ID_STREAMS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let connection_id: crate::streaming_data_mn_s::types::ConnectionIdType =
@@ -210,10 +264,22 @@ async fn h_delete_connections_connection_id_streams<S: StreamingDataMnSService>(
     }
 }
 
-async fn h_get_connections_connection_id_streams<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_GET_CONNECTIONS_CONNECTION_ID_STREAMS: &[&[&str]] = &[];
+
+async fn h_get_connections_connection_id_streams<
+    S: StreamingDataMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_CONNECTIONS_CONNECTION_ID_STREAMS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let connection_id: crate::streaming_data_mn_s::types::ConnectionIdType =
@@ -231,10 +297,22 @@ async fn h_get_connections_connection_id_streams<S: StreamingDataMnSService>(
     }
 }
 
-async fn h_get_connections_connection_id_streams_stream_id<S: StreamingDataMnSService>(
-    svc: &S,
+const SCOPES_GET_CONNECTIONS_CONNECTION_ID_STREAMS_STREAM_ID: &[&[&str]] = &[];
+
+async fn h_get_connections_connection_id_streams_stream_id<
+    S: StreamingDataMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_GET_CONNECTIONS_CONNECTION_ID_STREAMS_STREAM_ID,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let connection_id: crate::streaming_data_mn_s::types::ConnectionIdType =
             req.path("connectionId")?;
@@ -250,35 +328,47 @@ async fn h_get_connections_connection_id_streams_stream_id<S: StreamingDataMnSSe
     }
 }
 
-/// Routes of the service (including its base path `/StreamingDataReportingMnS/{MnSVersion}`) as an axum router.
+/// Routes of the service (including its base path `/StreamingDataReportingMnS/{MnSVersion}`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: StreamingDataMnSService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: StreamingDataMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/connections",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_connections(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_connections(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/connections",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_connections(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_connections(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/connections/{connectionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_connections_connection_id(&*s, req).await
         },
     );
@@ -286,8 +376,9 @@ pub fn router<S: StreamingDataMnSService>(
         router,
         "/connections/{connectionId}/streams",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_connections_connection_id_streams(&*s, req).await
         },
     );
@@ -295,8 +386,9 @@ pub fn router<S: StreamingDataMnSService>(
         router,
         "/connections/{connectionId}/streams",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_connections_connection_id_streams(&*s, req).await
         },
     );
@@ -304,8 +396,9 @@ pub fn router<S: StreamingDataMnSService>(
         router,
         "/connections/{connectionId}/streams",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_connections_connection_id_streams(&*s, req).await
         },
     );
@@ -313,8 +406,9 @@ pub fn router<S: StreamingDataMnSService>(
         router,
         "/connections/{connectionId}/streams/{streamId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_connections_connection_id_streams_stream_id(&*s, req).await
         },
     );

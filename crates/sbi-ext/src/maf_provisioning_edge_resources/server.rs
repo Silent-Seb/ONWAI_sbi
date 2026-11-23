@@ -91,10 +91,23 @@ pub trait MafProvisioningEdgeResourcesService:
     }
 }
 
-async fn h_create_edge_resources_configuration<S: MafProvisioningEdgeResourcesService>(
-    svc: &S,
+const SCOPES_CREATE_EDGE_RESOURCES_CONFIGURATION: &[&[&str]] =
+    &[&["edge-resources-configuration_create"]];
+
+async fn h_create_edge_resources_configuration<
+    S: MafProvisioningEdgeResourcesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_EDGE_RESOURCES_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -111,10 +124,23 @@ async fn h_create_edge_resources_configuration<S: MafProvisioningEdgeResourcesSe
     }
 }
 
-async fn h_retrieve_edge_resources_configuration<S: MafProvisioningEdgeResourcesService>(
-    svc: &S,
+const SCOPES_RETRIEVE_EDGE_RESOURCES_CONFIGURATION: &[&[&str]] =
+    &[&["edge-resources-configuration_retrieve"]];
+
+async fn h_retrieve_edge_resources_configuration<
+    S: MafProvisioningEdgeResourcesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_EDGE_RESOURCES_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -135,10 +161,23 @@ async fn h_retrieve_edge_resources_configuration<S: MafProvisioningEdgeResources
     }
 }
 
-async fn h_replace_edge_resources_configuration<S: MafProvisioningEdgeResourcesService>(
-    svc: &S,
+const SCOPES_REPLACE_EDGE_RESOURCES_CONFIGURATION: &[&[&str]] =
+    &[&["edge-resources-configuration_replace"]];
+
+async fn h_replace_edge_resources_configuration<
+    S: MafProvisioningEdgeResourcesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_EDGE_RESOURCES_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -169,10 +208,23 @@ async fn h_replace_edge_resources_configuration<S: MafProvisioningEdgeResourcesS
     }
 }
 
-async fn h_patch_edge_resources_configuration<S: MafProvisioningEdgeResourcesService>(
-    svc: &S,
+const SCOPES_PATCH_EDGE_RESOURCES_CONFIGURATION: &[&[&str]] =
+    &[&["edge-resources-configuration_patch"]];
+
+async fn h_patch_edge_resources_configuration<
+    S: MafProvisioningEdgeResourcesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PATCH_EDGE_RESOURCES_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -207,10 +259,23 @@ async fn h_patch_edge_resources_configuration<S: MafProvisioningEdgeResourcesSer
     }
 }
 
-async fn h_destroy_edge_resources_configuration<S: MafProvisioningEdgeResourcesService>(
-    svc: &S,
+const SCOPES_DESTROY_EDGE_RESOURCES_CONFIGURATION: &[&[&str]] =
+    &[&["edge-resources-configuration_destroy"]];
+
+async fn h_destroy_edge_resources_configuration<
+    S: MafProvisioningEdgeResourcesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_EDGE_RESOURCES_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -231,17 +296,34 @@ async fn h_destroy_edge_resources_configuration<S: MafProvisioningEdgeResourcesS
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MafProvisioningEdgeResourcesService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MafProvisioningEdgeResourcesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_edge_resources_configuration(&*s, req).await
         },
     );
@@ -249,8 +331,9 @@ pub fn router<S: MafProvisioningEdgeResourcesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_edge_resources_configuration(&*s, req).await
         },
     );
@@ -258,8 +341,9 @@ pub fn router<S: MafProvisioningEdgeResourcesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_edge_resources_configuration(&*s, req).await
         },
     );
@@ -267,8 +351,9 @@ pub fn router<S: MafProvisioningEdgeResourcesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_patch_edge_resources_configuration(&*s, req).await
         },
     );
@@ -276,8 +361,9 @@ pub fn router<S: MafProvisioningEdgeResourcesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_edge_resources_configuration(&*s, req).await
         },
     );

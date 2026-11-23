@@ -82,27 +82,7 @@ pub fn decode_json<T: DeserializeOwned>(
     serde_json::from_slice(body).map_err(|e| GenericProblem::bad_request(e.to_string()).into())
 }
 
-/// Decides whether a request may proceed for the scopes an operation requires.
-///
-/// The specs list, per operation, the OAuth2 scopes that grant access (any one of the listed
-/// alternatives suffices); validating the token itself is deployment-specific, so it is a hook.
-pub trait ScopeAuthorizer: Send + Sync {
-    fn authorize(
-        &self,
-        request_headers: &HeaderMap,
-        any_of_scopes: &[&str],
-    ) -> Result<(), ProblemResponse>;
-}
-
-/// Accepts every request (OAuth2 disabled).
-#[derive(Debug, Clone, Copy, Default)]
-pub struct AllowAll;
-
-impl ScopeAuthorizer for AllowAll {
-    fn authorize(&self, _: &HeaderMap, _: &[&str]) -> Result<(), ProblemResponse> {
-        Ok(())
-    }
-}
+pub use crate::serve::{AllowAll, ScopeAuthorizer};
 
 pub use axum::Router;
 
@@ -211,10 +191,5 @@ mod tests {
             Some(400)
         );
         assert!(decode_json::<serde_json::Value>(&h, &Bytes::from_static(b"{}")).is_ok());
-    }
-
-    #[test]
-    fn allow_all_allows() {
-        assert!(AllowAll.authorize(&HeaderMap::new(), &["x"]).is_ok());
     }
 }

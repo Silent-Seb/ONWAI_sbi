@@ -100,10 +100,22 @@ pub trait NnefPfDmanagementService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_nnef_pf_dmanagement_all_fetch<S: NnefPfDmanagementService>(
-    svc: &S,
+const SCOPES_NNEF_PF_DMANAGEMENT_ALL_FETCH: &[&[&str]] = &[&["nnef-pfdmanagement"]];
+
+async fn h_nnef_pf_dmanagement_all_fetch<
+    S: NnefPfDmanagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NNEF_PF_DMANAGEMENT_ALL_FETCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let application_ids: ::std::vec::Vec<crate::ts29571_common_data::types::ApplicationId> =
@@ -122,10 +134,22 @@ async fn h_nnef_pf_dmanagement_all_fetch<S: NnefPfDmanagementService>(
     }
 }
 
-async fn h_nnef_pf_dmanagement_app_fetch_partial_update<S: NnefPfDmanagementService>(
-    svc: &S,
+const SCOPES_NNEF_PF_DMANAGEMENT_APP_FETCH_PARTIAL_UPDATE: &[&[&str]] = &[&["nnef-pfdmanagement"]];
+
+async fn h_nnef_pf_dmanagement_app_fetch_partial_update<
+    S: NnefPfDmanagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_NNEF_PF_DMANAGEMENT_APP_FETCH_PARTIAL_UPDATE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::std::vec::Vec<crate::nnef_pf_dmanagement::types::ApplicationForPfdRequest> =
             req.json()?;
@@ -140,10 +164,22 @@ async fn h_nnef_pf_dmanagement_app_fetch_partial_update<S: NnefPfDmanagementServ
     }
 }
 
-async fn h_nnef_pf_dmanagement_ind_app_fetch<S: NnefPfDmanagementService>(
-    svc: &S,
+const SCOPES_NNEF_PF_DMANAGEMENT_IND_APP_FETCH: &[&[&str]] = &[&["nnef-pfdmanagement"]];
+
+async fn h_nnef_pf_dmanagement_ind_app_fetch<
+    S: NnefPfDmanagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NNEF_PF_DMANAGEMENT_IND_APP_FETCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let app_id: ::std::string::String = req.path("appId")?;
@@ -161,10 +197,22 @@ async fn h_nnef_pf_dmanagement_ind_app_fetch<S: NnefPfDmanagementService>(
     }
 }
 
-async fn h_nnef_pf_dmanagement_create_subscr<S: NnefPfDmanagementService>(
-    svc: &S,
+const SCOPES_NNEF_PF_DMANAGEMENT_CREATE_SUBSCR: &[&[&str]] = &[&["nnef-pfdmanagement"]];
+
+async fn h_nnef_pf_dmanagement_create_subscr<
+    S: NnefPfDmanagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NNEF_PF_DMANAGEMENT_CREATE_SUBSCR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnef_pf_dmanagement::types::PfdSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -178,10 +226,22 @@ async fn h_nnef_pf_dmanagement_create_subscr<S: NnefPfDmanagementService>(
     }
 }
 
-async fn h_nnef_pf_dmanagement_modify_subscr<S: NnefPfDmanagementService>(
-    svc: &S,
+const SCOPES_NNEF_PF_DMANAGEMENT_MODIFY_SUBSCR: &[&[&str]] = &[&["nnef-pfdmanagement"]];
+
+async fn h_nnef_pf_dmanagement_modify_subscr<
+    S: NnefPfDmanagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NNEF_PF_DMANAGEMENT_MODIFY_SUBSCR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::nnef_pf_dmanagement::types::PfdSubscription = req.json()?;
@@ -196,10 +256,22 @@ async fn h_nnef_pf_dmanagement_modify_subscr<S: NnefPfDmanagementService>(
     }
 }
 
-async fn h_nnef_pf_dmanagement_unsubscribe<S: NnefPfDmanagementService>(
-    svc: &S,
+const SCOPES_NNEF_PF_DMANAGEMENT_UNSUBSCRIBE: &[&[&str]] = &[&["nnef-pfdmanagement"]];
+
+async fn h_nnef_pf_dmanagement_unsubscribe<
+    S: NnefPfDmanagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NNEF_PF_DMANAGEMENT_UNSUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -213,17 +285,31 @@ async fn h_nnef_pf_dmanagement_unsubscribe<S: NnefPfDmanagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnef-pfdmanagement/v1`) as an axum router.
+/// Routes of the service (including its base path `/nnef-pfdmanagement/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnefPfDmanagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnefPfDmanagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/applications",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nnef_pf_dmanagement_all_fetch(&*s, req).await
         },
     );
@@ -231,8 +317,9 @@ pub fn router<S: NnefPfDmanagementService>(
         router,
         "/applications/partialpull",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nnef_pf_dmanagement_app_fetch_partial_update(&*s, req).await
         },
     );
@@ -240,8 +327,9 @@ pub fn router<S: NnefPfDmanagementService>(
         router,
         "/applications/{appId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nnef_pf_dmanagement_ind_app_fetch(&*s, req).await
         },
     );
@@ -249,8 +337,9 @@ pub fn router<S: NnefPfDmanagementService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nnef_pf_dmanagement_create_subscr(&*s, req).await
         },
     );
@@ -258,8 +347,9 @@ pub fn router<S: NnefPfDmanagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nnef_pf_dmanagement_modify_subscr(&*s, req).await
         },
     );
@@ -267,8 +357,9 @@ pub fn router<S: NnefPfDmanagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nnef_pf_dmanagement_unsubscribe(&*s, req).await
         },
     );

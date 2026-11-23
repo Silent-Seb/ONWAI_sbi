@@ -71,10 +71,22 @@ pub trait NpcfAmPolicyControlService: ::std::marker::Send + ::std::marker::Sync 
     }
 }
 
-async fn h_create_individual_am_policy_association<S: NpcfAmPolicyControlService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_AM_POLICY_ASSOCIATION: &[&[&str]] = &[&["npcf-am-policy-control"]];
+
+async fn h_create_individual_am_policy_association<
+    S: NpcfAmPolicyControlService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_INDIVIDUAL_AM_POLICY_ASSOCIATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::npcf_am_policy_control::types::PolicyAssociationRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -88,10 +100,22 @@ async fn h_create_individual_am_policy_association<S: NpcfAmPolicyControlService
     }
 }
 
-async fn h_read_individual_am_policy_association<S: NpcfAmPolicyControlService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_AM_POLICY_ASSOCIATION: &[&[&str]] = &[&["npcf-am-policy-control"]];
+
+async fn h_read_individual_am_policy_association<
+    S: NpcfAmPolicyControlService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_AM_POLICY_ASSOCIATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pol_asso_id: ::std::string::String = req.path("polAssoId")?;
         ::std::result::Result::Ok(pol_asso_id)
@@ -105,10 +129,22 @@ async fn h_read_individual_am_policy_association<S: NpcfAmPolicyControlService>(
     }
 }
 
-async fn h_delete_individual_am_policy_association<S: NpcfAmPolicyControlService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_AM_POLICY_ASSOCIATION: &[&[&str]] = &[&["npcf-am-policy-control"]];
+
+async fn h_delete_individual_am_policy_association<
+    S: NpcfAmPolicyControlService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_AM_POLICY_ASSOCIATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pol_asso_id: ::std::string::String = req.path("polAssoId")?;
         ::std::result::Result::Ok(pol_asso_id)
@@ -122,12 +158,23 @@ async fn h_delete_individual_am_policy_association<S: NpcfAmPolicyControlService
     }
 }
 
+const SCOPES_REPORT_OBSERVED_EVENT_TRIGGERS_FOR_INDIVIDUAL_AM_POLICY_ASSOCIATION: &[&[&str]] =
+    &[&["npcf-am-policy-control"]];
+
 async fn h_report_observed_event_triggers_for_individual_am_policy_association<
     S: NpcfAmPolicyControlService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPORT_OBSERVED_EVENT_TRIGGERS_FOR_INDIVIDUAL_AM_POLICY_ASSOCIATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pol_asso_id: ::std::string::String = req.path("polAssoId")?;
         let body: crate::npcf_am_policy_control::types::PolicyAssociationUpdateRequest =
@@ -143,17 +190,31 @@ async fn h_report_observed_event_triggers_for_individual_am_policy_association<
     }
 }
 
-/// Routes of the service (including its base path `/npcf-am-policy-control/v1`) as an axum router.
+/// Routes of the service (including its base path `/npcf-am-policy-control/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NpcfAmPolicyControlService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NpcfAmPolicyControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/policies",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_am_policy_association(&*s, req).await
         },
     );
@@ -161,8 +222,9 @@ pub fn router<S: NpcfAmPolicyControlService>(
         router,
         "/policies/{polAssoId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_am_policy_association(&*s, req).await
         },
     );
@@ -170,8 +232,9 @@ pub fn router<S: NpcfAmPolicyControlService>(
         router,
         "/policies/{polAssoId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_am_policy_association(&*s, req).await
         },
     );
@@ -179,8 +242,9 @@ pub fn router<S: NpcfAmPolicyControlService>(
         router,
         "/policies/{polAssoId}/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_report_observed_event_triggers_for_individual_am_policy_association(&*s, req).await
         },
     );

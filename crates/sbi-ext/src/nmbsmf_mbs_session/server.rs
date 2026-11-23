@@ -135,10 +135,19 @@ pub trait NmbsmfMbsSessionService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_create<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_CREATE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-sessions"],
+];
+
+async fn h_create<S: NmbsmfMbsSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_CREATE) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbsmf_mbs_session::types::CreateReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -149,10 +158,19 @@ async fn h_create<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_update<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_UPDATE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-sessions"],
+];
+
+async fn h_update<S: NmbsmfMbsSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_UPDATE) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_session_ref: ::std::string::String = req.path("mbsSessionRef")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -167,10 +185,20 @@ async fn h_update<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_release<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_RELEASE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-sessions"],
+];
+
+async fn h_release<S: NmbsmfMbsSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_RELEASE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_session_ref: ::std::string::String = req.path("mbsSessionRef")?;
         ::std::result::Result::Ok(mbs_session_ref)
@@ -183,10 +211,22 @@ async fn h_release<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_context_update<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_CONTEXT_UPDATE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-contexts"],
+];
+
+async fn h_context_update<S: NmbsmfMbsSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONTEXT_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ContextUpdateBody = match req.media_kind() {
             ::std::option::Option::Some(::sbi_core::headers::MediaKind::Multipart) => {
@@ -202,10 +242,22 @@ async fn h_context_update<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_status_subscribe<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_STATUS_SUBSCRIBE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-sessions"],
+];
+
+async fn h_status_subscribe<S: NmbsmfMbsSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_STATUS_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbsmf_mbs_session::types::StatusSubscribeReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -216,10 +268,25 @@ async fn h_status_subscribe<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_status_subscribe_mod<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_STATUS_SUBSCRIBE_MOD: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-sessions"],
+];
+
+async fn h_status_subscribe_mod<
+    S: NmbsmfMbsSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_STATUS_SUBSCRIBE_MOD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -235,10 +302,25 @@ async fn h_status_subscribe_mod<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_status_un_subscribe<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_STATUS_UN_SUBSCRIBE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-sessions"],
+];
+
+async fn h_status_un_subscribe<
+    S: NmbsmfMbsSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_STATUS_UN_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -252,10 +334,25 @@ async fn h_status_un_subscribe<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_context_status_subscribe<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_CONTEXT_STATUS_SUBSCRIBE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-contexts"],
+];
+
+async fn h_context_status_subscribe<
+    S: NmbsmfMbsSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONTEXT_STATUS_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbsmf_mbs_session::types::ContextStatusSubscribeReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -266,10 +363,25 @@ async fn h_context_status_subscribe<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_context_status_subscribe_mod<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_CONTEXT_STATUS_SUBSCRIBE_MOD: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-contexts"],
+];
+
+async fn h_context_status_subscribe_mod<
+    S: NmbsmfMbsSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONTEXT_STATUS_SUBSCRIBE_MOD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -285,10 +397,25 @@ async fn h_context_status_subscribe_mod<S: NmbsmfMbsSessionService>(
     }
 }
 
-async fn h_context_status_un_subscribe<S: NmbsmfMbsSessionService>(
-    svc: &S,
+const SCOPES_CONTEXT_STATUS_UN_SUBSCRIBE: &[&[&str]] = &[
+    &["nmbsmf-mbssession"],
+    &["nmbsmf-mbssession", "nmbsmf-mbssession:mbs-contexts"],
+];
+
+async fn h_context_status_un_subscribe<
+    S: NmbsmfMbsSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONTEXT_STATUS_UN_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -302,80 +429,87 @@ async fn h_context_status_un_subscribe<S: NmbsmfMbsSessionService>(
     }
 }
 
-/// Routes of the service (including its base path `/nmbsmf-mbssession/v1`) as an axum router.
+/// Routes of the service (including its base path `/nmbsmf-mbssession/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NmbsmfMbsSessionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NmbsmfMbsSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/{mbsSessionRef}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/{mbsSessionRef}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_release(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_release(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/contexts/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_context_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_context_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_status_subscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_status_subscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_status_subscribe_mod(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_status_subscribe_mod(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_status_un_subscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_status_un_subscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-sessions/contexts/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_context_status_subscribe(&*s, req).await
         },
     );
@@ -383,8 +517,9 @@ pub fn router<S: NmbsmfMbsSessionService>(
         router,
         "/mbs-sessions/contexts/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_context_status_subscribe_mod(&*s, req).await
         },
     );
@@ -392,8 +527,9 @@ pub fn router<S: NmbsmfMbsSessionService>(
         router,
         "/mbs-sessions/contexts/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_context_status_un_subscribe(&*s, req).await
         },
     );

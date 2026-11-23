@@ -156,10 +156,22 @@ pub trait NtsctsfTimeSynchronizationService:
     }
 }
 
-async fn h_time_synchronization_exposure_subscriptions<S: NtsctsfTimeSynchronizationService>(
-    svc: &S,
+const SCOPES_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTIONS: &[&[&str]] = &[&["ntsctsf-time-sync"]];
+
+async fn h_time_synchronization_exposure_subscriptions<
+    S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTIONS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ntsctsf_time_synchronization::types::TimeSyncExposureSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -173,12 +185,23 @@ async fn h_time_synchronization_exposure_subscriptions<S: NtsctsfTimeSynchroniza
     }
 }
 
+const SCOPES_GET_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_get_individual_time_synchronization_exposure_subscription<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_GET_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -192,12 +215,23 @@ async fn h_get_individual_time_synchronization_exposure_subscription<
     }
 }
 
+const SCOPES_REPLACE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_replace_individual_time_synchronization_exposure_subscription<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ntsctsf_time_synchronization::types::TimeSyncExposureSubsc = req.json()?;
@@ -212,12 +246,23 @@ async fn h_replace_individual_time_synchronization_exposure_subscription<
     }
 }
 
+const SCOPES_DELETE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_delete_individual_time_synchronization_exposure_subscription<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -231,12 +276,23 @@ async fn h_delete_individual_time_synchronization_exposure_subscription<
     }
 }
 
+const SCOPES_CREATE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_create_individual_time_synchronization_exposure_configuration<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ntsctsf_time_synchronization::types::TimeSyncExposureConfig =
@@ -252,12 +308,23 @@ async fn h_create_individual_time_synchronization_exposure_configuration<
     }
 }
 
+const SCOPES_GET_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_get_individual_time_synchronization_exposure_configuration<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_GET_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -275,12 +342,23 @@ async fn h_get_individual_time_synchronization_exposure_configuration<
     }
 }
 
+const SCOPES_REPLACE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_replace_individual_time_synchronization_exposure_configuration<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -301,12 +379,23 @@ async fn h_replace_individual_time_synchronization_exposure_configuration<
     }
 }
 
+const SCOPES_DELETE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION: &[&[&str]] =
+    &[&["ntsctsf-time-sync"]];
+
 async fn h_delete_individual_time_synchronization_exposure_configuration<
     S: NtsctsfTimeSynchronizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_TIME_SYNCHRONIZATION_EXPOSURE_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -324,17 +413,31 @@ async fn h_delete_individual_time_synchronization_exposure_configuration<
     }
 }
 
-/// Routes of the service (including its base path `/ntsctsf-time-sync/v1`) as an axum router.
+/// Routes of the service (including its base path `/ntsctsf-time-sync/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NtsctsfTimeSynchronizationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NtsctsfTimeSynchronizationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_time_synchronization_exposure_subscriptions(&*s, req).await
         },
     );
@@ -342,8 +445,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_individual_time_synchronization_exposure_subscription(&*s, req).await
         },
     );
@@ -351,8 +455,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_time_synchronization_exposure_subscription(&*s, req).await
         },
     );
@@ -360,8 +465,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_time_synchronization_exposure_subscription(&*s, req).await
         },
     );
@@ -369,8 +475,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}/configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_time_synchronization_exposure_configuration(&*s, req).await
         },
     );
@@ -378,8 +485,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_individual_time_synchronization_exposure_configuration(&*s, req).await
         },
     );
@@ -387,8 +495,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_time_synchronization_exposure_configuration(&*s, req).await
         },
     );
@@ -396,8 +505,9 @@ pub fn router<S: NtsctsfTimeSynchronizationService>(
         router,
         "/subscriptions/{subscriptionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_time_synchronization_exposure_configuration(&*s, req).await
         },
     );

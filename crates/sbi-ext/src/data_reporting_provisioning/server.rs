@@ -136,10 +136,22 @@ pub trait DataReportingProvisioningService:
     }
 }
 
-async fn h_create_data_rep_prov_session<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_DATA_REP_PROV_SESSION: &[&[&str]] = &[];
+
+async fn h_create_data_rep_prov_session<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DATA_REP_PROV_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::sbi_base::ndcaf_data_reporting_provisioning::types::DataReportingProvisioningSession = req.json()?;
         ::std::result::Result::Ok(body)
@@ -152,10 +164,22 @@ async fn h_create_data_rep_prov_session<S: DataReportingProvisioningService>(
     }
 }
 
-async fn h_get_ind_data_rep_prov_session<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_GET_IND_DATA_REP_PROV_SESSION: &[&[&str]] = &[];
+
+async fn h_get_ind_data_rep_prov_session<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_DATA_REP_PROV_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -169,10 +193,22 @@ async fn h_get_ind_data_rep_prov_session<S: DataReportingProvisioningService>(
     }
 }
 
-async fn h_delete_ind_data_rep_prov_session<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_DELETE_IND_DATA_REP_PROV_SESSION: &[&[&str]] = &[];
+
+async fn h_delete_ind_data_rep_prov_session<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DATA_REP_PROV_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -186,10 +222,22 @@ async fn h_delete_ind_data_rep_prov_session<S: DataReportingProvisioningService>
     }
 }
 
-async fn h_create_data_rep_config<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_DATA_REP_CONFIG: &[&[&str]] = &[];
+
+async fn h_create_data_rep_config<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DATA_REP_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let body: ::sbi_base::ndcaf_data_reporting_provisioning::types::DataReportingConfiguration =
@@ -205,10 +253,22 @@ async fn h_create_data_rep_config<S: DataReportingProvisioningService>(
     }
 }
 
-async fn h_get_ind_data_rep_config<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_GET_IND_DATA_REP_CONFIG: &[&[&str]] = &[];
+
+async fn h_get_ind_data_rep_config<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_DATA_REP_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -223,10 +283,22 @@ async fn h_get_ind_data_rep_config<S: DataReportingProvisioningService>(
     }
 }
 
-async fn h_update_ind_data_rep_config<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_DATA_REP_CONFIG: &[&[&str]] = &[];
+
+async fn h_update_ind_data_rep_config<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_DATA_REP_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -243,10 +315,22 @@ async fn h_update_ind_data_rep_config<S: DataReportingProvisioningService>(
     }
 }
 
-async fn h_modify_ind_data_rep_config<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_DATA_REP_CONFIG: &[&[&str]] = &[];
+
+async fn h_modify_ind_data_rep_config<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_DATA_REP_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -262,10 +346,22 @@ async fn h_modify_ind_data_rep_config<S: DataReportingProvisioningService>(
     }
 }
 
-async fn h_delete_ind_data_rep_config<S: DataReportingProvisioningService>(
-    svc: &S,
+const SCOPES_DELETE_IND_DATA_REP_CONFIG: &[&[&str]] = &[];
+
+async fn h_delete_ind_data_rep_config<
+    S: DataReportingProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DATA_REP_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -280,17 +376,31 @@ async fn h_delete_ind_data_rep_config<S: DataReportingProvisioningService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-data-reporting-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-data-reporting-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: DataReportingProvisioningService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: DataReportingProvisioningService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_data_rep_prov_session(&*s, req).await
         },
     );
@@ -298,8 +408,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_data_rep_prov_session(&*s, req).await
         },
     );
@@ -307,8 +418,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_data_rep_prov_session(&*s, req).await
         },
     );
@@ -316,8 +428,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}/configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_data_rep_config(&*s, req).await
         },
     );
@@ -325,8 +438,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_data_rep_config(&*s, req).await
         },
     );
@@ -334,8 +448,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_data_rep_config(&*s, req).await
         },
     );
@@ -343,8 +458,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_data_rep_config(&*s, req).await
         },
     );
@@ -352,8 +468,9 @@ pub fn router<S: DataReportingProvisioningService>(
         router,
         "/sessions/{sessionId}/configurations/{configurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_data_rep_config(&*s, req).await
         },
     );

@@ -125,10 +125,23 @@ pub trait MafSessionHandlingNetworkAssistanceService:
     }
 }
 
-async fn h_create_network_assistance_session<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_CREATE_NETWORK_ASSISTANCE_SESSION: &[&[&str]] =
+    &[&["network-assistance-session_create"]];
+
+async fn h_create_network_assistance_session<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_NETWORK_ASSISTANCE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -150,10 +163,23 @@ async fn h_create_network_assistance_session<S: MafSessionHandlingNetworkAssista
     }
 }
 
-async fn h_retrieve_network_assistance_session<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_RETRIEVE_NETWORK_ASSISTANCE_SESSION: &[&[&str]] =
+    &[&["network-assistance-session_retrieve"]];
+
+async fn h_retrieve_network_assistance_session<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_NETWORK_ASSISTANCE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -170,10 +196,23 @@ async fn h_retrieve_network_assistance_session<S: MafSessionHandlingNetworkAssis
     }
 }
 
-async fn h_replace_network_assistance_session<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_REPLACE_NETWORK_ASSISTANCE_SESSION: &[&[&str]] =
+    &[&["network-assistance-session_replace"]];
+
+async fn h_replace_network_assistance_session<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_NETWORK_ASSISTANCE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -192,10 +231,23 @@ async fn h_replace_network_assistance_session<S: MafSessionHandlingNetworkAssist
     }
 }
 
-async fn h_patch_network_assistance_session<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_PATCH_NETWORK_ASSISTANCE_SESSION: &[&[&str]] =
+    &[&["network-assistance-session_patch"]];
+
+async fn h_patch_network_assistance_session<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PATCH_NETWORK_ASSISTANCE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -218,10 +270,23 @@ async fn h_patch_network_assistance_session<S: MafSessionHandlingNetworkAssistan
     }
 }
 
-async fn h_destroy_network_assistance_session<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_DESTROY_NETWORK_ASSISTANCE_SESSION: &[&[&str]] =
+    &[&["network-assistance-session_destroy"]];
+
+async fn h_destroy_network_assistance_session<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_NETWORK_ASSISTANCE_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -238,10 +303,23 @@ async fn h_destroy_network_assistance_session<S: MafSessionHandlingNetworkAssist
     }
 }
 
-async fn h_request_bit_rate_recommendation<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_REQUEST_BIT_RATE_RECOMMENDATION: &[&[&str]] =
+    &[&["network-assistance-session_bit-rate-recommendation"]];
+
+async fn h_request_bit_rate_recommendation<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REQUEST_BIT_RATE_RECOMMENDATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -257,10 +335,22 @@ async fn h_request_bit_rate_recommendation<S: MafSessionHandlingNetworkAssistanc
     }
 }
 
-async fn h_request_delivery_boost<S: MafSessionHandlingNetworkAssistanceService>(
-    svc: &S,
+const SCOPES_REQUEST_DELIVERY_BOOST: &[&[&str]] = &[&["network-assistance-session_delivery-boost"]];
+
+async fn h_request_delivery_boost<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REQUEST_DELIVERY_BOOST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -276,17 +366,34 @@ async fn h_request_delivery_boost<S: MafSessionHandlingNetworkAssistanceService>
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-maf-session-handling/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-maf-session-handling/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MafSessionHandlingNetworkAssistanceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_network_assistance_session(&*s, req).await
         },
     );
@@ -294,8 +401,9 @@ pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_network_assistance_session(&*s, req).await
         },
     );
@@ -303,8 +411,9 @@ pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_network_assistance_session(&*s, req).await
         },
     );
@@ -312,8 +421,9 @@ pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_patch_network_assistance_session(&*s, req).await
         },
     );
@@ -321,8 +431,9 @@ pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_network_assistance_session(&*s, req).await
         },
     );
@@ -330,8 +441,9 @@ pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}/recommendation",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_request_bit_rate_recommendation(&*s, req).await
         },
     );
@@ -339,8 +451,9 @@ pub fn router<S: MafSessionHandlingNetworkAssistanceService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}/boost",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_request_delivery_boost(&*s, req).await
         },
     );

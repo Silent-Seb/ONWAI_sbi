@@ -460,10 +460,22 @@ pub trait SsNetworkResourceAdaptationService:
     }
 }
 
-async fn h_create_multicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_CREATE_MULTICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_multicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MULTICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_network_resource_adaptation::types::MulticastSubscription =
             req.json()?;
@@ -478,10 +490,22 @@ async fn h_create_multicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_multicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_MULTICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_get_multicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_MULTICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let multi_sub_id: ::std::string::String = req.path("multiSubId")?;
         ::std::result::Result::Ok(multi_sub_id)
@@ -495,10 +519,22 @@ async fn h_get_multicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_delete_multicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DELETE_MULTICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_multicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_MULTICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let multi_sub_id: ::std::string::String = req.path("multiSubId")?;
         ::std::result::Result::Ok(multi_sub_id)
@@ -512,10 +548,22 @@ async fn h_delete_multicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_create_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_CREATE_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_create_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_network_resource_adaptation::types::MBSResourceReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -526,10 +574,22 @@ async fn h_create_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_INDIV_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_get_indiv_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_INDIV_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_res_id: ::std::string::String = req.path("mbsResId")?;
         ::std::result::Result::Ok(mbs_res_id)
@@ -542,10 +602,22 @@ async fn h_get_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_update_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIV_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_update_indiv_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIV_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_res_id: ::std::string::String = req.path("mbsResId")?;
         let body: crate::ss_network_resource_adaptation::types::MBSResource = req.json()?;
@@ -560,10 +632,22 @@ async fn h_update_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_modify_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_MODIFY_INDIV_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_modify_indiv_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_INDIV_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_res_id: ::std::string::String = req.path("mbsResId")?;
         let body: crate::ss_network_resource_adaptation::types::MBSResourcePatch = req.json()?;
@@ -578,10 +662,22 @@ async fn h_modify_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_delete_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DELETE_INDIV_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_delete_indiv_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIV_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_res_id: ::std::string::String = req.path("mbsResId")?;
         ::std::result::Result::Ok(mbs_res_id)
@@ -595,10 +691,22 @@ async fn h_delete_indiv_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_activate_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_ACTIVATE_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_activate_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ACTIVATE_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_res_id: ::std::string::String = req.path("mbsResId")?;
         let body: crate::ss_network_resource_adaptation::types::MbsResAct = req.json()?;
@@ -613,10 +721,22 @@ async fn h_activate_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_deactivate_mbs_resource<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DEACTIVATE_MBS_RESOURCE: &[&[&str]] = &[];
+
+async fn h_deactivate_mbs_resource<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DEACTIVATE_MBS_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_res_id: ::std::string::String = req.path("mbsResId")?;
         let body: crate::ss_network_resource_adaptation::types::MbsResDeact = req.json()?;
@@ -631,10 +751,22 @@ async fn h_deactivate_mbs_resource<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_create_unicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_CREATE_UNICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_unicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_UNICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_network_resource_adaptation::types::UnicastSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -647,10 +779,22 @@ async fn h_create_unicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_unicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_UNICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_get_unicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_UNICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let uni_sub_id: ::std::string::String = req.path("uniSubId")?;
         ::std::result::Result::Ok(uni_sub_id)
@@ -664,10 +808,22 @@ async fn h_get_unicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_update_unicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_UPDATE_UNICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_unicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_UNICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let uni_sub_id: ::std::string::String = req.path("uniSubId")?;
         let body: crate::ss_network_resource_adaptation::types::UnicastSubscription = req.json()?;
@@ -682,10 +838,22 @@ async fn h_update_unicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_modify_unicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_MODIFY_UNICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_modify_unicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_UNICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let uni_sub_id: ::std::string::String = req.path("uniSubId")?;
         let body: crate::ss_network_resource_adaptation::types::UnicastSubscriptionPatch =
@@ -701,10 +869,22 @@ async fn h_modify_unicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_delete_unicast_subscription<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DELETE_UNICAST_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_unicast_subscription<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_UNICAST_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let uni_sub_id: ::std::string::String = req.path("uniSubId")?;
         ::std::result::Result::Ok(uni_sub_id)
@@ -718,10 +898,22 @@ async fn h_delete_unicast_subscription<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_tsc_stream_availability<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_TSC_STREAM_AVAILABILITY: &[&[&str]] = &[];
+
+async fn h_get_tsc_stream_availability<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_TSC_STREAM_AVAILABILITY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let stream_specs: ::std::vec::Vec<
@@ -738,10 +930,22 @@ async fn h_get_tsc_stream_availability<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_tsc_stream<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_TSC_STREAM: &[&[&str]] = &[];
+
+async fn h_get_tsc_stream<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_TSC_STREAM)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetTscStreamOptions {
@@ -755,10 +959,22 @@ async fn h_get_tsc_stream<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_tsc_stream_data<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_TSC_STREAM_DATA: &[&[&str]] = &[];
+
+async fn h_get_tsc_stream_data<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_TSC_STREAM_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let val_stream_id: ::std::string::String = req.path("valStreamId")?;
         ::std::result::Result::Ok(val_stream_id)
@@ -771,10 +987,22 @@ async fn h_get_tsc_stream_data<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_put_tsc_stream<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_PUT_TSC_STREAM: &[&[&str]] = &[];
+
+async fn h_put_tsc_stream<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PUT_TSC_STREAM)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let val_stream_id: ::std::string::String = req.path("valStreamId")?;
         let body: crate::ss_network_resource_adaptation::types::TscStreamData = req.json()?;
@@ -789,10 +1017,22 @@ async fn h_put_tsc_stream<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_delete_tsc_stream<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DELETE_TSC_STREAM: &[&[&str]] = &[];
+
+async fn h_delete_tsc_stream<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_TSC_STREAM)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let val_stream_id: ::std::string::String = req.path("valStreamId")?;
         ::std::result::Result::Ok(val_stream_id)
@@ -805,10 +1045,22 @@ async fn h_delete_tsc_stream<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_create_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_CREATE_BDT_POLICY_CONFIG: &[&[&str]] = &[];
+
+async fn h_create_bdt_policy_config<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_BDT_POLICY_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_network_resource_adaptation::types::BdtPolConfig = req.json()?;
         ::std::result::Result::Ok(body)
@@ -819,10 +1071,22 @@ async fn h_create_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_get_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_BDT_POLICY_CONFIG: &[&[&str]] = &[];
+
+async fn h_get_bdt_policy_config<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_BDT_POLICY_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_pol_config_id: ::std::string::String = req.path("bdtPolConfigId")?;
         ::std::result::Result::Ok(bdt_pol_config_id)
@@ -836,10 +1100,22 @@ async fn h_get_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_update_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_UPDATE_BDT_POLICY_CONFIG: &[&[&str]] = &[];
+
+async fn h_update_bdt_policy_config<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_BDT_POLICY_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_pol_config_id: ::std::string::String = req.path("bdtPolConfigId")?;
         let body: crate::ss_network_resource_adaptation::types::BdtPolConfig = req.json()?;
@@ -854,10 +1130,22 @@ async fn h_update_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_modify_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_MODIFY_BDT_POLICY_CONFIG: &[&[&str]] = &[];
+
+async fn h_modify_bdt_policy_config<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_BDT_POLICY_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_pol_config_id: ::std::string::String = req.path("bdtPolConfigId")?;
         let body: crate::ss_network_resource_adaptation::types::BdtPolConfigPatch = req.json()?;
@@ -872,10 +1160,22 @@ async fn h_modify_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_delete_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DELETE_BDT_POLICY_CONFIG: &[&[&str]] = &[];
+
+async fn h_delete_bdt_policy_config<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_BDT_POLICY_CONFIG)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_pol_config_id: ::std::string::String = req.path("bdtPolConfigId")?;
         ::std::result::Result::Ok(bdt_pol_config_id)
@@ -889,10 +1189,22 @@ async fn h_delete_bdt_policy_config<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_rel_trans_request<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_REL_TRANS_REQUEST: &[&[&str]] = &[];
+
+async fn h_rel_trans_request<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REL_TRANS_REQUEST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_network_resource_adaptation::types::RelTransReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -903,10 +1215,22 @@ async fn h_rel_trans_request<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_create_unified_traffic_pattern_subsc<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_CREATE_UNIFIED_TRAFFIC_PATTERN_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_unified_traffic_pattern_subsc<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_UNIFIED_TRAFFIC_PATTERN_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_network_resource_adaptation::types::UnfTrafficSubc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -920,10 +1244,22 @@ async fn h_create_unified_traffic_pattern_subsc<S: SsNetworkResourceAdaptationSe
     }
 }
 
-async fn h_get_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_GET_UNF_TRFF_SUBC: &[&[&str]] = &[];
+
+async fn h_get_unf_trff_subc<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_UNF_TRFF_SUBC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let unf_trff_sub_id: ::std::string::String = req.path("unfTrffSubId")?;
         ::std::result::Result::Ok(unf_trff_sub_id)
@@ -936,10 +1272,22 @@ async fn h_get_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_update_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_UPDATE_UNF_TRFF_SUBC: &[&[&str]] = &[];
+
+async fn h_update_unf_trff_subc<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_UNF_TRFF_SUBC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let unf_trff_sub_id: ::std::string::String = req.path("unfTrffSubId")?;
         let body: crate::ss_network_resource_adaptation::types::UnfTrafficSubc = req.json()?;
@@ -954,10 +1302,22 @@ async fn h_update_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_modify_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_MODIFY_UNF_TRFF_SUBC: &[&[&str]] = &[];
+
+async fn h_modify_unf_trff_subc<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_UNF_TRFF_SUBC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let unf_trff_sub_id: ::std::string::String = req.path("unfTrffSubId")?;
         let body: crate::ss_network_resource_adaptation::types::UnfTrafficSubcPatch = req.json()?;
@@ -972,10 +1332,22 @@ async fn h_modify_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-async fn h_delete_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
-    svc: &S,
+const SCOPES_DELETE_UNF_TRFF_SUBC: &[&[&str]] = &[];
+
+async fn h_delete_unf_trff_subc<
+    S: SsNetworkResourceAdaptationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_UNF_TRFF_SUBC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let unf_trff_sub_id: ::std::string::String = req.path("unfTrffSubId")?;
         ::std::result::Result::Ok(unf_trff_sub_id)
@@ -989,17 +1361,31 @@ async fn h_delete_unf_trff_subc<S: SsNetworkResourceAdaptationService>(
     }
 }
 
-/// Routes of the service (including its base path `/ss-nra/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-nra/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsNetworkResourceAdaptationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SsNetworkResourceAdaptationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/multicast-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_multicast_subscription(&*s, req).await
         },
     );
@@ -1007,8 +1393,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/multicast-subscriptions/{multiSubId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_multicast_subscription(&*s, req).await
         },
     );
@@ -1016,8 +1403,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/multicast-subscriptions/{multiSubId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_multicast_subscription(&*s, req).await
         },
     );
@@ -1025,17 +1413,17 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/mbs-resources",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_mbs_resource(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_mbs_resource(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-resources/{mbsResId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_indiv_mbs_resource(&*s, req).await
         },
     );
@@ -1043,8 +1431,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/mbs-resources/{mbsResId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_indiv_mbs_resource(&*s, req).await
         },
     );
@@ -1052,8 +1441,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/mbs-resources/{mbsResId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_indiv_mbs_resource(&*s, req).await
         },
     );
@@ -1061,8 +1451,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/mbs-resources/{mbsResId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_indiv_mbs_resource(&*s, req).await
         },
     );
@@ -1070,8 +1461,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/mbs-resources/{mbsResId}/activate",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_activate_mbs_resource(&*s, req).await
         },
     );
@@ -1079,8 +1471,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/mbs-resources/{mbsResId}/deactivate",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_deactivate_mbs_resource(&*s, req).await
         },
     );
@@ -1088,8 +1481,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/unicast-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_unicast_subscription(&*s, req).await
         },
     );
@@ -1097,8 +1491,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/unicast-subscriptions/{uniSubId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_unicast_subscription(&*s, req).await
         },
     );
@@ -1106,8 +1501,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/unicast-subscriptions/{uniSubId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_unicast_subscription(&*s, req).await
         },
     );
@@ -1115,8 +1511,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/unicast-subscriptions/{uniSubId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_unicast_subscription(&*s, req).await
         },
     );
@@ -1124,8 +1521,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/unicast-subscriptions/{uniSubId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_unicast_subscription(&*s, req).await
         },
     );
@@ -1133,8 +1531,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/tsc-stream-availability",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_tsc_stream_availability(&*s, req).await
         },
     );
@@ -1142,44 +1541,41 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/tsc-streams",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_tsc_stream(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_tsc_stream(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/tsc-streams/{valStreamId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_tsc_stream_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_tsc_stream_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/tsc-streams/{valStreamId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_put_tsc_stream(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_put_tsc_stream(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/tsc-streams/{valStreamId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_tsc_stream(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_tsc_stream(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/bdt-policy-configs",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_bdt_policy_config(&*s, req).await
         },
     );
@@ -1187,8 +1583,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/bdt-policy-configs/{bdtPolConfigId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_bdt_policy_config(&*s, req).await
         },
     );
@@ -1196,8 +1593,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/bdt-policy-configs/{bdtPolConfigId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_bdt_policy_config(&*s, req).await
         },
     );
@@ -1205,8 +1603,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/bdt-policy-configs/{bdtPolConfigId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_bdt_policy_config(&*s, req).await
         },
     );
@@ -1214,8 +1613,9 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/bdt-policy-configs/{bdtPolConfigId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_bdt_policy_config(&*s, req).await
         },
     );
@@ -1223,17 +1623,17 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/request-rel-trans",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_rel_trans_request(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_rel_trans_request(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/unif-traff-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_unified_traffic_pattern_subsc(&*s, req).await
         },
     );
@@ -1241,37 +1641,33 @@ pub fn router<S: SsNetworkResourceAdaptationService>(
         router,
         "/unif-traff-subscriptions/{unfTrffSubId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_unf_trff_subc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_unf_trff_subc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/unif-traff-subscriptions/{unfTrffSubId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_unf_trff_subc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_unf_trff_subc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/unif-traff-subscriptions/{unfTrffSubId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify_unf_trff_subc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify_unf_trff_subc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/unif-traff-subscriptions/{unfTrffSubId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_unf_trff_subc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_unf_trff_subc(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

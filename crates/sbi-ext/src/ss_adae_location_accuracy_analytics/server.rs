@@ -49,10 +49,22 @@ pub trait SsAdaeLocationAccuracyAnalyticsService:
     }
 }
 
-async fn h_loc_accur_subs<S: SsAdaeLocationAccuracyAnalyticsService>(
-    svc: &S,
+const SCOPES_LOC_ACCUR_SUBS: &[&[&str]] = &[];
+
+async fn h_loc_accur_subs<
+    S: SsAdaeLocationAccuracyAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_LOC_ACCUR_SUBS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_location_accuracy_analytics::types::LocAccurSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -63,10 +75,22 @@ async fn h_loc_accur_subs<S: SsAdaeLocationAccuracyAnalyticsService>(
     }
 }
 
-async fn h_read_ind_loc_accur_perf_event_subsc<S: SsAdaeLocationAccuracyAnalyticsService>(
-    svc: &S,
+const SCOPES_READ_IND_LOC_ACCUR_PERF_EVENT_SUBSC: &[&[&str]] = &[];
+
+async fn h_read_ind_loc_accur_perf_event_subsc<
+    S: SsAdaeLocationAccuracyAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_IND_LOC_ACCUR_PERF_EVENT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let loc_acc_id: ::std::string::String = req.path("locAccId")?;
         ::std::result::Result::Ok(loc_acc_id)
@@ -80,10 +104,22 @@ async fn h_read_ind_loc_accur_perf_event_subsc<S: SsAdaeLocationAccuracyAnalytic
     }
 }
 
-async fn h_delete_ind_loc_accur_perf_event_subsc<S: SsAdaeLocationAccuracyAnalyticsService>(
-    svc: &S,
+const SCOPES_DELETE_IND_LOC_ACCUR_PERF_EVENT_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_loc_accur_perf_event_subsc<
+    S: SsAdaeLocationAccuracyAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_LOC_ACCUR_PERF_EVENT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let loc_acc_id: ::std::string::String = req.path("locAccId")?;
         ::std::result::Result::Ok(loc_acc_id)
@@ -97,26 +133,42 @@ async fn h_delete_ind_loc_accur_perf_event_subsc<S: SsAdaeLocationAccuracyAnalyt
     }
 }
 
-/// Routes of the service (including its base path `/ss-adae-laa/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-adae-laa/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsAdaeLocationAccuracyAnalyticsService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: SsAdaeLocationAccuracyAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/location-accuracy",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_loc_accur_subs(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_loc_accur_subs(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/location-accuracy/{locAccId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_ind_loc_accur_perf_event_subsc(&*s, req).await
         },
     );
@@ -124,8 +176,9 @@ pub fn router<S: SsAdaeLocationAccuracyAnalyticsService>(
         router,
         "/location-accuracy/{locAccId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_loc_accur_perf_event_subsc(&*s, req).await
         },
     );

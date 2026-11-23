@@ -481,10 +481,22 @@ pub trait PlanManagementService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_create_plan_descriptor<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CREATE_PLAN_DESCRIPTOR: &[&[&str]] = &[];
+
+async fn h_create_plan_descriptor<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PLAN_DESCRIPTOR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::plan_management::types::PlanConfigurationDescriptorRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -495,10 +507,19 @@ async fn h_create_plan_descriptor<S: PlanManagementService>(
     }
 }
 
-async fn h_get_plan_descriptors<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_PLAN_DESCRIPTORS: &[&[&str]] = &[];
+
+async fn h_get_plan_descriptors<S: PlanManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PLAN_DESCRIPTORS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -508,10 +529,22 @@ async fn h_get_plan_descriptors<S: PlanManagementService>(
     }
 }
 
-async fn h_get_plan_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_PLAN_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_get_plan_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PLAN_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -522,10 +555,19 @@ async fn h_get_plan_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_put_plan_descriptor<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_PUT_PLAN_DESCRIPTOR: &[&[&str]] = &[];
+
+async fn h_put_plan_descriptor<S: PlanManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PUT_PLAN_DESCRIPTOR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         let body: crate::plan_management::types::PlanConfigurationDescriptorRequest = req.json()?;
@@ -539,10 +581,22 @@ async fn h_put_plan_descriptor<S: PlanManagementService>(
     }
 }
 
-async fn h_delete_plan_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_DELETE_PLAN_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_delete_plan_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_PLAN_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -553,10 +607,22 @@ async fn h_delete_plan_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_create_plan_group_descriptor<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CREATE_PLAN_GROUP_DESCRIPTOR: &[&[&str]] = &[];
+
+async fn h_create_plan_group_descriptor<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PLAN_GROUP_DESCRIPTOR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::plan_management::types::PlanConfigurationGroupDescriptor = req.json()?;
         ::std::result::Result::Ok(body)
@@ -569,10 +635,22 @@ async fn h_create_plan_group_descriptor<S: PlanManagementService>(
     }
 }
 
-async fn h_get_plan_group_descriptors<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_PLAN_GROUP_DESCRIPTORS: &[&[&str]] = &[];
+
+async fn h_get_plan_group_descriptors<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PLAN_GROUP_DESCRIPTORS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -582,10 +660,22 @@ async fn h_get_plan_group_descriptors<S: PlanManagementService>(
     }
 }
 
-async fn h_get_plan_group_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_PLAN_GROUP_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_get_plan_group_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PLAN_GROUP_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -599,10 +689,22 @@ async fn h_get_plan_group_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_put_plan_group_descriptor<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_PUT_PLAN_GROUP_DESCRIPTOR: &[&[&str]] = &[];
+
+async fn h_put_plan_group_descriptor<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PUT_PLAN_GROUP_DESCRIPTOR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         let body: crate::plan_management::types::PlanConfigurationGroupDescriptor = req.json()?;
@@ -617,10 +719,22 @@ async fn h_put_plan_group_descriptor<S: PlanManagementService>(
     }
 }
 
-async fn h_delete_plan_group_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_DELETE_PLAN_GROUP_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_delete_plan_group_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_PLAN_GROUP_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -634,10 +748,22 @@ async fn h_delete_plan_group_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_get_fallback_descriptors<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_FALLBACK_DESCRIPTORS: &[&[&str]] = &[];
+
+async fn h_get_fallback_descriptors<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_FALLBACK_DESCRIPTORS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -647,10 +773,22 @@ async fn h_get_fallback_descriptors<S: PlanManagementService>(
     }
 }
 
-async fn h_get_fallback_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_FALLBACK_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_get_fallback_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_FALLBACK_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -663,10 +801,22 @@ async fn h_get_fallback_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_delete_fallback_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_DELETE_FALLBACK_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_delete_fallback_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_FALLBACK_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -680,10 +830,22 @@ async fn h_delete_fallback_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_create_trigger_descriptor<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CREATE_TRIGGER_DESCRIPTOR: &[&[&str]] = &[];
+
+async fn h_create_trigger_descriptor<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_TRIGGER_DESCRIPTOR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::plan_management::types::TriggerDescriptorRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -696,10 +858,22 @@ async fn h_create_trigger_descriptor<S: PlanManagementService>(
     }
 }
 
-async fn h_get_trigger_descriptors<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_TRIGGER_DESCRIPTORS: &[&[&str]] = &[];
+
+async fn h_get_trigger_descriptors<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_TRIGGER_DESCRIPTORS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -709,10 +883,22 @@ async fn h_get_trigger_descriptors<S: PlanManagementService>(
     }
 }
 
-async fn h_get_trigger_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_TRIGGER_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_get_trigger_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_TRIGGER_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -723,10 +909,22 @@ async fn h_get_trigger_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_put_trigger_descriptor<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_PUT_TRIGGER_DESCRIPTOR: &[&[&str]] = &[];
+
+async fn h_put_trigger_descriptor<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PUT_TRIGGER_DESCRIPTOR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         let body: crate::plan_management::types::TriggerDescriptorRequest = req.json()?;
@@ -740,10 +938,22 @@ async fn h_put_trigger_descriptor<S: PlanManagementService>(
     }
 }
 
-async fn h_delete_trigger_descriptor_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_DELETE_TRIGGER_DESCRIPTOR_BY_ID: &[&[&str]] = &[];
+
+async fn h_delete_trigger_descriptor_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_TRIGGER_DESCRIPTOR_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -757,10 +967,22 @@ async fn h_delete_trigger_descriptor_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_create_activation_job<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CREATE_ACTIVATION_JOB: &[&[&str]] = &[];
+
+async fn h_create_activation_job<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_ACTIVATION_JOB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::plan_management::types::ActivationJobWritableProperties = req.json()?;
         ::std::result::Result::Ok(body)
@@ -771,10 +993,19 @@ async fn h_create_activation_job<S: PlanManagementService>(
     }
 }
 
-async fn h_get_activation_jobs<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_ACTIVATION_JOBS: &[&[&str]] = &[];
+
+async fn h_get_activation_jobs<S: PlanManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ACTIVATION_JOBS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetActivationJobsOptions {
@@ -790,10 +1021,22 @@ async fn h_get_activation_jobs<S: PlanManagementService>(
     }
 }
 
-async fn h_get_activation_job_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_ACTIVATION_JOB_BY_ID: &[&[&str]] = &[];
+
+async fn h_get_activation_job_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ACTIVATION_JOB_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -804,10 +1047,22 @@ async fn h_get_activation_job_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_delete_activation_job_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_DELETE_ACTIVATION_JOB_BY_ID: &[&[&str]] = &[];
+
+async fn h_delete_activation_job_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_ACTIVATION_JOB_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -818,10 +1073,22 @@ async fn h_delete_activation_job_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_cancel_activation_job_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CANCEL_ACTIVATION_JOB_BY_ID: &[&[&str]] = &[];
+
+async fn h_cancel_activation_job_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CANCEL_ACTIVATION_JOB_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         let body: CancelActivationJobByIdBody = match req.media_kind() {
@@ -841,10 +1108,19 @@ async fn h_cancel_activation_job_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_get_job_status<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_JOB_STATUS: &[&[&str]] = &[];
+
+async fn h_get_job_status<S: PlanManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_JOB_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -855,10 +1131,22 @@ async fn h_get_job_status<S: PlanManagementService>(
     }
 }
 
-async fn h_get_activation_details<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_ACTIVATION_DETAILS: &[&[&str]] = &[];
+
+async fn h_get_activation_details<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ACTIVATION_DETAILS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let id: ::std::string::String = req.path("id")?;
@@ -876,10 +1164,22 @@ async fn h_get_activation_details<S: PlanManagementService>(
     }
 }
 
-async fn h_create_validation_job<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CREATE_VALIDATION_JOB: &[&[&str]] = &[];
+
+async fn h_create_validation_job<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_VALIDATION_JOB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::plan_management::types::ValidationJobRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -890,10 +1190,19 @@ async fn h_create_validation_job<S: PlanManagementService>(
     }
 }
 
-async fn h_get_validation_jobs<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_VALIDATION_JOBS: &[&[&str]] = &[];
+
+async fn h_get_validation_jobs<S: PlanManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_VALIDATION_JOBS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetValidationJobsOptions {
@@ -909,10 +1218,22 @@ async fn h_get_validation_jobs<S: PlanManagementService>(
     }
 }
 
-async fn h_get_validation_job_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_VALIDATION_JOB_BY_ID: &[&[&str]] = &[];
+
+async fn h_get_validation_job_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_VALIDATION_JOB_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -923,10 +1244,22 @@ async fn h_get_validation_job_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_delete_validation_job_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_DELETE_VALIDATION_JOB_BY_ID: &[&[&str]] = &[];
+
+async fn h_delete_validation_job_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_VALIDATION_JOB_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -937,10 +1270,22 @@ async fn h_delete_validation_job_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_cancel_validation_job_by_id<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_CANCEL_VALIDATION_JOB_BY_ID: &[&[&str]] = &[];
+
+async fn h_cancel_validation_job_by_id<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CANCEL_VALIDATION_JOB_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         let body: crate::plan_management::types::CancelRequest = req.json()?;
@@ -955,10 +1300,22 @@ async fn h_cancel_validation_job_by_id<S: PlanManagementService>(
     }
 }
 
-async fn h_get_validation_job_status<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_VALIDATION_JOB_STATUS: &[&[&str]] = &[];
+
+async fn h_get_validation_job_status<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_VALIDATION_JOB_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let id: ::std::string::String = req.path("id")?;
         ::std::result::Result::Ok(id)
@@ -969,10 +1326,22 @@ async fn h_get_validation_job_status<S: PlanManagementService>(
     }
 }
 
-async fn h_get_validation_details<S: PlanManagementService>(
-    svc: &S,
+const SCOPES_GET_VALIDATION_DETAILS: &[&[&str]] = &[];
+
+async fn h_get_validation_details<
+    S: PlanManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_VALIDATION_DETAILS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let id: ::std::string::String = req.path("id")?;
@@ -990,17 +1359,31 @@ async fn h_get_validation_details<S: PlanManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/plan-management/{MnSVersion}`) as an axum router.
+/// Routes of the service (including its base path `/plan-management/{MnSVersion}`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: PlanManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: PlanManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/plan-descriptors",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_plan_descriptor(&*s, req).await
         },
     );
@@ -1008,17 +1391,17 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-descriptors",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_plan_descriptors(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_plan_descriptors(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/plan-descriptors/{id}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_plan_descriptor_by_id(&*s, req).await
         },
     );
@@ -1026,17 +1409,17 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-descriptors/{id}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_put_plan_descriptor(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_put_plan_descriptor(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/plan-descriptors/{id}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_plan_descriptor_by_id(&*s, req).await
         },
     );
@@ -1044,8 +1427,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-group-descriptors",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_plan_group_descriptor(&*s, req).await
         },
     );
@@ -1053,8 +1437,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-group-descriptors",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_plan_group_descriptors(&*s, req).await
         },
     );
@@ -1062,8 +1447,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-group-descriptors/{id}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_plan_group_descriptor_by_id(&*s, req).await
         },
     );
@@ -1071,8 +1457,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-group-descriptors/{id}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_put_plan_group_descriptor(&*s, req).await
         },
     );
@@ -1080,8 +1467,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-group-descriptors/{id}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_plan_group_descriptor_by_id(&*s, req).await
         },
     );
@@ -1089,8 +1477,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/fallback-descriptors",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_fallback_descriptors(&*s, req).await
         },
     );
@@ -1098,8 +1487,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/fallback-descriptors/{id}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_fallback_descriptor_by_id(&*s, req).await
         },
     );
@@ -1107,8 +1497,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/fallback-descriptors/{id}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_fallback_descriptor_by_id(&*s, req).await
         },
     );
@@ -1116,8 +1507,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/trigger-descriptors",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_trigger_descriptor(&*s, req).await
         },
     );
@@ -1125,8 +1517,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/trigger-descriptors",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_trigger_descriptors(&*s, req).await
         },
     );
@@ -1134,8 +1527,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/trigger-descriptors/{id}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_trigger_descriptor_by_id(&*s, req).await
         },
     );
@@ -1143,8 +1537,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/trigger-descriptors/{id}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_put_trigger_descriptor(&*s, req).await
         },
     );
@@ -1152,8 +1547,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/trigger-descriptors/{id}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_trigger_descriptor_by_id(&*s, req).await
         },
     );
@@ -1161,8 +1557,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-activation-jobs",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_activation_job(&*s, req).await
         },
     );
@@ -1170,17 +1567,17 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-activation-jobs",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_activation_jobs(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_activation_jobs(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/plan-activation-jobs/{id}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_activation_job_by_id(&*s, req).await
         },
     );
@@ -1188,8 +1585,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-activation-jobs/{id}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_activation_job_by_id(&*s, req).await
         },
     );
@@ -1197,8 +1595,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-activation-jobs/{id}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_cancel_activation_job_by_id(&*s, req).await
         },
     );
@@ -1206,17 +1605,17 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-activation-jobs/{id}/status",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_job_status(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_job_status(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/plan-activation-jobs/{id}/activation-details",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_activation_details(&*s, req).await
         },
     );
@@ -1224,8 +1623,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-validation-jobs",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_validation_job(&*s, req).await
         },
     );
@@ -1233,17 +1633,17 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-validation-jobs",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_validation_jobs(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_validation_jobs(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/plan-validation-jobs/{id}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_validation_job_by_id(&*s, req).await
         },
     );
@@ -1251,8 +1651,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-validation-jobs/{id}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_validation_job_by_id(&*s, req).await
         },
     );
@@ -1260,8 +1661,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-validation-jobs/{id}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_cancel_validation_job_by_id(&*s, req).await
         },
     );
@@ -1269,8 +1671,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-validation-jobs/{id}/status",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_validation_job_status(&*s, req).await
         },
     );
@@ -1278,8 +1681,9 @@ pub fn router<S: PlanManagementService>(
         router,
         "/plan-validation-jobs/{id}/validation-details",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_validation_details(&*s, req).await
         },
     );

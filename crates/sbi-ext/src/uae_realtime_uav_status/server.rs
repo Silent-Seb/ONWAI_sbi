@@ -82,10 +82,22 @@ pub trait UaeRealtimeUavStatusService: ::std::marker::Send + ::std::marker::Sync
     }
 }
 
-async fn h_get_rt_uav_status_subscriptions<S: UaeRealtimeUavStatusService>(
-    svc: &S,
+const SCOPES_GET_RT_UAV_STATUS_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_get_rt_uav_status_subscriptions<
+    S: UaeRealtimeUavStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_RT_UAV_STATUS_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -97,10 +109,22 @@ async fn h_get_rt_uav_status_subscriptions<S: UaeRealtimeUavStatusService>(
     }
 }
 
-async fn h_create_rt_uav_status_subsc<S: UaeRealtimeUavStatusService>(
-    svc: &S,
+const SCOPES_CREATE_RT_UAV_STATUS_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_rt_uav_status_subsc<
+    S: UaeRealtimeUavStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_RT_UAV_STATUS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::uae_realtime_uav_status::types::RTUavStatusSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -113,10 +137,22 @@ async fn h_create_rt_uav_status_subsc<S: UaeRealtimeUavStatusService>(
     }
 }
 
-async fn h_get_rt_uav_status_subscription<S: UaeRealtimeUavStatusService>(
-    svc: &S,
+const SCOPES_GET_RT_UAV_STATUS_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_get_rt_uav_status_subscription<
+    S: UaeRealtimeUavStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_RT_UAV_STATUS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -130,10 +166,22 @@ async fn h_get_rt_uav_status_subscription<S: UaeRealtimeUavStatusService>(
     }
 }
 
-async fn h_update_rt_uav_status_subscription<S: UaeRealtimeUavStatusService>(
-    svc: &S,
+const SCOPES_UPDATE_RT_UAV_STATUS_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_rt_uav_status_subscription<
+    S: UaeRealtimeUavStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_RT_UAV_STATUS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::uae_realtime_uav_status::types::RTUavStatusSubsc = req.json()?;
@@ -148,10 +196,22 @@ async fn h_update_rt_uav_status_subscription<S: UaeRealtimeUavStatusService>(
     }
 }
 
-async fn h_delete_rt_uav_status_subscription<S: UaeRealtimeUavStatusService>(
-    svc: &S,
+const SCOPES_DELETE_RT_UAV_STATUS_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_rt_uav_status_subscription<
+    S: UaeRealtimeUavStatusService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_RT_UAV_STATUS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -165,17 +225,31 @@ async fn h_delete_rt_uav_status_subscription<S: UaeRealtimeUavStatusService>(
     }
 }
 
-/// Routes of the service (including its base path `/uae-uav-status/v1`) as an axum router.
+/// Routes of the service (including its base path `/uae-uav-status/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: UaeRealtimeUavStatusService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: UaeRealtimeUavStatusService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_rt_uav_status_subscriptions(&*s, req).await
         },
     );
@@ -183,8 +257,9 @@ pub fn router<S: UaeRealtimeUavStatusService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_rt_uav_status_subsc(&*s, req).await
         },
     );
@@ -192,8 +267,9 @@ pub fn router<S: UaeRealtimeUavStatusService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_rt_uav_status_subscription(&*s, req).await
         },
     );
@@ -201,8 +277,9 @@ pub fn router<S: UaeRealtimeUavStatusService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_rt_uav_status_subscription(&*s, req).await
         },
     );
@@ -210,8 +287,9 @@ pub fn router<S: UaeRealtimeUavStatusService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_rt_uav_status_subscription(&*s, req).await
         },
     );

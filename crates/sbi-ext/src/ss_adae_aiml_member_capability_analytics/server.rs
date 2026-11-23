@@ -86,10 +86,22 @@ pub trait SsAdaeAimlMemberCapabilityAnalyticsService:
     }
 }
 
-async fn h_create_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
-    svc: &S,
+const SCOPES_CREATE_IND_AIMLMCA_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_ind_aimlmca_subsc<
+    S: SsAdaeAimlMemberCapabilityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_IND_AIMLMCA_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_aiml_member_capability_analytics::types::AppAimlMemCapSub =
             req.json()?;
@@ -101,10 +113,22 @@ async fn h_create_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsServic
     }
 }
 
-async fn h_read_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
-    svc: &S,
+const SCOPES_READ_IND_AIMLMCA_SUBSC: &[&[&str]] = &[];
+
+async fn h_read_ind_aimlmca_subsc<
+    S: SsAdaeAimlMemberCapabilityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_IND_AIMLMCA_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_aimlmca_id: ::std::string::String = req.path("appAimlmcaId")?;
         ::std::result::Result::Ok(app_aimlmca_id)
@@ -118,10 +142,22 @@ async fn h_read_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsService>
     }
 }
 
-async fn h_update_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_AIMLMCA_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_aimlmca_subsc<
+    S: SsAdaeAimlMemberCapabilityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_AIMLMCA_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_aimlmca_id: ::std::string::String = req.path("appAimlmcaId")?;
         let body: crate::ss_adae_aiml_member_capability_analytics::types::AppAimlMemCapSub =
@@ -137,10 +173,22 @@ async fn h_update_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsServic
     }
 }
 
-async fn h_modify_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_AIMLMCA_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_aimlmca_subsc<
+    S: SsAdaeAimlMemberCapabilityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_AIMLMCA_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_aimlmca_id: ::std::string::String = req.path("appAimlmcaId")?;
         let body: crate::ss_adae_aiml_member_capability_analytics::types::AppAimlMemCapSubPatch =
@@ -156,10 +204,22 @@ async fn h_modify_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsServic
     }
 }
 
-async fn h_delete_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
-    svc: &S,
+const SCOPES_DELETE_IND_AIMLMCA_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_aimlmca_subsc<
+    S: SsAdaeAimlMemberCapabilityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_AIMLMCA_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_aimlmca_id: ::std::string::String = req.path("appAimlmcaId")?;
         ::std::result::Result::Ok(app_aimlmca_id)
@@ -173,17 +233,34 @@ async fn h_delete_ind_aimlmca_subsc<S: SsAdaeAimlMemberCapabilityAnalyticsServic
     }
 }
 
-/// Routes of the service (including its base path `/ss-adae-aimlmca/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-adae-aimlmca/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: SsAdaeAimlMemberCapabilityAnalyticsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/application-aimlmcas",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_ind_aimlmca_subsc(&*s, req).await
         },
     );
@@ -191,8 +268,9 @@ pub fn router<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
         router,
         "/application-aimlmcas/{appAimlmcaId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_ind_aimlmca_subsc(&*s, req).await
         },
     );
@@ -200,8 +278,9 @@ pub fn router<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
         router,
         "/application-aimlmcas/{appAimlmcaId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_aimlmca_subsc(&*s, req).await
         },
     );
@@ -209,8 +288,9 @@ pub fn router<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
         router,
         "/application-aimlmcas/{appAimlmcaId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_aimlmca_subsc(&*s, req).await
         },
     );
@@ -218,8 +298,9 @@ pub fn router<S: SsAdaeAimlMemberCapabilityAnalyticsService>(
         router,
         "/application-aimlmcas/{appAimlmcaId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_aimlmca_subsc(&*s, req).await
         },
     );

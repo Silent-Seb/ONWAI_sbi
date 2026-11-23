@@ -78,10 +78,22 @@ pub trait NucmfProvisioningService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_create_provisioning<S: NucmfProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_PROVISIONING: &[&[&str]] = &[&["nucmf-provisioning"]];
+
+async fn h_create_provisioning<
+    S: NucmfProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nucmf_provisioning::types::RacsData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -92,10 +104,19 @@ async fn h_create_provisioning<S: NucmfProvisioningService>(
     }
 }
 
-async fn h_get_provisioning<S: NucmfProvisioningService>(
-    svc: &S,
+const SCOPES_GET_PROVISIONING: &[&[&str]] = &[&["nucmf-provisioning"]];
+
+async fn h_get_provisioning<S: NucmfProvisioningService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
         ::std::result::Result::Ok(provisioning_id)
@@ -108,10 +129,22 @@ async fn h_get_provisioning<S: NucmfProvisioningService>(
     }
 }
 
-async fn h_update_provisioning<S: NucmfProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_PROVISIONING: &[&[&str]] = &[&["nucmf-provisioning"]];
+
+async fn h_update_provisioning<
+    S: NucmfProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
         let body: crate::nucmf_provisioning::types::RacsDataPatch = req.json()?;
@@ -126,10 +159,22 @@ async fn h_update_provisioning<S: NucmfProvisioningService>(
     }
 }
 
-async fn h_replace_provisioning<S: NucmfProvisioningService>(
-    svc: &S,
+const SCOPES_REPLACE_PROVISIONING: &[&[&str]] = &[&["nucmf-provisioning"]];
+
+async fn h_replace_provisioning<
+    S: NucmfProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
         let body: crate::nucmf_provisioning::types::RacsData = req.json()?;
@@ -144,10 +189,22 @@ async fn h_replace_provisioning<S: NucmfProvisioningService>(
     }
 }
 
-async fn h_remove_provisioning<S: NucmfProvisioningService>(
-    svc: &S,
+const SCOPES_REMOVE_PROVISIONING: &[&[&str]] = &[&["nucmf-provisioning"]];
+
+async fn h_remove_provisioning<
+    S: NucmfProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
         ::std::result::Result::Ok(provisioning_id)
@@ -161,55 +218,63 @@ async fn h_remove_provisioning<S: NucmfProvisioningService>(
     }
 }
 
-/// Routes of the service (including its base path `/nucmf-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/nucmf-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NucmfProvisioningService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NucmfProvisioningService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisionings",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_provisioning(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_provisioning(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/provisionings/{provisioningId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_provisioning(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_provisioning(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/provisionings/{provisioningId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_provisioning(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_provisioning(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/provisionings/{provisioningId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_replace_provisioning(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_replace_provisioning(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/provisionings/{provisioningId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_remove_provisioning(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_remove_provisioning(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

@@ -151,11 +151,40 @@ fn param_expr(p: &Param, required: bool) -> String {
 fn handler(out: &mut String, ctx: &EmitCtx, svc: &str, op: &Operation, prefix: &str) {
     let required: Vec<&Param> = op.params.iter().filter(|p| p.required).collect();
     let optional: Vec<&Param> = op.params.iter().filter(|p| !p.required).collect();
-    let _ = writeln!(
-        out,
-        "async fn {prefix}_{}<S: {svc}>(svc: &S, req: {CORE}::serve::Incoming) -> {CORE}::serve::Outgoing {{",
-        op.name
-    );
+    if prefix == "h" {
+        // service operations are guarded by the router's `ScopeAuthorizer`; callbacks are not
+        let sets: Vec<String> = op
+            .security
+            .iter()
+            .map(|alt| {
+                format!(
+                    "&[{}]",
+                    alt.iter()
+                        .map(|s| format!("{s:?}"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            })
+            .collect();
+        let _ = writeln!(
+            out,
+            "const SCOPES_{}: &[&[&str]] = &[{}];\n",
+            op.name.to_uppercase(),
+            sets.join(", ")
+        );
+        let _ = writeln!(
+            out,
+            "async fn {prefix}_{}<S: {svc}, A: {CORE}::serve::ScopeAuthorizer>(state: &{CORE}::serve::Guarded<S, A>, req: {CORE}::serve::Incoming) -> {CORE}::serve::Outgoing {{\n    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_{}) {{\n        return {CORE}::serve::problem_reply(p);\n    }}\n    let svc = &*state.service;",
+            op.name,
+            op.name.to_uppercase()
+        );
+    } else {
+        let _ = writeln!(
+            out,
+            "async fn {prefix}_{}<S: {svc}>(svc: &S, req: {CORE}::serve::Incoming) -> {CORE}::serve::Outgoing {{",
+            op.name
+        );
+    }
     let _ = writeln!(
         out,
         "    let args = (|| -> ::std::result::Result<_, {CORE}::problem::GenericProblem> {{"
@@ -275,13 +304,13 @@ pub fn server_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
 
     let _ = writeln!(
         out,
-        "/// Routes of the service (including its base path `{}`) as an axum router.\npub fn router<S: {svc}>(service: ::std::sync::Arc<S>) -> {CORE}::server::Router {{\n    let mut router = {CORE}::server::Router::new();",
+        "/// Routes of the service (including its base path `{}`) as an axum router; OAuth2 is not enforced.\npub fn router<S: {svc}>(service: ::std::sync::Arc<S>) -> {CORE}::server::Router {{\n    router_with(service, {CORE}::serve::AllowAll)\n}}\n\n/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec\n/// accepts for it (`SCOPES_<OPERATION>`).\npub fn router_with<S: {svc}, A: {CORE}::serve::ScopeAuthorizer>(service: ::std::sync::Arc<S>, authorizer: A) -> {CORE}::server::Router {{\n    let state = ::std::sync::Arc::new({CORE}::serve::Guarded {{ service, authorizer }});\n    let mut router = {CORE}::server::Router::new();",
         m.service.base_path
     );
     for op in &m.ops {
         let _ = writeln!(
             out,
-            "    router = {CORE}::server::add_route(router, {:?}, {CORE}::http::Method::{}, service.clone(), |s: ::std::sync::Arc<S>, req: {CORE}::serve::Incoming| async move {{ h_{}(&*s, req).await }});",
+            "    router = {CORE}::server::add_route(router, {:?}, {CORE}::http::Method::{}, state.clone(), |s: ::std::sync::Arc<{CORE}::serve::Guarded<S, A>>, req: {CORE}::serve::Incoming| async move {{ h_{}(&*s, req).await }});",
             op.path, op.method, op.name
         );
     }

@@ -140,10 +140,25 @@ pub trait NausfUeAuthenticationService:
     }
 }
 
-async fn h_post_ue_authentications<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_POST_UE_AUTHENTICATIONS: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:ue-authentications"],
+];
+
+async fn h_post_ue_authentications<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_UE_AUTHENTICATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nausf_ue_authentication::types::AuthenticationInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -154,10 +169,25 @@ async fn h_post_ue_authentications<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_post_ue_authentications_deregister<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_POST_UE_AUTHENTICATIONS_DEREGISTER: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:ue-authentications"],
+];
+
+async fn h_post_ue_authentications_deregister<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_UE_AUTHENTICATIONS_DEREGISTER)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nausf_ue_authentication::types::DeregistrationInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -171,12 +201,25 @@ async fn h_post_ue_authentications_deregister<S: NausfUeAuthenticationService>(
     }
 }
 
+const SCOPES_PUT_UE_AUTHENTICATIONS_AUTH_CTX_ID_5G_AKA_CONFIRMATION: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:ue-authentications"],
+];
+
 async fn h_put_ue_authentications_auth_ctx_id_5g_aka_confirmation<
     S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_PUT_UE_AUTHENTICATIONS_AUTH_CTX_ID_5G_AKA_CONFIRMATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let auth_ctx_id: ::std::string::String = req.path("authCtxId")?;
         let body: ::std::option::Option<crate::nausf_ue_authentication::types::ConfirmationData> =
@@ -196,10 +239,25 @@ async fn h_put_ue_authentications_auth_ctx_id_5g_aka_confirmation<
     }
 }
 
-async fn h_delete5g_aka_authentication_result<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_DELETE5G_AKA_AUTHENTICATION_RESULT: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:ue-authentications"],
+];
+
+async fn h_delete5g_aka_authentication_result<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE5G_AKA_AUTHENTICATION_RESULT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let auth_ctx_id: ::std::string::String = req.path("authCtxId")?;
         ::std::result::Result::Ok(auth_ctx_id)
@@ -213,10 +271,25 @@ async fn h_delete5g_aka_authentication_result<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_eap_auth_method<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_EAP_AUTH_METHOD: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:ue-authentications"],
+];
+
+async fn h_eap_auth_method<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_EAP_AUTH_METHOD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let auth_ctx_id: ::std::string::String = req.path("authCtxId")?;
         let body: ::std::option::Option<crate::nausf_ue_authentication::types::EapSession> =
@@ -235,10 +308,25 @@ async fn h_eap_auth_method<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_delete_eap_authentication_result<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_DELETE_EAP_AUTHENTICATION_RESULT: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:ue-authentications"],
+];
+
+async fn h_delete_eap_authentication_result<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_EAP_AUTHENTICATION_RESULT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let auth_ctx_id: ::std::string::String = req.path("authCtxId")?;
         ::std::result::Result::Ok(auth_ctx_id)
@@ -252,10 +340,25 @@ async fn h_delete_eap_authentication_result<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_post_rg_authentications<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_POST_RG_AUTHENTICATIONS: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:rg-authentications"],
+];
+
+async fn h_post_rg_authentications<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_RG_AUTHENTICATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nausf_ue_authentication::types::RgAuthenticationInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -266,10 +369,25 @@ async fn h_post_rg_authentications<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_post_prose_authentications<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_POST_PROSE_AUTHENTICATIONS: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:prose-authentications"],
+];
+
+async fn h_post_prose_authentications<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_PROSE_AUTHENTICATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nausf_ue_authentication::types::ProSeAuthenticationInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -282,10 +400,21 @@ async fn h_post_prose_authentications<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_prose_auth<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_PROSE_AUTH: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:prose-authentications"],
+];
+
+async fn h_prose_auth<S: NausfUeAuthenticationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_PROSE_AUTH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let auth_ctx_id: ::std::string::String = req.path("authCtxId")?;
         let body: ::std::option::Option<crate::nausf_ue_authentication::types::ProSeEapSession> =
@@ -304,10 +433,25 @@ async fn h_prose_auth<S: NausfUeAuthenticationService>(
     }
 }
 
-async fn h_delete_pro_se_authentication_result<S: NausfUeAuthenticationService>(
-    svc: &S,
+const SCOPES_DELETE_PRO_SE_AUTHENTICATION_RESULT: &[&[&str]] = &[
+    &["nausf-auth"],
+    &["nausf-auth", "nausf-auth:prose-authentications"],
+];
+
+async fn h_delete_pro_se_authentication_result<
+    S: NausfUeAuthenticationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_PRO_SE_AUTHENTICATION_RESULT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let auth_ctx_id: ::std::string::String = req.path("authCtxId")?;
         ::std::result::Result::Ok(auth_ctx_id)
@@ -321,17 +465,31 @@ async fn h_delete_pro_se_authentication_result<S: NausfUeAuthenticationService>(
     }
 }
 
-/// Routes of the service (including its base path `/nausf-auth/v1`) as an axum router.
+/// Routes of the service (including its base path `/nausf-auth/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NausfUeAuthenticationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NausfUeAuthenticationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/ue-authentications",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_ue_authentications(&*s, req).await
         },
     );
@@ -339,8 +497,9 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/ue-authentications/deregister",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_ue_authentications_deregister(&*s, req).await
         },
     );
@@ -348,8 +507,9 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/ue-authentications/{authCtxId}/5g-aka-confirmation",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_put_ue_authentications_auth_ctx_id_5g_aka_confirmation(&*s, req).await
         },
     );
@@ -357,8 +517,9 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/ue-authentications/{authCtxId}/5g-aka-confirmation",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete5g_aka_authentication_result(&*s, req).await
         },
     );
@@ -366,17 +527,17 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/ue-authentications/{authCtxId}/eap-session",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_eap_auth_method(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_eap_auth_method(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ue-authentications/{authCtxId}/eap-session",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_eap_authentication_result(&*s, req).await
         },
     );
@@ -384,8 +545,9 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/rg-authentications",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_rg_authentications(&*s, req).await
         },
     );
@@ -393,8 +555,9 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/prose-authentications",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_prose_authentications(&*s, req).await
         },
     );
@@ -402,17 +565,17 @@ pub fn router<S: NausfUeAuthenticationService>(
         router,
         "/prose-authentications/{authCtxId}/prose-auth",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_prose_auth(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_prose_auth(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/prose-authentications/{authCtxId}/prose-auth",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_pro_se_authentication_result(&*s, req).await
         },
     );

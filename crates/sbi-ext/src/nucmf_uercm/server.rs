@@ -79,10 +79,25 @@ pub trait NucmfUercmService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_retrieve_dictionary_entry<S: NucmfUercmService>(
-    svc: &S,
+const SCOPES_RETRIEVE_DICTIONARY_ENTRY: &[&[&str]] = &[
+    &["nucmf-uecm"],
+    &["nucmf-uecm", "nucmf-uecm:dictionary:read"],
+];
+
+async fn h_retrieve_dictionary_entry<
+    S: NucmfUercmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_DICTIONARY_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_radio_capa_id: crate::nucmf_uercm::types::UeRadioCapaId =
@@ -102,10 +117,22 @@ async fn h_retrieve_dictionary_entry<S: NucmfUercmService>(
     }
 }
 
-async fn h_create_dictionary_entry<S: NucmfUercmService>(
-    svc: &S,
+const SCOPES_CREATE_DICTIONARY_ENTRY: &[&[&str]] = &[
+    &["nucmf-uecm"],
+    &["nucmf-uecm", "nucmf-uecm:dictionary:create"],
+];
+
+async fn h_create_dictionary_entry<S: NucmfUercmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DICTIONARY_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::std::option::Option<::sbi_core::multipart_related::MultipartRelated> =
             if req.has_body() {
@@ -121,10 +148,22 @@ async fn h_create_dictionary_entry<S: NucmfUercmService>(
     }
 }
 
-async fn h_get_dic_entry<S: NucmfUercmService>(
-    svc: &S,
+const SCOPES_GET_DIC_ENTRY: &[&[&str]] = &[
+    &["nucmf-uecm"],
+    &["nucmf-uecm", "nucmf-uecm:dictionary:read"],
+];
+
+async fn h_get_dic_entry<S: NucmfUercmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_DIC_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let dic_entry_id: crate::nucmf_uercm::types::DicEntryId = req.path("dicEntryId")?;
@@ -143,10 +182,25 @@ async fn h_get_dic_entry<S: NucmfUercmService>(
     }
 }
 
-async fn h_create_individual_subcription<S: NucmfUercmService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_SUBCRIPTION: &[&[&str]] = &[
+    &["nucmf-uecm"],
+    &["nucmf-uecm", "nucmf-uecm:subscription:create"],
+];
+
+async fn h_create_individual_subcription<
+    S: NucmfUercmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_INDIVIDUAL_SUBCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nucmf_uercm::types::CreateSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -160,10 +214,25 @@ async fn h_create_individual_subcription<S: NucmfUercmService>(
     }
 }
 
-async fn h_delete_individual_subcription<S: NucmfUercmService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_SUBCRIPTION: &[&[&str]] = &[
+    &["nucmf-uecm"],
+    &["nucmf-uecm", "nucmf-uecm:subscription:modify"],
+];
+
+async fn h_delete_individual_subcription<
+    S: NucmfUercmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_SUBCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -177,15 +246,29 @@ async fn h_delete_individual_subcription<S: NucmfUercmService>(
     }
 }
 
-/// Routes of the service (including its base path `/nucmf-uecm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nucmf-uecm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NucmfUercmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NucmfUercmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/dic-entries",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_dictionary_entry(&*s, req).await
         },
     );
@@ -193,8 +276,9 @@ pub fn router<S: NucmfUercmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/dic-entries",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_dictionary_entry(&*s, req).await
         },
     );
@@ -202,17 +286,17 @@ pub fn router<S: NucmfUercmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/dic-entries/{dicEntryId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_dic_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_dic_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_subcription(&*s, req).await
         },
     );
@@ -220,8 +304,9 @@ pub fn router<S: NucmfUercmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_subcription(&*s, req).await
         },
     );

@@ -526,10 +526,19 @@ pub trait NudmUecmService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_get_registrations<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_REGISTRATIONS: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_registrations<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_REGISTRATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -551,10 +560,19 @@ async fn h_get_registrations<S: NudmUecmService>(
     }
 }
 
-async fn h_send_routing_info_sm<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_SEND_ROUTING_INFO_SM: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_send_routing_info_sm<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SEND_ROUTING_INFO_SM)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::nudm_uecm::types::RoutingInfoSmRequest = req.json()?;
@@ -568,10 +586,22 @@ async fn h_send_routing_info_sm<S: NudmUecmService>(
     }
 }
 
-async fn h__3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES__3_GPP_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:amf-registration:write"],
+];
+
+async fn h__3_gpp_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES__3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::Amf3GppAccessRegistration = req.json()?;
@@ -585,10 +615,22 @@ async fn h__3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_update3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE3_GPP_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:amf-registration:write"],
+];
+
+async fn h_update3_gpp_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -607,10 +649,19 @@ async fn h_update3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_get3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET3_GPP_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get3_gpp_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -628,10 +679,21 @@ async fn h_get3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_dereg_amf<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_DEREG_AMF: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:amf-registration:write"],
+];
+
+async fn h_dereg_amf<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_DEREG_AMF)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::AmfDeregInfo = req.json()?;
@@ -645,10 +707,21 @@ async fn h_dereg_amf<S: NudmUecmService>(
     }
 }
 
-async fn h_pei_update<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_PEI_UPDATE: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:amf-registration:write"],
+];
+
+async fn h_pei_update<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_PEI_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::PeiUpdateInfo = req.json()?;
@@ -662,10 +735,22 @@ async fn h_pei_update<S: NudmUecmService>(
     }
 }
 
-async fn h_update_roaming_information<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE_ROAMING_INFORMATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:roaming-info-update:write"],
+];
+
+async fn h_update_roaming_information<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_ROAMING_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::RoamingInfoUpdate = req.json()?;
@@ -680,10 +765,22 @@ async fn h_update_roaming_information<S: NudmUecmService>(
     }
 }
 
-async fn h_non3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_NON3_GPP_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:amf-registration:write"],
+];
+
+async fn h_non3_gpp_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NON3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::AmfNon3GppAccessRegistration = req.json()?;
@@ -697,10 +794,25 @@ async fn h_non3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_update_non3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE_NON3_GPP_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:amf-registration:write"],
+];
+
+async fn h_update_non3_gpp_registration<
+    S: NudmUecmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_NON3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -719,10 +831,19 @@ async fn h_update_non3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_get_non3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_NON3_GPP_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_non3_gpp_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NON3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -740,10 +861,19 @@ async fn h_get_non3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_get_smf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_SMF_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_smf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SMF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -763,10 +893,22 @@ async fn h_get_smf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smf-registration:write"],
+];
+
+async fn h_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let pdu_session_id: crate::ts29571_common_data::types::PduSessionId =
@@ -783,10 +925,22 @@ async fn h_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_smf_deregistration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_SMF_DEREGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smf-registration:write"],
+];
+
+async fn h_smf_deregistration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SMF_DEREGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -808,10 +962,19 @@ async fn h_smf_deregistration<S: NudmUecmService>(
     }
 }
 
-async fn h_retrieve_smf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_RETRIEVE_SMF_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_retrieve_smf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_SMF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let pdu_session_id: crate::ts29571_common_data::types::PduSessionId =
@@ -827,10 +990,22 @@ async fn h_retrieve_smf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_update_smf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE_SMF_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smf-registration:write"],
+];
+
+async fn h_update_smf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SMF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -851,10 +1026,22 @@ async fn h_update_smf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h__3_gpp_smsf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES__3_GPP_SMSF_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smsf-registration:write"],
+];
+
+async fn h__3_gpp_smsf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES__3_GPP_SMSF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::SmsfRegistration = req.json()?;
@@ -869,10 +1056,22 @@ async fn h__3_gpp_smsf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h__3_gpp_smsf_deregistration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES__3_GPP_SMSF_DEREGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smsf-registration:write"],
+];
+
+async fn h__3_gpp_smsf_deregistration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES__3_GPP_SMSF_DEREGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -891,10 +1090,19 @@ async fn h__3_gpp_smsf_deregistration<S: NudmUecmService>(
     }
 }
 
-async fn h_get3_gpp_smsf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET3_GPP_SMSF_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get3_gpp_smsf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET3_GPP_SMSF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Gpsi = req.path("ueId")?;
@@ -912,10 +1120,25 @@ async fn h_get3_gpp_smsf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_update_smsf3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE_SMSF3_GPP_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smsf-registration:write"],
+];
+
+async fn h_update_smsf3_gpp_registration<
+    S: NudmUecmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SMSF3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -934,10 +1157,22 @@ async fn h_update_smsf3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_non3_gpp_smsf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_NON3_GPP_SMSF_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smsf-registration:write"],
+];
+
+async fn h_non3_gpp_smsf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NON3_GPP_SMSF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::SmsfRegistration = req.json()?;
@@ -952,10 +1187,25 @@ async fn h_non3_gpp_smsf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_non3_gpp_smsf_deregistration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_NON3_GPP_SMSF_DEREGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smsf-registration:write"],
+];
+
+async fn h_non3_gpp_smsf_deregistration<
+    S: NudmUecmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NON3_GPP_SMSF_DEREGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -974,10 +1224,22 @@ async fn h_non3_gpp_smsf_deregistration<S: NudmUecmService>(
     }
 }
 
-async fn h_get_non3_gpp_smsf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_NON3_GPP_SMSF_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_non3_gpp_smsf_registration<
+    S: NudmUecmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NON3_GPP_SMSF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Gpsi = req.path("ueId")?;
@@ -995,10 +1257,25 @@ async fn h_get_non3_gpp_smsf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_update_smsf_non3_gpp_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE_SMSF_NON3_GPP_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:smsf-registration:write"],
+];
+
+async fn h_update_smsf_non3_gpp_registration<
+    S: NudmUecmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SMSF_NON3_GPP_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -1017,10 +1294,22 @@ async fn h_update_smsf_non3_gpp_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_ip_sm_gw_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_IP_SM_GW_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:ip-sm-gw-registration:write"],
+];
+
+async fn h_ip_sm_gw_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IP_SM_GW_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_uecm::types::IpSmGwRegistration = req.json()?;
@@ -1034,10 +1323,22 @@ async fn h_ip_sm_gw_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_ip_sm_gw_deregistration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_IP_SM_GW_DEREGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:ip-sm-gw-registration:write"],
+];
+
+async fn h_ip_sm_gw_deregistration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IP_SM_GW_DEREGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -1050,10 +1351,19 @@ async fn h_ip_sm_gw_deregistration<S: NudmUecmService>(
     }
 }
 
-async fn h_get_ip_sm_gw_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_IP_SM_GW_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_ip_sm_gw_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IP_SM_GW_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -1066,10 +1376,19 @@ async fn h_get_ip_sm_gw_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_trigger_p_cscf_restoration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_TRIGGER_P_CSCF_RESTORATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_trigger_p_cscf_restoration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_TRIGGER_P_CSCF_RESTORATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nudm_uecm::types::TriggerRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -1082,10 +1401,19 @@ async fn h_trigger_p_cscf_restoration<S: NudmUecmService>(
     }
 }
 
-async fn h_get_location_info<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_LOCATION_INFO: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_location_info<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_LOCATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -1102,10 +1430,19 @@ async fn h_get_location_info<S: NudmUecmService>(
     }
 }
 
-async fn h_get_nwdaf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_GET_NWDAF_REGISTRATION: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_get_nwdaf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NWDAF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -1124,10 +1461,22 @@ async fn h_get_nwdaf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_nwdaf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_NWDAF_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:nwdaf-registration:write"],
+];
+
+async fn h_nwdaf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NWDAF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let nwdaf_registration_id: ::std::string::String = req.path("nwdafRegistrationId")?;
@@ -1143,10 +1492,22 @@ async fn h_nwdaf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_nwdaf_deregistration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_NWDAF_DEREGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:nwdaf-registration:write"],
+];
+
+async fn h_nwdaf_deregistration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NWDAF_DEREGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let nwdaf_registration_id: ::std::string::String = req.path("nwdafRegistrationId")?;
@@ -1161,10 +1522,22 @@ async fn h_nwdaf_deregistration<S: NudmUecmService>(
     }
 }
 
-async fn h_update_nwdaf_registration<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_UPDATE_NWDAF_REGISTRATION: &[&[&str]] = &[
+    &["nudm-uecm"],
+    &["nudm-uecm", "nudm-uecm:nwdaf-registration:write"],
+];
+
+async fn h_update_nwdaf_registration<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_NWDAF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -1184,10 +1557,19 @@ async fn h_update_nwdaf_registration<S: NudmUecmService>(
     }
 }
 
-async fn h_auth_trigger<S: NudmUecmService>(
-    svc: &S,
+const SCOPES_AUTH_TRIGGER: &[&[&str]] = &[&["nudm-uecm"]];
+
+async fn h_auth_trigger<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AUTH_TRIGGER)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::nudm_uecm::types::AuthTriggerInfo = req.json()?;
@@ -1201,42 +1583,53 @@ async fn h_auth_trigger<S: NudmUecmService>(
     }
 }
 
-/// Routes of the service (including its base path `/nudm-uecm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nudm-uecm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_registrations(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_registrations(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/send-routing-info-sm",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_send_routing_info_sm(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_send_routing_info_sm(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/amf-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h__3_gpp_registration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h__3_gpp_registration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/amf-3gpp-access",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update3_gpp_registration(&*s, req).await
         },
     );
@@ -1244,8 +1637,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/amf-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get3_gpp_registration(&*s, req).await
         },
     );
@@ -1253,26 +1647,25 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/amf-3gpp-access/dereg-amf",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_dereg_amf(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_dereg_amf(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/amf-3gpp-access/pei-update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_pei_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_pei_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/amf-3gpp-access/roaming-info-update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_roaming_information(&*s, req).await
         },
     );
@@ -1280,8 +1673,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/amf-non-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_non3_gpp_registration(&*s, req).await
         },
     );
@@ -1289,8 +1683,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/amf-non-3gpp-access",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_non3_gpp_registration(&*s, req).await
         },
     );
@@ -1298,8 +1693,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/amf-non-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_non3_gpp_registration(&*s, req).await
         },
     );
@@ -1307,35 +1703,33 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smf-registrations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_smf_registration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_smf_registration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_registration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_registration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_smf_deregistration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_smf_deregistration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_smf_registration(&*s, req).await
         },
     );
@@ -1343,8 +1737,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_smf_registration(&*s, req).await
         },
     );
@@ -1352,8 +1747,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h__3_gpp_smsf_registration(&*s, req).await
         },
     );
@@ -1361,8 +1757,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-3gpp-access",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h__3_gpp_smsf_deregistration(&*s, req).await
         },
     );
@@ -1370,8 +1767,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get3_gpp_smsf_registration(&*s, req).await
         },
     );
@@ -1379,8 +1777,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-3gpp-access",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_smsf3_gpp_registration(&*s, req).await
         },
     );
@@ -1388,8 +1787,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-non-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_non3_gpp_smsf_registration(&*s, req).await
         },
     );
@@ -1397,8 +1797,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-non-3gpp-access",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_non3_gpp_smsf_deregistration(&*s, req).await
         },
     );
@@ -1406,8 +1807,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-non-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_non3_gpp_smsf_registration(&*s, req).await
         },
     );
@@ -1415,8 +1817,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/smsf-non-3gpp-access",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_smsf_non3_gpp_registration(&*s, req).await
         },
     );
@@ -1424,8 +1827,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/ip-sm-gw",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_ip_sm_gw_registration(&*s, req).await
         },
     );
@@ -1433,8 +1837,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/ip-sm-gw",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_ip_sm_gw_deregistration(&*s, req).await
         },
     );
@@ -1442,8 +1847,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/ip-sm-gw",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ip_sm_gw_registration(&*s, req).await
         },
     );
@@ -1451,8 +1857,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/restore-pcscf",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_trigger_p_cscf_restoration(&*s, req).await
         },
     );
@@ -1460,17 +1867,17 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/location",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_location_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_location_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/nwdaf-registrations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_nwdaf_registration(&*s, req).await
         },
     );
@@ -1478,26 +1885,25 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/nwdaf-registrations/{nwdafRegistrationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_nwdaf_registration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_nwdaf_registration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/nwdaf-registrations/{nwdafRegistrationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_nwdaf_deregistration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_nwdaf_deregistration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/registrations/nwdaf-registrations/{nwdafRegistrationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_nwdaf_registration(&*s, req).await
         },
     );
@@ -1505,10 +1911,9 @@ pub fn router<S: NudmUecmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::s
         router,
         "/{ueId}/registrations/trigger-auth",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_auth_trigger(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_auth_trigger(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

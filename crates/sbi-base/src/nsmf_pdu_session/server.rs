@@ -139,10 +139,19 @@ pub trait NsmfPduSessionService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_post_sm_contexts<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_POST_SM_CONTEXTS: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_post_sm_contexts<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_SM_CONTEXTS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
         ::std::result::Result::Ok(body)
@@ -153,10 +162,19 @@ async fn h_post_sm_contexts<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_retrieve_sm_context<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE_SM_CONTEXT: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_retrieve_sm_context<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_SM_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sm_context_ref: ::std::string::String = req.path("smContextRef")?;
         let body: ::std::option::Option<crate::nsmf_pdu_session::types::SmContextRetrieveData> =
@@ -176,10 +194,19 @@ async fn h_retrieve_sm_context<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_update_sm_context<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_UPDATE_SM_CONTEXT: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_update_sm_context<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SM_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sm_context_ref: ::std::string::String = req.path("smContextRef")?;
         let body: UpdateSmContextBody = match req.media_kind() {
@@ -199,10 +226,19 @@ async fn h_update_sm_context<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_release_sm_context<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_RELEASE_SM_CONTEXT: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_release_sm_context<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RELEASE_SM_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sm_context_ref: ::std::string::String = req.path("smContextRef")?;
         let body: ::std::option::Option<ReleaseSmContextBody> = if req.has_body() {
@@ -226,10 +262,19 @@ async fn h_release_sm_context<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_send_mo_data<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_SEND_MO_DATA: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_send_mo_data<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SEND_MO_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sm_context_ref: ::std::string::String = req.path("smContextRef")?;
         let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
@@ -243,10 +288,19 @@ async fn h_send_mo_data<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_post_pdu_sessions<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_POST_PDU_SESSIONS: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_post_pdu_sessions<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_PDU_SESSIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: PostPduSessionsBody = match req.media_kind() {
             ::std::option::Option::Some(::sbi_core::headers::MediaKind::Multipart) => {
@@ -262,10 +316,19 @@ async fn h_post_pdu_sessions<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_update_pdu_session<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_UPDATE_PDU_SESSION: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_update_pdu_session<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_PDU_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdu_session_ref: ::std::string::String = req.path("pduSessionRef")?;
         let body: UpdatePduSessionBody = match req.media_kind() {
@@ -285,10 +348,19 @@ async fn h_update_pdu_session<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_release_pdu_session<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_RELEASE_PDU_SESSION: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_release_pdu_session<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RELEASE_PDU_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdu_session_ref: ::std::string::String = req.path("pduSessionRef")?;
         let body: ::std::option::Option<ReleasePduSessionBody> = if req.has_body() {
@@ -312,10 +384,19 @@ async fn h_release_pdu_session<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_retrieve_pdu_session<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE_PDU_SESSION: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_retrieve_pdu_session<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_PDU_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdu_session_ref: ::std::string::String = req.path("pduSessionRef")?;
         let body: crate::nsmf_pdu_session::types::RetrieveData = req.json()?;
@@ -330,10 +411,19 @@ async fn h_retrieve_pdu_session<S: NsmfPduSessionService>(
     }
 }
 
-async fn h_transfer_mo_data<S: NsmfPduSessionService>(
-    svc: &S,
+const SCOPES_TRANSFER_MO_DATA: &[&[&str]] = &[&["nsmf-pdusession"]];
+
+async fn h_transfer_mo_data<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_TRANSFER_MO_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdu_session_ref: ::std::string::String = req.path("pduSessionRef")?;
         let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
@@ -348,100 +438,103 @@ async fn h_transfer_mo_data<S: NsmfPduSessionService>(
     }
 }
 
-/// Routes of the service (including its base path `/nsmf-pdusession/v1`) as an axum router.
+/// Routes of the service (including its base path `/nsmf-pdusession/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NsmfPduSessionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NsmfPduSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/sm-contexts",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_sm_contexts(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_sm_contexts(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sm-contexts/{smContextRef}/retrieve",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_retrieve_sm_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_retrieve_sm_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sm-contexts/{smContextRef}/modify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_sm_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_sm_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sm-contexts/{smContextRef}/release",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_release_sm_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_release_sm_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/sm-contexts/{smContextRef}/send-mo-data",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_send_mo_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_send_mo_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pdu-sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_pdu_sessions(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_pdu_sessions(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pdu-sessions/{pduSessionRef}/modify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_pdu_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_pdu_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pdu-sessions/{pduSessionRef}/release",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_release_pdu_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_release_pdu_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pdu-sessions/{pduSessionRef}/retrieve",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_retrieve_pdu_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_retrieve_pdu_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pdu-sessions/{pduSessionRef}/transfer-mo-data",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_transfer_mo_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_transfer_mo_data(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

@@ -51,10 +51,22 @@ pub trait MsgsMsgDeliveryService: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_post_deliver_as_message<S: MsgsMsgDeliveryService>(
-    svc: &S,
+const SCOPES_POST_DELIVER_AS_MESSAGE: &[&[&str]] = &[];
+
+async fn h_post_deliver_as_message<
+    S: MsgsMsgDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_DELIVER_AS_MESSAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_msg_delivery::types::ASMessageDelivery = req.json()?;
         ::std::result::Result::Ok(body)
@@ -65,10 +77,22 @@ async fn h_post_deliver_as_message<S: MsgsMsgDeliveryService>(
     }
 }
 
-async fn h_post_deliver_ue_message<S: MsgsMsgDeliveryService>(
-    svc: &S,
+const SCOPES_POST_DELIVER_UE_MESSAGE: &[&[&str]] = &[];
+
+async fn h_post_deliver_ue_message<
+    S: MsgsMsgDeliveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_DELIVER_UE_MESSAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_msg_delivery::types::UEMessageDelivery = req.json()?;
         ::std::result::Result::Ok(body)
@@ -79,10 +103,19 @@ async fn h_post_deliver_ue_message<S: MsgsMsgDeliveryService>(
     }
 }
 
-async fn h_post_deliver_report<S: MsgsMsgDeliveryService>(
-    svc: &S,
+const SCOPES_POST_DELIVER_REPORT: &[&[&str]] = &[];
+
+async fn h_post_deliver_report<S: MsgsMsgDeliveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_DELIVER_REPORT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::msgs_msg_delivery::types::DeliveryStatusReport = req.json()?;
         ::std::result::Result::Ok(body)
@@ -93,17 +126,31 @@ async fn h_post_deliver_report<S: MsgsMsgDeliveryService>(
     }
 }
 
-/// Routes of the service (including its base path `/msgs-msgdelivery/v1`) as an axum router.
+/// Routes of the service (including its base path `/msgs-msgdelivery/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MsgsMsgDeliveryService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MsgsMsgDeliveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/deliver-as-message",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_deliver_as_message(&*s, req).await
         },
     );
@@ -111,8 +158,9 @@ pub fn router<S: MsgsMsgDeliveryService>(
         router,
         "/deliver-ue-message",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_deliver_ue_message(&*s, req).await
         },
     );
@@ -120,10 +168,9 @@ pub fn router<S: MsgsMsgDeliveryService>(
         router,
         "/deliver-report",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_deliver_report(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_deliver_report(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

@@ -84,10 +84,22 @@ pub trait SsDaUsageReportService: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_create_da_usage_report_sub<S: SsDaUsageReportService>(
-    svc: &S,
+const SCOPES_CREATE_DA_USAGE_REPORT_SUB: &[&[&str]] = &[];
+
+async fn h_create_da_usage_report_sub<
+    S: SsDaUsageReportService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DA_USAGE_REPORT_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_da_usage_report::types::DaUsageReportSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -100,10 +112,22 @@ async fn h_create_da_usage_report_sub<S: SsDaUsageReportService>(
     }
 }
 
-async fn h_get_ind_da_usage_report_sub<S: SsDaUsageReportService>(
-    svc: &S,
+const SCOPES_GET_IND_DA_USAGE_REPORT_SUB: &[&[&str]] = &[];
+
+async fn h_get_ind_da_usage_report_sub<
+    S: SsDaUsageReportService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_DA_USAGE_REPORT_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -117,10 +141,22 @@ async fn h_get_ind_da_usage_report_sub<S: SsDaUsageReportService>(
     }
 }
 
-async fn h_update_ind_da_usage_report_sub<S: SsDaUsageReportService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_DA_USAGE_REPORT_SUB: &[&[&str]] = &[];
+
+async fn h_update_ind_da_usage_report_sub<
+    S: SsDaUsageReportService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_DA_USAGE_REPORT_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_da_usage_report::types::DaUsageReportSub = req.json()?;
@@ -135,10 +171,22 @@ async fn h_update_ind_da_usage_report_sub<S: SsDaUsageReportService>(
     }
 }
 
-async fn h_modify_ind_da_usage_report_sub<S: SsDaUsageReportService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_DA_USAGE_REPORT_SUB: &[&[&str]] = &[];
+
+async fn h_modify_ind_da_usage_report_sub<
+    S: SsDaUsageReportService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_DA_USAGE_REPORT_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_da_usage_report::types::DaUsageReportSubPatch = req.json()?;
@@ -153,10 +201,22 @@ async fn h_modify_ind_da_usage_report_sub<S: SsDaUsageReportService>(
     }
 }
 
-async fn h_delete_ind_da_usage_report_sub<S: SsDaUsageReportService>(
-    svc: &S,
+const SCOPES_DELETE_IND_DA_USAGE_REPORT_SUB: &[&[&str]] = &[];
+
+async fn h_delete_ind_da_usage_report_sub<
+    S: SsDaUsageReportService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DA_USAGE_REPORT_SUB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -170,17 +230,31 @@ async fn h_delete_ind_da_usage_report_sub<S: SsDaUsageReportService>(
     }
 }
 
-/// Routes of the service (including its base path `/ss-da-urpt/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-da-urpt/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsDaUsageReportService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SsDaUsageReportService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_da_usage_report_sub(&*s, req).await
         },
     );
@@ -188,8 +262,9 @@ pub fn router<S: SsDaUsageReportService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_da_usage_report_sub(&*s, req).await
         },
     );
@@ -197,8 +272,9 @@ pub fn router<S: SsDaUsageReportService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_da_usage_report_sub(&*s, req).await
         },
     );
@@ -206,8 +282,9 @@ pub fn router<S: SsDaUsageReportService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_da_usage_report_sub(&*s, req).await
         },
     );
@@ -215,8 +292,9 @@ pub fn router<S: SsDaUsageReportService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_da_usage_report_sub(&*s, req).await
         },
     );

@@ -84,10 +84,22 @@ pub trait SsConfirmLocationService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_create_loc_confirm_subsc<S: SsConfirmLocationService>(
-    svc: &S,
+const SCOPES_CREATE_LOC_CONFIRM_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_loc_confirm_subsc<
+    S: SsConfirmLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_LOC_CONFIRM_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_confirm_location::types::LocConfirmSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -98,10 +110,22 @@ async fn h_create_loc_confirm_subsc<S: SsConfirmLocationService>(
     }
 }
 
-async fn h_get_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
-    svc: &S,
+const SCOPES_GET_IND_LOC_CONFIRM_SUBSC: &[&[&str]] = &[];
+
+async fn h_get_ind_loc_confirm_subsc<
+    S: SsConfirmLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_LOC_CONFIRM_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -115,10 +139,22 @@ async fn h_get_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
     }
 }
 
-async fn h_update_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_LOC_CONFIRM_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_loc_confirm_subsc<
+    S: SsConfirmLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_LOC_CONFIRM_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::ss_confirm_location::types::LocConfirmSubsc = req.json()?;
@@ -133,10 +169,22 @@ async fn h_update_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
     }
 }
 
-async fn h_modify_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_LOC_CONFIRM_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_loc_confirm_subsc<
+    S: SsConfirmLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_LOC_CONFIRM_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::ss_confirm_location::types::LocConfirmSubscPatch = req.json()?;
@@ -151,10 +199,22 @@ async fn h_modify_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
     }
 }
 
-async fn h_delete_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
-    svc: &S,
+const SCOPES_DELETE_IND_LOC_CONFIRM_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_loc_confirm_subsc<
+    S: SsConfirmLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_LOC_CONFIRM_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -168,17 +228,31 @@ async fn h_delete_ind_loc_confirm_subsc<S: SsConfirmLocationService>(
     }
 }
 
-/// Routes of the service (including its base path `/ss-cl/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-cl/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsConfirmLocationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SsConfirmLocationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_loc_confirm_subsc(&*s, req).await
         },
     );
@@ -186,8 +260,9 @@ pub fn router<S: SsConfirmLocationService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_loc_confirm_subsc(&*s, req).await
         },
     );
@@ -195,8 +270,9 @@ pub fn router<S: SsConfirmLocationService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_loc_confirm_subsc(&*s, req).await
         },
     );
@@ -204,8 +280,9 @@ pub fn router<S: SsConfirmLocationService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_loc_confirm_subsc(&*s, req).await
         },
     );
@@ -213,8 +290,9 @@ pub fn router<S: SsConfirmLocationService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_loc_confirm_subsc(&*s, req).await
         },
     );

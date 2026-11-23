@@ -13,7 +13,7 @@ can follow each 3GPP release by re-running the generator.
 > 7,356 schemas as serde types, **441 typed async clients (2,283 operations)**, **provider-side service traits with
 > axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
 > Every generated item is compile-checked, and clients, servers and callbacks are exercised end-to-end against each
-> other (see *Verification*). Not done yet: OAuth2 scope enforcement on the provider side, richer string formats
+> other (see *Verification*). Provider-side OAuth2 is a hook (`router_with` + `ScopeAuthorizer`, fed with the spec's scope sets); token validation is yours. Not done yet: richer string formats
 > (`chrono`/`uuid`), constraint validation, and a facade crate. Sections marked *(planned)* describe the target state.
 
 ---
@@ -78,7 +78,7 @@ hand in `sbi-core`.
 
 ---
 
-## Repository layout *(planned)*
+## Repository layout
 
 ```
 ONWAI_sbi/
@@ -95,15 +95,12 @@ ONWAI_sbi/
 ├── crates/
 │   ├── sbi-core/                # hand-written runtime shared by all generated code
 │   ├── sbi-codegen/             # the generator: load -> resolve $refs -> IR -> emit Rust
-│   ├── xtask/                   # `cargo xtask gen | check | list | stats | bump-spec`
+│   ├── xtask/                   # `cargo xtask gen | check | verify | verify-tests | crates | stats | list`
 │   ├── sbi-base/                # GENERATED: the 122-file mutually-referencing "kernel" (see below)
 │   ├── sbi-ext/                 # GENERATED: the other 367 files — NEF/CAPIF exposure, SA6 edge/SEAL/V2X/UAS, AI/ML, 5GMS, ...
 │   ├── sbi-mgmt/                # GENERATED: 6 acyclic TS 28 management (MnS) files
 │   └── onwai-sbi/               # facade crate: re-exports everything behind feature flags
-├── examples/                    # NRF register/discover, AMF client, SMF server (axum), notifications
-├── tests/                       # spec-coverage test and golden tests for the generator
-├── fixtures/                    # tiny OpenAPI files, one per mapping rule
-├── docs/                        # architecture, mapping rules, regenerating, adding a new release
+├── docs/                        # architecture, mapping rules, regenerating / new releases
 └── .github/workflows/ci.yml
 ```
 
@@ -200,7 +197,7 @@ agree on encoding by construction.
 
 ---
 
-## How OpenAPI maps to Rust *(planned)*
+## How OpenAPI maps to Rust
 
 Full rules (in `docs/mapping-rules.md`):
 
@@ -224,7 +221,7 @@ in more than one 3GPP file, so they cannot be flattened into one module.
 
 ---
 
-## Regenerating from the specs *(planned)*
+## Regenerating from the specs
 
 Generated code is **committed**, so consumers need neither the generator nor the spec checkout.
 
@@ -248,6 +245,16 @@ generated output.
 
 ---
 
+## Verification
+
+| Check | Command | What it proves |
+|---|---|---|
+| generator rules | `cargo test -p sbi-codegen` | one fixture per mapping rule, operation lowering, callbacks, scope sets, **every one of the 495 files generated exactly once** |
+| runtime | `cargo test -p sbi-core --all-features` | `Nullable`, `ExtEnum`, multipart/related, URI/query, request parsing, client↔server loopback |
+| generated code is current | `cargo xtask check` | committed files equal generator output (CI gate) |
+| generated code compiles | `cargo xtask verify` | every generated item, client, server and callback compiles — in memory-sized slices (the kernel needs several GB of RAM to build at once) |
+| generated code behaves | `cargo test -p sbi-base` (or `cargo xtask verify-tests` on small hosts) | real 3GPP types (`Nullable`, `ExtEnum`, flatten, unions, renames), generated client ↔ generated server, notifier ↔ receiver, OAuth2 guard |
+
 ## Roadmap
 
 0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, submodule pinned at `a781a631`, CI, licence/NOTICE.
@@ -267,10 +274,10 @@ generated output.
 5. ✅ Provider side: `<Module>Service` traits (default `501`), `router()` for axum, callbacks (`…Notifier`,
    `…Notifications`, `callback_router`). Verified by a generated client talking to a generated server over loopback.
    *Remaining:* runnable `examples/`.
-6. Scale-out to all crates plus a facade crate; `tests/spec_coverage.rs` asserts every YAML file is mapped.
-7. Docs, rustdoc links back to the spec files, and a release process.
+6. ✅ All 495 files in 3 crates + `onwai-sbi` facade; `spec_coverage` test asserts every file is generated exactly once.
+7. 🚧 Docs ([architecture](docs/architecture.md), [mapping rules](docs/mapping-rules.md), [regenerating](docs/regenerating.md)) done; still open: richer string formats, constraint validation, runnable examples, first release.
 
-Verification is built in: `cargo xtask check` (no drift), `cargo clippy -D warnings`, `cargo check` per crate
+Verification: `cargo xtask check` (no drift), `cargo clippy -D warnings`, `cargo check` per crate
 with `--all-features` and `--no-default-features`, golden tests for each mapping rule, serde round-trips of
 spec examples, and an axum-server ↔ generated-client loopback test including a callback and a `ProblemDetails`
 error path.

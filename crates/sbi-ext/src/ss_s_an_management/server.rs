@@ -161,10 +161,22 @@ pub trait SsSAnManagementService: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_create_spatial_anchors_list<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_CREATE_SPATIAL_ANCHORS_LIST: &[&[&str]] = &[];
+
+async fn h_create_spatial_anchors_list<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SPATIAL_ANCHORS_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_s_an_management::types::SpatialAnchorsList = req.json()?;
         ::std::result::Result::Ok(body)
@@ -177,10 +189,22 @@ async fn h_create_spatial_anchors_list<S: SsSAnManagementService>(
     }
 }
 
-async fn h_get_ind_spatial_anchors_list<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_GET_IND_SPATIAL_ANCHORS_LIST: &[&[&str]] = &[];
+
+async fn h_get_ind_spatial_anchors_list<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_SPATIAL_ANCHORS_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let anchors_list_id: ::std::string::String = req.path("anchorsListId")?;
         ::std::result::Result::Ok(anchors_list_id)
@@ -194,10 +218,22 @@ async fn h_get_ind_spatial_anchors_list<S: SsSAnManagementService>(
     }
 }
 
-async fn h_update_ind_spatial_anchors_list<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_SPATIAL_ANCHORS_LIST: &[&[&str]] = &[];
+
+async fn h_update_ind_spatial_anchors_list<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_SPATIAL_ANCHORS_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let anchors_list_id: ::std::string::String = req.path("anchorsListId")?;
         let body: crate::ss_s_an_management::types::SpatialAnchorsList = req.json()?;
@@ -212,10 +248,22 @@ async fn h_update_ind_spatial_anchors_list<S: SsSAnManagementService>(
     }
 }
 
-async fn h_modify_ind_spatial_anchors_list<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_SPATIAL_ANCHORS_LIST: &[&[&str]] = &[];
+
+async fn h_modify_ind_spatial_anchors_list<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_SPATIAL_ANCHORS_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let anchors_list_id: ::std::string::String = req.path("anchorsListId")?;
         let body: crate::ss_s_an_management::types::SpatialAnchorsListPatch = req.json()?;
@@ -230,10 +278,22 @@ async fn h_modify_ind_spatial_anchors_list<S: SsSAnManagementService>(
     }
 }
 
-async fn h_delete_ind_spatial_anchors_list<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_SPATIAL_ANCHORS_LIST: &[&[&str]] = &[];
+
+async fn h_delete_ind_spatial_anchors_list<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_SPATIAL_ANCHORS_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let anchors_list_id: ::std::string::String = req.path("anchorsListId")?;
         ::std::result::Result::Ok(anchors_list_id)
@@ -247,10 +307,22 @@ async fn h_delete_ind_spatial_anchors_list<S: SsSAnManagementService>(
     }
 }
 
-async fn h_create_spatial_anchors_subsc<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_CREATE_SPATIAL_ANCHORS_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_spatial_anchors_subsc<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SPATIAL_ANCHORS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_s_an_management::types::SpatialAnchorsSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -263,10 +335,22 @@ async fn h_create_spatial_anchors_subsc<S: SsSAnManagementService>(
     }
 }
 
-async fn h_get_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_GET_IND_SPATIAL_ANCHORS_SUBSC: &[&[&str]] = &[];
+
+async fn h_get_ind_spatial_anchors_subsc<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_SPATIAL_ANCHORS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -280,10 +364,22 @@ async fn h_get_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
     }
 }
 
-async fn h_update_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_SPATIAL_ANCHORS_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_spatial_anchors_subsc<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_SPATIAL_ANCHORS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_s_an_management::types::SpatialAnchorsSub = req.json()?;
@@ -298,10 +394,22 @@ async fn h_update_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
     }
 }
 
-async fn h_modify_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_SPATIAL_ANCHORS_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_spatial_anchors_subsc<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_SPATIAL_ANCHORS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_s_an_management::types::SpatialAnchorsSubPatch = req.json()?;
@@ -316,10 +424,22 @@ async fn h_modify_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
     }
 }
 
-async fn h_remove_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
-    svc: &S,
+const SCOPES_REMOVE_IND_SPATIAL_ANCHORS_SUBSC: &[&[&str]] = &[];
+
+async fn h_remove_ind_spatial_anchors_subsc<
+    S: SsSAnManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_IND_SPATIAL_ANCHORS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -333,17 +453,31 @@ async fn h_remove_ind_spatial_anchors_subsc<S: SsSAnManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/ssan-sanm/v1`) as an axum router.
+/// Routes of the service (including its base path `/ssan-sanm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsSAnManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SsSAnManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/anchors-lists",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_spatial_anchors_list(&*s, req).await
         },
     );
@@ -351,8 +485,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/anchors-lists/{anchorsListId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_spatial_anchors_list(&*s, req).await
         },
     );
@@ -360,8 +495,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/anchors-lists/{anchorsListId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_spatial_anchors_list(&*s, req).await
         },
     );
@@ -369,8 +505,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/anchors-lists/{anchorsListId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_spatial_anchors_list(&*s, req).await
         },
     );
@@ -378,8 +515,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/anchors-lists/{anchorsListId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_spatial_anchors_list(&*s, req).await
         },
     );
@@ -387,8 +525,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_spatial_anchors_subsc(&*s, req).await
         },
     );
@@ -396,8 +535,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_spatial_anchors_subsc(&*s, req).await
         },
     );
@@ -405,8 +545,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_spatial_anchors_subsc(&*s, req).await
         },
     );
@@ -414,8 +555,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_spatial_anchors_subsc(&*s, req).await
         },
     );
@@ -423,8 +565,9 @@ pub fn router<S: SsSAnManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_ind_spatial_anchors_subsc(&*s, req).await
         },
     );

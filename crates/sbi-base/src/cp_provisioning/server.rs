@@ -139,10 +139,22 @@ pub trait CpProvisioningService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_fetch_all_cp_provisioning_subscriptions<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_CP_PROVISIONING_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_cp_provisioning_subscriptions<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_CP_PROVISIONING_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         ::std::result::Result::Ok(scs_as_id)
@@ -156,10 +168,22 @@ async fn h_fetch_all_cp_provisioning_subscriptions<S: CpProvisioningService>(
     }
 }
 
-async fn h_create_cp_provisioning_subscription<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_CP_PROVISIONING_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_cp_provisioning_subscription<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_CP_PROVISIONING_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::cp_provisioning::types::CpInfo = req.json()?;
@@ -174,10 +198,22 @@ async fn h_create_cp_provisioning_subscription<S: CpProvisioningService>(
     }
 }
 
-async fn h_fetch_ind_cp_provisioning_subscription<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_FETCH_IND_CP_PROVISIONING_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_cp_provisioning_subscription<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_CP_PROVISIONING_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -192,10 +228,22 @@ async fn h_fetch_ind_cp_provisioning_subscription<S: CpProvisioningService>(
     }
 }
 
-async fn h_update_ind_cp_provisioning_subscription<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_CP_PROVISIONING_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_ind_cp_provisioning_subscription<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_CP_PROVISIONING_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -211,10 +259,22 @@ async fn h_update_ind_cp_provisioning_subscription<S: CpProvisioningService>(
     }
 }
 
-async fn h_delete_ind_cp_provisioning_subscription<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_DELETE_IND_CP_PROVISIONING_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_ind_cp_provisioning_subscription<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_CP_PROVISIONING_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -229,10 +289,22 @@ async fn h_delete_ind_cp_provisioning_subscription<S: CpProvisioningService>(
     }
 }
 
-async fn h_fetch_ind_cp_set_provisioning<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_FETCH_IND_CP_SET_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_fetch_ind_cp_set_provisioning<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_CP_SET_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -248,10 +320,22 @@ async fn h_fetch_ind_cp_set_provisioning<S: CpProvisioningService>(
     }
 }
 
-async fn h_update_ind_cp_set_provisioning<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_CP_SET_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_update_ind_cp_set_provisioning<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_CP_SET_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -268,10 +352,22 @@ async fn h_update_ind_cp_set_provisioning<S: CpProvisioningService>(
     }
 }
 
-async fn h_delete_ind_cp_set_provisioning<S: CpProvisioningService>(
-    svc: &S,
+const SCOPES_DELETE_IND_CP_SET_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_delete_ind_cp_set_provisioning<
+    S: CpProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_CP_SET_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -287,17 +383,31 @@ async fn h_delete_ind_cp_set_provisioning<S: CpProvisioningService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-cp-parameter-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-cp-parameter-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: CpProvisioningService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: CpProvisioningService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_cp_provisioning_subscriptions(&*s, req).await
         },
     );
@@ -305,8 +415,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_cp_provisioning_subscription(&*s, req).await
         },
     );
@@ -314,8 +425,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_cp_provisioning_subscription(&*s, req).await
         },
     );
@@ -323,8 +435,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_cp_provisioning_subscription(&*s, req).await
         },
     );
@@ -332,8 +445,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_cp_provisioning_subscription(&*s, req).await
         },
     );
@@ -341,8 +455,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}/cpSets/{setId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_cp_set_provisioning(&*s, req).await
         },
     );
@@ -350,8 +465,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}/cpSets/{setId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_cp_set_provisioning(&*s, req).await
         },
     );
@@ -359,8 +475,9 @@ pub fn router<S: CpProvisioningService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}/cpSets/{setId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_cp_set_provisioning(&*s, req).await
         },
     );

@@ -105,10 +105,22 @@ pub trait AsSessionWithQoSService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_fetch_all_as_session_with_qo_s_subscriptions<S: AsSessionWithQoSService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_AS_SESSION_WITH_QO_S_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_as_session_with_qo_s_subscriptions<
+    S: AsSessionWithQoSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_FETCH_ALL_AS_SESSION_WITH_QO_S_SUBSCRIPTIONS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
@@ -129,10 +141,22 @@ async fn h_fetch_all_as_session_with_qo_s_subscriptions<S: AsSessionWithQoSServi
     }
 }
 
-async fn h_create_as_session_with_qo_s_subscription<S: AsSessionWithQoSService>(
-    svc: &S,
+const SCOPES_CREATE_AS_SESSION_WITH_QO_S_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_as_session_with_qo_s_subscription<
+    S: AsSessionWithQoSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_AS_SESSION_WITH_QO_S_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::as_session_with_qo_s::types::AsSessionWithQoSSubscription = req.json()?;
@@ -147,10 +171,22 @@ async fn h_create_as_session_with_qo_s_subscription<S: AsSessionWithQoSService>(
     }
 }
 
-async fn h_fetch_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSService>(
-    svc: &S,
+const SCOPES_FETCH_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_as_session_with_qo_s_subscription<
+    S: AsSessionWithQoSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_FETCH_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -165,10 +201,22 @@ async fn h_fetch_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSServic
     }
 }
 
-async fn h_update_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_ind_as_session_with_qo_s_subscription<
+    S: AsSessionWithQoSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UPDATE_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -184,10 +232,22 @@ async fn h_update_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSServi
     }
 }
 
-async fn h_modify_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_modify_ind_as_session_with_qo_s_subscription<
+    S: AsSessionWithQoSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -204,10 +264,22 @@ async fn h_modify_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSServi
     }
 }
 
-async fn h_delete_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSService>(
-    svc: &S,
+const SCOPES_DELETE_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_ind_as_session_with_qo_s_subscription<
+    S: AsSessionWithQoSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_IND_AS_SESSION_WITH_QO_S_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -222,17 +294,31 @@ async fn h_delete_ind_as_session_with_qo_s_subscription<S: AsSessionWithQoSServi
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-as-session-with-qos/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-as-session-with-qos/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AsSessionWithQoSService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AsSessionWithQoSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_as_session_with_qo_s_subscriptions(&*s, req).await
         },
     );
@@ -240,8 +326,9 @@ pub fn router<S: AsSessionWithQoSService>(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_as_session_with_qo_s_subscription(&*s, req).await
         },
     );
@@ -249,8 +336,9 @@ pub fn router<S: AsSessionWithQoSService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_as_session_with_qo_s_subscription(&*s, req).await
         },
     );
@@ -258,8 +346,9 @@ pub fn router<S: AsSessionWithQoSService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_as_session_with_qo_s_subscription(&*s, req).await
         },
     );
@@ -267,8 +356,9 @@ pub fn router<S: AsSessionWithQoSService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_as_session_with_qo_s_subscription(&*s, req).await
         },
     );
@@ -276,8 +366,9 @@ pub fn router<S: AsSessionWithQoSService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_as_session_with_qo_s_subscription(&*s, req).await
         },
     );

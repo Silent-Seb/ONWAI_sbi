@@ -873,10 +873,27 @@ pub trait ApplicationDataService: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_read_pfd_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_PFD_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:pfds:read",
+    ],
+];
+
+async fn h_read_pfd_data<S: ApplicationDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_PFD_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadPfdDataOptions {
@@ -891,10 +908,30 @@ async fn h_read_pfd_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_individual_pfd_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_PFD_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:pfds:read",
+    ],
+];
+
+async fn h_read_individual_pfd_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_PFD_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let app_id: ::std::string::String = req.path("appId")?;
@@ -912,10 +949,30 @@ async fn h_read_individual_pfd_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_pfd_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_PFD_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:pfds:modify",
+    ],
+];
+
+async fn h_delete_individual_pfd_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_PFD_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_id: ::std::string::String = req.path("appId")?;
         ::std::result::Result::Ok(app_id)
@@ -928,10 +985,30 @@ async fn h_delete_individual_pfd_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_pfd_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_PFD_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:pfds:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_pfd_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_PFD_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_id: ::std::string::String = req.path("appId")?;
         let body: crate::application_data::types::PfdDataForAppExt = req.json()?;
@@ -946,10 +1023,27 @@ async fn h_create_or_replace_individual_pfd_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:read",
+    ],
+];
+
+async fn h_read_influence_data<S: ApplicationDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INFLUENCE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadInfluenceDataOptions {
@@ -972,10 +1066,30 @@ async fn h_read_influence_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_INFLUENCE_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let influence_id: ::std::string::String = req.path("influenceId")?;
         let body: crate::application_data::types::TrafficInfluData = req.json()?;
@@ -990,10 +1104,30 @@ async fn h_create_or_replace_individual_influence_data<S: ApplicationDataService
     }
 }
 
-async fn h_update_individual_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:modify",
+    ],
+];
+
+async fn h_update_individual_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIVIDUAL_INFLUENCE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let influence_id: ::std::string::String = req.path("influenceId")?;
         let body: crate::application_data::types::TrafficInfluDataPatch = req.json()?;
@@ -1008,10 +1142,30 @@ async fn h_update_individual_influence_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:modify",
+    ],
+];
+
+async fn h_delete_individual_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_INFLUENCE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let influence_id: ::std::string::String = req.path("influenceId")?;
         ::std::result::Result::Ok(influence_id)
@@ -1025,10 +1179,30 @@ async fn h_delete_individual_influence_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_individual_influence_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:subscriptions:create",
+    ],
+];
+
+async fn h_create_individual_influence_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::application_data::types::TrafficInfluSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -1042,10 +1216,30 @@ async fn h_create_individual_influence_data_subscription<S: ApplicationDataServi
     }
 }
 
-async fn h_read_influence_data_subscriptions<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INFLUENCE_DATA_SUBSCRIPTIONS: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:subscriptions:read",
+    ],
+];
+
+async fn h_read_influence_data_subscriptions<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INFLUENCE_DATA_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadInfluenceDataSubscriptionsOptions {
@@ -1067,10 +1261,30 @@ async fn h_read_influence_data_subscriptions<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_individual_influence_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:subscriptions:read",
+    ],
+];
+
+async fn h_read_individual_influence_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_READ_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -1084,10 +1298,30 @@ async fn h_read_individual_influence_data_subscription<S: ApplicationDataService
     }
 }
 
-async fn h_replace_individual_influence_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_REPLACE_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:subscriptions:modify",
+    ],
+];
+
+async fn h_replace_individual_influence_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::application_data::types::TrafficInfluSub = req.json()?;
@@ -1102,10 +1336,30 @@ async fn h_replace_individual_influence_data_subscription<S: ApplicationDataServ
     }
 }
 
-async fn h_delete_individual_influence_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:influence-data:subscriptions:modify",
+    ],
+];
+
+async fn h_delete_individual_influence_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_INFLUENCE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -1119,10 +1373,30 @@ async fn h_delete_individual_influence_data_subscription<S: ApplicationDataServi
     }
 }
 
-async fn h_read_bdt_policy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_BDT_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:bdt-policy-data:read",
+    ],
+];
+
+async fn h_read_bdt_policy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_BDT_POLICY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadBdtPolicyDataOptions {
@@ -1140,10 +1414,30 @@ async fn h_read_bdt_policy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_individual_applied_bdt_policy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_APPLIED_BDT_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:bdt-policy-data:create",
+    ],
+];
+
+async fn h_create_individual_applied_bdt_policy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_INDIVIDUAL_APPLIED_BDT_POLICY_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_policy_id: ::std::string::String = req.path("bdtPolicyId")?;
         let body: crate::application_data::types::BdtPolicyData = req.json()?;
@@ -1158,10 +1452,30 @@ async fn h_create_individual_applied_bdt_policy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_update_individual_applied_bdt_policy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_APPLIED_BDT_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:bdt-policy-data:modify",
+    ],
+];
+
+async fn h_update_individual_applied_bdt_policy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UPDATE_INDIVIDUAL_APPLIED_BDT_POLICY_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_policy_id: ::std::string::String = req.path("bdtPolicyId")?;
         let body: crate::application_data::types::BdtPolicyDataPatch = req.json()?;
@@ -1176,10 +1490,30 @@ async fn h_update_individual_applied_bdt_policy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_applied_bdt_policy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_APPLIED_BDT_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:bdt-policy-data:modify",
+    ],
+];
+
+async fn h_delete_individual_applied_bdt_policy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_APPLIED_BDT_POLICY_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_policy_id: ::std::string::String = req.path("bdtPolicyId")?;
         ::std::result::Result::Ok(bdt_policy_id)
@@ -1193,10 +1527,30 @@ async fn h_delete_individual_applied_bdt_policy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_iptv_congifuration_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_IPTV_CONGIFURATION_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:iptv-config-data:read",
+    ],
+];
+
+async fn h_read_iptv_congifuration_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_IPTV_CONGIFURATION_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadIptvCongifurationDataOptions {
@@ -1218,10 +1572,30 @@ async fn h_read_iptv_congifuration_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_iptv_configuration_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_IPTV_CONFIGURATION_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:iptv-config-data:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_iptv_configuration_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_IPTV_CONFIGURATION_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let configuration_id: ::std::string::String = req.path("configurationId")?;
         let body: crate::application_data::types::IptvConfigData = req.json()?;
@@ -1236,10 +1610,30 @@ async fn h_create_or_replace_individual_iptv_configuration_data<S: ApplicationDa
     }
 }
 
-async fn h_partial_replace_individual_iptv_configuration_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_PARTIAL_REPLACE_INDIVIDUAL_IPTV_CONFIGURATION_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:iptv-config-data:modify",
+    ],
+];
+
+async fn h_partial_replace_individual_iptv_configuration_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_PARTIAL_REPLACE_INDIVIDUAL_IPTV_CONFIGURATION_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let configuration_id: ::std::string::String = req.path("configurationId")?;
         let body: crate::iptv_configuration::types::IptvConfigDataPatch = req.json()?;
@@ -1254,10 +1648,30 @@ async fn h_partial_replace_individual_iptv_configuration_data<S: ApplicationData
     }
 }
 
-async fn h_delete_individual_iptv_configuration_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_IPTV_CONFIGURATION_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:iptv-config-data:modify",
+    ],
+];
+
+async fn h_delete_individual_iptv_configuration_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_IPTV_CONFIGURATION_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let configuration_id: ::std::string::String = req.path("configurationId")?;
         ::std::result::Result::Ok(configuration_id)
@@ -1271,10 +1685,30 @@ async fn h_delete_individual_iptv_configuration_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_service_parameter_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_SERVICE_PARAMETER_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:service-param-data:read",
+    ],
+];
+
+async fn h_read_service_parameter_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_SERVICE_PARAMETER_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadServiceParameterDataOptions {
@@ -1301,10 +1735,30 @@ async fn h_read_service_parameter_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_service_parameter_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_SERVICE_PARAMETER_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:service-param-data:create",
+    ],
+];
+
+async fn h_create_or_replace_service_parameter_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_SERVICE_PARAMETER_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let service_param_id: ::std::string::String = req.path("serviceParamId")?;
         let body: crate::application_data::types::ServiceParameterData = req.json()?;
@@ -1319,10 +1773,30 @@ async fn h_create_or_replace_service_parameter_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_update_individual_service_parameter_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_SERVICE_PARAMETER_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:service-param-data:modify",
+    ],
+];
+
+async fn h_update_individual_service_parameter_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UPDATE_INDIVIDUAL_SERVICE_PARAMETER_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let service_param_id: ::std::string::String = req.path("serviceParamId")?;
         let body: crate::application_data::types::ServiceParameterDataPatch = req.json()?;
@@ -1337,10 +1811,30 @@ async fn h_update_individual_service_parameter_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_service_parameter_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_SERVICE_PARAMETER_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:service-param-data:modify",
+    ],
+];
+
+async fn h_delete_individual_service_parameter_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_SERVICE_PARAMETER_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let service_param_id: ::std::string::String = req.path("serviceParamId")?;
         ::std::result::Result::Ok(service_param_id)
@@ -1354,10 +1848,30 @@ async fn h_delete_individual_service_parameter_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_am_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_AM_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:am-influence-data:read",
+    ],
+];
+
+async fn h_read_am_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_AM_INFLUENCE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadAmInfluenceDataOptions {
@@ -1381,10 +1895,30 @@ async fn h_read_am_influence_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_am_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_AM_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:am-influence-data:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_am_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_AM_INFLUENCE_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let am_influence_id: ::std::string::String = req.path("amInfluenceId")?;
         let body: crate::application_data::types::AmInfluData = req.json()?;
@@ -1399,10 +1933,30 @@ async fn h_create_or_replace_individual_am_influence_data<S: ApplicationDataServ
     }
 }
 
-async fn h_update_individual_am_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_AM_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:am-influence-data:modify",
+    ],
+];
+
+async fn h_update_individual_am_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIVIDUAL_AM_INFLUENCE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let am_influence_id: ::std::string::String = req.path("amInfluenceId")?;
         let body: crate::application_data::types::AmInfluDataPatch = req.json()?;
@@ -1417,10 +1971,30 @@ async fn h_update_individual_am_influence_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_am_influence_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_AM_INFLUENCE_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:am-influence-data:modify",
+    ],
+];
+
+async fn h_delete_individual_am_influence_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_AM_INFLUENCE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let am_influence_id: ::std::string::String = req.path("amInfluenceId")?;
         ::std::result::Result::Ok(am_influence_id)
@@ -1434,10 +2008,30 @@ async fn h_delete_individual_am_influence_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_individual_application_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:subs-to-notify:create",
+    ],
+];
+
+async fn h_create_individual_application_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::application_data::types::ApplicationDataSubs = req.json()?;
         ::std::result::Result::Ok(body)
@@ -1451,10 +2045,30 @@ async fn h_create_individual_application_data_subscription<S: ApplicationDataSer
     }
 }
 
-async fn h_read_application_data_change_subscriptions<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_APPLICATION_DATA_CHANGE_SUBSCRIPTIONS: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:subs-to-notify:read",
+    ],
+];
+
+async fn h_read_application_data_change_subscriptions<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_READ_APPLICATION_DATA_CHANGE_SUBSCRIPTIONS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadApplicationDataChangeSubscriptionsOptions {
@@ -1471,10 +2085,30 @@ async fn h_read_application_data_change_subscriptions<S: ApplicationDataService>
     }
 }
 
-async fn h_read_af_req_qo_s_data_sets<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_AF_REQ_QO_S_DATA_SETS: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:af-qos-data-sets:read",
+    ],
+];
+
+async fn h_read_af_req_qo_s_data_sets<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_AF_REQ_QO_S_DATA_SETS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadAfReqQoSDataSetsOptions {
@@ -1496,10 +2130,30 @@ async fn h_read_af_req_qo_s_data_sets<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_update_ind_af_req_qo_s_data_set<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_UPDATE_IND_AF_REQ_QO_S_DATA_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:af-qos-data-sets:create",
+    ],
+];
+
+async fn h_create_or_update_ind_af_req_qo_s_data_set<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_UPDATE_IND_AF_REQ_QO_S_DATA_SET,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_req_qos_id: ::std::string::String = req.path("afReqQosId")?;
         let body: crate::application_data::types::AfRequestedQosData = req.json()?;
@@ -1514,10 +2168,30 @@ async fn h_create_or_update_ind_af_req_qo_s_data_set<S: ApplicationDataService>(
     }
 }
 
-async fn h_modify_ind_af_req_qo_s_data_set<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_AF_REQ_QO_S_DATA_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:af-qos-data-sets:modify",
+    ],
+];
+
+async fn h_modify_ind_af_req_qo_s_data_set<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_AF_REQ_QO_S_DATA_SET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_req_qos_id: ::std::string::String = req.path("afReqQosId")?;
         let body: crate::application_data::types::AfRequestedQosDataPatch = req.json()?;
@@ -1532,10 +2206,30 @@ async fn h_modify_ind_af_req_qo_s_data_set<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_ind_af_req_qo_s_data_set<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_IND_AF_REQ_QO_S_DATA_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:af-qos-data-sets:modify",
+    ],
+];
+
+async fn h_delete_ind_af_req_qo_s_data_set<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_AF_REQ_QO_S_DATA_SET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_req_qos_id: ::std::string::String = req.path("afReqQosId")?;
         ::std::result::Result::Ok(af_req_qos_id)
@@ -1549,10 +2243,30 @@ async fn h_delete_ind_af_req_qo_s_data_set<S: ApplicationDataService>(
     }
 }
 
-async fn h_replace_individual_application_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_REPLACE_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:subs-to-notify:modify",
+    ],
+];
+
+async fn h_replace_individual_application_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         let body: crate::application_data::types::ApplicationDataSubs = req.json()?;
@@ -1567,10 +2281,30 @@ async fn h_replace_individual_application_data_subscription<S: ApplicationDataSe
     }
 }
 
-async fn h_delete_individual_application_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:subs-to-notify:modify",
+    ],
+];
+
+async fn h_delete_individual_application_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         ::std::result::Result::Ok(subs_id)
@@ -1584,10 +2318,30 @@ async fn h_delete_individual_application_data_subscription<S: ApplicationDataSer
     }
 }
 
-async fn h_read_individual_application_data_subscription<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:subs-to-notify:read",
+    ],
+];
+
+async fn h_read_individual_application_data_subscription<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_READ_INDIVIDUAL_APPLICATION_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         ::std::result::Result::Ok(subs_id)
@@ -1601,10 +2355,30 @@ async fn h_read_individual_application_data_subscription<S: ApplicationDataServi
     }
 }
 
-async fn h_read_eas_deploy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_EAS_DEPLOY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:eas-deploy-data:read",
+    ],
+];
+
+async fn h_read_eas_deploy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_EAS_DEPLOY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadEasDeployDataOptions {
@@ -1623,10 +2397,30 @@ async fn h_read_eas_deploy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_individual_eas_deploy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_EAS_DEPLOY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:eas-deploy-data:read",
+    ],
+];
+
+async fn h_read_individual_eas_deploy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_EAS_DEPLOY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let eas_deploy_info_id: ::std::string::String = req.path("easDeployInfoId")?;
         ::std::result::Result::Ok(eas_deploy_info_id)
@@ -1640,10 +2434,30 @@ async fn h_read_individual_eas_deploy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_eas_deploy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_EAS_DEPLOY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:eas-deploy-data:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_eas_deploy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_EAS_DEPLOY_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let eas_deploy_info_id: ::std::string::String = req.path("easDeployInfoId")?;
         let body: crate::nnef_eas_deployment::types::EasDeployInfoData = req.json()?;
@@ -1658,10 +2472,30 @@ async fn h_create_or_replace_individual_eas_deploy_data<S: ApplicationDataServic
     }
 }
 
-async fn h_delete_individual_eas_deploy_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_EAS_DEPLOY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:eas-deploy-data:modify",
+    ],
+];
+
+async fn h_delete_individual_eas_deploy_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_EAS_DEPLOY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let eas_deploy_info_id: ::std::string::String = req.path("easDeployInfoId")?;
         ::std::result::Result::Ok(eas_deploy_info_id)
@@ -1675,10 +2509,30 @@ async fn h_delete_individual_eas_deploy_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_dnai_eas_mapping<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_DNAI_EAS_MAPPING: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:dnai-eas:read",
+    ],
+];
+
+async fn h_read_dnai_eas_mapping<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_DNAI_EAS_MAPPING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let dnai: ::std::string::String = req.path("dnai")?;
@@ -1696,10 +2550,30 @@ async fn h_read_dnai_eas_mapping<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_ecs_roaming_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_ECS_ROAMING_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ecs-address-roaming:read",
+    ],
+];
+
+async fn h_read_ecs_roaming_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_ECS_ROAMING_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -1709,10 +2583,30 @@ async fn h_read_ecs_roaming_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_individual_ecs_addr<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_ECS_ADDR: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ecs-address-roaming:read",
+    ],
+];
+
+async fn h_read_individual_ecs_addr<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_ECS_ADDR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ecs_addr_info_id: ::std::string::String = req.path("ecsAddrInfoId")?;
         ::std::result::Result::Ok(ecs_addr_info_id)
@@ -1726,10 +2620,30 @@ async fn h_read_individual_ecs_addr<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_ecs_address_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_ECS_ADDRESS_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ecs-address-roaming:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_ecs_address_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_ECS_ADDRESS_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ecs_addr_info_id: ::std::string::String = req.path("ecsAddrInfoId")?;
         let body: crate::application_data::types::EcsAddrData = req.json()?;
@@ -1744,10 +2658,30 @@ async fn h_create_or_replace_individual_ecs_address_data<S: ApplicationDataServi
     }
 }
 
-async fn h_update_individual_ecs_address_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_ECS_ADDRESS_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ecs-address-roaming:modify",
+    ],
+];
+
+async fn h_update_individual_ecs_address_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIVIDUAL_ECS_ADDRESS_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ecs_addr_info_id: ::std::string::String = req.path("ecsAddrInfoId")?;
         let body: crate::application_data::types::EcsAddrDataPatch = req.json()?;
@@ -1762,10 +2696,30 @@ async fn h_update_individual_ecs_address_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_ecs_addr_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_ECS_ADDR_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ecs-address-roaming:modify",
+    ],
+];
+
+async fn h_delete_individual_ecs_addr_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_ECS_ADDR_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ecs_addr_info_id: ::std::string::String = req.path("ecsAddrInfoId")?;
         ::std::result::Result::Ok(ecs_addr_info_id)
@@ -1779,10 +2733,27 @@ async fn h_delete_individual_ecs_addr_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_get_ue_id_mappings<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_GET_UE_ID_MAPPINGS: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ueid-mappings:read",
+    ],
+];
+
+async fn h_get_ue_id_mappings<S: ApplicationDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_UE_ID_MAPPINGS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetUeIdMappingsOptions {
@@ -1798,10 +2769,30 @@ async fn h_get_ue_id_mappings<S: ApplicationDataService>(
     }
 }
 
-async fn h_get_individual_ue_id_mapping<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_GET_INDIVIDUAL_UE_ID_MAPPING: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ueid-mappings:read",
+    ],
+];
+
+async fn h_get_individual_ue_id_mapping<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_INDIVIDUAL_UE_ID_MAPPING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_mapping_id: ::std::string::String = req.path("ueMappingId")?;
         ::std::result::Result::Ok(ue_mapping_id)
@@ -1815,10 +2806,30 @@ async fn h_get_individual_ue_id_mapping<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_ue_id_mapping<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_UE_ID_MAPPING: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ueid-mappings:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_ue_id_mapping<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_UE_ID_MAPPING,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_mapping_id: ::std::string::String = req.path("ueMappingId")?;
         let body: crate::ue_id::types::UeIdMappingInfo = req.json()?;
@@ -1833,10 +2844,30 @@ async fn h_create_or_replace_individual_ue_id_mapping<S: ApplicationDataService>
     }
 }
 
-async fn h_delete_individual_ue_id_mapping_data<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_UE_ID_MAPPING_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:ueid-mappings:delete",
+    ],
+];
+
+async fn h_delete_individual_ue_id_mapping_data<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_UE_ID_MAPPING_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_mapping_id: ::std::string::String = req.path("ueMappingId")?;
         ::std::result::Result::Ok(ue_mapping_id)
@@ -1850,10 +2881,30 @@ async fn h_delete_individual_ue_id_mapping_data<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_non3_gpp_device_info<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_NON3_GPP_DEVICE_INFO: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:non3gpp-device-Id:read",
+    ],
+];
+
+async fn h_read_non3_gpp_device_info<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_NON3_GPP_DEVICE_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -1863,10 +2914,30 @@ async fn h_read_non3_gpp_device_info<S: ApplicationDataService>(
     }
 }
 
-async fn h_read_individual_no3_gpp_dev_info<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_NO3_GPP_DEV_INFO: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:non3gpp-device-Id:read",
+    ],
+];
+
+async fn h_read_individual_no3_gpp_dev_info<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_NO3_GPP_DEV_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let non3gpp_dev_id: ::std::string::String = req.path("non3gppDevId")?;
@@ -1886,10 +2957,30 @@ async fn h_read_individual_no3_gpp_dev_info<S: ApplicationDataService>(
     }
 }
 
-async fn h_create_or_replace_individual_no3_gpp_dev_info<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_NO3_GPP_DEV_INFO: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:non3gpp-device-Id:create",
+    ],
+];
+
+async fn h_create_or_replace_individual_no3_gpp_dev_info<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_INDIVIDUAL_NO3_GPP_DEV_INFO,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let non3gpp_dev_id: ::std::string::String = req.path("non3gppDevId")?;
         let body: crate::application_data::types::Non3gppDevInfo = req.json()?;
@@ -1904,10 +2995,30 @@ async fn h_create_or_replace_individual_no3_gpp_dev_info<S: ApplicationDataServi
     }
 }
 
-async fn h_update_individual_no3_gpp_dev_info<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_NO3_GPP_DEV_INFO: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:non3gpp-device-Id:modify",
+    ],
+];
+
+async fn h_update_individual_no3_gpp_dev_info<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIVIDUAL_NO3_GPP_DEV_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let non3gpp_dev_id: ::std::string::String = req.path("non3gppDevId")?;
         let body: crate::application_data::types::Non3gppDevInfoPatch = req.json()?;
@@ -1922,10 +3033,30 @@ async fn h_update_individual_no3_gpp_dev_info<S: ApplicationDataService>(
     }
 }
 
-async fn h_delete_individual_no3_gpp_dev_info<S: ApplicationDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_NO3_GPP_DEV_INFO: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:application-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:application-data",
+        "nudr-dr:application-data:non3gpp-device-Id:modify",
+    ],
+];
+
+async fn h_delete_individual_no3_gpp_dev_info<
+    S: ApplicationDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_NO3_GPP_DEV_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let non3gpp_dev_id: ::std::string::String = req.path("non3gppDevId")?;
         ::std::result::Result::Ok(non3gpp_dev_id)
@@ -1939,26 +3070,39 @@ async fn h_delete_individual_no3_gpp_dev_info<S: ApplicationDataService>(
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router.
+/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
 pub fn router<S: ApplicationDataService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: ApplicationDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/application-data/pfds",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_pfd_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_pfd_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/application-data/pfds/{appId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_pfd_data(&*s, req).await
         },
     );
@@ -1966,8 +3110,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/pfds/{appId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_pfd_data(&*s, req).await
         },
     );
@@ -1975,8 +3120,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/pfds/{appId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_pfd_data(&*s, req).await
         },
     );
@@ -1984,17 +3130,17 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_influence_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_influence_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/application-data/influenceData/{influenceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_influence_data(&*s, req).await
         },
     );
@@ -2002,8 +3148,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/{influenceId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_influence_data(&*s, req).await
         },
     );
@@ -2011,8 +3158,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/{influenceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_influence_data(&*s, req).await
         },
     );
@@ -2020,8 +3168,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/subs-to-notify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_influence_data_subscription(&*s, req).await
         },
     );
@@ -2029,8 +3178,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/subs-to-notify",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_influence_data_subscriptions(&*s, req).await
         },
     );
@@ -2038,8 +3188,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_influence_data_subscription(&*s, req).await
         },
     );
@@ -2047,8 +3198,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_influence_data_subscription(&*s, req).await
         },
     );
@@ -2056,8 +3208,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/influenceData/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_influence_data_subscription(&*s, req).await
         },
     );
@@ -2065,17 +3218,17 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/bdtPolicyData",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_bdt_policy_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_bdt_policy_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/application-data/bdtPolicyData/{bdtPolicyId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_applied_bdt_policy_data(&*s, req).await
         },
     );
@@ -2083,8 +3236,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/bdtPolicyData/{bdtPolicyId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_applied_bdt_policy_data(&*s, req).await
         },
     );
@@ -2092,8 +3246,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/bdtPolicyData/{bdtPolicyId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_applied_bdt_policy_data(&*s, req).await
         },
     );
@@ -2101,8 +3256,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/iptvConfigData",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_iptv_congifuration_data(&*s, req).await
         },
     );
@@ -2110,8 +3266,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/iptvConfigData/{configurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_iptv_configuration_data(&*s, req).await
         },
     );
@@ -2119,8 +3276,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/iptvConfigData/{configurationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_partial_replace_individual_iptv_configuration_data(&*s, req).await
         },
     );
@@ -2128,8 +3286,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/iptvConfigData/{configurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_iptv_configuration_data(&*s, req).await
         },
     );
@@ -2137,8 +3296,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/serviceParamData",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_service_parameter_data(&*s, req).await
         },
     );
@@ -2146,8 +3306,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/serviceParamData/{serviceParamId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_service_parameter_data(&*s, req).await
         },
     );
@@ -2155,8 +3316,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/serviceParamData/{serviceParamId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_service_parameter_data(&*s, req).await
         },
     );
@@ -2164,8 +3326,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/serviceParamData/{serviceParamId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_service_parameter_data(&*s, req).await
         },
     );
@@ -2173,8 +3336,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/am-influence-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_am_influence_data(&*s, req).await
         },
     );
@@ -2182,8 +3346,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/am-influence-data/{amInfluenceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_am_influence_data(&*s, req).await
         },
     );
@@ -2191,8 +3356,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/am-influence-data/{amInfluenceId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_am_influence_data(&*s, req).await
         },
     );
@@ -2200,8 +3366,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/am-influence-data/{amInfluenceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_am_influence_data(&*s, req).await
         },
     );
@@ -2209,8 +3376,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/subs-to-notify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_application_data_subscription(&*s, req).await
         },
     );
@@ -2218,8 +3386,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/subs-to-notify",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_application_data_change_subscriptions(&*s, req).await
         },
     );
@@ -2227,8 +3396,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/af-qos-data-sets",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_af_req_qo_s_data_sets(&*s, req).await
         },
     );
@@ -2236,8 +3406,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/af-qos-data-sets/{afReqQosId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_update_ind_af_req_qo_s_data_set(&*s, req).await
         },
     );
@@ -2245,8 +3416,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/af-qos-data-sets/{afReqQosId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_af_req_qo_s_data_set(&*s, req).await
         },
     );
@@ -2254,8 +3426,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/af-qos-data-sets/{afReqQosId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_af_req_qo_s_data_set(&*s, req).await
         },
     );
@@ -2263,8 +3436,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_application_data_subscription(&*s, req).await
         },
     );
@@ -2272,8 +3446,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_application_data_subscription(&*s, req).await
         },
     );
@@ -2281,8 +3456,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_application_data_subscription(&*s, req).await
         },
     );
@@ -2290,17 +3466,17 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/eas-deploy-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_eas_deploy_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_eas_deploy_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/application-data/eas-deploy-data/{easDeployInfoId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_eas_deploy_data(&*s, req).await
         },
     );
@@ -2308,8 +3484,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/eas-deploy-data/{easDeployInfoId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_eas_deploy_data(&*s, req).await
         },
     );
@@ -2317,8 +3494,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/eas-deploy-data/{easDeployInfoId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_eas_deploy_data(&*s, req).await
         },
     );
@@ -2326,8 +3504,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/dnai-eas-mappings/{dnai}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_dnai_eas_mapping(&*s, req).await
         },
     );
@@ -2335,8 +3514,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ecs-address-roaming",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_ecs_roaming_data(&*s, req).await
         },
     );
@@ -2344,8 +3524,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ecs-address-roaming/{ecsAddrInfoId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_ecs_addr(&*s, req).await
         },
     );
@@ -2353,8 +3534,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ecs-address-roaming/{ecsAddrInfoId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_ecs_address_data(&*s, req).await
         },
     );
@@ -2362,8 +3544,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ecs-address-roaming/{ecsAddrInfoId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_ecs_address_data(&*s, req).await
         },
     );
@@ -2371,8 +3554,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ecs-address-roaming/{ecsAddrInfoId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_ecs_addr_data(&*s, req).await
         },
     );
@@ -2380,17 +3564,17 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ueid-mappings",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ue_id_mappings(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ue_id_mappings(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/application-data/ueid-mappings/{ueMappingId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_individual_ue_id_mapping(&*s, req).await
         },
     );
@@ -2398,8 +3582,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ueid-mappings/{ueMappingId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_ue_id_mapping(&*s, req).await
         },
     );
@@ -2407,8 +3592,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/ueid-mappings/{ueMappingId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_ue_id_mapping_data(&*s, req).await
         },
     );
@@ -2416,8 +3602,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/non3gpp-device-Id",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_non3_gpp_device_info(&*s, req).await
         },
     );
@@ -2425,8 +3612,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/non3gpp-device-Id/{non3gppDevId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_no3_gpp_dev_info(&*s, req).await
         },
     );
@@ -2434,8 +3622,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/non3gpp-device-Id/{non3gppDevId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_individual_no3_gpp_dev_info(&*s, req).await
         },
     );
@@ -2443,8 +3632,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/non3gpp-device-Id/{non3gppDevId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_no3_gpp_dev_info(&*s, req).await
         },
     );
@@ -2452,8 +3642,9 @@ pub fn router<S: ApplicationDataService>(
         router,
         "/application-data/non3gpp-device-Id/{non3gppDevId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_no3_gpp_dev_info(&*s, req).await
         },
     );

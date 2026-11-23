@@ -39,10 +39,22 @@ pub trait NsceServiceContinuityService:
     }
 }
 
-async fn h_edge_sc_requirement_req<S: NsceServiceContinuityService>(
-    svc: &S,
+const SCOPES_EDGE_SC_REQUIREMENT_REQ: &[&[&str]] = &[];
+
+async fn h_edge_sc_requirement_req<
+    S: NsceServiceContinuityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_EDGE_SC_REQUIREMENT_REQ)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nsce_service_continuity::types::EdgeSCRequirementReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -53,10 +65,22 @@ async fn h_edge_sc_requirement_req<S: NsceServiceContinuityService>(
     }
 }
 
-async fn h_edge_sc_negotiation_req<S: NsceServiceContinuityService>(
-    svc: &S,
+const SCOPES_EDGE_SC_NEGOTIATION_REQ: &[&[&str]] = &[];
+
+async fn h_edge_sc_negotiation_req<
+    S: NsceServiceContinuityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_EDGE_SC_NEGOTIATION_REQ)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nsce_service_continuity::types::EdgeSCNegotiationReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -67,17 +91,31 @@ async fn h_edge_sc_negotiation_req<S: NsceServiceContinuityService>(
     }
 }
 
-/// Routes of the service (including its base path `/nsce-esc/v1`) as an axum router.
+/// Routes of the service (including its base path `/nsce-esc/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NsceServiceContinuityService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NsceServiceContinuityService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/request",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_edge_sc_requirement_req(&*s, req).await
         },
     );
@@ -85,8 +123,9 @@ pub fn router<S: NsceServiceContinuityService>(
         router,
         "/negotiate",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_edge_sc_negotiation_req(&*s, req).await
         },
     );

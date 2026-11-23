@@ -106,10 +106,22 @@ pub trait ResourceManagementOfBdtService:
     }
 }
 
-async fn h_fetch_all_active_bdt_subscriptions<S: ResourceManagementOfBdtService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_ACTIVE_BDT_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_active_bdt_subscriptions<
+    S: ResourceManagementOfBdtService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_ACTIVE_BDT_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         ::std::result::Result::Ok(scs_as_id)
@@ -123,10 +135,22 @@ async fn h_fetch_all_active_bdt_subscriptions<S: ResourceManagementOfBdtService>
     }
 }
 
-async fn h_create_bdt_subscription<S: ResourceManagementOfBdtService>(
-    svc: &S,
+const SCOPES_CREATE_BDT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_bdt_subscription<
+    S: ResourceManagementOfBdtService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_BDT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::resource_management_of_bdt::types::Bdt = req.json()?;
@@ -141,10 +165,22 @@ async fn h_create_bdt_subscription<S: ResourceManagementOfBdtService>(
     }
 }
 
-async fn h_fetch_ind_bdt_subscription<S: ResourceManagementOfBdtService>(
-    svc: &S,
+const SCOPES_FETCH_IND_BDT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_bdt_subscription<
+    S: ResourceManagementOfBdtService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_BDT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -159,10 +195,22 @@ async fn h_fetch_ind_bdt_subscription<S: ResourceManagementOfBdtService>(
     }
 }
 
-async fn h_update_bdt_subscription<S: ResourceManagementOfBdtService>(
-    svc: &S,
+const SCOPES_UPDATE_BDT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_bdt_subscription<
+    S: ResourceManagementOfBdtService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_BDT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -178,10 +226,22 @@ async fn h_update_bdt_subscription<S: ResourceManagementOfBdtService>(
     }
 }
 
-async fn h_modify_bdt_subscription<S: ResourceManagementOfBdtService>(
-    svc: &S,
+const SCOPES_MODIFY_BDT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_modify_bdt_subscription<
+    S: ResourceManagementOfBdtService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_BDT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -197,10 +257,22 @@ async fn h_modify_bdt_subscription<S: ResourceManagementOfBdtService>(
     }
 }
 
-async fn h_delete_bdt_subscription<S: ResourceManagementOfBdtService>(
-    svc: &S,
+const SCOPES_DELETE_BDT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_bdt_subscription<
+    S: ResourceManagementOfBdtService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_BDT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -215,17 +287,31 @@ async fn h_delete_bdt_subscription<S: ResourceManagementOfBdtService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-bdt/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-bdt/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: ResourceManagementOfBdtService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: ResourceManagementOfBdtService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_active_bdt_subscriptions(&*s, req).await
         },
     );
@@ -233,8 +319,9 @@ pub fn router<S: ResourceManagementOfBdtService>(
         router,
         "/{scsAsId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_bdt_subscription(&*s, req).await
         },
     );
@@ -242,8 +329,9 @@ pub fn router<S: ResourceManagementOfBdtService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_bdt_subscription(&*s, req).await
         },
     );
@@ -251,8 +339,9 @@ pub fn router<S: ResourceManagementOfBdtService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_bdt_subscription(&*s, req).await
         },
     );
@@ -260,8 +349,9 @@ pub fn router<S: ResourceManagementOfBdtService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_bdt_subscription(&*s, req).await
         },
     );
@@ -269,8 +359,9 @@ pub fn router<S: ResourceManagementOfBdtService>(
         router,
         "/{scsAsId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_bdt_subscription(&*s, req).await
         },
     );

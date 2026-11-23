@@ -108,10 +108,19 @@ pub trait AIoTService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_inventory_request<S: AIoTService>(
-    svc: &S,
+const SCOPES_INVENTORY_REQUEST: &[&[&str]] = &[];
+
+async fn h_inventory_request<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_INVENTORY_REQUEST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::a_io_t::types::InventoryReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -122,10 +131,19 @@ async fn h_inventory_request<S: AIoTService>(
     }
 }
 
-async fn h_command_request<S: AIoTService>(
-    svc: &S,
+const SCOPES_COMMAND_REQUEST: &[&[&str]] = &[];
+
+async fn h_command_request<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_COMMAND_REQUEST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::a_io_t::types::CommandReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -136,10 +154,19 @@ async fn h_command_request<S: AIoTService>(
     }
 }
 
-async fn h_get_a_io_t_subscs<S: AIoTService>(
-    svc: &S,
+const SCOPES_GET_A_IO_T_SUBSCS: &[&[&str]] = &[];
+
+async fn h_get_a_io_t_subscs<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_A_IO_T_SUBSCS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -149,10 +176,19 @@ async fn h_get_a_io_t_subscs<S: AIoTService>(
     }
 }
 
-async fn h_create_a_io_t_subsc<S: AIoTService>(
-    svc: &S,
+const SCOPES_CREATE_A_IO_T_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_a_io_t_subsc<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::a_io_t::types::AIoTSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -163,10 +199,19 @@ async fn h_create_a_io_t_subsc<S: AIoTService>(
     }
 }
 
-async fn h_get_ind_a_io_t_subsc<S: AIoTService>(
-    svc: &S,
+const SCOPES_GET_IND_A_IO_T_SUBSC: &[&[&str]] = &[];
+
+async fn h_get_ind_a_io_t_subsc<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -179,10 +224,19 @@ async fn h_get_ind_a_io_t_subsc<S: AIoTService>(
     }
 }
 
-async fn h_update_ind_a_io_t_subsc<S: AIoTService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_A_IO_T_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_a_io_t_subsc<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::a_io_t::types::AIoTSubsc = req.json()?;
@@ -197,10 +251,19 @@ async fn h_update_ind_a_io_t_subsc<S: AIoTService>(
     }
 }
 
-async fn h_modify_ind_a_io_t_subsc<S: AIoTService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_A_IO_T_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_a_io_t_subsc<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::a_io_t::types::AIoTSubscPatch = req.json()?;
@@ -215,10 +278,19 @@ async fn h_modify_ind_a_io_t_subsc<S: AIoTService>(
     }
 }
 
-async fn h_delete_ind_a_io_t_subsc<S: AIoTService>(
-    svc: &S,
+const SCOPES_DELETE_IND_A_IO_T_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_a_io_t_subsc<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -231,60 +303,69 @@ async fn h_delete_ind_a_io_t_subsc<S: AIoTService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-aiot/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-aiot/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/request-inv",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_inventory_request(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_inventory_request(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/request-cmd",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_command_request(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_command_request(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_a_io_t_subscs(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_a_io_t_subscs(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_a_io_t_subsc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_a_io_t_subsc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ind_a_io_t_subsc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ind_a_io_t_subsc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_a_io_t_subsc(&*s, req).await
         },
     );
@@ -292,8 +373,9 @@ pub fn router<S: AIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_a_io_t_subsc(&*s, req).await
         },
     );
@@ -301,8 +383,9 @@ pub fn router<S: AIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_a_io_t_subsc(&*s, req).await
         },
     );

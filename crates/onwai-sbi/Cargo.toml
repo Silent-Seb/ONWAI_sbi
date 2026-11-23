@@ -1,0 +1,32 @@
+[package]
+name = "onwai-sbi"
+description = "3GPP 5G Service Based Interfaces: types, clients, servers and callbacks generated from the 3GPP OpenAPI specs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# `sbi-core`'s reqwest-based HTTP/2 transport
+reqwest = ["sbi-core/reqwest"]
+# provider side: server traits and axum routers in every enabled crate
+server = ["sbi-core/axum", "sbi-base/server", "sbi-ext?/server", "sbi-mgmt?/server"]
+# the 367 APIs outside the cyclic kernel (NEF/CAPIF, SEAL/SA6 edge, AI/ML, 5GMS, ...) — enable the
+# per-API features of `sbi-ext` you need
+ext = ["dep:sbi-ext"]
+# the TS 28 management APIs
+mgmt = ["dep:sbi-mgmt"]
+# everything (very large: use for CI, not for applications)
+all = ["reqwest", "server", "ext", "mgmt", "sbi-base/all", "sbi-ext/all", "sbi-mgmt/all"]
+
+[dependencies]
+sbi-core = { path = "../sbi-core" }
+sbi-base = { path = "../sbi-base" }
+sbi-ext = { path = "../sbi-ext", optional = true }
+sbi-mgmt = { path = "../sbi-mgmt", optional = true }
+
+[lints]
+workspace = true

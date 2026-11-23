@@ -91,10 +91,19 @@ pub trait EasDeploymentService: ::std::marker::Send + ::std::marker::Sync + 'sta
     }
 }
 
-async fn h_read_all_deployment<S: EasDeploymentService>(
-    svc: &S,
+const SCOPES_READ_ALL_DEPLOYMENT: &[&[&str]] = &[];
+
+async fn h_read_all_deployment<S: EasDeploymentService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_ALL_DEPLOYMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         ::std::result::Result::Ok(af_id)
@@ -105,10 +114,19 @@ async fn h_read_all_deployment<S: EasDeploymentService>(
     }
 }
 
-async fn h_create_an_deployment<S: EasDeploymentService>(
-    svc: &S,
+const SCOPES_CREATE_AN_DEPLOYMENT: &[&[&str]] = &[];
+
+async fn h_create_an_deployment<S: EasDeploymentService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AN_DEPLOYMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let body: crate::eas_deployment::types::EasDeployInfo = req.json()?;
@@ -122,10 +140,19 @@ async fn h_create_an_deployment<S: EasDeploymentService>(
     }
 }
 
-async fn h_read_an_deployment<S: EasDeploymentService>(
-    svc: &S,
+const SCOPES_READ_AN_DEPLOYMENT: &[&[&str]] = &[];
+
+async fn h_read_an_deployment<S: EasDeploymentService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_AN_DEPLOYMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let eas_deploy_info_id: ::std::string::String = req.path("easDeployInfoId")?;
@@ -140,10 +167,22 @@ async fn h_read_an_deployment<S: EasDeploymentService>(
     }
 }
 
-async fn h_fully_update_an_deployment<S: EasDeploymentService>(
-    svc: &S,
+const SCOPES_FULLY_UPDATE_AN_DEPLOYMENT: &[&[&str]] = &[];
+
+async fn h_fully_update_an_deployment<
+    S: EasDeploymentService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FULLY_UPDATE_AN_DEPLOYMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let eas_deploy_info_id: ::std::string::String = req.path("easDeployInfoId")?;
@@ -159,10 +198,19 @@ async fn h_fully_update_an_deployment<S: EasDeploymentService>(
     }
 }
 
-async fn h_delete_an_deployment<S: EasDeploymentService>(
-    svc: &S,
+const SCOPES_DELETE_AN_DEPLOYMENT: &[&[&str]] = &[];
+
+async fn h_delete_an_deployment<S: EasDeploymentService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_AN_DEPLOYMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let eas_deploy_info_id: ::std::string::String = req.path("easDeployInfoId")?;
@@ -177,10 +225,19 @@ async fn h_delete_an_deployment<S: EasDeploymentService>(
     }
 }
 
-async fn h_delete_ed_is<S: EasDeploymentService>(
-    svc: &S,
+const SCOPES_DELETE_ED_IS: &[&[&str]] = &[];
+
+async fn h_delete_ed_is<S: EasDeploymentService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_ED_IS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::eas_deployment::types::EdiDeleteCriteria = req.json()?;
         ::std::result::Result::Ok(body)
@@ -191,42 +248,53 @@ async fn h_delete_ed_is<S: EasDeploymentService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-eas-deployment/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-eas-deployment/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: EasDeploymentService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: EasDeploymentService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{afId}/eas-deployment-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_all_deployment(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_all_deployment(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{afId}/eas-deployment-info",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_an_deployment(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_an_deployment(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{afId}/eas-deployment-info/{easDeployInfoId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_an_deployment(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_an_deployment(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{afId}/eas-deployment-info/{easDeployInfoId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fully_update_an_deployment(&*s, req).await
         },
     );
@@ -234,19 +302,17 @@ pub fn router<S: EasDeploymentService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/{afId}/eas-deployment-info/{easDeployInfoId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_an_deployment(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_an_deployment(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/remove-edis",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_ed_is(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_ed_is(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

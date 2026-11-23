@@ -47,10 +47,18 @@ pub trait FileDataReportingMnSService: ::std::marker::Send + ::std::marker::Sync
     }
 }
 
-async fn h_get_files<S: FileDataReportingMnSService>(
-    svc: &S,
+const SCOPES_GET_FILES: &[&[&str]] = &[];
+
+async fn h_get_files<S: FileDataReportingMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GET_FILES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let file_data_type: crate::file_data_reporting_mn_s::types::FileDataType =
@@ -69,10 +77,22 @@ async fn h_get_files<S: FileDataReportingMnSService>(
     }
 }
 
-async fn h_post_subscriptions<S: FileDataReportingMnSService>(
-    svc: &S,
+const SCOPES_POST_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_post_subscriptions<
+    S: FileDataReportingMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::com_defs::types::Subscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -83,10 +103,22 @@ async fn h_post_subscriptions<S: FileDataReportingMnSService>(
     }
 }
 
-async fn h_delete_subscriptions_subscription_id<S: FileDataReportingMnSService>(
-    svc: &S,
+const SCOPES_DELETE_SUBSCRIPTIONS_SUBSCRIPTION_ID: &[&[&str]] = &[];
+
+async fn h_delete_subscriptions_subscription_id<
+    S: FileDataReportingMnSService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SUBSCRIPTIONS_SUBSCRIPTION_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -100,35 +132,47 @@ async fn h_delete_subscriptions_subscription_id<S: FileDataReportingMnSService>(
     }
 }
 
-/// Routes of the service (including its base path `/fileDataReportingMnS/{MnSVersion}`) as an axum router.
+/// Routes of the service (including its base path `/fileDataReportingMnS/{MnSVersion}`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: FileDataReportingMnSService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: FileDataReportingMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/files",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_files(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_files(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_subscriptions(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_subscriptions(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_subscriptions_subscription_id(&*s, req).await
         },
     );

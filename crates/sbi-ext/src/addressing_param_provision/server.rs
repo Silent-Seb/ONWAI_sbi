@@ -100,10 +100,22 @@ pub trait AddressingParamProvisionService:
     }
 }
 
-async fn h_get_addr_params_provisionings<S: AddressingParamProvisionService>(
-    svc: &S,
+const SCOPES_GET_ADDR_PARAMS_PROVISIONINGS: &[&[&str]] = &[];
+
+async fn h_get_addr_params_provisionings<
+    S: AddressingParamProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ADDR_PARAMS_PROVISIONINGS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -113,10 +125,22 @@ async fn h_get_addr_params_provisionings<S: AddressingParamProvisionService>(
     }
 }
 
-async fn h_create_addr_params_provisioning<S: AddressingParamProvisionService>(
-    svc: &S,
+const SCOPES_CREATE_ADDR_PARAMS_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_create_addr_params_provisioning<
+    S: AddressingParamProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_ADDR_PARAMS_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::addressing_param_provision::types::AddrPpData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -130,10 +154,22 @@ async fn h_create_addr_params_provisioning<S: AddressingParamProvisionService>(
     }
 }
 
-async fn h_get_ind_addr_params_provisioning<S: AddressingParamProvisionService>(
-    svc: &S,
+const SCOPES_GET_IND_ADDR_PARAMS_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_get_ind_addr_params_provisioning<
+    S: AddressingParamProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_ADDR_PARAMS_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pp_id: ::std::string::String = req.path("ppId")?;
         ::std::result::Result::Ok(pp_id)
@@ -147,10 +183,22 @@ async fn h_get_ind_addr_params_provisioning<S: AddressingParamProvisionService>(
     }
 }
 
-async fn h_update_ind_addr_params_provisioning<S: AddressingParamProvisionService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_ADDR_PARAMS_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_update_ind_addr_params_provisioning<
+    S: AddressingParamProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_ADDR_PARAMS_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pp_id: ::std::string::String = req.path("ppId")?;
         let body: crate::addressing_param_provision::types::AddrPpData = req.json()?;
@@ -165,10 +213,22 @@ async fn h_update_ind_addr_params_provisioning<S: AddressingParamProvisionServic
     }
 }
 
-async fn h_modify_ind_addr_params_provisioning<S: AddressingParamProvisionService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_ADDR_PARAMS_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_modify_ind_addr_params_provisioning<
+    S: AddressingParamProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_ADDR_PARAMS_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pp_id: ::std::string::String = req.path("ppId")?;
         let body: crate::addressing_param_provision::types::AddrPpDataPatch = req.json()?;
@@ -183,10 +243,22 @@ async fn h_modify_ind_addr_params_provisioning<S: AddressingParamProvisionServic
     }
 }
 
-async fn h_delete_ind_addr_params_provisioning<S: AddressingParamProvisionService>(
-    svc: &S,
+const SCOPES_DELETE_IND_ADDR_PARAMS_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_delete_ind_addr_params_provisioning<
+    S: AddressingParamProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_ADDR_PARAMS_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pp_id: ::std::string::String = req.path("ppId")?;
         ::std::result::Result::Ok(pp_id)
@@ -200,17 +272,31 @@ async fn h_delete_ind_addr_params_provisioning<S: AddressingParamProvisionServic
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-addr-pp/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-addr-pp/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AddressingParamProvisionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AddressingParamProvisionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/pp",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_addr_params_provisionings(&*s, req).await
         },
     );
@@ -218,8 +304,9 @@ pub fn router<S: AddressingParamProvisionService>(
         router,
         "/pp",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_addr_params_provisioning(&*s, req).await
         },
     );
@@ -227,8 +314,9 @@ pub fn router<S: AddressingParamProvisionService>(
         router,
         "/pp/{ppId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_addr_params_provisioning(&*s, req).await
         },
     );
@@ -236,8 +324,9 @@ pub fn router<S: AddressingParamProvisionService>(
         router,
         "/pp/{ppId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_addr_params_provisioning(&*s, req).await
         },
     );
@@ -245,8 +334,9 @@ pub fn router<S: AddressingParamProvisionService>(
         router,
         "/pp/{ppId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_addr_params_provisioning(&*s, req).await
         },
     );
@@ -254,8 +344,9 @@ pub fn router<S: AddressingParamProvisionService>(
         router,
         "/pp/{ppId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_addr_params_provisioning(&*s, req).await
         },
     );

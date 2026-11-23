@@ -98,10 +98,22 @@ pub trait NmbsfMbsUserServiceService: ::std::marker::Send + ::std::marker::Sync 
     }
 }
 
-async fn h_retrieve_mbs_user_services<S: NmbsfMbsUserServiceService>(
-    svc: &S,
+const SCOPES_RETRIEVE_MBS_USER_SERVICES: &[&[&str]] = &[];
+
+async fn h_retrieve_mbs_user_services<
+    S: NmbsfMbsUserServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_MBS_USER_SERVICES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -111,10 +123,22 @@ async fn h_retrieve_mbs_user_services<S: NmbsfMbsUserServiceService>(
     }
 }
 
-async fn h_create_mbs_user_service<S: NmbsfMbsUserServiceService>(
-    svc: &S,
+const SCOPES_CREATE_MBS_USER_SERVICE: &[&[&str]] = &[];
+
+async fn h_create_mbs_user_service<
+    S: NmbsfMbsUserServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MBS_USER_SERVICE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbsf_mbs_user_service::types::MBSUserService = req.json()?;
         ::std::result::Result::Ok(body)
@@ -125,10 +149,22 @@ async fn h_create_mbs_user_service<S: NmbsfMbsUserServiceService>(
     }
 }
 
-async fn h_retrieve_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
-    svc: &S,
+const SCOPES_RETRIEVE_IND_MBS_USER_SERVICE: &[&[&str]] = &[];
+
+async fn h_retrieve_ind_mbs_user_service<
+    S: NmbsfMbsUserServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_IND_MBS_USER_SERVICE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_user_serv_id: ::std::string::String = req.path("mbsUserServId")?;
         ::std::result::Result::Ok(mbs_user_serv_id)
@@ -142,10 +178,22 @@ async fn h_retrieve_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
     }
 }
 
-async fn h_update_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_MBS_USER_SERVICE: &[&[&str]] = &[];
+
+async fn h_update_ind_mbs_user_service<
+    S: NmbsfMbsUserServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_MBS_USER_SERVICE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_user_serv_id: ::std::string::String = req.path("mbsUserServId")?;
         let body: crate::nmbsf_mbs_user_service::types::MBSUserService = req.json()?;
@@ -160,10 +208,22 @@ async fn h_update_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
     }
 }
 
-async fn h_modify_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_MBS_USER_SERVICE: &[&[&str]] = &[];
+
+async fn h_modify_ind_mbs_user_service<
+    S: NmbsfMbsUserServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_MBS_USER_SERVICE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_user_serv_id: ::std::string::String = req.path("mbsUserServId")?;
         let body: crate::nmbsf_mbs_user_service::types::MBSUserServicePatch = req.json()?;
@@ -178,10 +238,22 @@ async fn h_modify_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
     }
 }
 
-async fn h_delete_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
-    svc: &S,
+const SCOPES_DELETE_IND_MBS_USER_SERVICE: &[&[&str]] = &[];
+
+async fn h_delete_ind_mbs_user_service<
+    S: NmbsfMbsUserServiceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_MBS_USER_SERVICE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let mbs_user_serv_id: ::std::string::String = req.path("mbsUserServId")?;
         ::std::result::Result::Ok(mbs_user_serv_id)
@@ -195,17 +267,31 @@ async fn h_delete_ind_mbs_user_service<S: NmbsfMbsUserServiceService>(
     }
 }
 
-/// Routes of the service (including its base path `/nmbsf-mbs-us/v1`) as an axum router.
+/// Routes of the service (including its base path `/nmbsf-mbs-us/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NmbsfMbsUserServiceService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NmbsfMbsUserServiceService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-user-services",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_mbs_user_services(&*s, req).await
         },
     );
@@ -213,8 +299,9 @@ pub fn router<S: NmbsfMbsUserServiceService>(
         router,
         "/mbs-user-services",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_mbs_user_service(&*s, req).await
         },
     );
@@ -222,8 +309,9 @@ pub fn router<S: NmbsfMbsUserServiceService>(
         router,
         "/mbs-user-services/{mbsUserServId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_ind_mbs_user_service(&*s, req).await
         },
     );
@@ -231,8 +319,9 @@ pub fn router<S: NmbsfMbsUserServiceService>(
         router,
         "/mbs-user-services/{mbsUserServId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_mbs_user_service(&*s, req).await
         },
     );
@@ -240,8 +329,9 @@ pub fn router<S: NmbsfMbsUserServiceService>(
         router,
         "/mbs-user-services/{mbsUserServId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_mbs_user_service(&*s, req).await
         },
     );
@@ -249,8 +339,9 @@ pub fn router<S: NmbsfMbsUserServiceService>(
         router,
         "/mbs-user-services/{mbsUserServId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_mbs_user_service(&*s, req).await
         },
     );

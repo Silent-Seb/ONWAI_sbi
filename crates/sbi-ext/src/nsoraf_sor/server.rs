@@ -34,10 +34,19 @@ pub trait NsorafSorService: ::std::marker::Send + ::std::marker::Sync + 'static 
     }
 }
 
-async fn h_get_sor_information<S: NsorafSorService>(
-    svc: &S,
+const SCOPES_GET_SOR_INFORMATION: &[&[&str]] = &[&["nsoraf-sor"]];
+
+async fn h_get_sor_information<S: NsorafSorService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SOR_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let supi: ::sbi_base::ts29571_common_data::types::Supi = req.path("supi")?;
@@ -58,10 +67,19 @@ async fn h_get_sor_information<S: NsorafSorService>(
     }
 }
 
-async fn h_sor_ack_info<S: NsorafSorService>(
-    svc: &S,
+const SCOPES_SOR_ACK_INFO: &[&[&str]] = &[&["nsoraf-sor"]];
+
+async fn h_sor_ack_info<S: NsorafSorService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SOR_ACK_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi: ::sbi_base::ts29571_common_data::types::Supi = req.path("supi")?;
         let body: crate::nsoraf_sor::types::SorAckInfo = req.json()?;
@@ -75,26 +93,37 @@ async fn h_sor_ack_info<S: NsorafSorService>(
     }
 }
 
-/// Routes of the service (including its base path `/nsoraf-sor/v1`) as an axum router.
+/// Routes of the service (including its base path `/nsoraf-sor/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NsorafSorService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NsorafSorService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/sor-information",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_sor_information(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_sor_information(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/sor-information/sor-ack",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_sor_ack_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_sor_ack_info(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

@@ -379,3 +379,28 @@ fn callbacks_become_notifier_and_receiver_code() {
         "callback response types live in ops.rs"
     );
 }
+
+#[test]
+fn oauth2_scope_sets_are_extracted_and_guard_the_router() {
+    let b = built();
+    // root `security: [{}, oAuth2ClientCredentials: [nsvc, nsvc:things]]`: the empty alternative is dropped
+    assert_eq!(
+        op(&b, "get_thing").security,
+        vec![vec!["nsvc".to_string(), "nsvc:things".to_string()]]
+    );
+    let m = things(&b);
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: &m.crate_name,
+    };
+    let server = sbi_codegen::emit_server::server_rs(m, &ctx, "deadbeef").unwrap();
+    for needle in [
+        "const SCOPES_GET_THING: &[&[&str]] = &[&[\"nsvc\", \"nsvc:things\"]];",
+        "pub fn router_with<S: ThingsService, A: ::sbi_core::serve::ScopeAuthorizer>",
+        "state.authorizer.authorize(&req.headers, SCOPES_GET_THING)",
+        "router_with(service, ::sbi_core::serve::AllowAll)",
+    ] {
+        assert!(server.contains(needle), "missing `{needle}` in:\n{server}");
+    }
+}

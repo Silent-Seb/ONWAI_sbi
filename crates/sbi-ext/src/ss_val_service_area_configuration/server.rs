@@ -146,10 +146,22 @@ pub trait SsValServiceAreaConfigurationService:
     }
 }
 
-async fn h_obtain_val_service_areas<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_OBTAIN_VAL_SERVICE_AREAS: &[&[&str]] = &[];
+
+async fn h_obtain_val_service_areas<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OBTAIN_VAL_SERVICE_AREAS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ObtainValServiceAreasOptions {
@@ -166,10 +178,22 @@ async fn h_obtain_val_service_areas<S: SsValServiceAreaConfigurationService>(
     }
 }
 
-async fn h_configure_val_service_areas<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_CONFIGURE_VAL_SERVICE_AREAS: &[&[&str]] = &[];
+
+async fn h_configure_val_service_areas<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CONFIGURE_VAL_SERVICE_AREAS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_val_service_area_configuration::types::ValServiceAreaReq =
             req.json()?;
@@ -183,10 +207,22 @@ async fn h_configure_val_service_areas<S: SsValServiceAreaConfigurationService>(
     }
 }
 
-async fn h_update_val_service_areas<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_UPDATE_VAL_SERVICE_AREAS: &[&[&str]] = &[];
+
+async fn h_update_val_service_areas<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_VAL_SERVICE_AREAS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_val_service_area_configuration::types::ValServiceAreaReq =
             req.json()?;
@@ -198,10 +234,22 @@ async fn h_update_val_service_areas<S: SsValServiceAreaConfigurationService>(
     }
 }
 
-async fn h_delete_val_service_areas<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_DELETE_VAL_SERVICE_AREAS: &[&[&str]] = &[];
+
+async fn h_delete_val_service_areas<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_VAL_SERVICE_AREAS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_val_service_area_configuration::types::ValServiceAreaReq =
             req.json()?;
@@ -213,10 +261,22 @@ async fn h_delete_val_service_areas<S: SsValServiceAreaConfigurationService>(
     }
 }
 
-async fn h_subscribe_change_events<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_SUBSCRIBE_CHANGE_EVENTS: &[&[&str]] = &[];
+
+async fn h_subscribe_change_events<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SUBSCRIBE_CHANGE_EVENTS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_val_service_area_configuration::types::ValServiceAreaSubsc =
             req.json()?;
@@ -228,10 +288,22 @@ async fn h_subscribe_change_events<S: SsValServiceAreaConfigurationService>(
     }
 }
 
-async fn h_read_val_service_area_change<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_READ_VAL_SERVICE_AREA_CHANGE: &[&[&str]] = &[];
+
+async fn h_read_val_service_area_change<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_VAL_SERVICE_AREA_CHANGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -245,10 +317,22 @@ async fn h_read_val_service_area_change<S: SsValServiceAreaConfigurationService>
     }
 }
 
-async fn h_update_ind_val_serv_area_change_subsc<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_VAL_SERV_AREA_CHANGE_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_val_serv_area_change_subsc<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_VAL_SERV_AREA_CHANGE_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_val_service_area_configuration::types::ValServiceAreaSubsc =
@@ -264,10 +348,22 @@ async fn h_update_ind_val_serv_area_change_subsc<S: SsValServiceAreaConfiguratio
     }
 }
 
-async fn h_modify_ind_val_serv_area_change_subsc<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_VAL_SERV_AREA_CHANGE_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_val_serv_area_change_subsc<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_VAL_SERV_AREA_CHANGE_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_val_service_area_configuration::types::ValServiceAreaSubscPatch =
@@ -283,10 +379,22 @@ async fn h_modify_ind_val_serv_area_change_subsc<S: SsValServiceAreaConfiguratio
     }
 }
 
-async fn h_unsubscribe_val_service_area_change<S: SsValServiceAreaConfigurationService>(
-    svc: &S,
+const SCOPES_UNSUBSCRIBE_VAL_SERVICE_AREA_CHANGE: &[&[&str]] = &[];
+
+async fn h_unsubscribe_val_service_area_change<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UNSUBSCRIBE_VAL_SERVICE_AREA_CHANGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -300,17 +408,34 @@ async fn h_unsubscribe_val_service_area_change<S: SsValServiceAreaConfigurationS
     }
 }
 
-/// Routes of the service (including its base path `/ss-vsac/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-vsac/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsValServiceAreaConfigurationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: SsValServiceAreaConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/areas",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_obtain_val_service_areas(&*s, req).await
         },
     );
@@ -318,8 +443,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/areas/configure",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_configure_val_service_areas(&*s, req).await
         },
     );
@@ -327,8 +453,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/areas/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_val_service_areas(&*s, req).await
         },
     );
@@ -336,8 +463,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/areas/delete",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_val_service_areas(&*s, req).await
         },
     );
@@ -345,8 +473,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_subscribe_change_events(&*s, req).await
         },
     );
@@ -354,8 +483,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_val_service_area_change(&*s, req).await
         },
     );
@@ -363,8 +493,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_val_serv_area_change_subsc(&*s, req).await
         },
     );
@@ -372,8 +503,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_val_serv_area_change_subsc(&*s, req).await
         },
     );
@@ -381,8 +513,9 @@ pub fn router<S: SsValServiceAreaConfigurationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_unsubscribe_val_service_area_change(&*s, req).await
         },
     );

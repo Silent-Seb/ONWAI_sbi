@@ -92,10 +92,16 @@ pub trait NmbstfDistSessionService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_create<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_CREATE: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_create<S: NmbstfDistSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_CREATE) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbstf_dist_session::types::CreateReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -106,10 +112,16 @@ async fn h_create<S: NmbstfDistSessionService>(
     }
 }
 
-async fn h_update<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_UPDATE: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_update<S: NmbstfDistSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_UPDATE) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let dist_session_ref: ::std::string::String = req.path("distSessionRef")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -124,10 +136,17 @@ async fn h_update<S: NmbstfDistSessionService>(
     }
 }
 
-async fn h_destroy<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_DESTROY: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_destroy<S: NmbstfDistSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_DESTROY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let dist_session_ref: ::std::string::String = req.path("distSessionRef")?;
         ::std::result::Result::Ok(dist_session_ref)
@@ -140,10 +159,17 @@ async fn h_destroy<S: NmbstfDistSessionService>(
     }
 }
 
-async fn h_retrieve<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_retrieve<S: NmbstfDistSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_RETRIEVE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let dist_session_ref: ::std::string::String = req.path("distSessionRef")?;
         ::std::result::Result::Ok(dist_session_ref)
@@ -156,10 +182,19 @@ async fn h_retrieve<S: NmbstfDistSessionService>(
     }
 }
 
-async fn h_status_subscribe<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_STATUS_SUBSCRIBE: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_status_subscribe<S: NmbstfDistSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_STATUS_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let dist_session_ref: ::std::string::String = req.path("distSessionRef")?;
         let body: crate::nmbstf_dist_session::types::StatusSubscribeReqData = req.json()?;
@@ -174,10 +209,22 @@ async fn h_status_subscribe<S: NmbstfDistSessionService>(
     }
 }
 
-async fn h_status_un_subscribe<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_STATUS_UN_SUBSCRIBE: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_status_un_subscribe<
+    S: NmbstfDistSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_STATUS_UN_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let dist_session_ref: ::std::string::String = req.path("distSessionRef")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -192,10 +239,22 @@ async fn h_status_un_subscribe<S: NmbstfDistSessionService>(
     }
 }
 
-async fn h_status_subscribe_mod<S: NmbstfDistSessionService>(
-    svc: &S,
+const SCOPES_STATUS_SUBSCRIBE_MOD: &[&[&str]] = &[&["nmbstf-distsession"]];
+
+async fn h_status_subscribe_mod<
+    S: NmbstfDistSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_STATUS_SUBSCRIBE_MOD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let dist_session_ref: ::std::string::String = req.path("distSessionRef")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -212,73 +271,79 @@ async fn h_status_subscribe_mod<S: NmbstfDistSessionService>(
     }
 }
 
-/// Routes of the service (including its base path `/nmbstf-distsession/v1`) as an axum router.
+/// Routes of the service (including its base path `/nmbstf-distsession/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NmbstfDistSessionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NmbstfDistSessionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions/{distSessionRef}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions/{distSessionRef}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_destroy(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_destroy(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions/{distSessionRef}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_retrieve(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_retrieve(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions/{distSessionRef}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_status_subscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_status_subscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions/{distSessionRef}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_status_un_subscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_status_un_subscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dist-sessions/{distSessionRef}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_status_subscribe_mod(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_status_subscribe_mod(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

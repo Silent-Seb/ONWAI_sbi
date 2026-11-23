@@ -23,10 +23,22 @@ pub trait NspafSecuredPacketService: ::std::marker::Send + ::std::marker::Sync +
     }
 }
 
-async fn h_provide_secured_packet<S: NspafSecuredPacketService>(
-    svc: &S,
+const SCOPES_PROVIDE_SECURED_PACKET: &[&[&str]] = &[&["nspaf-secured-packet"]];
+
+async fn h_provide_secured_packet<
+    S: NspafSecuredPacketService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PROVIDE_SECURED_PACKET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let supi: crate::ts29571_common_data::types::Supi = req.path("supi")?;
         let body: crate::nspaf_secured_packet::types::UiccConfigurationParameter = req.json()?;
@@ -40,17 +52,31 @@ async fn h_provide_secured_packet<S: NspafSecuredPacketService>(
     }
 }
 
-/// Routes of the service (including its base path `/nspaf-secured-packet/v1`) as an axum router.
+/// Routes of the service (including its base path `/nspaf-secured-packet/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NspafSecuredPacketService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NspafSecuredPacketService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{supi}/provide-secured-packet",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_provide_secured_packet(&*s, req).await
         },
     );

@@ -191,10 +191,22 @@ pub trait NmbsfMbsUserDataIngestSessionService:
     }
 }
 
-async fn h_retrieve_mbs_user_data_ing_sessions<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE_MBS_USER_DATA_ING_SESSIONS: &[&[&str]] = &[];
+
+async fn h_retrieve_mbs_user_data_ing_sessions<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_MBS_USER_DATA_ING_SESSIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -207,10 +219,22 @@ async fn h_retrieve_mbs_user_data_ing_sessions<S: NmbsfMbsUserDataIngestSessionS
     }
 }
 
-async fn h_create_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_CREATE_MBS_USER_DATA_ING_SESSION: &[&[&str]] = &[];
+
+async fn h_create_mbs_user_data_ing_session<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MBS_USER_DATA_ING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngSession =
             req.json()?;
@@ -225,10 +249,22 @@ async fn h_create_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessionServ
     }
 }
 
-async fn h_retrieve_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE_IND_MBS_USER_DATA_ING_SESSION: &[&[&str]] = &[];
+
+async fn h_retrieve_ind_mbs_user_data_ing_session<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_IND_MBS_USER_DATA_ING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -242,10 +278,22 @@ async fn h_retrieve_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessi
     }
 }
 
-async fn h_update_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_MBS_USER_DATA_ING_SESSION: &[&[&str]] = &[];
+
+async fn h_update_ind_mbs_user_data_ing_session<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_MBS_USER_DATA_ING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let body: crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngSession =
@@ -261,10 +309,22 @@ async fn h_update_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSession
     }
 }
 
-async fn h_modify_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_MBS_USER_DATA_ING_SESSION: &[&[&str]] = &[];
+
+async fn h_modify_ind_mbs_user_data_ing_session<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_MBS_USER_DATA_ING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let body: crate::nmbsf_mbs_user_data_ingest_session::types::ModifyIndMbsUserDataIngSessionRequestMergePatch = req.json()?;
@@ -279,10 +339,22 @@ async fn h_modify_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSession
     }
 }
 
-async fn h_delete_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_DELETE_IND_MBS_USER_DATA_ING_SESSION: &[&[&str]] = &[];
+
+async fn h_delete_ind_mbs_user_data_ing_session<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_MBS_USER_DATA_ING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -296,10 +368,22 @@ async fn h_delete_ind_mbs_user_data_ing_session<S: NmbsfMbsUserDataIngestSession
     }
 }
 
-async fn h_retrieve_mbs_user_data_ing_stat_subscs<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE_MBS_USER_DATA_ING_STAT_SUBSCS: &[&[&str]] = &[];
+
+async fn h_retrieve_mbs_user_data_ing_stat_subscs<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_MBS_USER_DATA_ING_STAT_SUBSCS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -312,10 +396,22 @@ async fn h_retrieve_mbs_user_data_ing_stat_subscs<S: NmbsfMbsUserDataIngestSessi
     }
 }
 
-async fn h_create_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_CREATE_MBS_USER_DATA_ING_STAT_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_mbs_user_data_ing_stat_subsc<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MBS_USER_DATA_ING_STAT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngStatSubsc =
             req.json()?;
@@ -330,10 +426,22 @@ async fn h_create_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionS
     }
 }
 
-async fn h_retrieve_ind_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_RETRIEVE_IND_MBS_USER_DATA_ING_STAT_SUBSC: &[&[&str]] = &[];
+
+async fn h_retrieve_ind_mbs_user_data_ing_stat_subsc<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_RETRIEVE_IND_MBS_USER_DATA_ING_STAT_SUBSC,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -347,10 +455,22 @@ async fn h_retrieve_ind_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSe
     }
 }
 
-async fn h_update_ind_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_MBS_USER_DATA_ING_STAT_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_mbs_user_data_ing_stat_subsc<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_MBS_USER_DATA_ING_STAT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngStatSubsc =
@@ -366,10 +486,22 @@ async fn h_update_ind_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSess
     }
 }
 
-async fn h_modify_ind_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_MBS_USER_DATA_ING_STAT_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_mbs_user_data_ing_stat_subsc<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_MBS_USER_DATA_ING_STAT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngStatSubscPatch =
@@ -385,10 +517,22 @@ async fn h_modify_ind_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSess
     }
 }
 
-async fn h_delete_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionService>(
-    svc: &S,
+const SCOPES_DELETE_MBS_USER_DATA_ING_STAT_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_mbs_user_data_ing_stat_subsc<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_MBS_USER_DATA_ING_STAT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -402,17 +546,34 @@ async fn h_delete_mbs_user_data_ing_stat_subsc<S: NmbsfMbsUserDataIngestSessionS
     }
 }
 
-/// Routes of the service (including its base path `/nmbsf-mbs-ud-ingest/v1`) as an axum router.
+/// Routes of the service (including its base path `/nmbsf-mbs-ud-ingest/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: NmbsfMbsUserDataIngestSessionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/sessions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_mbs_user_data_ing_sessions(&*s, req).await
         },
     );
@@ -420,8 +581,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_mbs_user_data_ing_session(&*s, req).await
         },
     );
@@ -429,8 +591,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_ind_mbs_user_data_ing_session(&*s, req).await
         },
     );
@@ -438,8 +601,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_mbs_user_data_ing_session(&*s, req).await
         },
     );
@@ -447,8 +611,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_mbs_user_data_ing_session(&*s, req).await
         },
     );
@@ -456,8 +621,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/sessions/{sessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_mbs_user_data_ing_session(&*s, req).await
         },
     );
@@ -465,8 +631,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/status-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_mbs_user_data_ing_stat_subscs(&*s, req).await
         },
     );
@@ -474,8 +641,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/status-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_mbs_user_data_ing_stat_subsc(&*s, req).await
         },
     );
@@ -483,8 +651,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/status-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_ind_mbs_user_data_ing_stat_subsc(&*s, req).await
         },
     );
@@ -492,8 +661,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/status-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_mbs_user_data_ing_stat_subsc(&*s, req).await
         },
     );
@@ -501,8 +671,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/status-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_mbs_user_data_ing_stat_subsc(&*s, req).await
         },
     );
@@ -510,8 +681,9 @@ pub fn router<S: NmbsfMbsUserDataIngestSessionService>(
         router,
         "/status-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_mbs_user_data_ing_stat_subsc(&*s, req).await
         },
     );

@@ -95,10 +95,22 @@ pub trait NnrfNfDiscoveryService: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_search_nf_instances<S: NnrfNfDiscoveryService>(
-    svc: &S,
+const SCOPES_SEARCH_NF_INSTANCES: &[&[&str]] = &[
+    &["nnrf-disc"],
+    &["nnrf-disc", "nnrf-disc:nf-instances:read-complete-profile"],
+];
+
+async fn h_search_nf_instances<S: NnrfNfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SEARCH_NF_INSTANCES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let target_nf_type: crate::nnrf_nf_management::types::NFType =
@@ -305,10 +317,25 @@ async fn h_search_nf_instances<S: NnrfNfDiscoveryService>(
     }
 }
 
-async fn h_retrieve_stored_search<S: NnrfNfDiscoveryService>(
-    svc: &S,
+const SCOPES_RETRIEVE_STORED_SEARCH: &[&[&str]] = &[
+    &["nnrf-disc"],
+    &["nnrf-disc", "nnrf-disc:nf-instances:read-complete-profile"],
+];
+
+async fn h_retrieve_stored_search<
+    S: NnrfNfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_STORED_SEARCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let search_id: ::std::string::String = req.path("searchId")?;
         let options = RetrieveStoredSearchOptions {
@@ -325,10 +352,25 @@ async fn h_retrieve_stored_search<S: NnrfNfDiscoveryService>(
     }
 }
 
-async fn h_retrieve_complete_search<S: NnrfNfDiscoveryService>(
-    svc: &S,
+const SCOPES_RETRIEVE_COMPLETE_SEARCH: &[&[&str]] = &[
+    &["nnrf-disc"],
+    &["nnrf-disc", "nnrf-disc:nf-instances:read-complete-profile"],
+];
+
+async fn h_retrieve_complete_search<
+    S: NnrfNfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_COMPLETE_SEARCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let search_id: ::std::string::String = req.path("searchId")?;
         let options = RetrieveCompleteSearchOptions {
@@ -345,10 +387,23 @@ async fn h_retrieve_complete_search<S: NnrfNfDiscoveryService>(
     }
 }
 
-async fn h_scp_domain_routing_info_get<S: NnrfNfDiscoveryService>(
-    svc: &S,
+const SCOPES_SCP_DOMAIN_ROUTING_INFO_GET: &[&[&str]] =
+    &[&["nnrf-disc"], &["nnrf-disc", "nnrf-disc:scp-domain:read"]];
+
+async fn h_scp_domain_routing_info_get<
+    S: NnrfNfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SCP_DOMAIN_ROUTING_INFO_GET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ScpDomainRoutingInfoGetOptions {
@@ -366,10 +421,25 @@ async fn h_scp_domain_routing_info_get<S: NnrfNfDiscoveryService>(
     }
 }
 
-async fn h_scp_domain_routing_info_subscribe<S: NnrfNfDiscoveryService>(
-    svc: &S,
+const SCOPES_SCP_DOMAIN_ROUTING_INFO_SUBSCRIBE: &[&[&str]] = &[
+    &["nnrf-disc"],
+    &["nnrf-disc", "nnrf-disc:scp-domain-subs:write"],
+];
+
+async fn h_scp_domain_routing_info_subscribe<
+    S: NnrfNfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SCP_DOMAIN_ROUTING_INFO_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnrf_nf_discovery::types::ScpDomainRoutingInfoSubscription = req.json()?;
         let options = ScpDomainRoutingInfoSubscribeOptions {
@@ -387,10 +457,25 @@ async fn h_scp_domain_routing_info_subscribe<S: NnrfNfDiscoveryService>(
     }
 }
 
-async fn h_scp_domain_routing_info_unsubscribe<S: NnrfNfDiscoveryService>(
-    svc: &S,
+const SCOPES_SCP_DOMAIN_ROUTING_INFO_UNSUBSCRIBE: &[&[&str]] = &[
+    &["nnrf-disc"],
+    &["nnrf-disc", "nnrf-disc:scp-domain-subs:write"],
+];
+
+async fn h_scp_domain_routing_info_unsubscribe<
+    S: NnrfNfDiscoveryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SCP_DOMAIN_ROUTING_INFO_UNSUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionID")?;
         ::std::result::Result::Ok(subscription_id)
@@ -404,26 +489,39 @@ async fn h_scp_domain_routing_info_unsubscribe<S: NnrfNfDiscoveryService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnrf-disc/v1`) as an axum router.
+/// Routes of the service (including its base path `/nnrf-disc/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnrfNfDiscoveryService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnrfNfDiscoveryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_search_nf_instances(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_search_nf_instances(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/searches/{searchId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_stored_search(&*s, req).await
         },
     );
@@ -431,8 +529,9 @@ pub fn router<S: NnrfNfDiscoveryService>(
         router,
         "/searches/{searchId}/complete",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_complete_search(&*s, req).await
         },
     );
@@ -440,8 +539,9 @@ pub fn router<S: NnrfNfDiscoveryService>(
         router,
         "/scp-domain-routing-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_scp_domain_routing_info_get(&*s, req).await
         },
     );
@@ -449,8 +549,9 @@ pub fn router<S: NnrfNfDiscoveryService>(
         router,
         "/scp-domain-routing-info-subs",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_scp_domain_routing_info_subscribe(&*s, req).await
         },
     );
@@ -458,8 +559,9 @@ pub fn router<S: NnrfNfDiscoveryService>(
         router,
         "/scp-domain-routing-info-subs/{subscriptionID}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_scp_domain_routing_info_unsubscribe(&*s, req).await
         },
     );

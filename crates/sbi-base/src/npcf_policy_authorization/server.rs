@@ -96,10 +96,28 @@ pub trait NpcfPolicyAuthorizationService:
     }
 }
 
-async fn h_post_app_sessions<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_POST_APP_SESSIONS: &[&[&str]] = &[
+    &["npcf-policyauthorization"],
+    &[
+        "npcf-policyauthorization",
+        "npcf-policyauthorization:policy-auth-mgmt",
+    ],
+];
+
+async fn h_post_app_sessions<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_APP_SESSIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::npcf_policy_authorization::types::AppSessionContext = req.json()?;
         ::std::result::Result::Ok(body)
@@ -110,10 +128,22 @@ async fn h_post_app_sessions<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-async fn h_pcscf_restoration<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_PCSCF_RESTORATION: &[&[&str]] = &[&["npcf-policyauthorization"]];
+
+async fn h_pcscf_restoration<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PCSCF_RESTORATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::npcf_policy_authorization::types::PcscfRestorationRequestData =
             req.json()?;
@@ -125,10 +155,28 @@ async fn h_pcscf_restoration<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-async fn h_get_app_session<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_GET_APP_SESSION: &[&[&str]] = &[
+    &["npcf-policyauthorization"],
+    &[
+        "npcf-policyauthorization",
+        "npcf-policyauthorization:policy-auth-mgmt",
+    ],
+];
+
+async fn h_get_app_session<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_APP_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_session_id: ::std::string::String = req.path("appSessionId")?;
         ::std::result::Result::Ok(app_session_id)
@@ -141,10 +189,28 @@ async fn h_get_app_session<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-async fn h_mod_app_session<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_MOD_APP_SESSION: &[&[&str]] = &[
+    &["npcf-policyauthorization"],
+    &[
+        "npcf-policyauthorization",
+        "npcf-policyauthorization:policy-auth-mgmt",
+    ],
+];
+
+async fn h_mod_app_session<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MOD_APP_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_session_id: ::std::string::String = req.path("appSessionId")?;
         let body: crate::npcf_policy_authorization::types::AppSessionContextUpdateDataPatch =
@@ -160,10 +226,28 @@ async fn h_mod_app_session<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-async fn h_delete_app_session<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_DELETE_APP_SESSION: &[&[&str]] = &[
+    &["npcf-policyauthorization"],
+    &[
+        "npcf-policyauthorization",
+        "npcf-policyauthorization:policy-auth-mgmt",
+    ],
+];
+
+async fn h_delete_app_session<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_APP_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_session_id: ::std::string::String = req.path("appSessionId")?;
         let body: ::std::option::Option<
@@ -184,10 +268,22 @@ async fn h_delete_app_session<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-async fn h_update_events_subsc<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_UPDATE_EVENTS_SUBSC: &[&[&str]] = &[&["npcf-policyauthorization"]];
+
+async fn h_update_events_subsc<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_EVENTS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_session_id: ::std::string::String = req.path("appSessionId")?;
         let body: crate::npcf_policy_authorization::types::EventsSubscReqData = req.json()?;
@@ -202,10 +298,22 @@ async fn h_update_events_subsc<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-async fn h_delete_events_subsc<S: NpcfPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_DELETE_EVENTS_SUBSC: &[&[&str]] = &[&["npcf-policyauthorization"]];
+
+async fn h_delete_events_subsc<
+    S: NpcfPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_EVENTS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_session_id: ::std::string::String = req.path("appSessionId")?;
         ::std::result::Result::Ok(app_session_id)
@@ -219,73 +327,79 @@ async fn h_delete_events_subsc<S: NpcfPolicyAuthorizationService>(
     }
 }
 
-/// Routes of the service (including its base path `/npcf-policyauthorization/v1`) as an axum router.
+/// Routes of the service (including its base path `/npcf-policyauthorization/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NpcfPolicyAuthorizationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NpcfPolicyAuthorizationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_app_sessions(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_app_sessions(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions/pcscf-restoration",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_pcscf_restoration(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_pcscf_restoration(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions/{appSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_app_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_app_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions/{appSessionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_mod_app_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_mod_app_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions/{appSessionId}/delete",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_app_session(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_app_session(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions/{appSessionId}/events-subscription",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_events_subsc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_events_subsc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-sessions/{appSessionId}/events-subscription",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_events_subsc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_events_subsc(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

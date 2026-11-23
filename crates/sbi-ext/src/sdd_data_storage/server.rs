@@ -196,10 +196,19 @@ pub trait SddDataStorageService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_get_data_storages<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_GET_DATA_STORAGES: &[&[&str]] = &[];
+
+async fn h_get_data_storages<S: SddDataStorageService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_DATA_STORAGES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetDataStoragesOptions {
@@ -215,10 +224,19 @@ async fn h_get_data_storages<S: SddDataStorageService>(
     }
 }
 
-async fn h_create_data_storage<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_CREATE_DATA_STORAGE: &[&[&str]] = &[];
+
+async fn h_create_data_storage<S: SddDataStorageService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DATA_STORAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::sdd_data_storage::types::DataStorageReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -229,10 +247,19 @@ async fn h_create_data_storage<S: SddDataStorageService>(
     }
 }
 
-async fn h_get_ind_data_storage<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_GET_IND_DATA_STORAGE: &[&[&str]] = &[];
+
+async fn h_get_ind_data_storage<S: SddDataStorageService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_DATA_STORAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let storage_id: ::std::string::String = req.path("storageId")?;
         ::std::result::Result::Ok(storage_id)
@@ -245,10 +272,22 @@ async fn h_get_ind_data_storage<S: SddDataStorageService>(
     }
 }
 
-async fn h_update_ind_data_storage<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_DATA_STORAGE: &[&[&str]] = &[];
+
+async fn h_update_ind_data_storage<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_DATA_STORAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let storage_id: ::std::string::String = req.path("storageId")?;
         let body: crate::sdd_data_storage::types::DataStorage = req.json()?;
@@ -263,10 +302,22 @@ async fn h_update_ind_data_storage<S: SddDataStorageService>(
     }
 }
 
-async fn h_modify_ind_data_storage<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_DATA_STORAGE: &[&[&str]] = &[];
+
+async fn h_modify_ind_data_storage<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_DATA_STORAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let storage_id: ::std::string::String = req.path("storageId")?;
         let body: crate::sdd_data_storage::types::DataStoragePatch = req.json()?;
@@ -281,10 +332,22 @@ async fn h_modify_ind_data_storage<S: SddDataStorageService>(
     }
 }
 
-async fn h_delete_ind_data_storage<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_DELETE_IND_DATA_STORAGE: &[&[&str]] = &[];
+
+async fn h_delete_ind_data_storage<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DATA_STORAGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let storage_id: ::std::string::String = req.path("storageId")?;
         ::std::result::Result::Ok(storage_id)
@@ -298,10 +361,22 @@ async fn h_delete_ind_data_storage<S: SddDataStorageService>(
     }
 }
 
-async fn h_create_data_del_subsc<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_CREATE_DATA_DEL_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_data_del_subsc<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DATA_DEL_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::sdd_data_storage::types::DataDelSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -312,10 +387,22 @@ async fn h_create_data_del_subsc<S: SddDataStorageService>(
     }
 }
 
-async fn h_get_ind_data_del_subsc<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_GET_IND_DATA_DEL_SUBSC: &[&[&str]] = &[];
+
+async fn h_get_ind_data_del_subsc<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_DATA_DEL_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -329,10 +416,22 @@ async fn h_get_ind_data_del_subsc<S: SddDataStorageService>(
     }
 }
 
-async fn h_update_ind_data_del_subsc<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_DATA_DEL_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_data_del_subsc<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_DATA_DEL_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::sdd_data_storage::types::DataDelSubsc = req.json()?;
@@ -347,10 +446,22 @@ async fn h_update_ind_data_del_subsc<S: SddDataStorageService>(
     }
 }
 
-async fn h_modify_ind_data_del_subsc<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_DATA_DEL_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_data_del_subsc<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_DATA_DEL_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::sdd_data_storage::types::DataDelSubscPatch = req.json()?;
@@ -365,10 +476,22 @@ async fn h_modify_ind_data_del_subsc<S: SddDataStorageService>(
     }
 }
 
-async fn h_delete_ind_data_del_subsc<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_DELETE_IND_DATA_DEL_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_data_del_subsc<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DATA_DEL_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -382,10 +505,22 @@ async fn h_delete_ind_data_del_subsc<S: SddDataStorageService>(
     }
 }
 
-async fn h_data_delivery_request<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_DATA_DELIVERY_REQUEST: &[&[&str]] = &[];
+
+async fn h_data_delivery_request<
+    S: SddDataStorageService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DATA_DELIVERY_REQUEST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::sdd_data_storage::types::DataDelReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -396,10 +531,19 @@ async fn h_data_delivery_request<S: SddDataStorageService>(
     }
 }
 
-async fn h_establish_del_conn<S: SddDataStorageService>(
-    svc: &S,
+const SCOPES_ESTABLISH_DEL_CONN: &[&[&str]] = &[];
+
+async fn h_establish_del_conn<S: SddDataStorageService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ESTABLISH_DEL_CONN)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::sdd_data_storage::types::DelConnEstabReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -410,44 +554,55 @@ async fn h_establish_del_conn<S: SddDataStorageService>(
     }
 }
 
-/// Routes of the service (including its base path `/sdd-ds/v1`) as an axum router.
+/// Routes of the service (including its base path `/sdd-ds/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SddDataStorageService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SddDataStorageService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/storages",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_data_storages(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_data_storages(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/storages",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_data_storage(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_data_storage(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/storages/{storageId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ind_data_storage(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ind_data_storage(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/storages/{storageId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_data_storage(&*s, req).await
         },
     );
@@ -455,8 +610,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/storages/{storageId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_data_storage(&*s, req).await
         },
     );
@@ -464,8 +620,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/storages/{storageId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_data_storage(&*s, req).await
         },
     );
@@ -473,8 +630,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_data_del_subsc(&*s, req).await
         },
     );
@@ -482,8 +640,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_data_del_subsc(&*s, req).await
         },
     );
@@ -491,8 +650,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_data_del_subsc(&*s, req).await
         },
     );
@@ -500,8 +660,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_data_del_subsc(&*s, req).await
         },
     );
@@ -509,8 +670,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_data_del_subsc(&*s, req).await
         },
     );
@@ -518,8 +680,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/request-del",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_data_delivery_request(&*s, req).await
         },
     );
@@ -527,10 +690,9 @@ pub fn router<S: SddDataStorageService>(
         router,
         "/establish-del-conn",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_establish_del_conn(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_establish_del_conn(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

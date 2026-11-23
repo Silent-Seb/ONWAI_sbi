@@ -93,10 +93,22 @@ pub trait NpcfAmPolicyAuthorizationService:
     }
 }
 
-async fn h_post_app_am_contexts<S: NpcfAmPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_POST_APP_AM_CONTEXTS: &[&[&str]] = &[&["npcf-am-policyauthorization"]];
+
+async fn h_post_app_am_contexts<
+    S: NpcfAmPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_APP_AM_CONTEXTS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::npcf_am_policy_authorization::types::AppAmContextData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -107,10 +119,22 @@ async fn h_post_app_am_contexts<S: NpcfAmPolicyAuthorizationService>(
     }
 }
 
-async fn h_get_app_am_context<S: NpcfAmPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_GET_APP_AM_CONTEXT: &[&[&str]] = &[&["npcf-am-policyauthorization"]];
+
+async fn h_get_app_am_context<
+    S: NpcfAmPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_APP_AM_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_am_context_id: ::std::string::String = req.path("appAmContextId")?;
         ::std::result::Result::Ok(app_am_context_id)
@@ -124,10 +148,22 @@ async fn h_get_app_am_context<S: NpcfAmPolicyAuthorizationService>(
     }
 }
 
-async fn h_mod_app_am_context<S: NpcfAmPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_MOD_APP_AM_CONTEXT: &[&[&str]] = &[&["npcf-am-policyauthorization"]];
+
+async fn h_mod_app_am_context<
+    S: NpcfAmPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MOD_APP_AM_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_am_context_id: ::std::string::String = req.path("appAmContextId")?;
         let body: crate::npcf_am_policy_authorization::types::AppAmContextUpdateData =
@@ -143,10 +179,22 @@ async fn h_mod_app_am_context<S: NpcfAmPolicyAuthorizationService>(
     }
 }
 
-async fn h_delete_app_am_context<S: NpcfAmPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_DELETE_APP_AM_CONTEXT: &[&[&str]] = &[&["npcf-am-policyauthorization"]];
+
+async fn h_delete_app_am_context<
+    S: NpcfAmPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_APP_AM_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_am_context_id: ::std::string::String = req.path("appAmContextId")?;
         ::std::result::Result::Ok(app_am_context_id)
@@ -160,10 +208,22 @@ async fn h_delete_app_am_context<S: NpcfAmPolicyAuthorizationService>(
     }
 }
 
-async fn h_update_am_events_subsc<S: NpcfAmPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_UPDATE_AM_EVENTS_SUBSC: &[&[&str]] = &[&["npcf-am-policyauthorization"]];
+
+async fn h_update_am_events_subsc<
+    S: NpcfAmPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_AM_EVENTS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_am_context_id: ::std::string::String = req.path("appAmContextId")?;
         let body: crate::npcf_am_policy_authorization::types::AmEventsSubscData = req.json()?;
@@ -178,10 +238,22 @@ async fn h_update_am_events_subsc<S: NpcfAmPolicyAuthorizationService>(
     }
 }
 
-async fn h_delete_am_events_subsc<S: NpcfAmPolicyAuthorizationService>(
-    svc: &S,
+const SCOPES_DELETE_AM_EVENTS_SUBSC: &[&[&str]] = &[&["npcf-am-policyauthorization"]];
+
+async fn h_delete_am_events_subsc<
+    S: NpcfAmPolicyAuthorizationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_AM_EVENTS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_am_context_id: ::std::string::String = req.path("appAmContextId")?;
         ::std::result::Result::Ok(app_am_context_id)
@@ -195,44 +267,55 @@ async fn h_delete_am_events_subsc<S: NpcfAmPolicyAuthorizationService>(
     }
 }
 
-/// Routes of the service (including its base path `/npcf-am-policyauthorization/v1`) as an axum router.
+/// Routes of the service (including its base path `/npcf-am-policyauthorization/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NpcfAmPolicyAuthorizationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NpcfAmPolicyAuthorizationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/app-am-contexts",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_app_am_contexts(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_app_am_contexts(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-am-contexts/{appAmContextId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_app_am_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_app_am_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-am-contexts/{appAmContextId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_mod_app_am_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_mod_app_am_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/app-am-contexts/{appAmContextId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_app_am_context(&*s, req).await
         },
     );
@@ -240,8 +323,9 @@ pub fn router<S: NpcfAmPolicyAuthorizationService>(
         router,
         "/app-am-contexts/{appAmContextId}/events-subscription",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_am_events_subsc(&*s, req).await
         },
     );
@@ -249,8 +333,9 @@ pub fn router<S: NpcfAmPolicyAuthorizationService>(
         router,
         "/app-am-contexts/{appAmContextId}/events-subscription",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_am_events_subsc(&*s, req).await
         },
     );

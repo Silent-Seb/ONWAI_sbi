@@ -183,10 +183,18 @@ pub trait NudmPpService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_get_pp_data<S: NudmPpService>(
-    svc: &S,
+const SCOPES_GET_PP_DATA: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_get_pp_data<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GET_PP_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::nudm_pp::types::GetPpDataUeId = req.path("ueId")?;
@@ -205,10 +213,16 @@ async fn h_get_pp_data<S: NudmPpService>(
     }
 }
 
-async fn h_update<S: NudmPpService>(
-    svc: &S,
+const SCOPES_UPDATE: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_update<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_UPDATE) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::nudm_pp::types::UpdateUeId = req.path("ueId")?;
@@ -228,10 +242,19 @@ async fn h_update<S: NudmPpService>(
     }
 }
 
-async fn h_create_5_g_vn_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_CREATE_5_G_VN_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_create_5_g_vn_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
         let body: crate::nudm_pp::types::_5GVnGroupConfiguration = req.json()?;
@@ -246,10 +269,19 @@ async fn h_create_5_g_vn_group<S: NudmPpService>(
     }
 }
 
-async fn h_delete_5_g_vn_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_DELETE_5_G_VN_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_delete_5_g_vn_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
@@ -268,10 +300,19 @@ async fn h_delete_5_g_vn_group<S: NudmPpService>(
     }
 }
 
-async fn h_modify_5_g_vn_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_MODIFY_5_G_VN_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_modify_5_g_vn_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
@@ -290,10 +331,19 @@ async fn h_modify_5_g_vn_group<S: NudmPpService>(
     }
 }
 
-async fn h_get_5_g_vn_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_GET_5_G_VN_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_get_5_g_vn_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
         ::std::result::Result::Ok(ext_group_id)
@@ -306,10 +356,19 @@ async fn h_get_5_g_vn_group<S: NudmPpService>(
     }
 }
 
-async fn h_create_pp_data_entry<S: NudmPpService>(
-    svc: &S,
+const SCOPES_CREATE_PP_DATA_ENTRY: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_create_pp_data_entry<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PP_DATA_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::nudm_pp::types::CreatePpDataEntryUeId = req.path("ueId")?;
         let af_instance_id: ::std::string::String = req.path("afInstanceId")?;
@@ -325,10 +384,19 @@ async fn h_create_pp_data_entry<S: NudmPpService>(
     }
 }
 
-async fn h_delete_pp_data_entry<S: NudmPpService>(
-    svc: &S,
+const SCOPES_DELETE_PP_DATA_ENTRY: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_delete_pp_data_entry<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_PP_DATA_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::nudm_pp::types::DeletePpDataEntryUeId = req.path("ueId")?;
@@ -347,10 +415,19 @@ async fn h_delete_pp_data_entry<S: NudmPpService>(
     }
 }
 
-async fn h_get_pp_data_entry<S: NudmPpService>(
-    svc: &S,
+const SCOPES_GET_PP_DATA_ENTRY: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_get_pp_data_entry<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PP_DATA_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::nudm_pp::types::GetPpDataEntryUeId = req.path("ueId")?;
@@ -370,10 +447,19 @@ async fn h_get_pp_data_entry<S: NudmPpService>(
     }
 }
 
-async fn h_create_5_g_mbs_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_CREATE_5_G_MBS_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_create_5_g_mbs_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_5_G_MBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
         let body: crate::nudm_pp::types::MulticastMbsGroupMemb = req.json()?;
@@ -388,10 +474,19 @@ async fn h_create_5_g_mbs_group<S: NudmPpService>(
     }
 }
 
-async fn h_delete_5_g_mbs_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_DELETE_5_G_MBS_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_delete_5_g_mbs_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_5_G_MBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
         ::std::result::Result::Ok(ext_group_id)
@@ -404,10 +499,19 @@ async fn h_delete_5_g_mbs_group<S: NudmPpService>(
     }
 }
 
-async fn h_modify_5_g_mbs_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_MODIFY_5_G_MBS_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_modify_5_g_mbs_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_5_G_MBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
@@ -426,10 +530,19 @@ async fn h_modify_5_g_mbs_group<S: NudmPpService>(
     }
 }
 
-async fn h_get_5_g_mbs_group<S: NudmPpService>(
-    svc: &S,
+const SCOPES_GET_5_G_MBS_GROUP: &[&[&str]] = &[&["nudm-pp"]];
+
+async fn h_get_5_g_mbs_group<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_5_G_MBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ext_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("extGroupId")?;
         ::std::result::Result::Ok(ext_group_id)
@@ -442,125 +555,125 @@ async fn h_get_5_g_mbs_group<S: NudmPpService>(
     }
 }
 
-/// Routes of the service (including its base path `/nudm-pp/v1`) as an axum router.
+/// Routes of the service (including its base path `/nudm-pp/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NudmPpService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NudmPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/pp-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_pp_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_pp_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/pp-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/5g-vn-groups/{extGroupId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/5g-vn-groups/{extGroupId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/5g-vn-groups/{extGroupId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify_5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify_5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/5g-vn-groups/{extGroupId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/pp-data-store/{afInstanceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_pp_data_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_pp_data_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/pp-data-store/{afInstanceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_pp_data_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_pp_data_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/pp-data-store/{afInstanceId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_pp_data_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_pp_data_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-group-membership/{extGroupId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_5_g_mbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_5_g_mbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-group-membership/{extGroupId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_5_g_mbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_5_g_mbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-group-membership/{extGroupId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify_5_g_mbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify_5_g_mbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/mbs-group-membership/{extGroupId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_5_g_mbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_5_g_mbs_group(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

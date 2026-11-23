@@ -98,10 +98,22 @@ pub trait EecsEcsServiceProvisioningService:
     }
 }
 
-async fn h_serv_prov_ret_req<S: EecsEcsServiceProvisioningService>(
-    svc: &S,
+const SCOPES_SERV_PROV_RET_REQ: &[&[&str]] = &[];
+
+async fn h_serv_prov_ret_req<
+    S: EecsEcsServiceProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SERV_PROV_RET_REQ)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::eecs_ecs_service_provisioning::types::ServProvReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -112,10 +124,22 @@ async fn h_serv_prov_ret_req<S: EecsEcsServiceProvisioningService>(
     }
 }
 
-async fn h_create_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_SERV_PROV_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_serv_prov_subsc<
+    S: EecsEcsServiceProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SERV_PROV_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::eecs_ecs_service_provisioning::types::ServProvSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -126,10 +150,22 @@ async fn h_create_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
     }
 }
 
-async fn h_get_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
-    svc: &S,
+const SCOPES_GET_IND_SERV_PROV_SUBSC: &[&[&str]] = &[];
+
+async fn h_get_ind_serv_prov_subsc<
+    S: EecsEcsServiceProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_SERV_PROV_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -142,10 +178,22 @@ async fn h_get_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
     }
 }
 
-async fn h_update_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_SERV_PROV_SUBSC: &[&[&str]] = &[];
+
+async fn h_update_ind_serv_prov_subsc<
+    S: EecsEcsServiceProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_SERV_PROV_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::eecs_ecs_service_provisioning::types::ServProvSubsc = req.json()?;
@@ -160,10 +208,22 @@ async fn h_update_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
     }
 }
 
-async fn h_modify_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_SERV_PROV_SUBSC: &[&[&str]] = &[];
+
+async fn h_modify_ind_serv_prov_subsc<
+    S: EecsEcsServiceProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_SERV_PROV_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::eecs_ecs_service_provisioning::types::ServProvSubscPatch = req.json()?;
@@ -178,10 +238,22 @@ async fn h_modify_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
     }
 }
 
-async fn h_delete_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
-    svc: &S,
+const SCOPES_DELETE_IND_SERV_PROV_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_serv_prov_subsc<
+    S: EecsEcsServiceProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_SERV_PROV_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -195,26 +267,39 @@ async fn h_delete_ind_serv_prov_subsc<S: EecsEcsServiceProvisioningService>(
     }
 }
 
-/// Routes of the service (including its base path `/eecs-esp/v1`) as an axum router.
+/// Routes of the service (including its base path `/eecs-esp/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: EecsEcsServiceProvisioningService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: EecsEcsServiceProvisioningService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/request",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_serv_prov_ret_req(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_serv_prov_ret_req(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_serv_prov_subsc(&*s, req).await
         },
     );
@@ -222,8 +307,9 @@ pub fn router<S: EecsEcsServiceProvisioningService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_serv_prov_subsc(&*s, req).await
         },
     );
@@ -231,8 +317,9 @@ pub fn router<S: EecsEcsServiceProvisioningService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_serv_prov_subsc(&*s, req).await
         },
     );
@@ -240,8 +327,9 @@ pub fn router<S: EecsEcsServiceProvisioningService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_serv_prov_subsc(&*s, req).await
         },
     );
@@ -249,8 +337,9 @@ pub fn router<S: EecsEcsServiceProvisioningService>(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_serv_prov_subsc(&*s, req).await
         },
     );

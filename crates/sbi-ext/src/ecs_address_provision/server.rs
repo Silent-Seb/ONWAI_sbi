@@ -87,10 +87,22 @@ pub trait EcsAddressProvisionService: ::std::marker::Send + ::std::marker::Sync 
     }
 }
 
-async fn h_read_all_configurations<S: EcsAddressProvisionService>(
-    svc: &S,
+const SCOPES_READ_ALL_CONFIGURATIONS: &[&[&str]] = &[];
+
+async fn h_read_all_configurations<
+    S: EcsAddressProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_ALL_CONFIGURATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         ::std::result::Result::Ok(af_id)
@@ -103,10 +115,22 @@ async fn h_read_all_configurations<S: EcsAddressProvisionService>(
     }
 }
 
-async fn h_create_new_configuration<S: EcsAddressProvisionService>(
-    svc: &S,
+const SCOPES_CREATE_NEW_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_create_new_configuration<
+    S: EcsAddressProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_NEW_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let body: crate::ecs_address_provision::types::EcsAddressProvision = req.json()?;
@@ -121,10 +145,22 @@ async fn h_create_new_configuration<S: EcsAddressProvisionService>(
     }
 }
 
-async fn h_read_an_configuration<S: EcsAddressProvisionService>(
-    svc: &S,
+const SCOPES_READ_AN_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_read_an_configuration<
+    S: EcsAddressProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_AN_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -139,10 +175,22 @@ async fn h_read_an_configuration<S: EcsAddressProvisionService>(
     }
 }
 
-async fn h_fully_update_an_configuration<S: EcsAddressProvisionService>(
-    svc: &S,
+const SCOPES_FULLY_UPDATE_AN_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_fully_update_an_configuration<
+    S: EcsAddressProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FULLY_UPDATE_AN_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -158,10 +206,22 @@ async fn h_fully_update_an_configuration<S: EcsAddressProvisionService>(
     }
 }
 
-async fn h_delete_an_configuration<S: EcsAddressProvisionService>(
-    svc: &S,
+const SCOPES_DELETE_AN_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_delete_an_configuration<
+    S: EcsAddressProvisionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_AN_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -176,17 +236,31 @@ async fn h_delete_an_configuration<S: EcsAddressProvisionService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-ecs-address-provision/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-ecs-address-provision/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: EcsAddressProvisionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: EcsAddressProvisionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{afId}/configurations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_all_configurations(&*s, req).await
         },
     );
@@ -194,8 +268,9 @@ pub fn router<S: EcsAddressProvisionService>(
         router,
         "/{afId}/configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_new_configuration(&*s, req).await
         },
     );
@@ -203,8 +278,9 @@ pub fn router<S: EcsAddressProvisionService>(
         router,
         "/{afId}/configurations/{configurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_an_configuration(&*s, req).await
         },
     );
@@ -212,8 +288,9 @@ pub fn router<S: EcsAddressProvisionService>(
         router,
         "/{afId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fully_update_an_configuration(&*s, req).await
         },
     );
@@ -221,8 +298,9 @@ pub fn router<S: EcsAddressProvisionService>(
         router,
         "/{afId}/configurations/{configurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_an_configuration(&*s, req).await
         },
     );

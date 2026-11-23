@@ -57,10 +57,19 @@ pub trait MmTelCallControlService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_ims_session_create<S: MmTelCallControlService>(
-    svc: &S,
+const SCOPES_IMS_SESSION_CREATE: &[&[&str]] = &[];
+
+async fn h_ims_session_create<S: MmTelCallControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SESSION_CREATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ims_session_management::types::ImsSession = req.json()?;
         ::std::result::Result::Ok(body)
@@ -71,10 +80,19 @@ async fn h_ims_session_create<S: MmTelCallControlService>(
     }
 }
 
-async fn h_ims_session_update<S: MmTelCallControlService>(
-    svc: &S,
+const SCOPES_IMS_SESSION_UPDATE: &[&[&str]] = &[];
+
+async fn h_ims_session_update<S: MmTelCallControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SESSION_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let body: crate::ims_session_management::types::ImsSession = req.json()?;
@@ -89,10 +107,19 @@ async fn h_ims_session_update<S: MmTelCallControlService>(
     }
 }
 
-async fn h_ims_session_patch<S: MmTelCallControlService>(
-    svc: &S,
+const SCOPES_IMS_SESSION_PATCH: &[&[&str]] = &[];
+
+async fn h_ims_session_patch<S: MmTelCallControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SESSION_PATCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -108,10 +135,19 @@ async fn h_ims_session_patch<S: MmTelCallControlService>(
     }
 }
 
-async fn h_ims_session_delete<S: MmTelCallControlService>(
-    svc: &S,
+const SCOPES_IMS_SESSION_DELETE: &[&[&str]] = &[];
+
+async fn h_ims_session_delete<S: MmTelCallControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SESSION_DELETE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let session_id: ::std::string::String = req.path("sessionId")?;
         ::std::result::Result::Ok(session_id)
@@ -124,46 +160,55 @@ async fn h_ims_session_delete<S: MmTelCallControlService>(
     }
 }
 
-/// Routes of the service (including its base path `/mmtel-callcontrol/v1`) as an axum router.
+/// Routes of the service (including its base path `/mmtel-callcontrol/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MmTelCallControlService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MmTelCallControlService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/ims-sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_session_create(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_session_create(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ims-sessions/{sessionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_session_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_session_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ims-sessions/{sessionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_session_patch(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_session_patch(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ims-sessions/{sessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_session_delete(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_session_delete(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

@@ -68,10 +68,22 @@ pub trait MafProvisioningProvisioningSessionsService:
     }
 }
 
-async fn h_enumerate_provisioning_sessions<S: MafProvisioningProvisioningSessionsService>(
-    svc: &S,
+const SCOPES_ENUMERATE_PROVISIONING_SESSIONS: &[&[&str]] = &[];
+
+async fn h_enumerate_provisioning_sessions<
+    S: MafProvisioningProvisioningSessionsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ENUMERATE_PROVISIONING_SESSIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -83,10 +95,22 @@ async fn h_enumerate_provisioning_sessions<S: MafProvisioningProvisioningSession
     }
 }
 
-async fn h_create_provisioning_session<S: MafProvisioningProvisioningSessionsService>(
-    svc: &S,
+const SCOPES_CREATE_PROVISIONING_SESSION: &[&[&str]] = &[&["provisioning-session_create"]];
+
+async fn h_create_provisioning_session<
+    S: MafProvisioningProvisioningSessionsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PROVISIONING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::maf_provisioning_provisioning_sessions::types::ProvisioningSession =
             req.json()?;
@@ -100,10 +124,22 @@ async fn h_create_provisioning_session<S: MafProvisioningProvisioningSessionsSer
     }
 }
 
-async fn h_get_provisioning_session_by_id<S: MafProvisioningProvisioningSessionsService>(
-    svc: &S,
+const SCOPES_GET_PROVISIONING_SESSION_BY_ID: &[&[&str]] = &[&["provisioning-session_retrieve"]];
+
+async fn h_get_provisioning_session_by_id<
+    S: MafProvisioningProvisioningSessionsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PROVISIONING_SESSION_BY_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -118,10 +154,22 @@ async fn h_get_provisioning_session_by_id<S: MafProvisioningProvisioningSessions
     }
 }
 
-async fn h_destroy_provisioning_session<S: MafProvisioningProvisioningSessionsService>(
-    svc: &S,
+const SCOPES_DESTROY_PROVISIONING_SESSION: &[&[&str]] = &[&["provisioning-session_destroy"]];
+
+async fn h_destroy_provisioning_session<
+    S: MafProvisioningProvisioningSessionsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_PROVISIONING_SESSION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -136,17 +184,34 @@ async fn h_destroy_provisioning_session<S: MafProvisioningProvisioningSessionsSe
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MafProvisioningProvisioningSessionsService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MafProvisioningProvisioningSessionsService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisioning-sessions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_enumerate_provisioning_sessions(&*s, req).await
         },
     );
@@ -154,8 +219,9 @@ pub fn router<S: MafProvisioningProvisioningSessionsService>(
         router,
         "/provisioning-sessions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_provisioning_session(&*s, req).await
         },
     );
@@ -163,8 +229,9 @@ pub fn router<S: MafProvisioningProvisioningSessionsService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_provisioning_session_by_id(&*s, req).await
         },
     );
@@ -172,8 +239,9 @@ pub fn router<S: MafProvisioningProvisioningSessionsService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_provisioning_session(&*s, req).await
         },
     );

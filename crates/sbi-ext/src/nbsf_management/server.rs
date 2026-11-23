@@ -228,10 +228,19 @@ pub trait NbsfManagementService: ::std::marker::Send + ::std::marker::Sync + 'st
     }
 }
 
-async fn h_create_pcf_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_CREATE_PCF_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_create_pcf_binding<S: NbsfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PCF_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nbsf_management::types::PcfBinding = req.json()?;
         ::std::result::Result::Ok(body)
@@ -242,10 +251,19 @@ async fn h_create_pcf_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_get_pcf_bindings<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_GET_PCF_BINDINGS: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_get_pcf_bindings<S: NbsfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PCF_BINDINGS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetPcfBindingsOptions {
@@ -267,10 +285,22 @@ async fn h_get_pcf_bindings<S: NbsfManagementService>(
     }
 }
 
-async fn h_delete_ind_pcf_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_PCF_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_delete_ind_pcf_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_PCF_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let binding_id: ::std::string::String = req.path("bindingId")?;
         ::std::result::Result::Ok(binding_id)
@@ -283,10 +313,22 @@ async fn h_delete_ind_pcf_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_update_ind_pcf_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_PCF_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_update_ind_pcf_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_PCF_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let binding_id: ::std::string::String = req.path("bindingId")?;
         let body: crate::nbsf_management::types::PcfBindingPatch = req.json()?;
@@ -301,10 +343,22 @@ async fn h_update_ind_pcf_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_create_individual_subcription<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_SUBCRIPTION: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_create_individual_subcription<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_INDIVIDUAL_SUBCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nbsf_management::types::BsfSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -318,10 +372,22 @@ async fn h_create_individual_subcription<S: NbsfManagementService>(
     }
 }
 
-async fn h_replace_individual_subscription<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_REPLACE_INDIVIDUAL_SUBSCRIPTION: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_replace_individual_subscription<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_INDIVIDUAL_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sub_id: ::std::string::String = req.path("subId")?;
         let body: crate::nbsf_management::types::BsfSubscription = req.json()?;
@@ -336,10 +402,22 @@ async fn h_replace_individual_subscription<S: NbsfManagementService>(
     }
 }
 
-async fn h_delete_individual_subscription<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_SUBSCRIPTION: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_delete_individual_subscription<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sub_id: ::std::string::String = req.path("subId")?;
         ::std::result::Result::Ok(sub_id)
@@ -353,10 +431,22 @@ async fn h_delete_individual_subscription<S: NbsfManagementService>(
     }
 }
 
-async fn h_create_pc_ffor_ue_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_CREATE_PC_FFOR_UE_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_create_pc_ffor_ue_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PC_FFOR_UE_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nbsf_management::types::PcfForUeBinding = req.json()?;
         ::std::result::Result::Ok(body)
@@ -369,10 +459,22 @@ async fn h_create_pc_ffor_ue_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_get_pcf_for_ue_bindings<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_GET_PCF_FOR_UE_BINDINGS: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_get_pcf_for_ue_bindings<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PCF_FOR_UE_BINDINGS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetPcfForUeBindingsOptions {
@@ -390,10 +492,22 @@ async fn h_get_pcf_for_ue_bindings<S: NbsfManagementService>(
     }
 }
 
-async fn h_delete_ind_pc_ffor_ue_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_PC_FFOR_UE_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_delete_ind_pc_ffor_ue_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_PC_FFOR_UE_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let binding_id: ::std::string::String = req.path("bindingId")?;
         ::std::result::Result::Ok(binding_id)
@@ -407,10 +521,22 @@ async fn h_delete_ind_pc_ffor_ue_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_update_ind_pc_ffor_ue_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_PC_FFOR_UE_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_update_ind_pc_ffor_ue_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_PC_FFOR_UE_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let binding_id: ::std::string::String = req.path("bindingId")?;
         let body: crate::nbsf_management::types::PcfForUeBindingPatch = req.json()?;
@@ -425,10 +551,22 @@ async fn h_update_ind_pc_ffor_ue_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_create_pcf_mbs_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_CREATE_PCF_MBS_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_create_pcf_mbs_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PCF_MBS_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nbsf_management::types::PcfMbsBinding = req.json()?;
         ::std::result::Result::Ok(body)
@@ -439,10 +577,19 @@ async fn h_create_pcf_mbs_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_get_pcf_mbs_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_GET_PCF_MBS_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_get_pcf_mbs_binding<S: NbsfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PCF_MBS_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let mbs_session_id: ::sbi_base::ts29571_common_data::types::MbsSessionId =
@@ -461,10 +608,22 @@ async fn h_get_pcf_mbs_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_modify_ind_pcf_mbs_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_PCF_MBS_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_modify_ind_pcf_mbs_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_PCF_MBS_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let binding_id: ::std::string::String = req.path("bindingId")?;
         let body: crate::nbsf_management::types::PcfMbsBindingPatch = req.json()?;
@@ -479,10 +638,22 @@ async fn h_modify_ind_pcf_mbs_binding<S: NbsfManagementService>(
     }
 }
 
-async fn h_delete_ind_pcf_mbs_binding<S: NbsfManagementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_PCF_MBS_BINDING: &[&[&str]] = &[&["nbsf-management"]];
+
+async fn h_delete_ind_pcf_mbs_binding<
+    S: NbsfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_PCF_MBS_BINDING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let binding_id: ::std::string::String = req.path("bindingId")?;
         ::std::result::Result::Ok(binding_id)
@@ -496,35 +667,47 @@ async fn h_delete_ind_pcf_mbs_binding<S: NbsfManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/nbsf-management/v1`) as an axum router.
+/// Routes of the service (including its base path `/nbsf-management/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NbsfManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NbsfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/pcfBindings",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_pcf_binding(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_pcf_binding(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pcfBindings",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_pcf_bindings(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_pcf_bindings(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pcfBindings/{bindingId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_pcf_binding(&*s, req).await
         },
     );
@@ -532,8 +715,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcfBindings/{bindingId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_pcf_binding(&*s, req).await
         },
     );
@@ -541,8 +725,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_subcription(&*s, req).await
         },
     );
@@ -550,8 +735,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/subscriptions/{subId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_subscription(&*s, req).await
         },
     );
@@ -559,8 +745,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/subscriptions/{subId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_subscription(&*s, req).await
         },
     );
@@ -568,8 +755,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-ue-bindings",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_pc_ffor_ue_binding(&*s, req).await
         },
     );
@@ -577,8 +765,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-ue-bindings",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_pcf_for_ue_bindings(&*s, req).await
         },
     );
@@ -586,8 +775,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-ue-bindings/{bindingId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_pc_ffor_ue_binding(&*s, req).await
         },
     );
@@ -595,8 +785,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-ue-bindings/{bindingId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_pc_ffor_ue_binding(&*s, req).await
         },
     );
@@ -604,8 +795,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-mbs-bindings",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_pcf_mbs_binding(&*s, req).await
         },
     );
@@ -613,17 +805,17 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-mbs-bindings",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_pcf_mbs_binding(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_pcf_mbs_binding(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/pcf-mbs-bindings/{bindingId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_pcf_mbs_binding(&*s, req).await
         },
     );
@@ -631,8 +823,9 @@ pub fn router<S: NbsfManagementService>(
         router,
         "/pcf-mbs-bindings/{bindingId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_pcf_mbs_binding(&*s, req).await
         },
     );

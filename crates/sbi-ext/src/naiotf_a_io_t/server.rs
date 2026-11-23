@@ -113,10 +113,20 @@ pub trait NaiotfAIoTService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_inventory_request<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_INVENTORY_REQUEST: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:inventory"]];
+
+async fn h_inventory_request<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_INVENTORY_REQUEST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::naiotf_a_io_t::types::InventoryReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -127,10 +137,20 @@ async fn h_inventory_request<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_command_request<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_COMMAND_REQUEST: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:command"]];
+
+async fn h_command_request<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_COMMAND_REQUEST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::naiotf_a_io_t::types::CommandReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -141,10 +161,20 @@ async fn h_command_request<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_retrieve_a_io_t_subscs<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_RETRIEVE_A_IO_T_SUBSCS: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:subsnotif"]];
+
+async fn h_retrieve_a_io_t_subscs<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_A_IO_T_SUBSCS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -154,10 +184,20 @@ async fn h_retrieve_a_io_t_subscs<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_create_a_io_t_subsc<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_CREATE_A_IO_T_SUBSC: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:subsnotif"]];
+
+async fn h_create_a_io_t_subsc<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::naiotf_a_io_t::types::AIoTSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -168,10 +208,23 @@ async fn h_create_a_io_t_subsc<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_retrieve_ind_a_io_t_subsc<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_RETRIEVE_IND_A_IO_T_SUBSC: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:subsnotif"]];
+
+async fn h_retrieve_ind_a_io_t_subsc<
+    S: NaiotfAIoTService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -185,10 +238,20 @@ async fn h_retrieve_ind_a_io_t_subsc<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_update_ind_a_io_t_subsc<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_A_IO_T_SUBSC: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:subsnotif"]];
+
+async fn h_update_ind_a_io_t_subsc<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::naiotf_a_io_t::types::AIoTSubsc = req.json()?;
@@ -203,10 +266,20 @@ async fn h_update_ind_a_io_t_subsc<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_modify_ind_a_io_t_subsc<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_A_IO_T_SUBSC: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:subsnotif"]];
+
+async fn h_modify_ind_a_io_t_subsc<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         let body: crate::naiotf_a_io_t::types::AIoTSubscPatch = req.json()?;
@@ -221,10 +294,20 @@ async fn h_modify_ind_a_io_t_subsc<S: NaiotfAIoTService>(
     }
 }
 
-async fn h_delete_a_io_t_subsc<S: NaiotfAIoTService>(
-    svc: &S,
+const SCOPES_DELETE_A_IO_T_SUBSC: &[&[&str]] =
+    &[&["naiotf-aiot"], &["naiotf-aiot", "naiotf-aiot:subsnotif"]];
+
+async fn h_delete_a_io_t_subsc<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_A_IO_T_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subsc_id: ::std::string::String = req.path("subscId")?;
         ::std::result::Result::Ok(subsc_id)
@@ -237,33 +320,45 @@ async fn h_delete_a_io_t_subsc<S: NaiotfAIoTService>(
     }
 }
 
-/// Routes of the service (including its base path `/naiotf-aiot/v1`) as an axum router.
+/// Routes of the service (including its base path `/naiotf-aiot/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NaiotfAIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NaiotfAIoTService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/request-inv",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_inventory_request(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_inventory_request(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/request-cmd",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_command_request(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_command_request(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_a_io_t_subscs(&*s, req).await
         },
     );
@@ -271,17 +366,17 @@ pub fn router<S: NaiotfAIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_a_io_t_subsc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_a_io_t_subsc(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_ind_a_io_t_subsc(&*s, req).await
         },
     );
@@ -289,8 +384,9 @@ pub fn router<S: NaiotfAIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_a_io_t_subsc(&*s, req).await
         },
     );
@@ -298,8 +394,9 @@ pub fn router<S: NaiotfAIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_a_io_t_subsc(&*s, req).await
         },
     );
@@ -307,10 +404,9 @@ pub fn router<S: NaiotfAIoTService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/subscriptions/{subscId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_a_io_t_subsc(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_a_io_t_subsc(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

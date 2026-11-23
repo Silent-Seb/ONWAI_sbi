@@ -17,10 +17,19 @@ pub trait CapifAuditingApiService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_get_api_inv_logs<S: CapifAuditingApiService>(
-    svc: &S,
+const SCOPES_GET_API_INV_LOGS: &[&[&str]] = &[];
+
+async fn h_get_api_inv_logs<S: CapifAuditingApiService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_API_INV_LOGS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetApiInvLogsOptions {
@@ -48,19 +57,31 @@ async fn h_get_api_inv_logs<S: CapifAuditingApiService>(
     }
 }
 
-/// Routes of the service (including its base path `/logs/v1`) as an axum router.
+/// Routes of the service (including its base path `/logs/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: CapifAuditingApiService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: CapifAuditingApiService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/apiInvocationLogs",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_api_inv_logs(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_api_inv_logs(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

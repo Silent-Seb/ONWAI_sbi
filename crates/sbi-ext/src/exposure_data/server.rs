@@ -166,10 +166,30 @@ pub trait ExposureDataService: ::std::marker::Send + ::std::marker::Sync + 'stat
     }
 }
 
-async fn h_create_or_replace_access_and_mobility_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_ACCESS_AND_MOBILITY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:access-and-mobility-data:create",
+    ],
+];
+
+async fn h_create_or_replace_access_and_mobility_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_ACCESS_AND_MOBILITY_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::exposure_data::types::AccessAndMobilityData = req.json()?;
@@ -184,10 +204,30 @@ async fn h_create_or_replace_access_and_mobility_data<S: ExposureDataService>(
     }
 }
 
-async fn h_query_access_and_mobility_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_QUERY_ACCESS_AND_MOBILITY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:access-and-mobility-data:read",
+    ],
+];
+
+async fn h_query_access_and_mobility_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_ACCESS_AND_MOBILITY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -205,10 +245,30 @@ async fn h_query_access_and_mobility_data<S: ExposureDataService>(
     }
 }
 
-async fn h_delete_access_and_mobility_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_DELETE_ACCESS_AND_MOBILITY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:access-and-mobility-data:modify",
+    ],
+];
+
+async fn h_delete_access_and_mobility_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_ACCESS_AND_MOBILITY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -222,10 +282,30 @@ async fn h_delete_access_and_mobility_data<S: ExposureDataService>(
     }
 }
 
-async fn h_update_access_and_mobility_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_UPDATE_ACCESS_AND_MOBILITY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:access-and-mobility-data:modify",
+    ],
+];
+
+async fn h_update_access_and_mobility_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_ACCESS_AND_MOBILITY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::exposure_data::types::AccessAndMobilityData = req.json()?;
@@ -240,10 +320,30 @@ async fn h_update_access_and_mobility_data<S: ExposureDataService>(
     }
 }
 
-async fn h_create_or_replace_session_management_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_SESSION_MANAGEMENT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:session-management-data:create",
+    ],
+];
+
+async fn h_create_or_replace_session_management_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_OR_REPLACE_SESSION_MANAGEMENT_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let pdu_session_id: ::sbi_base::ts29571_common_data::types::PduSessionId =
@@ -260,10 +360,30 @@ async fn h_create_or_replace_session_management_data<S: ExposureDataService>(
     }
 }
 
-async fn h_query_session_management_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_QUERY_SESSION_MANAGEMENT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:session-management-data:read",
+    ],
+];
+
+async fn h_query_session_management_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SESSION_MANAGEMENT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -287,10 +407,30 @@ async fn h_query_session_management_data<S: ExposureDataService>(
     }
 }
 
-async fn h_delete_session_management_data<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_DELETE_SESSION_MANAGEMENT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:session-management-data:modify",
+    ],
+];
+
+async fn h_delete_session_management_data<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SESSION_MANAGEMENT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::sbi_base::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let pdu_session_id: ::sbi_base::ts29571_common_data::types::PduSessionId =
@@ -306,10 +446,30 @@ async fn h_delete_session_management_data<S: ExposureDataService>(
     }
 }
 
-async fn h_create_individual_exposure_data_subscription<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_EXPOSURE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:subs-to-notify:create",
+    ],
+];
+
+async fn h_create_individual_exposure_data_subscription<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_INDIVIDUAL_EXPOSURE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::exposure_data::types::ExposureDataSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -323,10 +483,30 @@ async fn h_create_individual_exposure_data_subscription<S: ExposureDataService>(
     }
 }
 
-async fn h_replace_individual_exposure_data_subscription<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_REPLACE_INDIVIDUAL_EXPOSURE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:subs-to-notify:modify",
+    ],
+];
+
+async fn h_replace_individual_exposure_data_subscription<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_INDIVIDUAL_EXPOSURE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sub_id: ::std::string::String = req.path("subId")?;
         let body: crate::exposure_data::types::ExposureDataSubscription = req.json()?;
@@ -341,10 +521,30 @@ async fn h_replace_individual_exposure_data_subscription<S: ExposureDataService>
     }
 }
 
-async fn h_delete_individual_exposure_data_subscription<S: ExposureDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_EXPOSURE_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:exposure-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:exposure-data",
+        "nudr-dr:exposure-data:subs-to-notify:modify",
+    ],
+];
+
+async fn h_delete_individual_exposure_data_subscription<
+    S: ExposureDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_EXPOSURE_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let sub_id: ::std::string::String = req.path("subId")?;
         ::std::result::Result::Ok(sub_id)
@@ -358,15 +558,29 @@ async fn h_delete_individual_exposure_data_subscription<S: ExposureDataService>(
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router.
+/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
 pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: ExposureDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/exposure-data/{ueId}/access-and-mobility-data",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_access_and_mobility_data(&*s, req).await
         },
     );
@@ -374,8 +588,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/{ueId}/access-and-mobility-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_access_and_mobility_data(&*s, req).await
         },
     );
@@ -383,8 +598,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/{ueId}/access-and-mobility-data",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_access_and_mobility_data(&*s, req).await
         },
     );
@@ -392,8 +608,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/{ueId}/access-and-mobility-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_access_and_mobility_data(&*s, req).await
         },
     );
@@ -401,8 +618,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/{ueId}/session-management-data/{pduSessionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_session_management_data(&*s, req).await
         },
     );
@@ -410,8 +628,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/{ueId}/session-management-data/{pduSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_session_management_data(&*s, req).await
         },
     );
@@ -419,8 +638,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/{ueId}/session-management-data/{pduSessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_session_management_data(&*s, req).await
         },
     );
@@ -428,8 +648,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/subs-to-notify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_exposure_data_subscription(&*s, req).await
         },
     );
@@ -437,8 +658,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/subs-to-notify/{subId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_exposure_data_subscription(&*s, req).await
         },
     );
@@ -446,8 +668,9 @@ pub fn router<S: ExposureDataService>(service: ::std::sync::Arc<S>) -> ::sbi_cor
         router,
         "/exposure-data/subs-to-notify/{subId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_exposure_data_subscription(&*s, req).await
         },
     );

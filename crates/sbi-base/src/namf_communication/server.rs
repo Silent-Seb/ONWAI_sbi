@@ -245,10 +245,22 @@ pub trait NamfCommunicationService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_create_ue_context<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_CREATE_UE_CONTEXT: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:mobility"],
+];
+
+async fn h_create_ue_context<S: NamfCommunicationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_UE_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
@@ -263,10 +275,25 @@ async fn h_create_ue_context<S: NamfCommunicationService>(
     }
 }
 
-async fn h_release_ue_context<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_RELEASE_UE_CONTEXT: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:mobility"],
+];
+
+async fn h_release_ue_context<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RELEASE_UE_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: crate::namf_communication::types::UEContextRelease = req.json()?;
@@ -281,10 +308,22 @@ async fn h_release_ue_context<S: NamfCommunicationService>(
     }
 }
 
-async fn h_ebi_assignment<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_EBI_ASSIGNMENT: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:assign-ebi"],
+];
+
+async fn h_ebi_assignment<S: NamfCommunicationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_EBI_ASSIGNMENT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: crate::namf_communication::types::AssignEbiData = req.json()?;
@@ -299,10 +338,25 @@ async fn h_ebi_assignment<S: NamfCommunicationService>(
     }
 }
 
-async fn h_ue_context_transfer<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_UE_CONTEXT_TRANSFER: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:mobility"],
+];
+
+async fn h_ue_context_transfer<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UE_CONTEXT_TRANSFER)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: UeContextTransferBody = match req.media_kind() {
@@ -322,10 +376,25 @@ async fn h_ue_context_transfer<S: NamfCommunicationService>(
     }
 }
 
-async fn h_registration_status_update<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_REGISTRATION_STATUS_UPDATE: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:mobility"],
+];
+
+async fn h_registration_status_update<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REGISTRATION_STATUS_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: crate::namf_communication::types::UeRegStatusUpdateReqData = req.json()?;
@@ -340,10 +409,25 @@ async fn h_registration_status_update<S: NamfCommunicationService>(
     }
 }
 
-async fn h_relocate_ue_context<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_RELOCATE_UE_CONTEXT: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:mobility"],
+];
+
+async fn h_relocate_ue_context<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RELOCATE_UE_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
@@ -358,10 +442,25 @@ async fn h_relocate_ue_context<S: NamfCommunicationService>(
     }
 }
 
-async fn h_cancel_relocate_ue_context<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_CANCEL_RELOCATE_UE_CONTEXT: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:ue-contexts:mobility"],
+];
+
+async fn h_cancel_relocate_ue_context<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CANCEL_RELOCATE_UE_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
@@ -376,10 +475,23 @@ async fn h_cancel_relocate_ue_context<S: NamfCommunicationService>(
     }
 }
 
-async fn h_n1_n2_message_transfer<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_N1_N2_MESSAGE_TRANSFER: &[&[&str]] =
+    &[&["namf-comm"], &["namf-comm", "namf-comm:n1-n2-messages"]];
+
+async fn h_n1_n2_message_transfer<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_N1_N2_MESSAGE_TRANSFER)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: N1N2MessageTransferBody = match req.media_kind() {
@@ -399,10 +511,23 @@ async fn h_n1_n2_message_transfer<S: NamfCommunicationService>(
     }
 }
 
-async fn h_n1_n2_message_subscribe<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_N1_N2_MESSAGE_SUBSCRIBE: &[&[&str]] =
+    &[&["namf-comm"], &["namf-comm", "namf-comm:n1-n2-messages"]];
+
+async fn h_n1_n2_message_subscribe<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_N1_N2_MESSAGE_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let body: crate::namf_communication::types::UeN1N2InfoSubscriptionCreateData =
@@ -418,10 +543,23 @@ async fn h_n1_n2_message_subscribe<S: NamfCommunicationService>(
     }
 }
 
-async fn h_n1_n2_message_un_subscribe<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_N1_N2_MESSAGE_UN_SUBSCRIBE: &[&[&str]] =
+    &[&["namf-comm"], &["namf-comm", "namf-comm:n1-n2-messages"]];
+
+async fn h_n1_n2_message_un_subscribe<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_N1_N2_MESSAGE_UN_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_context_id: ::std::string::String = req.path("ueContextId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -436,10 +574,25 @@ async fn h_n1_n2_message_un_subscribe<S: NamfCommunicationService>(
     }
 }
 
-async fn h_non_ue_n2_message_transfer<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_NON_UE_N2_MESSAGE_TRANSFER: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:non-ue-n2-messages"],
+];
+
+async fn h_non_ue_n2_message_transfer<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NON_UE_N2_MESSAGE_TRANSFER)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: NonUeN2MessageTransferBody = match req.media_kind() {
             ::std::option::Option::Some(::sbi_core::headers::MediaKind::Multipart) => {
@@ -457,10 +610,25 @@ async fn h_non_ue_n2_message_transfer<S: NamfCommunicationService>(
     }
 }
 
-async fn h_non_ue_n2_info_subscribe<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_NON_UE_N2_INFO_SUBSCRIBE: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:non-ue-n2-messages"],
+];
+
+async fn h_non_ue_n2_info_subscribe<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NON_UE_N2_INFO_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::namf_communication::types::NonUeN2InfoSubscriptionCreateData =
             req.json()?;
@@ -472,10 +640,25 @@ async fn h_non_ue_n2_info_subscribe<S: NamfCommunicationService>(
     }
 }
 
-async fn h_non_ue_n2_info_un_subscribe<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_NON_UE_N2_INFO_UN_SUBSCRIBE: &[&[&str]] = &[
+    &["namf-comm"],
+    &["namf-comm", "namf-comm:non-ue-n2-messages"],
+];
+
+async fn h_non_ue_n2_info_un_subscribe<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NON_UE_N2_INFO_UN_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let n2_notify_subscription_id: ::std::string::String =
             req.path("n2NotifySubscriptionId")?;
@@ -490,10 +673,22 @@ async fn h_non_ue_n2_info_un_subscribe<S: NamfCommunicationService>(
     }
 }
 
-async fn h_amf_status_change_subscribe<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_AMF_STATUS_CHANGE_SUBSCRIBE: &[&[&str]] = &[&["namf-comm"]];
+
+async fn h_amf_status_change_subscribe<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AMF_STATUS_CHANGE_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::namf_communication::types::SubscriptionData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -506,10 +701,22 @@ async fn h_amf_status_change_subscribe<S: NamfCommunicationService>(
     }
 }
 
-async fn h_amf_status_change_un_subscribe<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_AMF_STATUS_CHANGE_UN_SUBSCRIBE: &[&[&str]] = &[&["namf-comm"]];
+
+async fn h_amf_status_change_un_subscribe<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AMF_STATUS_CHANGE_UN_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -523,10 +730,22 @@ async fn h_amf_status_change_un_subscribe<S: NamfCommunicationService>(
     }
 }
 
-async fn h_amf_status_change_subscribe_modfy<S: NamfCommunicationService>(
-    svc: &S,
+const SCOPES_AMF_STATUS_CHANGE_SUBSCRIBE_MODFY: &[&[&str]] = &[&["namf-comm"]];
+
+async fn h_amf_status_change_subscribe_modfy<
+    S: NamfCommunicationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AMF_STATUS_CHANGE_SUBSCRIBE_MODFY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::namf_communication::types::SubscriptionData = req.json()?;
@@ -541,53 +760,63 @@ async fn h_amf_status_change_subscribe_modfy<S: NamfCommunicationService>(
     }
 }
 
-/// Routes of the service (including its base path `/namf-comm/v1`) as an axum router.
+/// Routes of the service (including its base path `/namf-comm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NamfCommunicationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NamfCommunicationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/ue-contexts/{ueContextId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_ue_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_ue_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ue-contexts/{ueContextId}/release",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_release_ue_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_release_ue_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ue-contexts/{ueContextId}/assign-ebi",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ebi_assignment(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ebi_assignment(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ue-contexts/{ueContextId}/transfer",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ue_context_transfer(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ue_context_transfer(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ue-contexts/{ueContextId}/transfer-update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_registration_status_update(&*s, req).await
         },
     );
@@ -595,17 +824,17 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/ue-contexts/{ueContextId}/relocate",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_relocate_ue_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_relocate_ue_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/ue-contexts/{ueContextId}/cancel-relocate",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_cancel_relocate_ue_context(&*s, req).await
         },
     );
@@ -613,8 +842,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/ue-contexts/{ueContextId}/n1-n2-messages",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_n1_n2_message_transfer(&*s, req).await
         },
     );
@@ -622,8 +852,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/ue-contexts/{ueContextId}/n1-n2-messages/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_n1_n2_message_subscribe(&*s, req).await
         },
     );
@@ -631,8 +862,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/ue-contexts/{ueContextId}/n1-n2-messages/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_n1_n2_message_un_subscribe(&*s, req).await
         },
     );
@@ -640,8 +872,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/non-ue-n2-messages/transfer",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_non_ue_n2_message_transfer(&*s, req).await
         },
     );
@@ -649,8 +882,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/non-ue-n2-messages/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_non_ue_n2_info_subscribe(&*s, req).await
         },
     );
@@ -658,8 +892,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/non-ue-n2-messages/subscriptions/{n2NotifySubscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_non_ue_n2_info_un_subscribe(&*s, req).await
         },
     );
@@ -667,8 +902,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_amf_status_change_subscribe(&*s, req).await
         },
     );
@@ -676,8 +912,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_amf_status_change_un_subscribe(&*s, req).await
         },
     );
@@ -685,8 +922,9 @@ pub fn router<S: NamfCommunicationService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_amf_status_change_subscribe_modfy(&*s, req).await
         },
     );

@@ -577,10 +577,27 @@ pub trait PolicyDataService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_read_policy_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:read",
+    ],
+];
+
+async fn h_read_policy_data<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_POLICY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -598,10 +615,30 @@ async fn h_read_policy_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_access_and_mobility_policy_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_ACCESS_AND_MOBILITY_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:am-data:read",
+    ],
+];
+
+async fn h_read_access_and_mobility_policy_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_ACCESS_AND_MOBILITY_POLICY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -619,10 +656,30 @@ async fn h_read_access_and_mobility_policy_data<S: PolicyDataService>(
     }
 }
 
-async fn h_update_access_and_mobility_policy_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_ACCESS_AND_MOBILITY_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:am-data:modify",
+    ],
+];
+
+async fn h_update_access_and_mobility_policy_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_ACCESS_AND_MOBILITY_POLICY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::policy_data::types::AmPolicyDataPatch = req.json()?;
@@ -637,10 +694,27 @@ async fn h_update_access_and_mobility_policy_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_ue_policy_set<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_UE_POLICY_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:ue-policy-set:read",
+    ],
+];
+
+async fn h_read_ue_policy_set<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_UE_POLICY_SET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -657,10 +731,30 @@ async fn h_read_ue_policy_set<S: PolicyDataService>(
     }
 }
 
-async fn h_create_or_replace_ue_policy_set<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_REPLACE_UE_POLICY_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:ue-policy-set:create",
+    ],
+];
+
+async fn h_create_or_replace_ue_policy_set<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_REPLACE_UE_POLICY_SET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::policy_data::types::UePolicySet = req.json()?;
@@ -675,10 +769,27 @@ async fn h_create_or_replace_ue_policy_set<S: PolicyDataService>(
     }
 }
 
-async fn h_update_ue_policy_set<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_UE_POLICY_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:ue-policy-set:modify",
+    ],
+];
+
+async fn h_update_ue_policy_set<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_UE_POLICY_SET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::policy_data::types::UePolicySetPatch = req.json()?;
@@ -692,10 +803,30 @@ async fn h_update_ue_policy_set<S: PolicyDataService>(
     }
 }
 
-async fn h_read_session_management_policy_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_SESSION_MANAGEMENT_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:sm-data:read",
+    ],
+];
+
+async fn h_read_session_management_policy_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_SESSION_MANAGEMENT_POLICY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -717,10 +848,30 @@ async fn h_read_session_management_policy_data<S: PolicyDataService>(
     }
 }
 
-async fn h_update_session_management_policy_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_SESSION_MANAGEMENT_POLICY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:sm-data:modify",
+    ],
+];
+
+async fn h_update_session_management_policy_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SESSION_MANAGEMENT_POLICY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::policy_data::types::SmPolicyDataPatch = req.json()?;
@@ -735,10 +886,30 @@ async fn h_update_session_management_policy_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_usage_monitoring_information<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_USAGE_MONITORING_INFORMATION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:sm-data:read",
+    ],
+];
+
+async fn h_read_usage_monitoring_information<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_USAGE_MONITORING_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -757,10 +928,30 @@ async fn h_read_usage_monitoring_information<S: PolicyDataService>(
     }
 }
 
-async fn h_create_usage_monitoring_resource<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_CREATE_USAGE_MONITORING_RESOURCE: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:sm-data:create",
+    ],
+];
+
+async fn h_create_usage_monitoring_resource<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_USAGE_MONITORING_RESOURCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let usage_mon_id: ::std::string::String = req.path("usageMonId")?;
@@ -776,10 +967,30 @@ async fn h_create_usage_monitoring_resource<S: PolicyDataService>(
     }
 }
 
-async fn h_delete_usage_monitoring_information<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_DELETE_USAGE_MONITORING_INFORMATION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:sm-data:modify",
+    ],
+];
+
+async fn h_delete_usage_monitoring_information<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_USAGE_MONITORING_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let usage_mon_id: ::std::string::String = req.path("usageMonId")?;
@@ -794,10 +1005,30 @@ async fn h_delete_usage_monitoring_information<S: PolicyDataService>(
     }
 }
 
-async fn h_read_sponsor_connectivity_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_SPONSOR_CONNECTIVITY_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:sponsor-connectivity-data:read",
+    ],
+];
+
+async fn h_read_sponsor_connectivity_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_SPONSOR_CONNECTIVITY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let sponsor_id: ::std::string::String = req.path("sponsorId")?;
@@ -815,10 +1046,27 @@ async fn h_read_sponsor_connectivity_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_bdt_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_BDT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:bdt-data:read",
+    ],
+];
+
+async fn h_read_bdt_data<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_BDT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadBdtDataOptions {
@@ -833,10 +1081,27 @@ async fn h_read_bdt_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_individual_bdt_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_BDT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:bdt-data:read",
+    ],
+];
+
+async fn h_read_individual_bdt_data<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_BDT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let bdt_reference_id: crate::ts29122_common_data::types::BdtReferenceId =
@@ -855,10 +1120,30 @@ async fn h_read_individual_bdt_data<S: PolicyDataService>(
     }
 }
 
-async fn h_create_individual_bdt_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_BDT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:bdt-data:create",
+    ],
+];
+
+async fn h_create_individual_bdt_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_INDIVIDUAL_BDT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_reference_id: crate::ts29122_common_data::types::BdtReferenceId =
             req.path("bdtReferenceId")?;
@@ -874,10 +1159,30 @@ async fn h_create_individual_bdt_data<S: PolicyDataService>(
     }
 }
 
-async fn h_update_individual_bdt_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_BDT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:bdt-data:modify",
+    ],
+];
+
+async fn h_update_individual_bdt_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIVIDUAL_BDT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_reference_id: crate::ts29122_common_data::types::BdtReferenceId =
             req.path("bdtReferenceId")?;
@@ -893,10 +1198,30 @@ async fn h_update_individual_bdt_data<S: PolicyDataService>(
     }
 }
 
-async fn h_delete_individual_bdt_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_BDT_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:bdt-data:modify",
+    ],
+];
+
+async fn h_delete_individual_bdt_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_BDT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let bdt_reference_id: crate::ts29122_common_data::types::BdtReferenceId =
             req.path("bdtReferenceId")?;
@@ -911,10 +1236,30 @@ async fn h_delete_individual_bdt_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_policy_data_subscriptions<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_POLICY_DATA_SUBSCRIPTIONS: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:subs-to-notify:read",
+    ],
+];
+
+async fn h_read_policy_data_subscriptions<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_POLICY_DATA_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadPolicyDataSubscriptionsOptions {
@@ -933,10 +1278,30 @@ async fn h_read_policy_data_subscriptions<S: PolicyDataService>(
     }
 }
 
-async fn h_create_individual_policy_data_subscription<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_POLICY_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:subs-to-notify:create",
+    ],
+];
+
+async fn h_create_individual_policy_data_subscription<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_INDIVIDUAL_POLICY_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::policy_data::types::PolicyDataSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -950,10 +1315,30 @@ async fn h_create_individual_policy_data_subscription<S: PolicyDataService>(
     }
 }
 
-async fn h_read_individual_policy_subscription_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_POLICY_SUBSCRIPTION_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:subs-to-notify:read",
+    ],
+];
+
+async fn h_read_individual_policy_subscription_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_READ_INDIVIDUAL_POLICY_SUBSCRIPTION_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         ::std::result::Result::Ok(subs_id)
@@ -967,10 +1352,30 @@ async fn h_read_individual_policy_subscription_data<S: PolicyDataService>(
     }
 }
 
-async fn h_replace_individual_policy_data_subscription<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_REPLACE_INDIVIDUAL_POLICY_DATA_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:subs-to-notify:modify",
+    ],
+];
+
+async fn h_replace_individual_policy_data_subscription<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_INDIVIDUAL_POLICY_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         let body: crate::policy_data::types::PolicyDataSubscription = req.json()?;
@@ -985,10 +1390,22 @@ async fn h_replace_individual_policy_data_subscription<S: PolicyDataService>(
     }
 }
 
-async fn h_delete_individual_policy_data_subscription<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_POLICY_DATA_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_delete_individual_policy_data_subscription<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_INDIVIDUAL_POLICY_DATA_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         ::std::result::Result::Ok(subs_id)
@@ -1002,10 +1419,30 @@ async fn h_delete_individual_policy_data_subscription<S: PolicyDataService>(
     }
 }
 
-async fn h_read_operator_specific_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_OPERATOR_SPECIFIC_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:operator-specific-data:read",
+    ],
+];
+
+async fn h_read_operator_specific_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_OPERATOR_SPECIFIC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -1024,10 +1461,30 @@ async fn h_read_operator_specific_data<S: PolicyDataService>(
     }
 }
 
-async fn h_update_operator_specific_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_OPERATOR_SPECIFIC_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:operator-specific-data:modify",
+    ],
+];
+
+async fn h_update_operator_specific_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_OPERATOR_SPECIFIC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem> = req.json()?;
@@ -1042,10 +1499,30 @@ async fn h_update_operator_specific_data<S: PolicyDataService>(
     }
 }
 
-async fn h_replace_operator_specific_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_REPLACE_OPERATOR_SPECIFIC_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:operator-specific-data:create",
+    ],
+];
+
+async fn h_replace_operator_specific_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_OPERATOR_SPECIFIC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: ::std::collections::HashMap<
@@ -1063,10 +1540,30 @@ async fn h_replace_operator_specific_data<S: PolicyDataService>(
     }
 }
 
-async fn h_delete_operator_specific_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_DELETE_OPERATOR_SPECIFIC_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:ues:operator-specific-data:modify",
+    ],
+];
+
+async fn h_delete_operator_specific_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_OPERATOR_SPECIFIC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -1080,10 +1577,27 @@ async fn h_delete_operator_specific_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_plmn_ue_policy_set<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_PLMN_UE_POLICY_SET: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:plmns:ue-policy-set:read",
+    ],
+];
+
+async fn h_read_plmn_ue_policy_set<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_PLMN_UE_POLICY_SET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let plmn_id: crate::subscription_data::types::VarPlmnId = req.path("plmnId")?;
@@ -1101,10 +1615,30 @@ async fn h_read_plmn_ue_policy_set<S: PolicyDataService>(
     }
 }
 
-async fn h_read_slice_policy_control_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_SLICE_POLICY_CONTROL_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:slice-control-data:read",
+    ],
+];
+
+async fn h_read_slice_policy_control_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_SLICE_POLICY_CONTROL_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let snssai: crate::ts29571_common_data::types::Snssai = req.path("snssai")?;
@@ -1122,10 +1656,30 @@ async fn h_read_slice_policy_control_data<S: PolicyDataService>(
     }
 }
 
-async fn h_update_slice_policy_control_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_SLICE_POLICY_CONTROL_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:slice-control-data:modify",
+    ],
+];
+
+async fn h_update_slice_policy_control_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SLICE_POLICY_CONTROL_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let snssai: crate::ts29571_common_data::types::Snssai = req.path("snssai")?;
         let body: crate::policy_data::types::SlicePolicyDataPatch = req.json()?;
@@ -1140,10 +1694,30 @@ async fn h_update_slice_policy_control_data<S: PolicyDataService>(
     }
 }
 
-async fn h_get_mbs_sess_pol_ctrl_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_GET_MBS_SESS_POL_CTRL_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:mbs-session-pol-data:read",
+    ],
+];
+
+async fn h_get_mbs_sess_pol_ctrl_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_MBS_SESS_POL_CTRL_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pol_session_id: crate::policy_data::types::MbsSessPolDataId =
             req.path("polSessionId")?;
@@ -1158,10 +1732,27 @@ async fn h_get_mbs_sess_pol_ctrl_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_pdtq_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_PDTQ_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:pdtq-data:read",
+    ],
+];
+
+async fn h_read_pdtq_data<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_PDTQ_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = ReadPdtqDataOptions {
@@ -1176,10 +1767,30 @@ async fn h_read_pdtq_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_individual_pdtq_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_INDIVIDUAL_PDTQ_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:pdtq-data:read",
+    ],
+];
+
+async fn h_read_individual_pdtq_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_INDIVIDUAL_PDTQ_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let pdtq_reference_id: ::std::string::String = req.path("pdtqReferenceId")?;
@@ -1197,10 +1808,30 @@ async fn h_read_individual_pdtq_data<S: PolicyDataService>(
     }
 }
 
-async fn h_create_individual_pdtq_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_PDTQ_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:pdtq-data:create",
+    ],
+];
+
+async fn h_create_individual_pdtq_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_INDIVIDUAL_PDTQ_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdtq_reference_id: ::std::string::String = req.path("pdtqReferenceId")?;
         let body: crate::policy_data::types::PdtqData = req.json()?;
@@ -1215,10 +1846,30 @@ async fn h_create_individual_pdtq_data<S: PolicyDataService>(
     }
 }
 
-async fn h_update_individual_pdtq_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_UPDATE_INDIVIDUAL_PDTQ_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:pdtq-data:modify",
+    ],
+];
+
+async fn h_update_individual_pdtq_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_INDIVIDUAL_PDTQ_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdtq_reference_id: ::std::string::String = req.path("pdtqReferenceId")?;
         let body: crate::policy_data::types::PdtqDataPatch = req.json()?;
@@ -1233,10 +1884,30 @@ async fn h_update_individual_pdtq_data<S: PolicyDataService>(
     }
 }
 
-async fn h_delete_individual_pdtq_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_PDTQ_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:pdtq-data:modify",
+    ],
+];
+
+async fn h_delete_individual_pdtq_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_PDTQ_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let pdtq_reference_id: ::std::string::String = req.path("pdtqReferenceId")?;
         ::std::result::Result::Ok(pdtq_reference_id)
@@ -1250,10 +1921,27 @@ async fn h_delete_individual_pdtq_data<S: PolicyDataService>(
     }
 }
 
-async fn h_read_group_pol_ctrl_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_READ_GROUP_POL_CTRL_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:group-control-data:read",
+    ],
+];
+
+async fn h_read_group_pol_ctrl_data<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_GROUP_POL_CTRL_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let int_group_id: crate::ts29571_common_data::types::GroupId = req.path("intGroupId")?;
@@ -1271,10 +1959,30 @@ async fn h_read_group_pol_ctrl_data<S: PolicyDataService>(
     }
 }
 
-async fn h_modify_group_pol_ctrl_data<S: PolicyDataService>(
-    svc: &S,
+const SCOPES_MODIFY_GROUP_POL_CTRL_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:policy-data"],
+    &[
+        "nudr-dr",
+        "nudr-dr:policy-data",
+        "nudr-dr:policy-data:group-control-data:modify",
+    ],
+];
+
+async fn h_modify_group_pol_ctrl_data<
+    S: PolicyDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_GROUP_POL_CTRL_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let int_group_id: crate::ts29571_common_data::types::GroupId = req.path("intGroupId")?;
         let body: crate::policy_data::types::GroupPolicyDataPatch = req.json()?;
@@ -1289,24 +1997,37 @@ async fn h_modify_group_pol_ctrl_data<S: PolicyDataService>(
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router.
+/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
 pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: PolicyDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/policy-data/ues/{ueId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_policy_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_policy_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/policy-data/ues/{ueId}/am-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_access_and_mobility_policy_data(&*s, req).await
         },
     );
@@ -1314,8 +2035,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/am-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_access_and_mobility_policy_data(&*s, req).await
         },
     );
@@ -1323,17 +2045,17 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/ue-policy-set",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_ue_policy_set(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_ue_policy_set(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/policy-data/ues/{ueId}/ue-policy-set",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_replace_ue_policy_set(&*s, req).await
         },
     );
@@ -1341,17 +2063,17 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/ue-policy-set",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_ue_policy_set(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_ue_policy_set(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/policy-data/ues/{ueId}/sm-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_session_management_policy_data(&*s, req).await
         },
     );
@@ -1359,8 +2081,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/sm-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_session_management_policy_data(&*s, req).await
         },
     );
@@ -1368,8 +2091,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/sm-data/{usageMonId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_usage_monitoring_information(&*s, req).await
         },
     );
@@ -1377,8 +2101,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/sm-data/{usageMonId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_usage_monitoring_resource(&*s, req).await
         },
     );
@@ -1386,8 +2111,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/sm-data/{usageMonId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_usage_monitoring_information(&*s, req).await
         },
     );
@@ -1395,8 +2121,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/sponsor-connectivity-data/{sponsorId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_sponsor_connectivity_data(&*s, req).await
         },
     );
@@ -1404,17 +2131,17 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/bdt-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_bdt_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_bdt_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/policy-data/bdt-data/{bdtReferenceId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_bdt_data(&*s, req).await
         },
     );
@@ -1422,8 +2149,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/bdt-data/{bdtReferenceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_bdt_data(&*s, req).await
         },
     );
@@ -1431,8 +2159,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/bdt-data/{bdtReferenceId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_bdt_data(&*s, req).await
         },
     );
@@ -1440,8 +2169,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/bdt-data/{bdtReferenceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_bdt_data(&*s, req).await
         },
     );
@@ -1449,8 +2179,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/subs-to-notify",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_policy_data_subscriptions(&*s, req).await
         },
     );
@@ -1458,8 +2189,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/subs-to-notify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_policy_data_subscription(&*s, req).await
         },
     );
@@ -1467,8 +2199,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_policy_subscription_data(&*s, req).await
         },
     );
@@ -1476,8 +2209,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_individual_policy_data_subscription(&*s, req).await
         },
     );
@@ -1485,8 +2219,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_policy_data_subscription(&*s, req).await
         },
     );
@@ -1494,8 +2229,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_operator_specific_data(&*s, req).await
         },
     );
@@ -1503,8 +2239,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_operator_specific_data(&*s, req).await
         },
     );
@@ -1512,8 +2249,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_operator_specific_data(&*s, req).await
         },
     );
@@ -1521,8 +2259,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/ues/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_operator_specific_data(&*s, req).await
         },
     );
@@ -1530,8 +2269,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/plmns/{plmnId}/ue-policy-set",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_plmn_ue_policy_set(&*s, req).await
         },
     );
@@ -1539,8 +2279,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/slice-control-data/{snssai}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_slice_policy_control_data(&*s, req).await
         },
     );
@@ -1548,8 +2289,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/slice-control-data/{snssai}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_slice_policy_control_data(&*s, req).await
         },
     );
@@ -1557,8 +2299,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/mbs-session-pol-data/{polSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_mbs_sess_pol_ctrl_data(&*s, req).await
         },
     );
@@ -1566,17 +2309,17 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/pdtq-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_read_pdtq_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_read_pdtq_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/policy-data/pdtq-data/{pdtqReferenceId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_individual_pdtq_data(&*s, req).await
         },
     );
@@ -1584,8 +2327,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/pdtq-data/{pdtqReferenceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_pdtq_data(&*s, req).await
         },
     );
@@ -1593,8 +2337,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/pdtq-data/{pdtqReferenceId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_individual_pdtq_data(&*s, req).await
         },
     );
@@ -1602,8 +2347,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/pdtq-data/{pdtqReferenceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_pdtq_data(&*s, req).await
         },
     );
@@ -1611,8 +2357,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/group-control-data/{intGroupId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_group_pol_ctrl_data(&*s, req).await
         },
     );
@@ -1620,8 +2367,9 @@ pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/policy-data/group-control-data/{intGroupId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_group_pol_ctrl_data(&*s, req).await
         },
     );

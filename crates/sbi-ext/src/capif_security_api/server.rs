@@ -101,10 +101,22 @@ pub trait CapifSecurityApiService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_get_sec_ind_trusted_api_inv<S: CapifSecurityApiService>(
-    svc: &S,
+const SCOPES_GET_SEC_IND_TRUSTED_API_INV: &[&[&str]] = &[];
+
+async fn h_get_sec_ind_trusted_api_inv<
+    S: CapifSecurityApiService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SEC_IND_TRUSTED_API_INV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let api_invoker_id: ::std::string::String = req.path("apiInvokerId")?;
@@ -123,10 +135,22 @@ async fn h_get_sec_ind_trusted_api_inv<S: CapifSecurityApiService>(
     }
 }
 
-async fn h_create_sec_ind_trusted_api_inv<S: CapifSecurityApiService>(
-    svc: &S,
+const SCOPES_CREATE_SEC_IND_TRUSTED_API_INV: &[&[&str]] = &[];
+
+async fn h_create_sec_ind_trusted_api_inv<
+    S: CapifSecurityApiService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SEC_IND_TRUSTED_API_INV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let api_invoker_id: ::std::string::String = req.path("apiInvokerId")?;
         let body: crate::capif_security_api::types::ServiceSecurity = req.json()?;
@@ -141,10 +165,22 @@ async fn h_create_sec_ind_trusted_api_inv<S: CapifSecurityApiService>(
     }
 }
 
-async fn h_delete_sec_ind_trusted_api_inv<S: CapifSecurityApiService>(
-    svc: &S,
+const SCOPES_DELETE_SEC_IND_TRUSTED_API_INV: &[&[&str]] = &[];
+
+async fn h_delete_sec_ind_trusted_api_inv<
+    S: CapifSecurityApiService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SEC_IND_TRUSTED_API_INV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let api_invoker_id: ::std::string::String = req.path("apiInvokerId")?;
         ::std::result::Result::Ok(api_invoker_id)
@@ -158,10 +194,22 @@ async fn h_delete_sec_ind_trusted_api_inv<S: CapifSecurityApiService>(
     }
 }
 
-async fn h_update_sec_cont_ind_api_inv<S: CapifSecurityApiService>(
-    svc: &S,
+const SCOPES_UPDATE_SEC_CONT_IND_API_INV: &[&[&str]] = &[];
+
+async fn h_update_sec_cont_ind_api_inv<
+    S: CapifSecurityApiService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SEC_CONT_IND_API_INV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let api_invoker_id: ::std::string::String = req.path("apiInvokerId")?;
         let body: crate::capif_security_api::types::ServiceSecurity = req.json()?;
@@ -176,10 +224,22 @@ async fn h_update_sec_cont_ind_api_inv<S: CapifSecurityApiService>(
     }
 }
 
-async fn h_delete_auth_ind_api_inv_for_ap_is<S: CapifSecurityApiService>(
-    svc: &S,
+const SCOPES_DELETE_AUTH_IND_API_INV_FOR_AP_IS: &[&[&str]] = &[];
+
+async fn h_delete_auth_ind_api_inv_for_ap_is<
+    S: CapifSecurityApiService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_AUTH_IND_API_INV_FOR_AP_IS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let api_invoker_id: ::std::string::String = req.path("apiInvokerId")?;
         let body: crate::capif_security_api::types::SecurityNotification = req.json()?;
@@ -194,10 +254,22 @@ async fn h_delete_auth_ind_api_inv_for_ap_is<S: CapifSecurityApiService>(
     }
 }
 
-async fn h_get_o_auth_ind_api_inv<S: CapifSecurityApiService>(
-    svc: &S,
+const SCOPES_GET_O_AUTH_IND_API_INV: &[&[&str]] = &[];
+
+async fn h_get_o_auth_ind_api_inv<
+    S: CapifSecurityApiService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_O_AUTH_IND_API_INV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let security_id: ::std::string::String = req.path("securityId")?;
         let body: ::std::vec::Vec<u8> = req.bytes();
@@ -212,17 +284,31 @@ async fn h_get_o_auth_ind_api_inv<S: CapifSecurityApiService>(
     }
 }
 
-/// Routes of the service (including its base path `/capif-security/v1`) as an axum router.
+/// Routes of the service (including its base path `/capif-security/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: CapifSecurityApiService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: CapifSecurityApiService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/trustedInvokers/{apiInvokerId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_sec_ind_trusted_api_inv(&*s, req).await
         },
     );
@@ -230,8 +316,9 @@ pub fn router<S: CapifSecurityApiService>(
         router,
         "/trustedInvokers/{apiInvokerId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_sec_ind_trusted_api_inv(&*s, req).await
         },
     );
@@ -239,8 +326,9 @@ pub fn router<S: CapifSecurityApiService>(
         router,
         "/trustedInvokers/{apiInvokerId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_sec_ind_trusted_api_inv(&*s, req).await
         },
     );
@@ -248,8 +336,9 @@ pub fn router<S: CapifSecurityApiService>(
         router,
         "/trustedInvokers/{apiInvokerId}/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_sec_cont_ind_api_inv(&*s, req).await
         },
     );
@@ -257,8 +346,9 @@ pub fn router<S: CapifSecurityApiService>(
         router,
         "/trustedInvokers/{apiInvokerId}/delete",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_auth_ind_api_inv_for_ap_is(&*s, req).await
         },
     );
@@ -266,8 +356,9 @@ pub fn router<S: CapifSecurityApiService>(
         router,
         "/securities/{securityId}/token",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_o_auth_ind_api_inv(&*s, req).await
         },
     );

@@ -111,10 +111,22 @@ pub trait UaeChangeUssManagementService:
     }
 }
 
-async fn h_get_uss_change_policies<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_GET_USS_CHANGE_POLICIES: &[&[&str]] = &[];
+
+async fn h_get_uss_change_policies<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_USS_CHANGE_POLICIES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -124,10 +136,22 @@ async fn h_get_uss_change_policies<S: UaeChangeUssManagementService>(
     }
 }
 
-async fn h_create_uss_change_policy<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_CREATE_USS_CHANGE_POLICY: &[&[&str]] = &[];
+
+async fn h_create_uss_change_policy<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_USS_CHANGE_POLICY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::uae_change_uss_management::types::USSChangePolReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -138,10 +162,22 @@ async fn h_create_uss_change_policy<S: UaeChangeUssManagementService>(
     }
 }
 
-async fn h_get_uss_change_policy<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_GET_USS_CHANGE_POLICY: &[&[&str]] = &[];
+
+async fn h_get_uss_change_policy<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_USS_CHANGE_POLICY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let policy_id: ::std::string::String = req.path("policyId")?;
         ::std::result::Result::Ok(policy_id)
@@ -154,10 +190,22 @@ async fn h_get_uss_change_policy<S: UaeChangeUssManagementService>(
     }
 }
 
-async fn h_update_uss_change_policy<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_USS_CHANGE_POLICY: &[&[&str]] = &[];
+
+async fn h_update_uss_change_policy<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_USS_CHANGE_POLICY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let policy_id: ::std::string::String = req.path("policyId")?;
         let body: crate::uae_change_uss_management::types::USSChangePolicy = req.json()?;
@@ -172,10 +220,22 @@ async fn h_update_uss_change_policy<S: UaeChangeUssManagementService>(
     }
 }
 
-async fn h_modify_uss_change_policy<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_USS_CHANGE_POLICY: &[&[&str]] = &[];
+
+async fn h_modify_uss_change_policy<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_USS_CHANGE_POLICY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let policy_id: ::std::string::String = req.path("policyId")?;
         let body: crate::uae_change_uss_management::types::USSChangePolicyPatch = req.json()?;
@@ -190,10 +250,22 @@ async fn h_modify_uss_change_policy<S: UaeChangeUssManagementService>(
     }
 }
 
-async fn h_delete_uss_change_policy<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_DELETE_USS_CHANGE_POLICY: &[&[&str]] = &[];
+
+async fn h_delete_uss_change_policy<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_USS_CHANGE_POLICY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let policy_id: ::std::string::String = req.path("policyId")?;
         ::std::result::Result::Ok(policy_id)
@@ -207,10 +279,22 @@ async fn h_delete_uss_change_policy<S: UaeChangeUssManagementService>(
     }
 }
 
-async fn h_request_uss_change<S: UaeChangeUssManagementService>(
-    svc: &S,
+const SCOPES_REQUEST_USS_CHANGE: &[&[&str]] = &[];
+
+async fn h_request_uss_change<
+    S: UaeChangeUssManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REQUEST_USS_CHANGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::uae_change_uss_management::types::USSChangeReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -221,17 +305,31 @@ async fn h_request_uss_change<S: UaeChangeUssManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/uae-ucm/v1`) as an axum router.
+/// Routes of the service (including its base path `/uae-ucm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: UaeChangeUssManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: UaeChangeUssManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/policies",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_uss_change_policies(&*s, req).await
         },
     );
@@ -239,8 +337,9 @@ pub fn router<S: UaeChangeUssManagementService>(
         router,
         "/policies",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_uss_change_policy(&*s, req).await
         },
     );
@@ -248,8 +347,9 @@ pub fn router<S: UaeChangeUssManagementService>(
         router,
         "/policies/{policyId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_uss_change_policy(&*s, req).await
         },
     );
@@ -257,8 +357,9 @@ pub fn router<S: UaeChangeUssManagementService>(
         router,
         "/policies/{policyId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_uss_change_policy(&*s, req).await
         },
     );
@@ -266,8 +367,9 @@ pub fn router<S: UaeChangeUssManagementService>(
         router,
         "/policies/{policyId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_uss_change_policy(&*s, req).await
         },
     );
@@ -275,8 +377,9 @@ pub fn router<S: UaeChangeUssManagementService>(
         router,
         "/policies/{policyId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_uss_change_policy(&*s, req).await
         },
     );
@@ -284,10 +387,9 @@ pub fn router<S: UaeChangeUssManagementService>(
         router,
         "/request-usschange",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_request_uss_change(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_request_uss_change(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

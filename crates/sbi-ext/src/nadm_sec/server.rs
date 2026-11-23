@@ -60,10 +60,17 @@ pub trait NadmSecService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_get_rand<S: NadmSecService>(
-    svc: &S,
+const SCOPES_GET_RAND: &[&[&str]] = &[&["nadm-sec"], &["nadm-sec", "nadm-sec:get-rand:invoke"]];
+
+async fn h_get_rand<S: NadmSecService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_GET_RAND)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -73,10 +80,22 @@ async fn h_get_rand<S: NadmSecService>(
     }
 }
 
-async fn h_get_authentication<S: NadmSecService>(
-    svc: &S,
+const SCOPES_GET_AUTHENTICATION: &[&[&str]] = &[
+    &["nadm-sec"],
+    &["nadm-sec", "nadm-sec:get-authentication:invoke"],
+];
+
+async fn h_get_authentication<S: NadmSecService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AUTHENTICATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nadm_sec::types::GetAuthenticationRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -87,10 +106,22 @@ async fn h_get_authentication<S: NadmSecService>(
     }
 }
 
-async fn h_get_session_key<S: NadmSecService>(
-    svc: &S,
+const SCOPES_GET_SESSION_KEY: &[&[&str]] = &[
+    &["nadm-sec"],
+    &["nadm-sec", "nadm-sec:get-session-key:invoke"],
+];
+
+async fn h_get_session_key<S: NadmSecService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SESSION_KEY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nadm_sec::types::GetSessionKeyRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -101,10 +132,17 @@ async fn h_get_session_key<S: NadmSecService>(
     }
 }
 
-async fn h_get_tid<S: NadmSecService>(
-    svc: &S,
+const SCOPES_GET_TID: &[&[&str]] = &[&["nadm-sec"], &["nadm-sec", "nadm-sec:get-tid:invoke"]];
+
+async fn h_get_tid<S: NadmSecService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_GET_TID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nadm_sec::types::GetTidRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -115,10 +153,18 @@ async fn h_get_tid<S: NadmSecService>(
     }
 }
 
-async fn h_update_tid<S: NadmSecService>(
-    svc: &S,
+const SCOPES_UPDATE_TID: &[&[&str]] = &[&["nadm-sec"], &["nadm-sec", "nadm-sec:update-tid:invoke"]];
+
+async fn h_update_tid<S: NadmSecService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_UPDATE_TID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nadm_sec::types::UpdateTidRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -129,53 +175,61 @@ async fn h_update_tid<S: NadmSecService>(
     }
 }
 
-/// Routes of the service (including its base path `/nadm-sec/v1`) as an axum router.
+/// Routes of the service (including its base path `/nadm-sec/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NadmSecService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NadmSecService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/get-rand",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_rand(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_rand(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/get-authentication",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_authentication(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_authentication(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/get-session-key",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_session_key(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_session_key(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/get-tid",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_tid(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_tid(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/update-tid",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_tid(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_tid(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

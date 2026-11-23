@@ -86,10 +86,22 @@ pub trait VaeV2PApplicationRequirementService:
     }
 }
 
-async fn h_create_v2_p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
-    svc: &S,
+const SCOPES_CREATE_V2_P_APP_REQS_PROV: &[&[&str]] = &[];
+
+async fn h_create_v2_p_app_reqs_prov<
+    S: VaeV2PApplicationRequirementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_V2_P_APP_REQS_PROV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::vae_v2_p_application_requirement::types::V2pAppReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -102,10 +114,22 @@ async fn h_create_v2_p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
     }
 }
 
-async fn h_get_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
-    svc: &S,
+const SCOPES_GET_IND_V2P_APP_REQS_PROV: &[&[&str]] = &[];
+
+async fn h_get_ind_v2p_app_reqs_prov<
+    S: VaeV2PApplicationRequirementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IND_V2P_APP_REQS_PROV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let prov_id: ::std::string::String = req.path("provId")?;
         ::std::result::Result::Ok(prov_id)
@@ -118,10 +142,22 @@ async fn h_get_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
     }
 }
 
-async fn h_update_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_V2P_APP_REQS_PROV: &[&[&str]] = &[];
+
+async fn h_update_ind_v2p_app_reqs_prov<
+    S: VaeV2PApplicationRequirementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_V2P_APP_REQS_PROV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let prov_id: ::std::string::String = req.path("provId")?;
         let body: crate::vae_v2_p_application_requirement::types::V2pAppReqData = req.json()?;
@@ -136,10 +172,22 @@ async fn h_update_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
     }
 }
 
-async fn h_modify_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_V2P_APP_REQS_PROV: &[&[&str]] = &[];
+
+async fn h_modify_ind_v2p_app_reqs_prov<
+    S: VaeV2PApplicationRequirementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_V2P_APP_REQS_PROV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let prov_id: ::std::string::String = req.path("provId")?;
         let body: crate::vae_v2_p_application_requirement::types::V2pAppReqDataPatch =
@@ -155,10 +203,22 @@ async fn h_modify_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
     }
 }
 
-async fn h_delete_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
-    svc: &S,
+const SCOPES_DELETE_IND_V2P_APP_REQS_PROV: &[&[&str]] = &[];
+
+async fn h_delete_ind_v2p_app_reqs_prov<
+    S: VaeV2PApplicationRequirementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_V2P_APP_REQS_PROV)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let prov_id: ::std::string::String = req.path("provId")?;
         ::std::result::Result::Ok(prov_id)
@@ -172,17 +232,34 @@ async fn h_delete_ind_v2p_app_reqs_prov<S: VaeV2PApplicationRequirementService>(
     }
 }
 
-/// Routes of the service (including its base path `/vae-v2P-app-req/v1`) as an axum router.
+/// Routes of the service (including its base path `/vae-v2P-app-req/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: VaeV2PApplicationRequirementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: VaeV2PApplicationRequirementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisionings",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_v2_p_app_reqs_prov(&*s, req).await
         },
     );
@@ -190,8 +267,9 @@ pub fn router<S: VaeV2PApplicationRequirementService>(
         router,
         "/provisionings/{provId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ind_v2p_app_reqs_prov(&*s, req).await
         },
     );
@@ -199,8 +277,9 @@ pub fn router<S: VaeV2PApplicationRequirementService>(
         router,
         "/provisionings/{provId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_v2p_app_reqs_prov(&*s, req).await
         },
     );
@@ -208,8 +287,9 @@ pub fn router<S: VaeV2PApplicationRequirementService>(
         router,
         "/provisionings/{provId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_v2p_app_reqs_prov(&*s, req).await
         },
     );
@@ -217,8 +297,9 @@ pub fn router<S: VaeV2PApplicationRequirementService>(
         router,
         "/provisionings/{provId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_v2p_app_reqs_prov(&*s, req).await
         },
     );

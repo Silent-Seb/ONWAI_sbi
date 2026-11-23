@@ -66,10 +66,22 @@ pub trait EeesEelManagedAcrService: ::std::marker::Send + ::std::marker::Sync + 
     }
 }
 
-async fn h_request_eel_managed_acr<S: EeesEelManagedAcrService>(
-    svc: &S,
+const SCOPES_REQUEST_EEL_MANAGED_ACR: &[&[&str]] = &[];
+
+async fn h_request_eel_managed_acr<
+    S: EeesEelManagedAcrService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REQUEST_EEL_MANAGED_ACR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::eees_eel_managed_acr::types::EELACRReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -80,10 +92,22 @@ async fn h_request_eel_managed_acr<S: EeesEelManagedAcrService>(
     }
 }
 
-async fn h_get_act_status_subscriptions<S: EeesEelManagedAcrService>(
-    svc: &S,
+const SCOPES_GET_ACT_STATUS_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_get_act_status_subscriptions<
+    S: EeesEelManagedAcrService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ACT_STATUS_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -93,10 +117,22 @@ async fn h_get_act_status_subscriptions<S: EeesEelManagedAcrService>(
     }
 }
 
-async fn h_create_act_status_subsc<S: EeesEelManagedAcrService>(
-    svc: &S,
+const SCOPES_CREATE_ACT_STATUS_SUBSC: &[&[&str]] = &[];
+
+async fn h_create_act_status_subsc<
+    S: EeesEelManagedAcrService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_ACT_STATUS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::eees_eel_managed_acr::types::ACTStatusSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -107,10 +143,22 @@ async fn h_create_act_status_subsc<S: EeesEelManagedAcrService>(
     }
 }
 
-async fn h_get_act_status_subscription<S: EeesEelManagedAcrService>(
-    svc: &S,
+const SCOPES_GET_ACT_STATUS_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_get_act_status_subscription<
+    S: EeesEelManagedAcrService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ACT_STATUS_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -124,17 +172,31 @@ async fn h_get_act_status_subscription<S: EeesEelManagedAcrService>(
     }
 }
 
-/// Routes of the service (including its base path `/eees-eel-acr/v1`) as an axum router.
+/// Routes of the service (including its base path `/eees-eel-acr/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: EeesEelManagedAcrService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: EeesEelManagedAcrService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/request-eelacr",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_request_eel_managed_acr(&*s, req).await
         },
     );
@@ -142,8 +204,9 @@ pub fn router<S: EeesEelManagedAcrService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_act_status_subscriptions(&*s, req).await
         },
     );
@@ -151,8 +214,9 @@ pub fn router<S: EeesEelManagedAcrService>(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_act_status_subsc(&*s, req).await
         },
     );
@@ -160,8 +224,9 @@ pub fn router<S: EeesEelManagedAcrService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_act_status_subscription(&*s, req).await
         },
     );

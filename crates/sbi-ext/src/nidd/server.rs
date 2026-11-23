@@ -258,10 +258,19 @@ pub trait NiddService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_fetch_all_nidd_configurations<S: NiddService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_NIDD_CONFIGURATIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_nidd_configurations<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_NIDD_CONFIGURATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         ::std::result::Result::Ok(scs_as_id)
@@ -275,10 +284,19 @@ async fn h_fetch_all_nidd_configurations<S: NiddService>(
     }
 }
 
-async fn h_create_nidd_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_CREATE_NIDD_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_create_nidd_configuration<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_NIDD_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::nidd::types::NiddConfiguration = req.json()?;
@@ -293,10 +311,19 @@ async fn h_create_nidd_configuration<S: NiddService>(
     }
 }
 
-async fn h_fetch_ind_nidd_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_FETCH_IND_NIDD_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_nidd_configuration<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_NIDD_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -311,10 +338,19 @@ async fn h_fetch_ind_nidd_configuration<S: NiddService>(
     }
 }
 
-async fn h_modify_nidd_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_MODIFY_NIDD_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_modify_nidd_configuration<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_NIDD_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -330,10 +366,19 @@ async fn h_modify_nidd_configuration<S: NiddService>(
     }
 }
 
-async fn h_delete_nidd_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_DELETE_NIDD_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_delete_nidd_configuration<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_NIDD_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -348,10 +393,22 @@ async fn h_delete_nidd_configuration<S: NiddService>(
     }
 }
 
-async fn h_fetch_all_downlink_data_deliveries<S: NiddService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_DOWNLINK_DATA_DELIVERIES: &[&[&str]] = &[];
+
+async fn h_fetch_all_downlink_data_deliveries<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_DOWNLINK_DATA_DELIVERIES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -366,10 +423,19 @@ async fn h_fetch_all_downlink_data_deliveries<S: NiddService>(
     }
 }
 
-async fn h_create_downlink_data_delivery<S: NiddService>(
-    svc: &S,
+const SCOPES_CREATE_DOWNLINK_DATA_DELIVERY: &[&[&str]] = &[];
+
+async fn h_create_downlink_data_delivery<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DOWNLINK_DATA_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -385,10 +451,22 @@ async fn h_create_downlink_data_delivery<S: NiddService>(
     }
 }
 
-async fn h_fetch_ind_downlink_data_delivery<S: NiddService>(
-    svc: &S,
+const SCOPES_FETCH_IND_DOWNLINK_DATA_DELIVERY: &[&[&str]] = &[];
+
+async fn h_fetch_ind_downlink_data_delivery<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_DOWNLINK_DATA_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -409,10 +487,22 @@ async fn h_fetch_ind_downlink_data_delivery<S: NiddService>(
     }
 }
 
-async fn h_update_ind_downlink_data_delivery<S: NiddService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_DOWNLINK_DATA_DELIVERY: &[&[&str]] = &[];
+
+async fn h_update_ind_downlink_data_delivery<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_DOWNLINK_DATA_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -440,10 +530,22 @@ async fn h_update_ind_downlink_data_delivery<S: NiddService>(
     }
 }
 
-async fn h_modify_ind_downlink_data_delivery<S: NiddService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_DOWNLINK_DATA_DELIVERY: &[&[&str]] = &[];
+
+async fn h_modify_ind_downlink_data_delivery<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_DOWNLINK_DATA_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -471,10 +573,22 @@ async fn h_modify_ind_downlink_data_delivery<S: NiddService>(
     }
 }
 
-async fn h_delete_ind_downlink_data_delivery<S: NiddService>(
-    svc: &S,
+const SCOPES_DELETE_IND_DOWNLINK_DATA_DELIVERY: &[&[&str]] = &[];
+
+async fn h_delete_ind_downlink_data_delivery<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DOWNLINK_DATA_DELIVERY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -495,10 +609,22 @@ async fn h_delete_ind_downlink_data_delivery<S: NiddService>(
     }
 }
 
-async fn h_fetch_all_manage_port_configurations<S: NiddService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_MANAGE_PORT_CONFIGURATIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_manage_port_configurations<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_MANAGE_PORT_CONFIGURATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -513,10 +639,22 @@ async fn h_fetch_all_manage_port_configurations<S: NiddService>(
     }
 }
 
-async fn h_fetch_ind_manage_port_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_FETCH_IND_MANAGE_PORT_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_manage_port_configuration<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_MANAGE_PORT_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -532,10 +670,22 @@ async fn h_fetch_ind_manage_port_configuration<S: NiddService>(
     }
 }
 
-async fn h_update_ind_manage_port_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_MANAGE_PORT_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_update_ind_manage_port_configuration<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_MANAGE_PORT_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -552,10 +702,22 @@ async fn h_update_ind_manage_port_configuration<S: NiddService>(
     }
 }
 
-async fn h_delete_ind_manage_port_configuration<S: NiddService>(
-    svc: &S,
+const SCOPES_DELETE_IND_MANAGE_PORT_CONFIGURATION: &[&[&str]] = &[];
+
+async fn h_delete_ind_manage_port_configuration<
+    S: NiddService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_MANAGE_PORT_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let configuration_id: ::std::string::String = req.path("configurationId")?;
@@ -571,15 +733,29 @@ async fn h_delete_ind_manage_port_configuration<S: NiddService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-nidd/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-nidd/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NiddService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/configurations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_nidd_configurations(&*s, req).await
         },
     );
@@ -587,8 +763,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_nidd_configuration(&*s, req).await
         },
     );
@@ -596,8 +773,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_nidd_configuration(&*s, req).await
         },
     );
@@ -605,8 +783,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_nidd_configuration(&*s, req).await
         },
     );
@@ -614,8 +793,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_nidd_configuration(&*s, req).await
         },
     );
@@ -623,8 +803,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_downlink_data_deliveries(&*s, req).await
         },
     );
@@ -632,8 +813,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_downlink_data_delivery(&*s, req).await
         },
     );
@@ -641,8 +823,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_downlink_data_delivery(&*s, req).await
         },
     );
@@ -650,8 +833,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_downlink_data_delivery(&*s, req).await
         },
     );
@@ -659,8 +843,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_downlink_data_delivery(&*s, req).await
         },
     );
@@ -668,8 +853,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_downlink_data_delivery(&*s, req).await
         },
     );
@@ -677,8 +863,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/rds-ports",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_manage_port_configurations(&*s, req).await
         },
     );
@@ -686,8 +873,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/rds-ports/{portId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_manage_port_configuration(&*s, req).await
         },
     );
@@ -695,8 +883,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/rds-ports/{portId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_manage_port_configuration(&*s, req).await
         },
     );
@@ -704,8 +893,9 @@ pub fn router<S: NiddService>(service: ::std::sync::Arc<S>) -> ::sbi_core::serve
         router,
         "/{scsAsId}/configurations/{configurationId}/rds-ports/{portId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_manage_port_configuration(&*s, req).await
         },
     );

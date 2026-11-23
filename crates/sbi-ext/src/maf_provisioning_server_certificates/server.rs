@@ -75,10 +75,23 @@ pub trait MafProvisioningServerCertificatesService:
     }
 }
 
-async fn h_create_or_reserve_server_certificate<S: MafProvisioningServerCertificatesService>(
-    svc: &S,
+const SCOPES_CREATE_OR_RESERVE_SERVER_CERTIFICATE: &[&[&str]] =
+    &[&["server-certificate_create-or-reserve"]];
+
+async fn h_create_or_reserve_server_certificate<
+    S: MafProvisioningServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_RESERVE_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
@@ -103,10 +116,22 @@ async fn h_create_or_reserve_server_certificate<S: MafProvisioningServerCertific
     }
 }
 
-async fn h_upload_server_certificate<S: MafProvisioningServerCertificatesService>(
-    svc: &S,
+const SCOPES_UPLOAD_SERVER_CERTIFICATE: &[&[&str]] = &[&["server-certificate_upload"]];
+
+async fn h_upload_server_certificate<
+    S: MafProvisioningServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPLOAD_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -124,10 +149,22 @@ async fn h_upload_server_certificate<S: MafProvisioningServerCertificatesService
     }
 }
 
-async fn h_retrieve_server_certificate<S: MafProvisioningServerCertificatesService>(
-    svc: &S,
+const SCOPES_RETRIEVE_SERVER_CERTIFICATE: &[&[&str]] = &[&["server-certificate_retrieve"]];
+
+async fn h_retrieve_server_certificate<
+    S: MafProvisioningServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -144,10 +181,22 @@ async fn h_retrieve_server_certificate<S: MafProvisioningServerCertificatesServi
     }
 }
 
-async fn h_destroy_server_certificate<S: MafProvisioningServerCertificatesService>(
-    svc: &S,
+const SCOPES_DESTROY_SERVER_CERTIFICATE: &[&[&str]] = &[&["server-certificate_destroy"]];
+
+async fn h_destroy_server_certificate<
+    S: MafProvisioningServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -164,17 +213,34 @@ async fn h_destroy_server_certificate<S: MafProvisioningServerCertificatesServic
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MafProvisioningServerCertificatesService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MafProvisioningServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisioning-sessions/{provisioningSessionId}/certificates",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_reserve_server_certificate(&*s, req).await
         },
     );
@@ -182,8 +248,9 @@ pub fn router<S: MafProvisioningServerCertificatesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/certificates/{certificateId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_upload_server_certificate(&*s, req).await
         },
     );
@@ -191,8 +258,9 @@ pub fn router<S: MafProvisioningServerCertificatesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/certificates/{certificateId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_server_certificate(&*s, req).await
         },
     );
@@ -200,8 +268,9 @@ pub fn router<S: MafProvisioningServerCertificatesService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/certificates/{certificateId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_server_certificate(&*s, req).await
         },
     );

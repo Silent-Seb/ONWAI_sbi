@@ -143,10 +143,25 @@ pub trait NadmDmService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_get_a_io_t_device_profile_data<S: NadmDmService>(
-    svc: &S,
+const SCOPES_GET_A_IO_T_DEVICE_PROFILE_DATA: &[&[&str]] = &[
+    &["nadm-dm"],
+    &["nadm-dm", "nadm-dm:aiot-device-profile-data:read"],
+];
+
+async fn h_get_a_io_t_device_profile_data<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_A_IO_T_DEVICE_PROFILE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let aiot_dev_perm_id: ::sbi_base::ts29571_common_data::types::AiotDevPermId =
             req.path("aiotDevPermId")?;
@@ -161,10 +176,25 @@ async fn h_get_a_io_t_device_profile_data<S: NadmDmService>(
     }
 }
 
-async fn h_modify_a_io_t_device_profile_data<S: NadmDmService>(
-    svc: &S,
+const SCOPES_MODIFY_A_IO_T_DEVICE_PROFILE_DATA: &[&[&str]] = &[
+    &["nadm-dm"],
+    &["nadm-dm", "nadm-dm:aiot-device-profile-data:modify"],
+];
+
+async fn h_modify_a_io_t_device_profile_data<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_A_IO_T_DEVICE_PROFILE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let aiot_dev_perm_id: ::sbi_base::ts29571_common_data::types::AiotDevPermId =
@@ -184,10 +214,25 @@ async fn h_modify_a_io_t_device_profile_data<S: NadmDmService>(
     }
 }
 
-async fn h_get_bundled_a_io_t_device_profile_data<S: NadmDmService>(
-    svc: &S,
+const SCOPES_GET_BUNDLED_A_IO_T_DEVICE_PROFILE_DATA: &[&[&str]] = &[
+    &["nadm-dm"],
+    &["nadm-dm", "nadm-dm:aiot-device-profile-data:read"],
+];
+
+async fn h_get_bundled_a_io_t_device_profile_data<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_BUNDLED_A_IO_T_DEVICE_PROFILE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let requester_aiot_devices_id: ::std::vec::Vec<
@@ -204,10 +249,25 @@ async fn h_get_bundled_a_io_t_device_profile_data<S: NadmDmService>(
     }
 }
 
-async fn h_modify_bundled_a_io_t_device_profile_data<S: NadmDmService>(
-    svc: &S,
+const SCOPES_MODIFY_BUNDLED_A_IO_T_DEVICE_PROFILE_DATA: &[&[&str]] = &[
+    &["nadm-dm"],
+    &["nadm-dm", "nadm-dm:aiot-device-profile-data:modify"],
+];
+
+async fn h_modify_bundled_a_io_t_device_profile_data<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_BUNDLED_A_IO_T_DEVICE_PROFILE_DATA,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
@@ -226,10 +286,22 @@ async fn h_modify_bundled_a_io_t_device_profile_data<S: NadmDmService>(
     }
 }
 
-async fn h_get_device_list<S: NadmDmService>(
-    svc: &S,
+const SCOPES_GET_DEVICE_LIST: &[&[&str]] = &[
+    &["nadm-dm"],
+    &["nadm-dm", "nadm-dm:aiot-device-profile-data:read"],
+];
+
+async fn h_get_device_list<S: NadmDmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_DEVICE_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nadm_dm::types::GetDeviceListReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -240,10 +312,22 @@ async fn h_get_device_list<S: NadmDmService>(
     }
 }
 
-async fn h_get_af_authorization_data<S: NadmDmService>(
-    svc: &S,
+const SCOPES_GET_AF_AUTHORIZATION_DATA: &[&[&str]] = &[
+    &["nadm-dm"],
+    &["nadm-dm", "nadm-dm:af-authorization-data:read"],
+];
+
+async fn h_get_af_authorization_data<S: NadmDmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AF_AUTHORIZATION_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetAfAuthorizationDataOptions {
@@ -259,10 +343,28 @@ async fn h_get_af_authorization_data<S: NadmDmService>(
     }
 }
 
-async fn h_subscribe_af_authorization_data_change<S: NadmDmService>(
-    svc: &S,
+const SCOPES_SUBSCRIBE_AF_AUTHORIZATION_DATA_CHANGE: &[&[&str]] = &[
+    &["nadm-dm"],
+    &[
+        "nadm-dm",
+        "nadm-dm:af-authorization-data:subscriptions:create",
+    ],
+];
+
+async fn h_subscribe_af_authorization_data_change<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SUBSCRIBE_AF_AUTHORIZATION_DATA_CHANGE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nadm_dm::types::AfAuthorizationDataSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -276,10 +378,28 @@ async fn h_subscribe_af_authorization_data_change<S: NadmDmService>(
     }
 }
 
-async fn h_modify_subscription_of_af_authorization_data_change<S: NadmDmService>(
-    svc: &S,
+const SCOPES_MODIFY_SUBSCRIPTION_OF_AF_AUTHORIZATION_DATA_CHANGE: &[&[&str]] = &[
+    &["nadm-dm"],
+    &[
+        "nadm-dm",
+        "nadm-dm:af-authorization-data:subscriptions:modify",
+    ],
+];
+
+async fn h_modify_subscription_of_af_authorization_data_change<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_SUBSCRIPTION_OF_AF_AUTHORIZATION_DATA_CHANGE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
             req.json()?;
@@ -294,10 +414,28 @@ async fn h_modify_subscription_of_af_authorization_data_change<S: NadmDmService>
     }
 }
 
-async fn h_unsubscribe_to_af_authorization_data_change<S: NadmDmService>(
-    svc: &S,
+const SCOPES_UNSUBSCRIBE_TO_AF_AUTHORIZATION_DATA_CHANGE: &[&[&str]] = &[
+    &["nadm-dm"],
+    &[
+        "nadm-dm",
+        "nadm-dm:af-authorization-data:subscriptions:modify",
+    ],
+];
+
+async fn h_unsubscribe_to_af_authorization_data_change<
+    S: NadmDmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UNSUBSCRIBE_TO_AF_AUTHORIZATION_DATA_CHANGE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -310,15 +448,29 @@ async fn h_unsubscribe_to_af_authorization_data_change<S: NadmDmService>(
     }
 }
 
-/// Routes of the service (including its base path `/nadm-dm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nadm-dm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NadmDmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/aiot-device-profile-data/{aiotDevPermId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_a_io_t_device_profile_data(&*s, req).await
         },
     );
@@ -326,8 +478,9 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/aiot-device-profile-data/{aiotDevPermId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_a_io_t_device_profile_data(&*s, req).await
         },
     );
@@ -335,8 +488,9 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/aiot-device-profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_bundled_a_io_t_device_profile_data(&*s, req).await
         },
     );
@@ -344,8 +498,9 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/aiot-device-profile-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_bundled_a_io_t_device_profile_data(&*s, req).await
         },
     );
@@ -353,17 +508,17 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/aiot-device-profile-data/get-dev-list",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_device_list(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_device_list(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/af-authorization-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_af_authorization_data(&*s, req).await
         },
     );
@@ -371,8 +526,9 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/af-authorization-data/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_subscribe_af_authorization_data_change(&*s, req).await
         },
     );
@@ -380,8 +536,9 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/af-authorization-data/subscriptions/{subId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_subscription_of_af_authorization_data_change(&*s, req).await
         },
     );
@@ -389,8 +546,9 @@ pub fn router<S: NadmDmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::ser
         router,
         "/af-authorization-data/subscriptions/{subId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_unsubscribe_to_af_authorization_data_change(&*s, req).await
         },
     );

@@ -70,10 +70,22 @@ pub trait MasConfigurationServerCertificatesService:
     }
 }
 
-async fn h_enumerate_server_certificates<S: MasConfigurationServerCertificatesService>(
-    svc: &S,
+const SCOPES_ENUMERATE_SERVER_CERTIFICATES: &[&[&str]] = &[&["server-certificate_enumerate"]];
+
+async fn h_enumerate_server_certificates<
+    S: MasConfigurationServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ENUMERATE_SERVER_CERTIFICATES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -83,10 +95,22 @@ async fn h_enumerate_server_certificates<S: MasConfigurationServerCertificatesSe
     }
 }
 
-async fn h_create_server_certificate<S: MasConfigurationServerCertificatesService>(
-    svc: &S,
+const SCOPES_CREATE_SERVER_CERTIFICATE: &[&[&str]] = &[&["server-certificate_create"]];
+
+async fn h_create_server_certificate<
+    S: MasConfigurationServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -102,10 +126,22 @@ async fn h_create_server_certificate<S: MasConfigurationServerCertificatesServic
     }
 }
 
-async fn h_replace_server_certificate<S: MasConfigurationServerCertificatesService>(
-    svc: &S,
+const SCOPES_REPLACE_SERVER_CERTIFICATE: &[&[&str]] = &[&["server-certificate_replace"]];
+
+async fn h_replace_server_certificate<
+    S: MasConfigurationServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REPLACE_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -121,10 +157,22 @@ async fn h_replace_server_certificate<S: MasConfigurationServerCertificatesServi
     }
 }
 
-async fn h_destroy_server_certificate<S: MasConfigurationServerCertificatesService>(
-    svc: &S,
+const SCOPES_DESTROY_SERVER_CERTIFICATE: &[&[&str]] = &[&["server-certificate_destroy"]];
+
+async fn h_destroy_server_certificate<
+    S: MasConfigurationServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DESTROY_SERVER_CERTIFICATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
@@ -139,17 +187,34 @@ async fn h_destroy_server_certificate<S: MasConfigurationServerCertificatesServi
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-mas-configuration/v3`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-mas-configuration/v3`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MasConfigurationServerCertificatesService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MasConfigurationServerCertificatesService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/certificates",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_enumerate_server_certificates(&*s, req).await
         },
     );
@@ -157,8 +222,9 @@ pub fn router<S: MasConfigurationServerCertificatesService>(
         router,
         "/certificates/{afResourceId}",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_server_certificate(&*s, req).await
         },
     );
@@ -166,8 +232,9 @@ pub fn router<S: MasConfigurationServerCertificatesService>(
         router,
         "/certificates/{afResourceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_server_certificate(&*s, req).await
         },
     );
@@ -175,8 +242,9 @@ pub fn router<S: MasConfigurationServerCertificatesService>(
         router,
         "/certificates/{afResourceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_server_certificate(&*s, req).await
         },
     );

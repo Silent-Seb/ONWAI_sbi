@@ -2527,10 +2527,28 @@ pub trait SubscriptionDataService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_query_auth_subs_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AUTH_SUBS_DATA: &[&[&str]] = &[
+    &["nudr-dr"],
+    &[
+        "nudr-dr",
+        "nudr-dr:subscription-data:authentication-subscription:read",
+    ],
+];
+
+async fn h_query_auth_subs_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AUTH_SUBS_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2548,10 +2566,28 @@ async fn h_query_auth_subs_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_authentication_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_AUTHENTICATION_SUBSCRIPTION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &[
+        "nudr-dr",
+        "nudr-dr:subscription-data:authentication-subscription:modify",
+    ],
+];
+
+async fn h_modify_authentication_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_AUTHENTICATION_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2570,10 +2606,23 @@ async fn h_modify_authentication_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_authentication_status<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AUTHENTICATION_STATUS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_authentication_status<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AUTHENTICATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let body: crate::nudm_ueau::types::AuthEvent = req.json()?;
@@ -2588,10 +2637,23 @@ async fn h_create_authentication_status<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_authentication_status<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AUTHENTICATION_STATUS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_authentication_status<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AUTHENTICATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2610,10 +2672,23 @@ async fn h_query_authentication_status<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_authentication_status<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_AUTHENTICATION_STATUS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete_authentication_status<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_AUTHENTICATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -2627,10 +2702,23 @@ async fn h_delete_authentication_status<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_individual_authentication_status<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_INDIVIDUAL_AUTHENTICATION_STATUS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_individual_authentication_status<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_INDIVIDUAL_AUTHENTICATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let serving_network_name: crate::nudm_ueau::types::ServingNetworkName =
@@ -2647,10 +2735,23 @@ async fn h_create_individual_authentication_status<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_individual_authentication_status<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_INDIVIDUAL_AUTHENTICATION_STATUS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_individual_authentication_status<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_INDIVIDUAL_AUTHENTICATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2671,10 +2772,23 @@ async fn h_query_individual_authentication_status<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_individual_authentication_status<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_INDIVIDUAL_AUTHENTICATION_STATUS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete_individual_authentication_status<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_INDIVIDUAL_AUTHENTICATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
         let serving_network_name: crate::nudm_ueau::types::ServingNetworkName =
@@ -2690,10 +2804,20 @@ async fn h_delete_individual_authentication_status<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ue_upd_conf<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_UE_UPD_CONF: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ue_upd_conf<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_UE_UPD_CONF)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2710,10 +2834,23 @@ async fn h_query_ue_upd_conf<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_authentication_so_r<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AUTHENTICATION_SO_R: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_authentication_so_r<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AUTHENTICATION_SO_R)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2732,10 +2869,20 @@ async fn h_create_authentication_so_r<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_auth_so_r<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AUTH_SO_R: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_auth_so_r<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AUTH_SO_R)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2752,10 +2899,23 @@ async fn h_query_auth_so_r<S: SubscriptionDataService>(
     }
 }
 
-async fn h_update_authentication_so_r<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_UPDATE_AUTHENTICATION_SO_R: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_update_authentication_so_r<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_AUTHENTICATION_SO_R)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -2774,10 +2934,23 @@ async fn h_update_authentication_so_r<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_authentication_upu<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AUTHENTICATION_UPU: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_authentication_upu<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AUTHENTICATION_UPU)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2796,10 +2969,20 @@ async fn h_create_authentication_upu<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_auth_upu<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AUTH_UPU: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_auth_upu<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AUTH_UPU)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2816,10 +2999,23 @@ async fn h_query_auth_upu<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_or_update_nssai_ack<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_UPDATE_NSSAI_ACK: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_or_update_nssai_ack<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_UPDATE_NSSAI_ACK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2838,10 +3034,20 @@ async fn h_create_or_update_nssai_ack<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_nssai_ack<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_NSSAI_ACK: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_nssai_ack<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_NSSAI_ACK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2858,10 +3064,23 @@ async fn h_query_nssai_ack<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_cag_update_ack<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_CAG_UPDATE_ACK: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_cag_update_ack<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_CAG_UPDATE_ACK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2880,10 +3099,19 @@ async fn h_create_cag_update_ack<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_cag_ack<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_CAG_ACK: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_cag_ack<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_CAG_ACK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -2900,10 +3128,23 @@ async fn h_query_cag_ack<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_provisioned_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_PROVISIONED_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_provisioned_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_PROVISIONED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -2928,10 +3169,19 @@ async fn h_query_provisioned_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_am_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AM_DATA: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_am_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AM_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -2955,10 +3205,23 @@ async fn h_query_am_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_smf_select_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMF_SELECT_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_smf_select_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMF_SELECT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -2981,10 +3244,19 @@ async fn h_query_smf_select_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_sm_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SM_DATA: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_sm_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SM_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3009,10 +3281,23 @@ async fn h_query_sm_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_amf_context3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AMF_CONTEXT3GPP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_amf_context3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AMF_CONTEXT3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3031,10 +3316,26 @@ async fn h_query_amf_context3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_amf_context3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AMF_CONTEXT3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_create_amf_context3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AMF_CONTEXT3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::Amf3GppAccessRegistration = req.json()?;
@@ -3049,10 +3350,23 @@ async fn h_create_amf_context3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_amf_context3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_AMF_CONTEXT3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_amf_context3gpp<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AMF_CONTEXT3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3071,10 +3385,23 @@ async fn h_amf_context3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_amf_context_non3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_AMF_CONTEXT_NON3GPP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_amf_context_non3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_AMF_CONTEXT_NON3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3093,10 +3420,26 @@ async fn h_query_amf_context_non3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_amf_context_non3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AMF_CONTEXT_NON3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_create_amf_context_non3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AMF_CONTEXT_NON3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::AmfNon3GppAccessRegistration = req.json()?;
@@ -3111,10 +3454,26 @@ async fn h_create_amf_context_non3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_amf_context_non3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_AMF_CONTEXT_NON3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_amf_context_non3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_AMF_CONTEXT_NON3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3133,10 +3492,20 @@ async fn h_amf_context_non3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_smf_reg_list<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMF_REG_LIST: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_smf_reg_list<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMF_REG_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3153,10 +3522,23 @@ async fn h_query_smf_reg_list<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_smf_registration<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMF_REGISTRATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_smf_registration<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3177,10 +3559,26 @@ async fn h_query_smf_registration<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_or_update_smf_registration<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_UPDATE_SMF_REGISTRATION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_create_or_update_smf_registration<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_UPDATE_SMF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let pdu_session_id: crate::ts29571_common_data::types::PduSessionId =
@@ -3197,10 +3595,26 @@ async fn h_create_or_update_smf_registration<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_smf_registration<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_SMF_REGISTRATION: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_delete_smf_registration<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SMF_REGISTRATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let pdu_session_id: crate::ts29571_common_data::types::PduSessionId =
@@ -3216,10 +3630,23 @@ async fn h_delete_smf_registration<S: SubscriptionDataService>(
     }
 }
 
-async fn h_update_smf_context<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_UPDATE_SMF_CONTEXT: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_update_smf_context<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SMF_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3240,10 +3667,23 @@ async fn h_update_smf_context<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_oper_spec_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_OPER_SPEC_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_oper_spec_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_OPER_SPEC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3264,10 +3704,23 @@ async fn h_query_oper_spec_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_oper_spec_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_OPER_SPEC_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_oper_spec_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_OPER_SPEC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3286,10 +3739,23 @@ async fn h_modify_oper_spec_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_oper_spec_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_OPER_SPEC_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_oper_spec_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OPER_SPEC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3311,10 +3777,23 @@ async fn h_create_oper_spec_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_oper_spec_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_OPER_SPEC_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete_oper_spec_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_OPER_SPEC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -3325,10 +3804,26 @@ async fn h_delete_oper_spec_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_smsf_context3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_SMSF_CONTEXT3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_create_smsf_context3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SMSF_CONTEXT3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::SmsfRegistration = req.json()?;
@@ -3343,10 +3838,26 @@ async fn h_create_smsf_context3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_smsf_context3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_SMSF_CONTEXT3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_delete_smsf_context3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SMSF_CONTEXT3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -3359,10 +3870,23 @@ async fn h_delete_smsf_context3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_smsf_context3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMSF_CONTEXT3GPP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_smsf_context3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMSF_CONTEXT3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3381,10 +3905,26 @@ async fn h_query_smsf_context3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_smsf_context_non3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_SMSF_CONTEXT_NON3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_create_smsf_context_non3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SMSF_CONTEXT_NON3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::SmsfRegistration = req.json()?;
@@ -3399,10 +3939,26 @@ async fn h_create_smsf_context_non3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_smsf_context_non3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_SMSF_CONTEXT_NON3GPP: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_delete_smsf_context_non3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SMSF_CONTEXT_NON3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -3415,10 +3971,23 @@ async fn h_delete_smsf_context_non3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_smsf_context_non3gpp<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMSF_CONTEXT_NON3GPP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_smsf_context_non3gpp<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMSF_CONTEXT_NON3GPP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3437,10 +4006,26 @@ async fn h_query_smsf_context_non3gpp<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_ip_sm_gw_context<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_IP_SM_GW_CONTEXT: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_create_ip_sm_gw_context<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_IP_SM_GW_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::IpSmGwRegistration = req.json()?;
@@ -3455,10 +4040,26 @@ async fn h_create_ip_sm_gw_context<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_ip_sm_gw_context<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_IP_SM_GW_CONTEXT: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_delete_ip_sm_gw_context<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IP_SM_GW_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -3471,10 +4072,26 @@ async fn h_delete_ip_sm_gw_context<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_ip_sm_gw_context<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_IP_SM_GW_CONTEXT: &[&[&str]] = &[
+    &["nudr-dr"],
+    &["nudr-dr", "nudr-dr:subscription-data"],
+    &["nudr-dr", "nudr-dr:subscription-data:registrations:write"],
+];
+
+async fn h_modify_ip_sm_gw_context<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IP_SM_GW_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem> = req.json()?;
@@ -3489,10 +4106,23 @@ async fn h_modify_ip_sm_gw_context<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ip_sm_gw_context<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_IP_SM_GW_CONTEXT: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ip_sm_gw_context<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_IP_SM_GW_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3511,10 +4141,23 @@ async fn h_query_ip_sm_gw_context<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_message_waiting_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_MESSAGE_WAITING_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_message_waiting_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_MESSAGE_WAITING_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::MessageWaitingData = req.json()?;
@@ -3529,10 +4172,23 @@ async fn h_create_message_waiting_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_message_waiting_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_MESSAGE_WAITING_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete_message_waiting_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_MESSAGE_WAITING_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -3545,10 +4201,23 @@ async fn h_delete_message_waiting_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_message_waiting_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_MESSAGE_WAITING_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_message_waiting_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_MESSAGE_WAITING_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem> = req.json()?;
@@ -3563,10 +4232,23 @@ async fn h_modify_message_waiting_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_message_waiting_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_MESSAGE_WAITING_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_message_waiting_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_MESSAGE_WAITING_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3585,10 +4267,20 @@ async fn h_query_message_waiting_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_sms_mng_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMS_MNG_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_sms_mng_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMS_MNG_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3610,10 +4302,20 @@ async fn h_query_sms_mng_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_sms_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SMS_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_sms_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SMS_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3635,10 +4337,18 @@ async fn h_query_sms_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_getpp_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GETPP_DATA: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_getpp_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GETPP_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3657,10 +4367,20 @@ async fn h_getpp_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_pp_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_PP_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_pp_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_PP_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3679,10 +4399,19 @@ async fn h_modify_pp_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_pp_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_PP_DATA: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_pp_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_PP_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3699,10 +4428,23 @@ async fn h_query_pp_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_pp_data_entry<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_PP_DATA_ENTRY: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_pp_data_entry<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_PP_DATA_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::subscription_data::types::CreatePpDataEntryUeId = req.path("ueId")?;
         let af_instance_id: ::std::string::String = req.path("afInstanceId")?;
@@ -3718,10 +4460,23 @@ async fn h_create_pp_data_entry<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete_pp_data_entry<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE_PP_DATA_ENTRY: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete_pp_data_entry<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_PP_DATA_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::subscription_data::types::DeletePpDataEntryUeId = req.path("ueId")?;
         let af_instance_id: ::std::string::String = req.path("afInstanceId")?;
@@ -3736,10 +4491,19 @@ async fn h_delete_pp_data_entry<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_pp_data_entry<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_PP_DATA_ENTRY: &[&[&str]] = &[];
+
+async fn h_get_pp_data_entry<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PP_DATA_ENTRY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::subscription_data::types::GetPpDataEntryUeId = req.path("ueId")?;
@@ -3758,10 +4522,22 @@ async fn h_get_pp_data_entry<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_multiple_pp_data_entries<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_MULTIPLE_PP_DATA_ENTRIES: &[&[&str]] = &[];
+
+async fn h_get_multiple_pp_data_entries<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_MULTIPLE_PP_DATA_ENTRIES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::subscription_data::types::GetMultiplePpDataEntriesUeId =
@@ -3780,10 +4556,23 @@ async fn h_get_multiple_pp_data_entries<S: SubscriptionDataService>(
     }
 }
 
-async fn h_queryeesubscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERYEESUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_queryeesubscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERYEESUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3803,10 +4592,23 @@ async fn h_queryeesubscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_ee_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_EE_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_ee_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_EE_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::EeSubscription = req.json()?;
@@ -3821,10 +4623,23 @@ async fn h_create_ee_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_update_eesubscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_UPDATE_EESUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_update_eesubscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_EESUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3840,10 +4655,23 @@ async fn h_update_eesubscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_removeee_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVEEE_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_removeee_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVEEE_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3858,10 +4686,23 @@ async fn h_removeee_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_eesubscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_EESUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_eesubscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_EESUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3881,10 +4722,23 @@ async fn h_modify_eesubscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_queryee_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERYEE_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_queryee_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERYEE_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3899,10 +4753,23 @@ async fn h_queryee_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_amf_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AMF_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_amf_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AMF_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3919,10 +4786,23 @@ async fn h_create_amf_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_amf_subscriptions_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_AMF_SUBSCRIPTIONS_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_amf_subscriptions_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_AMF_SUBSCRIPTIONS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3937,10 +4817,23 @@ async fn h_remove_amf_subscriptions_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_amf_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_AMF_SUBSCRIPTION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_amf_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_AMF_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -3960,10 +4853,23 @@ async fn h_modify_amf_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_amf_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_AMF_SUBSCRIPTION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_amf_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AMF_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3978,10 +4884,23 @@ async fn h_get_amf_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_smf_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_SMF_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_smf_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SMF_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -3997,10 +4916,23 @@ async fn h_create_smf_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_smf_subscriptions_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_SMF_SUBSCRIPTIONS_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_smf_subscriptions_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_SMF_SUBSCRIPTIONS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4015,10 +4947,23 @@ async fn h_remove_smf_subscriptions_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_smf_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_SMF_SUBSCRIPTION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_smf_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_SMF_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4038,10 +4983,23 @@ async fn h_modify_smf_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_smf_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_SMF_SUBSCRIPTION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_smf_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SMF_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4056,10 +5014,22 @@ async fn h_get_smf_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_hss_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_HSS_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_create_hss_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_HSS_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4075,10 +5045,22 @@ async fn h_create_hss_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_hss_subscriptions_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_HSS_SUBSCRIPTIONS_INFO: &[&[&str]] = &[];
+
+async fn h_remove_hss_subscriptions_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_HSS_SUBSCRIPTIONS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4093,10 +5075,22 @@ async fn h_remove_hss_subscriptions_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_hss_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_HSS_SUBSCRIPTION_INFO: &[&[&str]] = &[];
+
+async fn h_modify_hss_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_HSS_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4116,10 +5110,22 @@ async fn h_modify_hss_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_hss_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_HSS_SUBSCRIPTION_INFO: &[&[&str]] = &[];
+
+async fn h_get_hss_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_HSS_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4134,10 +5140,23 @@ async fn h_get_hss_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ee_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_EE_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ee_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_EE_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
@@ -4155,10 +5174,23 @@ async fn h_query_ee_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_ee_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_EE_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_ee_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_EE_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let body: crate::subscription_data::types::EeSubscription = req.json()?;
@@ -4173,10 +5205,23 @@ async fn h_create_ee_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_update_ee_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_UPDATE_EE_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_update_ee_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_EE_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4192,10 +5237,23 @@ async fn h_update_ee_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_ee_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_EE_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_ee_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_EE_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4210,10 +5268,23 @@ async fn h_remove_ee_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_ee_group_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_EE_GROUP_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_ee_group_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_EE_GROUP_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
@@ -4233,10 +5304,23 @@ async fn h_modify_ee_group_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ee_group_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_EE_GROUP_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ee_group_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_EE_GROUP_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4251,10 +5335,23 @@ async fn h_query_ee_group_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_group_ee_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_GROUP_EE_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_group_ee_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_GROUP_EE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
@@ -4272,10 +5369,19 @@ async fn h_query_group_ee_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ee_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_EE_DATA: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ee_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_EE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4293,10 +5399,23 @@ async fn h_query_ee_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_querysdmsubscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERYSDMSUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_querysdmsubscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERYSDMSUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4314,10 +5433,23 @@ async fn h_querysdmsubscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_sdm_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_SDM_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_sdm_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SDM_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::SdmSubscription = req.json()?;
@@ -4332,10 +5464,23 @@ async fn h_create_sdm_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_updatesdmsubscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_UPDATESDMSUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_updatesdmsubscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATESDMSUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4351,10 +5496,23 @@ async fn h_updatesdmsubscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_removesdm_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVESDM_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_removesdm_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVESDM_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4369,10 +5527,23 @@ async fn h_removesdm_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modifysdm_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFYSDM_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modifysdm_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFYSDM_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4392,10 +5563,23 @@ async fn h_modifysdm_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_querysdm_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERYSDM_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_querysdm_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERYSDM_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4410,10 +5594,22 @@ async fn h_querysdm_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_hss_sdm_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_HSS_SDM_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_create_hss_sdm_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_HSS_SDM_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4429,10 +5625,22 @@ async fn h_create_hss_sdm_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_hss_sdm_subscriptions_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_HSS_SDM_SUBSCRIPTIONS_INFO: &[&[&str]] = &[];
+
+async fn h_remove_hss_sdm_subscriptions_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_HSS_SDM_SUBSCRIPTIONS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4447,10 +5655,22 @@ async fn h_remove_hss_sdm_subscriptions_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_hss_sdm_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_HSS_SDM_SUBSCRIPTION_INFO: &[&[&str]] = &[];
+
+async fn h_modify_hss_sdm_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_HSS_SDM_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4470,10 +5690,22 @@ async fn h_modify_hss_sdm_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_hss_sdm_subscription_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_HSS_SDM_SUBSCRIPTION_INFO: &[&[&str]] = &[];
+
+async fn h_get_hss_sdm_subscription_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_HSS_SDM_SUBSCRIPTION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4488,10 +5720,20 @@ async fn h_get_hss_sdm_subscription_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_shared_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_SHARED_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_shared_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let shared_data_ids: crate::nudm_sdm::types::SharedDataIds =
@@ -4510,10 +5752,22 @@ async fn h_get_shared_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_individual_shared_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_INDIVIDUAL_SHARED_DATA: &[&[&str]] = &[];
+
+async fn h_get_individual_shared_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_INDIVIDUAL_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let shared_data_id: crate::nudm_sdm::types::SharedDataId = req.path("sharedDataId")?;
         let options = GetIndividualSharedDataOptions {
@@ -4531,10 +5785,23 @@ async fn h_get_individual_shared_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_subscription_data_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_SUBSCRIPTION_DATA_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_subscription_data_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SUBSCRIPTION_DATA_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::subscription_data::types::SubscriptionDataSubscriptions = req.json()?;
         ::std::result::Result::Ok(body)
@@ -4548,10 +5815,23 @@ async fn h_subscription_data_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_subs_to_notify<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SUBS_TO_NOTIFY: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_subs_to_notify<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SUBS_TO_NOTIFY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = query.require("ue-id")?;
@@ -4569,10 +5849,23 @@ async fn h_query_subs_to_notify<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_multiple_subscription_data_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_MULTIPLE_SUBSCRIPTION_DATA_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_multiple_subscription_data_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REMOVE_MULTIPLE_SUBSCRIPTION_DATA_SUBSCRIPTIONS,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = query.require("ue-id")?;
@@ -4592,10 +5885,23 @@ async fn h_remove_multiple_subscription_data_subscriptions<S: SubscriptionDataSe
     }
 }
 
-async fn h_removesubscription_data_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVESUBSCRIPTION_DATA_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_removesubscription_data_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVESUBSCRIPTION_DATA_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         ::std::result::Result::Ok(subs_id)
@@ -4609,10 +5915,23 @@ async fn h_removesubscription_data_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modifysubscription_data_subscription<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFYSUBSCRIPTION_DATA_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modifysubscription_data_subscription<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFYSUBSCRIPTION_DATA_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -4631,10 +5950,23 @@ async fn h_modifysubscription_data_subscription<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_subscription_data_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_SUBSCRIPTION_DATA_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_subscription_data_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_SUBSCRIPTION_DATA_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         ::std::result::Result::Ok(subs_id)
@@ -4648,10 +5980,20 @@ async fn h_query_subscription_data_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_trace_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_TRACE_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_trace_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_TRACE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let serving_plmn_id: crate::subscription_data::types::VarPlmnId =
@@ -4671,10 +6013,20 @@ async fn h_query_trace_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_identity_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_IDENTITY_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_identity_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IDENTITY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4693,10 +6045,23 @@ async fn h_get_identity_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_identity_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_IDENTITY_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_identity_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IDENTITY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::Supi = req.path("ueId")?;
@@ -4715,10 +6080,19 @@ async fn h_modify_identity_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_odb_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_ODB_DATA: &[&[&str]] = &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_odb_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_ODB_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -4729,10 +6103,20 @@ async fn h_get_odb_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_context_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_CONTEXT_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_context_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_CONTEXT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4749,10 +6133,23 @@ async fn h_query_context_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_group_identifiers<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_GROUP_IDENTIFIERS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_group_identifiers<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_GROUP_IDENTIFIERS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetGroupIdentifiersOptions {
@@ -4771,10 +6168,20 @@ async fn h_get_group_identifiers<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5_g_vn_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5_G_VN_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query5_g_vn_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = Query5GVnGroupOptions {
@@ -4788,10 +6195,20 @@ async fn h_query5_g_vn_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create5_g_vn_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE5_G_VN_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create5_g_vn_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         let body: crate::nudm_pp::types::_5GVnGroupConfiguration = req.json()?;
@@ -4806,10 +6223,20 @@ async fn h_create5_g_vn_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete5_g_vn_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE5_G_VN_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete5_g_vn_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         ::std::result::Result::Ok(external_group_id)
@@ -4823,10 +6250,20 @@ async fn h_delete5_g_vn_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify5_g_vn_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY5_G_VN_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify5_g_vn_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY5_G_VN_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
@@ -4845,10 +6282,23 @@ async fn h_modify5_g_vn_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get5_g_vn_group_configuration<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET5_G_VN_GROUP_CONFIGURATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get5_g_vn_group_configuration<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET5_G_VN_GROUP_CONFIGURATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         ::std::result::Result::Ok(external_group_id)
@@ -4862,10 +6312,23 @@ async fn h_get5_g_vn_group_configuration<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_lcs_privacy_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_LCS_PRIVACY_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_lcs_privacy_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_LCS_PRIVACY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4886,10 +6349,23 @@ async fn h_query_lcs_privacy_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_lcs_subscription_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_LCS_SUBSCRIPTION_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_lcs_subscription_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_LCS_SUBSCRIPTION_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4910,10 +6386,20 @@ async fn h_query_lcs_subscription_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_lcs_mo_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_LCS_MO_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_lcs_mo_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_LCS_MO_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4933,10 +6419,20 @@ async fn h_query_lcs_mo_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_nidd_au_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_NIDD_AU_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_nidd_au_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NIDD_AU_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: ::std::string::String = req.path("ueId")?;
@@ -4967,10 +6463,23 @@ async fn h_get_nidd_au_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_coverage_restriction_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_COVERAGE_RESTRICTION_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_coverage_restriction_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_COVERAGE_RESTRICTION_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -4990,10 +6499,20 @@ async fn h_query_coverage_restriction_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ue_location<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_UE_LOCATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ue_location<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_UE_LOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5010,10 +6529,20 @@ async fn h_query_ue_location<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_v2x_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_V2X_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_v2x_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_V2X_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5032,10 +6561,20 @@ async fn h_query_v2x_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_porse_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_PORSE_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_porse_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_PORSE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5054,10 +6593,19 @@ async fn h_query_porse_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_lcs_bca_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_LCS_BCA_DATA: &[&[&str]] = &[];
+
+async fn h_query_lcs_bca_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_LCS_BCA_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5079,10 +6627,22 @@ async fn h_query_lcs_bca_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5_g_vn_group_internal<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5_G_VN_GROUP_INTERNAL: &[&[&str]] = &[];
+
+async fn h_query5_g_vn_group_internal<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5_G_VN_GROUP_INTERNAL)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let internal_group_ids: ::std::vec::Vec<crate::ts29571_common_data::types::GroupId> =
@@ -5098,10 +6658,23 @@ async fn h_query5_g_vn_group_internal<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5_gvn_group_pp_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5_GVN_GROUP_PP_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query5_gvn_group_pp_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5_GVN_GROUP_PP_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = Query5GvnGroupPpDataOptions {
@@ -5118,10 +6691,23 @@ async fn h_query5_gvn_group_pp_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_nidd_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_NIDD_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_nidd_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_NIDD_AUTHORIZATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::NiddAuthorizationInfo = req.json()?;
@@ -5136,10 +6722,23 @@ async fn h_create_nidd_authorization_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_nidd_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_NIDD_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_nidd_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_NIDD_AUTHORIZATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -5153,10 +6752,23 @@ async fn h_remove_nidd_authorization_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_nidd_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_NIDD_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_nidd_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_NIDD_AUTHORIZATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5175,10 +6787,23 @@ async fn h_modify_nidd_authorization_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_nidd_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_NIDD_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_nidd_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NIDD_AUTHORIZATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -5191,10 +6816,20 @@ async fn h_get_nidd_authorization_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5mbs_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5MBS_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query5mbs_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5MBS_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5213,10 +6848,23 @@ async fn h_query5mbs_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ue_subscribed_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_UE_SUBSCRIBED_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ue_subscribed_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_UE_SUBSCRIBED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5240,10 +6888,20 @@ async fn h_query_ue_subscribed_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_ss_au_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_SS_AU_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_ss_au_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SS_AU_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: ::std::string::String = req.path("ueId")?;
@@ -5268,10 +6926,23 @@ async fn h_get_ss_au_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_service_specific_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_SERVICE_SPECIFIC_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_service_specific_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_SERVICE_SPECIFIC_AUTHORIZATION_INFO,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let service_type: crate::nudm_ssau::types::ServiceType = req.path("serviceType")?;
@@ -5287,10 +6958,23 @@ async fn h_create_service_specific_authorization_info<S: SubscriptionDataService
     }
 }
 
-async fn h_remove_service_specific_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_SERVICE_SPECIFIC_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_service_specific_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REMOVE_SERVICE_SPECIFIC_AUTHORIZATION_INFO,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let service_type: crate::nudm_ssau::types::ServiceType = req.path("serviceType")?;
@@ -5305,10 +6989,23 @@ async fn h_remove_service_specific_authorization_info<S: SubscriptionDataService
     }
 }
 
-async fn h_modify_service_specific_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_SERVICE_SPECIFIC_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_service_specific_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_SERVICE_SPECIFIC_AUTHORIZATION_INFO,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5328,10 +7025,23 @@ async fn h_modify_service_specific_authorization_info<S: SubscriptionDataService
     }
 }
 
-async fn h_get_service_specific_authorization_info<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_SERVICE_SPECIFIC_AUTHORIZATION_INFO: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_service_specific_authorization_info<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SERVICE_SPECIFIC_AUTHORIZATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let service_type: crate::nudm_ssau::types::ServiceType = req.path("serviceType")?;
@@ -5346,10 +7056,23 @@ async fn h_get_service_specific_authorization_info<S: SubscriptionDataService>(
     }
 }
 
-async fn h_update_roaming_information<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_UPDATE_ROAMING_INFORMATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_update_roaming_information<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_ROAMING_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::nudm_uecm::types::RoamingInfoUpdate = req.json()?;
@@ -5364,10 +7087,23 @@ async fn h_update_roaming_information<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_roaming_information<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_ROAMING_INFORMATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_roaming_information<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_ROAMING_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -5380,10 +7116,23 @@ async fn h_query_roaming_information<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_or_update_pei_information<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_OR_UPDATE_PEI_INFORMATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_or_update_pei_information<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_UPDATE_PEI_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let body: crate::subscription_data::types::PeiUpdateInfo = req.json()?;
@@ -5398,10 +7147,23 @@ async fn h_create_or_update_pei_information<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_pei_information<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_PEI_INFORMATION: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_pei_information<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_PEI_INFORMATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -5412,10 +7174,23 @@ async fn h_query_pei_information<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_amf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_AMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_amf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5432,10 +7207,23 @@ async fn h_create_amf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_amf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_AMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_amf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_AMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5450,10 +7238,23 @@ async fn h_remove_amf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_amf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_AMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_amf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_AMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
@@ -5473,10 +7274,23 @@ async fn h_modify_amf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_amf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_AMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_amf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5491,10 +7305,23 @@ async fn h_get_amf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_smf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_SMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create_smf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5510,10 +7337,23 @@ async fn h_create_smf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_smf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_SMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_remove_smf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_SMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5528,10 +7368,23 @@ async fn h_remove_smf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_smf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_SMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify_smf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_SMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
@@ -5551,10 +7404,23 @@ async fn h_modify_smf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_smf_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_SMF_GROUP_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_smf_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SMF_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5569,10 +7435,22 @@ async fn h_get_smf_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create_hss_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE_HSS_GROUP_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_create_hss_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_HSS_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_id: crate::subscription_data::types::VarUeGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5588,10 +7466,22 @@ async fn h_create_hss_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_remove_hss_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_REMOVE_HSS_GROUP_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_remove_hss_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_HSS_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
@@ -5606,10 +7496,22 @@ async fn h_remove_hss_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify_hss_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY_HSS_GROUP_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_modify_hss_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_HSS_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let subs_id: ::std::string::String = req.path("subsId")?;
@@ -5629,10 +7531,22 @@ async fn h_modify_hss_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_hss_group_subscriptions<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_HSS_GROUP_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_get_hss_group_subscriptions<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_HSS_GROUP_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subs_id: ::std::string::String = req.path("subsId")?;
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
@@ -5647,10 +7561,23 @@ async fn h_get_hss_group_subscriptions<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_user_consent_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_USER_CONSENT_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_user_consent_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_USER_CONSENT_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5671,10 +7598,23 @@ async fn h_query_user_consent_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_time_sync_subscription_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_TIME_SYNC_SUBSCRIPTION_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_time_sync_subscription_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_TIME_SYNC_SUBSCRIPTION_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5694,10 +7634,20 @@ async fn h_query_time_sync_subscription_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5_gmbs_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5_GMBS_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query5_gmbs_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5_GMBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = Query5GmbsGroupOptions {
@@ -5711,10 +7661,20 @@ async fn h_query5_gmbs_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_create5_gmbs_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_CREATE5_GMBS_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_create5_gmbs_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE5_GMBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         let body: crate::nudm_pp::types::MulticastMbsGroupMemb = req.json()?;
@@ -5729,10 +7689,20 @@ async fn h_create5_gmbs_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_delete5_gmbs_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_DELETE5_GMBS_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_delete5_gmbs_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE5_GMBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         ::std::result::Result::Ok(external_group_id)
@@ -5746,10 +7716,20 @@ async fn h_delete5_gmbs_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_modify5_gmbs_group<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_MODIFY5_GMBS_GROUP: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_modify5_gmbs_group<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY5_GMBS_GROUP)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
@@ -5768,10 +7748,23 @@ async fn h_modify5_gmbs_group<S: SubscriptionDataService>(
     }
 }
 
-async fn h_get_multicast_mbs_group_memb<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_GET_MULTICAST_MBS_GROUP_MEMB: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_get_multicast_mbs_group_memb<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_MULTICAST_MBS_GROUP_MEMB)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         ::std::result::Result::Ok(external_group_id)
@@ -5785,10 +7778,22 @@ async fn h_get_multicast_mbs_group_memb<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5_g_mbs_group_internal<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5_G_MBS_GROUP_INTERNAL: &[&[&str]] = &[];
+
+async fn h_query5_g_mbs_group_internal<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5_G_MBS_GROUP_INTERNAL)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let internal_group_ids: ::std::vec::Vec<crate::ts29571_common_data::types::GroupId> =
@@ -5804,10 +7809,23 @@ async fn h_query5_g_mbs_group_internal<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query5_g_mbs_group_pp_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY5_G_MBS_GROUP_PP_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query5_g_mbs_group_pp_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY5_G_MBS_GROUP_PP_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = Query5GMbsGroupPpDataOptions {
@@ -5825,10 +7843,23 @@ async fn h_query5_g_mbs_group_pp_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ranging_sl_pos_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_RANGING_SL_POS_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ranging_sl_pos_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_RANGING_SL_POS_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5848,10 +7879,20 @@ async fn h_query_ranging_sl_pos_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_a2x_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_A2X_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_a2x_data<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_A2X_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5870,10 +7911,23 @@ async fn h_query_a2x_data<S: SubscriptionDataService>(
     }
 }
 
-async fn h_query_ranging_sl_privacy_data<S: SubscriptionDataService>(
-    svc: &S,
+const SCOPES_QUERY_RANGING_SL_PRIVACY_DATA: &[&[&str]] =
+    &[&["nudr-dr"], &["nudr-dr", "nudr-dr:subscription-data"]];
+
+async fn h_query_ranging_sl_privacy_data<
+    S: SubscriptionDataService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUERY_RANGING_SL_PRIVACY_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
@@ -5894,26 +7948,39 @@ async fn h_query_ranging_sl_privacy_data<S: SubscriptionDataService>(
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router.
+/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SubscriptionDataService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SubscriptionDataService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-subscription",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_auth_subs_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_auth_subs_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-subscription",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_authentication_subscription(&*s, req).await
         },
     );
@@ -5921,8 +7988,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-status",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_authentication_status(&*s, req).await
         },
     );
@@ -5930,8 +7998,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-status",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_authentication_status(&*s, req).await
         },
     );
@@ -5939,8 +8008,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-status",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_authentication_status(&*s, req).await
         },
     );
@@ -5948,8 +8018,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-status/{servingNetworkName}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_individual_authentication_status(&*s, req).await
         },
     );
@@ -5957,8 +8028,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-status/{servingNetworkName}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_individual_authentication_status(&*s, req).await
         },
     );
@@ -5966,8 +8038,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/authentication-data/authentication-status/{servingNetworkName}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_individual_authentication_status(&*s, req).await
         },
     );
@@ -5975,17 +8048,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_ue_upd_conf(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_ue_upd_conf(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/sor-data",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_authentication_so_r(&*s, req).await
         },
     );
@@ -5993,17 +8066,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/sor-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_auth_so_r(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_auth_so_r(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/sor-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_authentication_so_r(&*s, req).await
         },
     );
@@ -6011,8 +8084,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/upu-data",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_authentication_upu(&*s, req).await
         },
     );
@@ -6020,17 +8094,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/upu-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_auth_upu(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_auth_upu(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/subscribed-snssais",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_update_nssai_ack(&*s, req).await
         },
     );
@@ -6038,17 +8112,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/subscribed-snssais",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_nssai_ack(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_nssai_ack(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/subscribed-cag",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_cag_update_ack(&*s, req).await
         },
     );
@@ -6056,17 +8130,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ue-update-confirmation-data/subscribed-cag",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_cag_ack(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_cag_ack(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_provisioned_data(&*s, req).await
         },
     );
@@ -6074,17 +8148,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/am-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_am_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_am_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/smf-selection-subscription-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_smf_select_data(&*s, req).await
         },
     );
@@ -6092,17 +8166,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/sm-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_sm_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_sm_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/amf-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_amf_context3gpp(&*s, req).await
         },
     );
@@ -6110,8 +8184,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/amf-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_amf_context3gpp(&*s, req).await
         },
     );
@@ -6119,17 +8194,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/amf-3gpp-access",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_amf_context3gpp(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_amf_context3gpp(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/amf-non-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_amf_context_non3gpp(&*s, req).await
         },
     );
@@ -6137,8 +8212,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/amf-non-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_amf_context_non3gpp(&*s, req).await
         },
     );
@@ -6146,26 +8222,25 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/amf-non-3gpp-access",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_amf_context_non3gpp(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_amf_context_non3gpp(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/smf-registrations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_smf_reg_list(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_smf_reg_list(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_smf_registration(&*s, req).await
         },
     );
@@ -6173,8 +8248,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_update_smf_registration(&*s, req).await
         },
     );
@@ -6182,8 +8258,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_smf_registration(&*s, req).await
         },
     );
@@ -6191,26 +8268,25 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_smf_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_smf_context(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_oper_spec_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_oper_spec_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_oper_spec_data(&*s, req).await
         },
     );
@@ -6218,8 +8294,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_oper_spec_data(&*s, req).await
         },
     );
@@ -6227,8 +8304,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/operator-specific-data",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_oper_spec_data(&*s, req).await
         },
     );
@@ -6236,8 +8314,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smsf-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_smsf_context3gpp(&*s, req).await
         },
     );
@@ -6245,8 +8324,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smsf-3gpp-access",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_smsf_context3gpp(&*s, req).await
         },
     );
@@ -6254,8 +8334,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smsf-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_smsf_context3gpp(&*s, req).await
         },
     );
@@ -6263,8 +8344,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smsf-non-3gpp-access",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_smsf_context_non3gpp(&*s, req).await
         },
     );
@@ -6272,8 +8354,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smsf-non-3gpp-access",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_smsf_context_non3gpp(&*s, req).await
         },
     );
@@ -6281,8 +8364,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/smsf-non-3gpp-access",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_smsf_context_non3gpp(&*s, req).await
         },
     );
@@ -6290,8 +8374,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ip-sm-gw",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_ip_sm_gw_context(&*s, req).await
         },
     );
@@ -6299,8 +8384,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ip-sm-gw",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ip_sm_gw_context(&*s, req).await
         },
     );
@@ -6308,8 +8394,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ip-sm-gw",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ip_sm_gw_context(&*s, req).await
         },
     );
@@ -6317,8 +8404,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ip-sm-gw",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_ip_sm_gw_context(&*s, req).await
         },
     );
@@ -6326,8 +8414,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/mwd",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_message_waiting_data(&*s, req).await
         },
     );
@@ -6335,8 +8424,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/mwd",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_message_waiting_data(&*s, req).await
         },
     );
@@ -6344,8 +8434,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/mwd",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_message_waiting_data(&*s, req).await
         },
     );
@@ -6353,8 +8444,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/mwd",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_message_waiting_data(&*s, req).await
         },
     );
@@ -6362,80 +8454,73 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/sms-mng-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_sms_mng_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_sms_mng_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/sms-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_sms_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_sms_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_getpp_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_getpp_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify_pp_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify_pp_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_pp_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_pp_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-data-store/{afInstanceId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_pp_data_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_pp_data_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-data-store/{afInstanceId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_pp_data_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_pp_data_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-data-store/{afInstanceId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_pp_data_entry(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_pp_data_entry(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/pp-data-store",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_multiple_pp_data_entries(&*s, req).await
         },
     );
@@ -6443,17 +8528,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_queryeesubscriptions(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_queryeesubscriptions(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_ee_subscriptions(&*s, req).await
         },
     );
@@ -6461,8 +8546,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_eesubscriptions(&*s, req).await
         },
     );
@@ -6470,8 +8556,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_removeee_subscriptions(&*s, req).await
         },
     );
@@ -6479,8 +8566,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_eesubscription(&*s, req).await
         },
     );
@@ -6488,17 +8576,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_queryee_subscription(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_queryee_subscription(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_amf_subscriptions(&*s, req).await
         },
     );
@@ -6506,8 +8594,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_amf_subscriptions_info(&*s, req).await
         },
     );
@@ -6515,8 +8604,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_amf_subscription_info(&*s, req).await
         },
     );
@@ -6524,8 +8614,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_amf_subscription_info(&*s, req).await
         },
     );
@@ -6533,8 +8624,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_smf_subscriptions(&*s, req).await
         },
     );
@@ -6542,8 +8634,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_smf_subscriptions_info(&*s, req).await
         },
     );
@@ -6551,8 +8644,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_smf_subscription_info(&*s, req).await
         },
     );
@@ -6560,8 +8654,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_smf_subscription_info(&*s, req).await
         },
     );
@@ -6569,8 +8664,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_hss_subscriptions(&*s, req).await
         },
     );
@@ -6578,8 +8674,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_hss_subscriptions_info(&*s, req).await
         },
     );
@@ -6587,8 +8684,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_hss_subscription_info(&*s, req).await
         },
     );
@@ -6596,8 +8694,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_hss_subscription_info(&*s, req).await
         },
     );
@@ -6605,8 +8704,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_ee_group_subscriptions(&*s, req).await
         },
     );
@@ -6614,8 +8714,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_ee_group_subscriptions(&*s, req).await
         },
     );
@@ -6623,8 +8724,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ee_group_subscriptions(&*s, req).await
         },
     );
@@ -6632,8 +8734,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_ee_group_subscriptions(&*s, req).await
         },
     );
@@ -6641,8 +8744,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ee_group_subscription(&*s, req).await
         },
     );
@@ -6650,8 +8754,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_ee_group_subscription(&*s, req).await
         },
     );
@@ -6659,26 +8764,25 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_group_ee_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_group_ee_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/ee-profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_ee_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_ee_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_querysdmsubscriptions(&*s, req).await
         },
     );
@@ -6686,8 +8790,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_sdm_subscriptions(&*s, req).await
         },
     );
@@ -6695,8 +8800,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_updatesdmsubscriptions(&*s, req).await
         },
     );
@@ -6704,8 +8810,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_removesdm_subscriptions(&*s, req).await
         },
     );
@@ -6713,8 +8820,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modifysdm_subscription(&*s, req).await
         },
     );
@@ -6722,8 +8830,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_querysdm_subscription(&*s, req).await
         },
     );
@@ -6731,8 +8840,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}/hss-sdm-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_hss_sdm_subscriptions(&*s, req).await
         },
     );
@@ -6740,8 +8850,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}/hss-sdm-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_hss_sdm_subscriptions_info(&*s, req).await
         },
     );
@@ -6749,8 +8860,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}/hss-sdm-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_hss_sdm_subscription_info(&*s, req).await
         },
     );
@@ -6758,8 +8870,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/sdm-subscriptions/{subsId}/hss-sdm-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_hss_sdm_subscription_info(&*s, req).await
         },
     );
@@ -6767,17 +8880,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/shared-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_shared_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_shared_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/shared-data/{sharedDataId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_individual_shared_data(&*s, req).await
         },
     );
@@ -6785,8 +8898,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/subs-to-notify",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_subscription_data_subscriptions(&*s, req).await
         },
     );
@@ -6794,17 +8908,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/subs-to-notify",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_subs_to_notify(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_subs_to_notify(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/subs-to-notify",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_multiple_subscription_data_subscriptions(&*s, req).await
         },
     );
@@ -6812,8 +8926,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_removesubscription_data_subscriptions(&*s, req).await
         },
     );
@@ -6821,8 +8936,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modifysubscription_data_subscription(&*s, req).await
         },
     );
@@ -6830,8 +8946,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/subs-to-notify/{subsId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_subscription_data_subscriptions(&*s, req).await
         },
     );
@@ -6839,53 +8956,49 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/trace-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_trace_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_trace_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/identity-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_identity_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_identity_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/identity-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify_identity_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify_identity_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/operator-determined-barring-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_odb_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_odb_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_context_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_context_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/group-identifiers",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_group_identifiers(&*s, req).await
         },
     );
@@ -6893,44 +9006,41 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/5g-vn-groups",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/5g-vn-groups/{externalGroupId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/5g-vn-groups/{externalGroupId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/5g-vn-groups/{externalGroupId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify5_g_vn_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify5_g_vn_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/5g-vn-groups/{externalGroupId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get5_g_vn_group_configuration(&*s, req).await
         },
     );
@@ -6938,8 +9048,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/lcs-privacy-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_lcs_privacy_data(&*s, req).await
         },
     );
@@ -6947,8 +9058,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/lcs-subscription-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_lcs_subscription_data(&*s, req).await
         },
     );
@@ -6956,26 +9068,25 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/lcs-mo-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_lcs_mo_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_lcs_mo_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/nidd-authorization-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_nidd_au_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_nidd_au_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/coverage-restriction-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_coverage_restriction_data(&*s, req).await
         },
     );
@@ -6983,44 +9094,41 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/location",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_ue_location(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_ue_location(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/v2x-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_v2x_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_v2x_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/prose-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_porse_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_porse_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/{servingPlmnId}/provisioned-data/lcs-bca-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_lcs_bca_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_lcs_bca_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/5g-vn-groups/internal",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query5_g_vn_group_internal(&*s, req).await
         },
     );
@@ -7028,8 +9136,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/5g-vn-groups/pp-profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query5_gvn_group_pp_data(&*s, req).await
         },
     );
@@ -7037,8 +9146,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/nidd-authorizations",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_nidd_authorization_info(&*s, req).await
         },
     );
@@ -7046,8 +9156,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/nidd-authorizations",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_nidd_authorization_info(&*s, req).await
         },
     );
@@ -7055,8 +9166,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/nidd-authorizations",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_nidd_authorization_info(&*s, req).await
         },
     );
@@ -7064,8 +9176,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/nidd-authorizations",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_nidd_authorization_info(&*s, req).await
         },
     );
@@ -7073,17 +9186,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/5mbs-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query5mbs_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query5mbs_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_ue_subscribed_data(&*s, req).await
         },
     );
@@ -7091,17 +9204,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/service-specific-authorization-data/{serviceType}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ss_au_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ss_au_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/context-data/service-specific-authorizations/{serviceType}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_service_specific_authorization_info(&*s, req).await
         },
     );
@@ -7109,8 +9222,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/service-specific-authorizations/{serviceType}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_service_specific_authorization_info(&*s, req).await
         },
     );
@@ -7118,8 +9232,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/service-specific-authorizations/{serviceType}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_service_specific_authorization_info(&*s, req).await
         },
     );
@@ -7127,8 +9242,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/service-specific-authorizations/{serviceType}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_service_specific_authorization_info(&*s, req).await
         },
     );
@@ -7136,8 +9252,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/roaming-information",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_roaming_information(&*s, req).await
         },
     );
@@ -7145,8 +9262,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/roaming-information",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_roaming_information(&*s, req).await
         },
     );
@@ -7154,8 +9272,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/pei-info",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_update_pei_information(&*s, req).await
         },
     );
@@ -7163,8 +9282,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/context-data/pei-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_pei_information(&*s, req).await
         },
     );
@@ -7172,8 +9292,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_amf_group_subscriptions(&*s, req).await
         },
     );
@@ -7181,8 +9302,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_amf_group_subscriptions(&*s, req).await
         },
     );
@@ -7190,8 +9312,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_amf_group_subscriptions(&*s, req).await
         },
     );
@@ -7199,8 +9322,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/amf-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_amf_group_subscriptions(&*s, req).await
         },
     );
@@ -7208,8 +9332,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_smf_group_subscriptions(&*s, req).await
         },
     );
@@ -7217,8 +9342,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_smf_group_subscriptions(&*s, req).await
         },
     );
@@ -7226,8 +9352,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_smf_group_subscriptions(&*s, req).await
         },
     );
@@ -7235,8 +9362,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/smf-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_smf_group_subscriptions(&*s, req).await
         },
     );
@@ -7244,8 +9372,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_hss_group_subscriptions(&*s, req).await
         },
     );
@@ -7253,8 +9382,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_remove_hss_group_subscriptions(&*s, req).await
         },
     );
@@ -7262,8 +9392,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_hss_group_subscriptions(&*s, req).await
         },
     );
@@ -7271,8 +9402,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_hss_group_subscriptions(&*s, req).await
         },
     );
@@ -7280,8 +9412,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/uc-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_user_consent_data(&*s, req).await
         },
     );
@@ -7289,8 +9422,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/time-sync-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_time_sync_subscription_data(&*s, req).await
         },
     );
@@ -7298,44 +9432,41 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/mbs-group-membership",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query5_gmbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query5_gmbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/mbs-group-membership/{externalGroupId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create5_gmbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create5_gmbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/mbs-group-membership/{externalGroupId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete5_gmbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete5_gmbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/mbs-group-membership/{externalGroupId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify5_gmbs_group(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify5_gmbs_group(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/group-data/mbs-group-membership/{externalGroupId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_multicast_mbs_group_memb(&*s, req).await
         },
     );
@@ -7343,8 +9474,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/mbs-group-membership/internal",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query5_g_mbs_group_internal(&*s, req).await
         },
     );
@@ -7352,8 +9484,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/group-data/mbs-group-membership/pp-profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query5_g_mbs_group_pp_data(&*s, req).await
         },
     );
@@ -7361,8 +9494,9 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/ranging-slpos-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_ranging_sl_pos_data(&*s, req).await
         },
     );
@@ -7370,17 +9504,17 @@ pub fn router<S: SubscriptionDataService>(
         router,
         "/subscription-data/{ueId}/a2x-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_query_a2x_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_query_a2x_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscription-data/{ueId}/rangingsl-privacy-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_query_ranging_sl_privacy_data(&*s, req).await
         },
     );

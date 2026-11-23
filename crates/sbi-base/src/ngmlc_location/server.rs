@@ -73,10 +73,22 @@ pub trait NgmlcLocationService: ::std::marker::Send + ::std::marker::Sync + 'sta
     }
 }
 
-async fn h_request_location<S: NgmlcLocationService>(
-    svc: &S,
+const SCOPES_REQUEST_LOCATION: &[&[&str]] = &[
+    &["ngmlc-loc"],
+    &["ngmlc-loc", "ngmlc-loc:provide-location:invoke"],
+];
+
+async fn h_request_location<S: NgmlcLocationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REQUEST_LOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ngmlc_location::types::InputData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -87,10 +99,22 @@ async fn h_request_location<S: NgmlcLocationService>(
     }
 }
 
-async fn h_cancel_location<S: NgmlcLocationService>(
-    svc: &S,
+const SCOPES_CANCEL_LOCATION: &[&[&str]] = &[
+    &["ngmlc-loc"],
+    &["ngmlc-loc", "ngmlc-loc:cancel-location:invoke"],
+];
+
+async fn h_cancel_location<S: NgmlcLocationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CANCEL_LOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ngmlc_location::types::CancelLocData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -101,10 +125,22 @@ async fn h_cancel_location<S: NgmlcLocationService>(
     }
 }
 
-async fn h_update_location<S: NgmlcLocationService>(
-    svc: &S,
+const SCOPES_UPDATE_LOCATION: &[&[&str]] = &[
+    &["ngmlc-loc"],
+    &["ngmlc-loc", "ngmlc-loc:location-update:invoke"],
+];
+
+async fn h_update_location<S: NgmlcLocationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_LOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ngmlc_location::types::LocUpdateData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -115,10 +151,25 @@ async fn h_update_location<S: NgmlcLocationService>(
     }
 }
 
-async fn h_location_update_subcribe<S: NgmlcLocationService>(
-    svc: &S,
+const SCOPES_LOCATION_UPDATE_SUBCRIBE: &[&[&str]] = &[
+    &["ngmlc-loc"],
+    &["ngmlc-loc", "ngmlc-loc:loc-update-subs:invoke"],
+];
+
+async fn h_location_update_subcribe<
+    S: NgmlcLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_LOCATION_UPDATE_SUBCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ngmlc_location::types::LocUpdateSubs = req.json()?;
         ::std::result::Result::Ok(body)
@@ -129,10 +180,28 @@ async fn h_location_update_subcribe<S: NgmlcLocationService>(
     }
 }
 
-async fn h_privacy_check_id_mapping<S: NgmlcLocationService>(
-    svc: &S,
+const SCOPES_PRIVACY_CHECK_ID_MAPPING: &[&[&str]] = &[
+    &["ngmlc-loc"],
+    &[
+        "ngmlc-loc",
+        "ngmlc-loc:perform-privacy-check-id-mapping:invoke",
+    ],
+];
+
+async fn h_privacy_check_id_mapping<
+    S: NgmlcLocationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PRIVACY_CHECK_ID_MAPPING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ngmlc_location::types::PrivacyCheckIdMappingReqData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -143,42 +212,53 @@ async fn h_privacy_check_id_mapping<S: NgmlcLocationService>(
     }
 }
 
-/// Routes of the service (including its base path `/ngmlc-loc/v1`) as an axum router.
+/// Routes of the service (including its base path `/ngmlc-loc/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NgmlcLocationService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NgmlcLocationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provide-location",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_request_location(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_request_location(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/cancel-location",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_cancel_location(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_cancel_location(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/location-update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_location(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_location(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/loc-update-subs",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_location_update_subcribe(&*s, req).await
         },
     );
@@ -186,8 +266,9 @@ pub fn router<S: NgmlcLocationService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/perform-privacy-check-id-mapping",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_privacy_check_id_mapping(&*s, req).await
         },
     );

@@ -46,10 +46,22 @@ pub trait NsceSliceInfoService: ::std::marker::Send + ::std::marker::Sync + 'sta
     }
 }
 
-async fn h_post_edn_slice_subscriptions<S: NsceSliceInfoService>(
-    svc: &S,
+const SCOPES_POST_EDN_SLICE_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_post_edn_slice_subscriptions<
+    S: NsceSliceInfoService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_EDN_SLICE_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::serde_json::Value = req.json()?;
         ::std::result::Result::Ok(body)
@@ -62,10 +74,22 @@ async fn h_post_edn_slice_subscriptions<S: NsceSliceInfoService>(
     }
 }
 
-async fn h_post_plmn_slice_subscriptions<S: NsceSliceInfoService>(
-    svc: &S,
+const SCOPES_POST_PLMN_SLICE_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_post_plmn_slice_subscriptions<
+    S: NsceSliceInfoService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_PLMN_SLICE_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::serde_json::Value = req.json()?;
         ::std::result::Result::Ok(body)
@@ -79,10 +103,22 @@ async fn h_post_plmn_slice_subscriptions<S: NsceSliceInfoService>(
     }
 }
 
-async fn h_post_ns_info_subscriptions<S: NsceSliceInfoService>(
-    svc: &S,
+const SCOPES_POST_NS_INFO_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_post_ns_info_subscriptions<
+    S: NsceSliceInfoService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_NS_INFO_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::serde_json::Value = req.json()?;
         ::std::result::Result::Ok(body)
@@ -95,15 +131,29 @@ async fn h_post_ns_info_subscriptions<S: NsceSliceInfoService>(
     }
 }
 
-/// Routes of the service (including its base path `/nsce_sliceinfo/v1`) as an axum router.
+/// Routes of the service (including its base path `/nsce_sliceinfo/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NsceSliceInfoService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NsceSliceInfoService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/edn-slice-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_edn_slice_subscriptions(&*s, req).await
         },
     );
@@ -111,8 +161,9 @@ pub fn router<S: NsceSliceInfoService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/plmn-slice-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_plmn_slice_subscriptions(&*s, req).await
         },
     );
@@ -120,8 +171,9 @@ pub fn router<S: NsceSliceInfoService>(service: ::std::sync::Arc<S>) -> ::sbi_co
         router,
         "/ns-info-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_ns_info_subscriptions(&*s, req).await
         },
     );

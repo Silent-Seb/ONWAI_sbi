@@ -67,10 +67,20 @@ pub trait NnsacfNsacService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_num_of_u_es_update<S: NnsacfNsacService>(
-    svc: &S,
+const SCOPES_NUM_OF_U_ES_UPDATE: &[&[&str]] =
+    &[&["nnsacf-nsac"], &["nnsacf-nsac", "nnsacf-nsac:slice-ues"]];
+
+async fn h_num_of_u_es_update<S: NnsacfNsacService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NUM_OF_U_ES_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnsacf_nsac::types::UeACRequestData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -81,10 +91,20 @@ async fn h_num_of_u_es_update<S: NnsacfNsacService>(
     }
 }
 
-async fn h_num_of_pd_us_update<S: NnsacfNsacService>(
-    svc: &S,
+const SCOPES_NUM_OF_PD_US_UPDATE: &[&[&str]] =
+    &[&["nnsacf-nsac"], &["nnsacf-nsac", "nnsacf-nsac:slice-pdus"]];
+
+async fn h_num_of_pd_us_update<S: NnsacfNsacService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NUM_OF_PD_US_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnsacf_nsac::types::PduACRequestData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -95,10 +115,22 @@ async fn h_num_of_pd_us_update<S: NnsacfNsacService>(
     }
 }
 
-async fn h_local_number_update<S: NnsacfNsacService>(
-    svc: &S,
+const SCOPES_LOCAL_NUMBER_UPDATE: &[&[&str]] = &[
+    &["nnsacf-nsac"],
+    &["nnsacf-nsac", "nnsacf-nsac:local-configs-update"],
+];
+
+async fn h_local_number_update<S: NnsacfNsacService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_LOCAL_NUMBER_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnsacf_nsac::types::ACUpdateData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -109,10 +141,22 @@ async fn h_local_number_update<S: NnsacfNsacService>(
     }
 }
 
-async fn h_quota_update<S: NnsacfNsacService>(
-    svc: &S,
+const SCOPES_QUOTA_UPDATE: &[&[&str]] = &[
+    &["nnsacf-nsac"],
+    &["nnsacf-nsac", "nnsacf-nsac:roaming-quotas-query"],
+];
+
+async fn h_quota_update<S: NnsacfNsacService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUOTA_UPDATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnsacf_nsac::types::QuotaUpdateRequestData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -123,10 +167,22 @@ async fn h_quota_update<S: NnsacfNsacService>(
     }
 }
 
-async fn h_quota_retrieval<S: NnsacfNsacService>(
-    svc: &S,
+const SCOPES_QUOTA_RETRIEVAL: &[&[&str]] = &[
+    &["nnsacf-nsac"],
+    &["nnsacf-nsac", "nnsacf-nsac:quota-allocs-query"],
+];
+
+async fn h_quota_retrieval<S: NnsacfNsacService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_QUOTA_RETRIEVAL)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnsacf_nsac::types::QuotaRetrievalRequestData = req.json()?;
         ::std::result::Result::Ok(body)
@@ -137,53 +193,61 @@ async fn h_quota_retrieval<S: NnsacfNsacService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnsacf-nsac/v1`) as an axum router.
+/// Routes of the service (including its base path `/nnsacf-nsac/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnsacfNsacService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnsacfNsacService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/slices/ues",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_num_of_u_es_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_num_of_u_es_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/slices/pdus",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_num_of_pd_us_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_num_of_pd_us_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/slices/local-configs/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_local_number_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_local_number_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/slices/roaming-quotas/query",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_quota_update(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_quota_update(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/slices/quota-allocs/query",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_quota_retrieval(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_quota_retrieval(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

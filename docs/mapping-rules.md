@@ -109,7 +109,12 @@ put in a request body:
 | `trait <Module>Notifications` (in `server.rs`) | receiver side, same shape as the service trait, default `501` |
 | `fn callback_router(Arc<S>) -> axum::Router` | mounts each callback at `/<method name>`; publish the full URL of that route as the callback URI |
 
-OAuth2 scope enforcement on the provider side is not wired in yet (`sbi_core::server::ScopeAuthorizer` is the hook).
+**OAuth2 on the provider side.** `router(service)` does not enforce OAuth2. `router_with(service, authorizer)` calls
+`authorizer.authorize(&headers, SCOPES_<OP>)` before every operation, where `SCOPES_<OP>` is the list of scope sets the spec
+accepts for it (`security:` of the operation, else the document's; alternatives without scopes — OAuth2 is optional in
+3GPP — and non-OAuth2 schemes are omitted). Any one set suffices. Implement `sbi_core::serve::ScopeAuthorizer` to validate the
+access token (JWT signature, audience, scopes) the way your deployment does; the library deliberately does not pick a token
+format. Callback receivers are not guarded.
 
 ## Recursion
 ## Recursion

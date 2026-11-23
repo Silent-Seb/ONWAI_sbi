@@ -104,10 +104,19 @@ pub trait AmInfluenceService: ::std::marker::Send + ::std::marker::Sync + 'stati
     }
 }
 
-async fn h_get_af_id_subscriptions<S: AmInfluenceService>(
-    svc: &S,
+const SCOPES_GET_AF_ID_SUBSCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_get_af_id_subscriptions<S: AmInfluenceService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AF_ID_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         ::std::result::Result::Ok(af_id)
@@ -120,10 +129,22 @@ async fn h_get_af_id_subscriptions<S: AmInfluenceService>(
     }
 }
 
-async fn h_create_am_influence_subcription<S: AmInfluenceService>(
-    svc: &S,
+const SCOPES_CREATE_AM_INFLUENCE_SUBCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_am_influence_subcription<
+    S: AmInfluenceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AM_INFLUENCE_SUBCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let body: crate::am_influence::types::AmInfluSub = req.json()?;
@@ -138,10 +159,22 @@ async fn h_create_am_influence_subcription<S: AmInfluenceService>(
     }
 }
 
-async fn h_get_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
-    svc: &S,
+const SCOPES_GET_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID: &[&[&str]] = &[];
+
+async fn h_get_af_id_subscriptions_subscription_id<
+    S: AmInfluenceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -156,10 +189,22 @@ async fn h_get_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
     }
 }
 
-async fn h_put_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
-    svc: &S,
+const SCOPES_PUT_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID: &[&[&str]] = &[];
+
+async fn h_put_af_id_subscriptions_subscription_id<
+    S: AmInfluenceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PUT_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -175,10 +220,22 @@ async fn h_put_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
     }
 }
 
-async fn h_patch_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
-    svc: &S,
+const SCOPES_PATCH_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID: &[&[&str]] = &[];
+
+async fn h_patch_af_id_subscriptions_subscription_id<
+    S: AmInfluenceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_PATCH_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -194,10 +251,22 @@ async fn h_patch_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
     }
 }
 
-async fn h_delete_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
-    svc: &S,
+const SCOPES_DELETE_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID: &[&[&str]] = &[];
+
+async fn h_delete_af_id_subscriptions_subscription_id<
+    S: AmInfluenceService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_AF_ID_SUBSCRIPTIONS_SUBSCRIPTION_ID,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_id: ::std::string::String = req.path("afId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -212,15 +281,29 @@ async fn h_delete_af_id_subscriptions_subscription_id<S: AmInfluenceService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-am-influence/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-am-influence/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AmInfluenceService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AmInfluenceService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{afId}/subscriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_af_id_subscriptions(&*s, req).await
         },
     );
@@ -228,8 +311,9 @@ pub fn router<S: AmInfluenceService>(service: ::std::sync::Arc<S>) -> ::sbi_core
         router,
         "/{afId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_am_influence_subcription(&*s, req).await
         },
     );
@@ -237,8 +321,9 @@ pub fn router<S: AmInfluenceService>(service: ::std::sync::Arc<S>) -> ::sbi_core
         router,
         "/{afId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_af_id_subscriptions_subscription_id(&*s, req).await
         },
     );
@@ -246,8 +331,9 @@ pub fn router<S: AmInfluenceService>(service: ::std::sync::Arc<S>) -> ::sbi_core
         router,
         "/{afId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_put_af_id_subscriptions_subscription_id(&*s, req).await
         },
     );
@@ -255,8 +341,9 @@ pub fn router<S: AmInfluenceService>(service: ::std::sync::Arc<S>) -> ::sbi_core
         router,
         "/{afId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_patch_af_id_subscriptions_subscription_id(&*s, req).await
         },
     );
@@ -264,8 +351,9 @@ pub fn router<S: AmInfluenceService>(service: ::std::sync::Arc<S>) -> ::sbi_core
         router,
         "/{afId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_af_id_subscriptions_subscription_id(&*s, req).await
         },
     );

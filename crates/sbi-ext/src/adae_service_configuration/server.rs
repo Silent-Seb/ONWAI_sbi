@@ -156,10 +156,22 @@ pub trait AdaeServiceConfigurationService:
     }
 }
 
-async fn h_val_performance_subscription<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_VAL_PERFORMANCE_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_val_performance_subscription<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_VAL_PERFORMANCE_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_val_performance_analytics::types::AppPerfSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -172,10 +184,22 @@ async fn h_val_performance_subscription<S: AdaeServiceConfigurationService>(
     }
 }
 
-async fn h_delete_ind_val_perf_event_subsc<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_DELETE_IND_VAL_PERF_EVENT_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_val_perf_event_subsc<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_VAL_PERF_EVENT_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let app_perf_id: ::std::string::String = req.path("appPerfId")?;
         ::std::result::Result::Ok(app_perf_id)
@@ -189,10 +213,22 @@ async fn h_delete_ind_val_perf_event_subsc<S: AdaeServiceConfigurationService>(
     }
 }
 
-async fn h_fetch_ue2_ue_session_performance<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_FETCH_UE2_UE_SESSION_PERFORMANCE: &[&[&str]] = &[];
+
+async fn h_fetch_ue2_ue_session_performance<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_UE2_UE_SESSION_PERFORMANCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::adae_service_configuration::types::Ue2UePerfReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -206,10 +242,22 @@ async fn h_fetch_ue2_ue_session_performance<S: AdaeServiceConfigurationService>(
     }
 }
 
-async fn h_edge_load_data_collection_subscription<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_EDGE_LOAD_DATA_COLLECTION_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_edge_load_data_collection_subscription<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_EDGE_LOAD_DATA_COLLECTION_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_edge_load_analytics::types::EdgeSub = req.json()?;
         ::std::result::Result::Ok(body)
@@ -223,10 +271,22 @@ async fn h_edge_load_data_collection_subscription<S: AdaeServiceConfigurationSer
     }
 }
 
-async fn h_delete_ind_edge_ld_data_collect_event_subsc<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_DELETE_IND_EDGE_LD_DATA_COLLECT_EVENT_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_edge_ld_data_collect_event_subsc<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_IND_EDGE_LD_DATA_COLLECT_EVENT_SUBSC,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let edge_ld_id: ::std::string::String = req.path("edgeLdId")?;
         ::std::result::Result::Ok(edge_ld_id)
@@ -240,10 +300,22 @@ async fn h_delete_ind_edge_ld_data_collect_event_subsc<S: AdaeServiceConfigurati
     }
 }
 
-async fn h_pull_srv_exp_report<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_PULL_SRV_EXP_REPORT: &[&[&str]] = &[];
+
+async fn h_pull_srv_exp_report<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PULL_SRV_EXP_REPORT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::adae_service_configuration::types::PullSrvExpInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -254,10 +326,22 @@ async fn h_pull_srv_exp_report<S: AdaeServiceConfigurationService>(
     }
 }
 
-async fn h_collision_det_analytics_subsc<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_COLLISION_DET_ANALYTICS_SUBSC: &[&[&str]] = &[];
+
+async fn h_collision_det_analytics_subsc<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_COLLISION_DET_ANALYTICS_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_collision_detection_analytics::types::CollisionDetectionSub =
             req.json()?;
@@ -272,10 +356,22 @@ async fn h_collision_det_analytics_subsc<S: AdaeServiceConfigurationService>(
     }
 }
 
-async fn h_delete_ind_collision_det_analytics_subsc<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_DELETE_IND_COLLISION_DET_ANALYTICS_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_collision_det_analytics_subsc<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DELETE_IND_COLLISION_DET_ANALYTICS_SUBSC,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let collision_detection_id: ::std::string::String = req.path("collisionDetectionId")?;
         ::std::result::Result::Ok(collision_detection_id)
@@ -289,10 +385,22 @@ async fn h_delete_ind_collision_det_analytics_subsc<S: AdaeServiceConfigurationS
     }
 }
 
-async fn h_loc_rel_ue_group_subscription<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_LOC_REL_UE_GROUP_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_loc_rel_ue_group_subscription<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_LOC_REL_UE_GROUP_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_adae_location_related_ue_group_analytics::types::LocRelUeGroupSub =
             req.json()?;
@@ -307,10 +415,22 @@ async fn h_loc_rel_ue_group_subscription<S: AdaeServiceConfigurationService>(
     }
 }
 
-async fn h_delete_ind_loc_rel_ue_group_subsc<S: AdaeServiceConfigurationService>(
-    svc: &S,
+const SCOPES_DELETE_IND_LOC_REL_UE_GROUP_SUBSC: &[&[&str]] = &[];
+
+async fn h_delete_ind_loc_rel_ue_group_subsc<
+    S: AdaeServiceConfigurationService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_LOC_REL_UE_GROUP_SUBSC)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_group_loc_id: ::std::string::String = req.path("ueGroupLocId")?;
         ::std::result::Result::Ok(ue_group_loc_id)
@@ -324,17 +444,31 @@ async fn h_delete_ind_loc_rel_ue_group_subsc<S: AdaeServiceConfigurationService>
     }
 }
 
-/// Routes of the service (including its base path `/adae-sc/v1`) as an axum router.
+/// Routes of the service (including its base path `/adae-sc/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AdaeServiceConfigurationService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: AdaeServiceConfigurationService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/application-performance",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_val_performance_subscription(&*s, req).await
         },
     );
@@ -342,8 +476,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/application-performance/{appPerfId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_val_perf_event_subsc(&*s, req).await
         },
     );
@@ -351,8 +486,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/ue2ue-session-performance/fetch",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ue2_ue_session_performance(&*s, req).await
         },
     );
@@ -360,8 +496,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/edge-load",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_edge_load_data_collection_subscription(&*s, req).await
         },
     );
@@ -369,8 +506,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/edge-load/{edgeLdId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_edge_ld_data_collect_event_subsc(&*s, req).await
         },
     );
@@ -378,17 +516,17 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/service-experience/pull",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_pull_srv_exp_report(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_pull_srv_exp_report(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/collision-detection",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_collision_det_analytics_subsc(&*s, req).await
         },
     );
@@ -396,8 +534,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/collision-detection/{collisionDetectionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_collision_det_analytics_subsc(&*s, req).await
         },
     );
@@ -405,8 +544,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/ue-group-loc-analytics",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_loc_rel_ue_group_subscription(&*s, req).await
         },
     );
@@ -414,8 +554,9 @@ pub fn router<S: AdaeServiceConfigurationService>(
         router,
         "/ue-group-loc-analytics/{ueGroupLocId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_loc_rel_ue_group_subsc(&*s, req).await
         },
     );

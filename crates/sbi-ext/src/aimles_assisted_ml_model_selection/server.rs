@@ -86,10 +86,22 @@ pub trait AimlesAssistedMlModelSelectionService:
     }
 }
 
-async fn h_create_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelSelectionService>(
-    svc: &S,
+const SCOPES_CREATE_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_create_aimle_assist_ml_mdl_sel_subscription<
+    S: AimlesAssistedMlModelSelectionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::aimles_assisted_ml_model_selection::types::AssistMLMdlSelSubsc =
             req.json()?;
@@ -104,10 +116,22 @@ async fn h_create_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelS
     }
 }
 
-async fn h_get_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelSelectionService>(
-    svc: &S,
+const SCOPES_GET_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_get_aimle_assist_ml_mdl_sel_subscription<
+    S: AimlesAssistedMlModelSelectionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_GET_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -121,10 +145,22 @@ async fn h_get_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelSele
     }
 }
 
-async fn h_update_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelSelectionService>(
-    svc: &S,
+const SCOPES_UPDATE_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_update_aimle_assist_ml_mdl_sel_subscription<
+    S: AimlesAssistedMlModelSelectionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UPDATE_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::aimles_assisted_ml_model_selection::types::AssistMLMdlSelSubsc =
@@ -140,10 +176,22 @@ async fn h_update_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelS
     }
 }
 
-async fn h_modify_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelSelectionService>(
-    svc: &S,
+const SCOPES_MODIFY_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_modify_aimle_assist_ml_mdl_sel_subscription<
+    S: AimlesAssistedMlModelSelectionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_MODIFY_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::aimles_assisted_ml_model_selection::types::AssistMLMdlSelSubscPatch =
@@ -159,12 +207,22 @@ async fn h_modify_aimle_assist_ml_mdl_sel_subscription<S: AimlesAssistedMlModelS
     }
 }
 
+const SCOPES_UNSUBSCRIBE_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION: &[&[&str]] = &[];
+
 async fn h_unsubscribe_aimle_assist_ml_mdl_sel_subscription<
     S: AimlesAssistedMlModelSelectionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_UNSUBSCRIBE_AIMLE_ASSIST_ML_MDL_SEL_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -178,17 +236,34 @@ async fn h_unsubscribe_aimle_assist_ml_mdl_sel_subscription<
     }
 }
 
-/// Routes of the service (including its base path `/aimles-amlmsel/v1`) as an axum router.
+/// Routes of the service (including its base path `/aimles-amlmsel/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: AimlesAssistedMlModelSelectionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: AimlesAssistedMlModelSelectionService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_aimle_assist_ml_mdl_sel_subscription(&*s, req).await
         },
     );
@@ -196,8 +271,9 @@ pub fn router<S: AimlesAssistedMlModelSelectionService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_aimle_assist_ml_mdl_sel_subscription(&*s, req).await
         },
     );
@@ -205,8 +281,9 @@ pub fn router<S: AimlesAssistedMlModelSelectionService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_aimle_assist_ml_mdl_sel_subscription(&*s, req).await
         },
     );
@@ -214,8 +291,9 @@ pub fn router<S: AimlesAssistedMlModelSelectionService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_aimle_assist_ml_mdl_sel_subscription(&*s, req).await
         },
     );
@@ -223,8 +301,9 @@ pub fn router<S: AimlesAssistedMlModelSelectionService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_unsubscribe_aimle_assist_ml_mdl_sel_subscription(&*s, req).await
         },
     );

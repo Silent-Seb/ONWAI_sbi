@@ -57,10 +57,22 @@ pub trait MmTelDcAppManagementService: ::std::marker::Send + ::std::marker::Sync
     }
 }
 
-async fn h_create_dc_app_mgmt<S: MmTelDcAppManagementService>(
-    svc: &S,
+const SCOPES_CREATE_DC_APP_MGMT: &[&[&str]] = &[];
+
+async fn h_create_dc_app_mgmt<
+    S: MmTelDcAppManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_DC_APP_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::mm_tel_dc_app_management::types::DcAppConfigReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -71,10 +83,22 @@ async fn h_create_dc_app_mgmt<S: MmTelDcAppManagementService>(
     }
 }
 
-async fn h_update_dc_app_mgmt<S: MmTelDcAppManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_DC_APP_MGMT: &[&[&str]] = &[];
+
+async fn h_update_dc_app_mgmt<
+    S: MmTelDcAppManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_DC_APP_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::mm_tel_dc_app_management::types::DcAppUpdateReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -85,10 +109,22 @@ async fn h_update_dc_app_mgmt<S: MmTelDcAppManagementService>(
     }
 }
 
-async fn h_delete_dc_app_mgmt<S: MmTelDcAppManagementService>(
-    svc: &S,
+const SCOPES_DELETE_DC_APP_MGMT: &[&[&str]] = &[];
+
+async fn h_delete_dc_app_mgmt<
+    S: MmTelDcAppManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_DC_APP_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::mm_tel_dc_app_management::types::DcAppIdReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -99,10 +135,22 @@ async fn h_delete_dc_app_mgmt<S: MmTelDcAppManagementService>(
     }
 }
 
-async fn h_retrieval_dc_app_mgmt<S: MmTelDcAppManagementService>(
-    svc: &S,
+const SCOPES_RETRIEVAL_DC_APP_MGMT: &[&[&str]] = &[];
+
+async fn h_retrieval_dc_app_mgmt<
+    S: MmTelDcAppManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVAL_DC_APP_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::mm_tel_dc_app_management::types::DcAppIdReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -113,44 +161,55 @@ async fn h_retrieval_dc_app_mgmt<S: MmTelDcAppManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/mmtel-dcappmgmt/v1`) as an axum router.
+/// Routes of the service (including its base path `/mmtel-dcappmgmt/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MmTelDcAppManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MmTelDcAppManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/dcapps/configure",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_dc_app_mgmt(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_dc_app_mgmt(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dcapps/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_dc_app_mgmt(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_dc_app_mgmt(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dcapps/delete",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_dc_app_mgmt(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_dc_app_mgmt(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/dcapps/retrieval",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieval_dc_app_mgmt(&*s, req).await
         },
     );

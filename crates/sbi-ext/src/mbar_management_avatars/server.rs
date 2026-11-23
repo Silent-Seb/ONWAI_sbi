@@ -61,10 +61,19 @@ pub trait MbarManagementAvatarsService:
     }
 }
 
-async fn h_create_avatar<S: MbarManagementAvatarsService>(
-    svc: &S,
+const SCOPES_CREATE_AVATAR: &[&[&str]] = &[&["avatar_create"]];
+
+async fn h_create_avatar<S: MbarManagementAvatarsService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_AVATAR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::std::vec::Vec<u8> = req.bytes();
         ::std::result::Result::Ok(body)
@@ -75,10 +84,18 @@ async fn h_create_avatar<S: MbarManagementAvatarsService>(
     }
 }
 
-async fn h_get_avatar<S: MbarManagementAvatarsService>(
-    svc: &S,
+const SCOPES_GET_AVATAR: &[&[&str]] = &[&["avatar_retrieve"]];
+
+async fn h_get_avatar<S: MbarManagementAvatarsService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GET_AVATAR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let avatar_id: ::sbi_base::ts26510_common_data::types::ResourceId = req.path("avatarId")?;
         ::std::result::Result::Ok(avatar_id)
@@ -89,10 +106,19 @@ async fn h_get_avatar<S: MbarManagementAvatarsService>(
     }
 }
 
-async fn h_update_avatar<S: MbarManagementAvatarsService>(
-    svc: &S,
+const SCOPES_UPDATE_AVATAR: &[&[&str]] = &[&["avatar_update"]];
+
+async fn h_update_avatar<S: MbarManagementAvatarsService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_AVATAR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let avatar_id: ::sbi_base::ts26510_common_data::types::ResourceId = req.path("avatarId")?;
         let body: ::std::vec::Vec<u8> = req.bytes();
@@ -106,10 +132,19 @@ async fn h_update_avatar<S: MbarManagementAvatarsService>(
     }
 }
 
-async fn h_patch_avatar<S: MbarManagementAvatarsService>(
-    svc: &S,
+const SCOPES_PATCH_AVATAR: &[&[&str]] = &[&["avatar_update"]];
+
+async fn h_patch_avatar<S: MbarManagementAvatarsService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PATCH_AVATAR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let avatar_id: ::sbi_base::ts26510_common_data::types::ResourceId = req.path("avatarId")?;
         let body: PatchAvatarBody = match req.media_kind() {
@@ -128,10 +163,19 @@ async fn h_patch_avatar<S: MbarManagementAvatarsService>(
     }
 }
 
-async fn h_delete_avatar<S: MbarManagementAvatarsService>(
-    svc: &S,
+const SCOPES_DELETE_AVATAR: &[&[&str]] = &[&["avatar_delete"]];
+
+async fn h_delete_avatar<S: MbarManagementAvatarsService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_AVATAR)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let avatar_id: ::sbi_base::ts26510_common_data::types::ResourceId = req.path("avatarId")?;
         ::std::result::Result::Ok(avatar_id)
@@ -142,55 +186,63 @@ async fn h_delete_avatar<S: MbarManagementAvatarsService>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-mbar-management/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-mbar-management/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MbarManagementAvatarsService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MbarManagementAvatarsService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/avatars",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_avatar(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_avatar(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/avatars/{avatarId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_avatar(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_avatar(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/avatars/{avatarId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_avatar(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_avatar(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/avatars/{avatarId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_patch_avatar(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_patch_avatar(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/avatars/{avatarId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_avatar(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_avatar(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

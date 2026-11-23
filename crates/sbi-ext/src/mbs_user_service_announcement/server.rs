@@ -39,10 +39,22 @@ pub trait MbsUserServiceAnnouncementService:
     }
 }
 
-async fn h_discover_user_service_descriptions<S: MbsUserServiceAnnouncementService>(
-    svc: &S,
+const SCOPES_DISCOVER_USER_SERVICE_DESCRIPTIONS: &[&[&str]] = &[];
+
+async fn h_discover_user_service_descriptions<
+    S: MbsUserServiceAnnouncementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DISCOVER_USER_SERVICE_DESCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = DiscoverUserServiceDescriptionsOptions {
@@ -60,10 +72,22 @@ async fn h_discover_user_service_descriptions<S: MbsUserServiceAnnouncementServi
     }
 }
 
-async fn h_retrieve_user_service_description<S: MbsUserServiceAnnouncementService>(
-    svc: &S,
+const SCOPES_RETRIEVE_USER_SERVICE_DESCRIPTION: &[&[&str]] = &[];
+
+async fn h_retrieve_user_service_description<
+    S: MbsUserServiceAnnouncementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_RETRIEVE_USER_SERVICE_DESCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let external_service_id: ::std::string::String = req.path("externalServiceId")?;
         ::std::result::Result::Ok(external_service_id)
@@ -77,17 +101,31 @@ async fn h_retrieve_user_service_description<S: MbsUserServiceAnnouncementServic
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router.
+/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MbsUserServiceAnnouncementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: MbsUserServiceAnnouncementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/user-service-descriptions",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_discover_user_service_descriptions(&*s, req).await
         },
     );
@@ -95,8 +133,9 @@ pub fn router<S: MbsUserServiceAnnouncementService>(
         router,
         "/user-service-descriptions/{externalServiceId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_user_service_description(&*s, req).await
         },
     );

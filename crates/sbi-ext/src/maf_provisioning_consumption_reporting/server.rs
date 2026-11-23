@@ -87,10 +87,23 @@ pub trait MafProvisioningConsumptionReportingService:
     }
 }
 
-async fn h_activate_consumption_reporting<S: MafProvisioningConsumptionReportingService>(
-    svc: &S,
+const SCOPES_ACTIVATE_CONSUMPTION_REPORTING: &[&[&str]] =
+    &[&["consumption-reporting-configuration_create"]];
+
+async fn h_activate_consumption_reporting<
+    S: MafProvisioningConsumptionReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_ACTIVATE_CONSUMPTION_REPORTING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -106,12 +119,23 @@ async fn h_activate_consumption_reporting<S: MafProvisioningConsumptionReporting
     }
 }
 
+const SCOPES_RETRIEVE_CONSUMPTION_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["consumption-reporting-configuration_retrieve"]];
+
 async fn h_retrieve_consumption_reporting_configuration<
     S: MafProvisioningConsumptionReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_RETRIEVE_CONSUMPTION_REPORTING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -126,12 +150,23 @@ async fn h_retrieve_consumption_reporting_configuration<
     }
 }
 
+const SCOPES_REPLACE_CONSUMPTION_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["consumption-reporting-configuration_replace"]];
+
 async fn h_replace_consumption_reporting_configuration<
     S: MafProvisioningConsumptionReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_REPLACE_CONSUMPTION_REPORTING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -147,12 +182,23 @@ async fn h_replace_consumption_reporting_configuration<
     }
 }
 
+const SCOPES_PATCH_CONSUMPTION_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["consumption-reporting-configuration_patch"]];
+
 async fn h_patch_consumption_reporting_configuration<
     S: MafProvisioningConsumptionReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_PATCH_CONSUMPTION_REPORTING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -173,12 +219,23 @@ async fn h_patch_consumption_reporting_configuration<
     }
 }
 
+const SCOPES_DESTROY_CONSUMPTION_REPORTING_CONFIGURATION: &[&[&str]] =
+    &[&["consumption-reporting-configuration_destroy"]];
+
 async fn h_destroy_consumption_reporting_configuration<
     S: MafProvisioningConsumptionReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
 >(
-    svc: &S,
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_DESTROY_CONSUMPTION_REPORTING_CONFIGURATION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
@@ -193,17 +250,34 @@ async fn h_destroy_consumption_reporting_configuration<
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-maf-provisioning/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: MafProvisioningConsumptionReportingService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<
+    S: MafProvisioningConsumptionReportingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_activate_consumption_reporting(&*s, req).await
         },
     );
@@ -211,8 +285,9 @@ pub fn router<S: MafProvisioningConsumptionReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_retrieve_consumption_reporting_configuration(&*s, req).await
         },
     );
@@ -220,8 +295,9 @@ pub fn router<S: MafProvisioningConsumptionReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_replace_consumption_reporting_configuration(&*s, req).await
         },
     );
@@ -229,8 +305,9 @@ pub fn router<S: MafProvisioningConsumptionReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_patch_consumption_reporting_configuration(&*s, req).await
         },
     );
@@ -238,8 +315,9 @@ pub fn router<S: MafProvisioningConsumptionReportingService>(
         router,
         "/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_destroy_consumption_reporting_configuration(&*s, req).await
         },
     );

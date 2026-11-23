@@ -120,10 +120,22 @@ pub trait NnssfNssaiAvailabilityService:
     }
 }
 
-async fn h_nssai_availability_put<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_PUT: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_put<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_PUT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let nf_id: crate::ts29571_common_data::types::NfInstanceId = req.path("nfId")?;
         let body: crate::nnssf_nssai_availability::types::NssaiAvailabilityInfo = req.json()?;
@@ -142,10 +154,22 @@ async fn h_nssai_availability_put<S: NnssfNssaiAvailabilityService>(
     }
 }
 
-async fn h_nssai_availability_patch<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_PATCH: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_patch<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_PATCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let nf_id: crate::ts29571_common_data::types::NfInstanceId = req.path("nfId")?;
         let body: crate::nnssf_nssai_availability::types::PatchDocument = req.json()?;
@@ -164,10 +188,22 @@ async fn h_nssai_availability_patch<S: NnssfNssaiAvailabilityService>(
     }
 }
 
-async fn h_nssai_availability_delete<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_DELETE: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_delete<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_DELETE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let nf_id: crate::ts29571_common_data::types::NfInstanceId = req.path("nfId")?;
         ::std::result::Result::Ok(nf_id)
@@ -180,10 +216,22 @@ async fn h_nssai_availability_delete<S: NnssfNssaiAvailabilityService>(
     }
 }
 
-async fn h_nssai_availability_post<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_POST: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_post<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_POST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnssf_nssai_availability::types::NssfEventSubscriptionCreateData =
             req.json()?;
@@ -201,10 +249,22 @@ async fn h_nssai_availability_post<S: NnssfNssaiAvailabilityService>(
     }
 }
 
-async fn h_nssai_availability_unsubscribe<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_UNSUBSCRIBE: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_unsubscribe<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_UNSUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -218,10 +278,22 @@ async fn h_nssai_availability_unsubscribe<S: NnssfNssaiAvailabilityService>(
     }
 }
 
-async fn h_nssai_availability_sub_modify_patch<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_SUB_MODIFY_PATCH: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_sub_modify_patch<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_SUB_MODIFY_PATCH)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::nnssf_nssai_availability::types::PatchDocument = req.json()?;
@@ -239,10 +311,22 @@ async fn h_nssai_availability_sub_modify_patch<S: NnssfNssaiAvailabilityService>
     }
 }
 
-async fn h_nssai_availability_options<S: NnssfNssaiAvailabilityService>(
-    svc: &S,
+const SCOPES_NSSAI_AVAILABILITY_OPTIONS: &[&[&str]] = &[&["nnssf-nssaiavailability"]];
+
+async fn h_nssai_availability_options<
+    S: NnssfNssaiAvailabilityService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NSSAI_AVAILABILITY_OPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -252,17 +336,31 @@ async fn h_nssai_availability_options<S: NnssfNssaiAvailabilityService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnssf-nssaiavailability/v1`) as an axum router.
+/// Routes of the service (including its base path `/nnssf-nssaiavailability/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnssfNssaiAvailabilityService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnssfNssaiAvailabilityService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/nssai-availability/{nfId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_put(&*s, req).await
         },
     );
@@ -270,8 +368,9 @@ pub fn router<S: NnssfNssaiAvailabilityService>(
         router,
         "/nssai-availability/{nfId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_patch(&*s, req).await
         },
     );
@@ -279,8 +378,9 @@ pub fn router<S: NnssfNssaiAvailabilityService>(
         router,
         "/nssai-availability/{nfId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_delete(&*s, req).await
         },
     );
@@ -288,8 +388,9 @@ pub fn router<S: NnssfNssaiAvailabilityService>(
         router,
         "/nssai-availability/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_post(&*s, req).await
         },
     );
@@ -297,8 +398,9 @@ pub fn router<S: NnssfNssaiAvailabilityService>(
         router,
         "/nssai-availability/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_unsubscribe(&*s, req).await
         },
     );
@@ -306,8 +408,9 @@ pub fn router<S: NnssfNssaiAvailabilityService>(
         router,
         "/nssai-availability/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_sub_modify_patch(&*s, req).await
         },
     );
@@ -315,8 +418,9 @@ pub fn router<S: NnssfNssaiAvailabilityService>(
         router,
         "/nssai-availability",
         ::sbi_core::http::Method::OPTIONS,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_nssai_availability_options(&*s, req).await
         },
     );

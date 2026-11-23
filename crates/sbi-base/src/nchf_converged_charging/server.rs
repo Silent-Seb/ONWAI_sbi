@@ -47,10 +47,22 @@ pub trait NchfConvergedChargingService:
     }
 }
 
-async fn h_post_chargingdata<S: NchfConvergedChargingService>(
-    svc: &S,
+const SCOPES_POST_CHARGINGDATA: &[&[&str]] = &[&["nchf-convergedcharging"]];
+
+async fn h_post_chargingdata<
+    S: NchfConvergedChargingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_POST_CHARGINGDATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nchf_converged_charging::types::ChargingDataRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -61,10 +73,23 @@ async fn h_post_chargingdata<S: NchfConvergedChargingService>(
     }
 }
 
-async fn h_post_chargingdata_charging_data_ref_update<S: NchfConvergedChargingService>(
-    svc: &S,
+const SCOPES_POST_CHARGINGDATA_CHARGING_DATA_REF_UPDATE: &[&[&str]] =
+    &[&["nchf-convergedcharging"]];
+
+async fn h_post_chargingdata_charging_data_ref_update<
+    S: NchfConvergedChargingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_POST_CHARGINGDATA_CHARGING_DATA_REF_UPDATE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let charging_data_ref: ::std::string::String = req.path("ChargingDataRef")?;
         let body: crate::nchf_converged_charging::types::ChargingDataRequest = req.json()?;
@@ -79,10 +104,23 @@ async fn h_post_chargingdata_charging_data_ref_update<S: NchfConvergedChargingSe
     }
 }
 
-async fn h_post_chargingdata_charging_data_ref_release<S: NchfConvergedChargingService>(
-    svc: &S,
+const SCOPES_POST_CHARGINGDATA_CHARGING_DATA_REF_RELEASE: &[&[&str]] =
+    &[&["nchf-convergedcharging"]];
+
+async fn h_post_chargingdata_charging_data_ref_release<
+    S: NchfConvergedChargingService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_POST_CHARGINGDATA_CHARGING_DATA_REF_RELEASE,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let charging_data_ref: ::std::string::String = req.path("ChargingDataRef")?;
         let body: crate::nchf_converged_charging::types::ChargingDataRequest = req.json()?;
@@ -97,26 +135,39 @@ async fn h_post_chargingdata_charging_data_ref_release<S: NchfConvergedChargingS
     }
 }
 
-/// Routes of the service (including its base path `/nchf-convergedcharging/v3`) as an axum router.
+/// Routes of the service (including its base path `/nchf-convergedcharging/v3`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NchfConvergedChargingService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NchfConvergedChargingService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/chargingdata",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_post_chargingdata(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_post_chargingdata(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/chargingdata/{ChargingDataRef}/update",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_chargingdata_charging_data_ref_update(&*s, req).await
         },
     );
@@ -124,8 +175,9 @@ pub fn router<S: NchfConvergedChargingService>(
         router,
         "/chargingdata/{ChargingDataRef}/release",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_post_chargingdata_charging_data_ref_release(&*s, req).await
         },
     );

@@ -98,10 +98,22 @@ pub trait SsSlPositioningManagementService:
     }
 }
 
-async fn h_subscribe_sl_position_mgmt<S: SsSlPositioningManagementService>(
-    svc: &S,
+const SCOPES_SUBSCRIBE_SL_POSITION_MGMT: &[&[&str]] = &[];
+
+async fn h_subscribe_sl_position_mgmt<
+    S: SsSlPositioningManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SUBSCRIBE_SL_POSITION_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_sl_positioning_management::types::SlPositionMgmtSubsc = req.json()?;
         ::std::result::Result::Ok(body)
@@ -114,10 +126,22 @@ async fn h_subscribe_sl_position_mgmt<S: SsSlPositioningManagementService>(
     }
 }
 
-async fn h_read_sl_positioning_mgmt_subscription<S: SsSlPositioningManagementService>(
-    svc: &S,
+const SCOPES_READ_SL_POSITIONING_MGMT_SUBSCRIPTION: &[&[&str]] = &[];
+
+async fn h_read_sl_positioning_mgmt_subscription<
+    S: SsSlPositioningManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_READ_SL_POSITIONING_MGMT_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -131,10 +155,22 @@ async fn h_read_sl_positioning_mgmt_subscription<S: SsSlPositioningManagementSer
     }
 }
 
-async fn h_update_sl_position_mgmt<S: SsSlPositioningManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_SL_POSITION_MGMT: &[&[&str]] = &[];
+
+async fn h_update_sl_position_mgmt<
+    S: SsSlPositioningManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SL_POSITION_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_sl_positioning_management::types::SlPositionMgmtSubsc = req.json()?;
@@ -149,10 +185,22 @@ async fn h_update_sl_position_mgmt<S: SsSlPositioningManagementService>(
     }
 }
 
-async fn h_modify_sl_position_mgmt<S: SsSlPositioningManagementService>(
-    svc: &S,
+const SCOPES_MODIFY_SL_POSITION_MGMT: &[&[&str]] = &[];
+
+async fn h_modify_sl_position_mgmt<
+    S: SsSlPositioningManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_SL_POSITION_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         let body: crate::ss_sl_positioning_management::types::SlPositionMgmtSubscPatch =
@@ -168,10 +216,22 @@ async fn h_modify_sl_position_mgmt<S: SsSlPositioningManagementService>(
     }
 }
 
-async fn h_unsubscribe_sl_position_mgmt<S: SsSlPositioningManagementService>(
-    svc: &S,
+const SCOPES_UNSUBSCRIBE_SL_POSITION_MGMT: &[&[&str]] = &[];
+
+async fn h_unsubscribe_sl_position_mgmt<
+    S: SsSlPositioningManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UNSUBSCRIBE_SL_POSITION_MGMT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -185,10 +245,22 @@ async fn h_unsubscribe_sl_position_mgmt<S: SsSlPositioningManagementService>(
     }
 }
 
-async fn h_request_sr_pos_info<S: SsSlPositioningManagementService>(
-    svc: &S,
+const SCOPES_REQUEST_SR_POS_INFO: &[&[&str]] = &[];
+
+async fn h_request_sr_pos_info<
+    S: SsSlPositioningManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REQUEST_SR_POS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::ss_sl_positioning_management::types::SrPosInfoReq = req.json()?;
         ::std::result::Result::Ok(body)
@@ -199,17 +271,31 @@ async fn h_request_sr_pos_info<S: SsSlPositioningManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/ss-slpm/v1`) as an axum router.
+/// Routes of the service (including its base path `/ss-slpm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SsSlPositioningManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: SsSlPositioningManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_subscribe_sl_position_mgmt(&*s, req).await
         },
     );
@@ -217,8 +303,9 @@ pub fn router<S: SsSlPositioningManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_read_sl_positioning_mgmt_subscription(&*s, req).await
         },
     );
@@ -226,8 +313,9 @@ pub fn router<S: SsSlPositioningManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_sl_position_mgmt(&*s, req).await
         },
     );
@@ -235,8 +323,9 @@ pub fn router<S: SsSlPositioningManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_sl_position_mgmt(&*s, req).await
         },
     );
@@ -244,8 +333,9 @@ pub fn router<S: SsSlPositioningManagementService>(
         router,
         "/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_unsubscribe_sl_position_mgmt(&*s, req).await
         },
     );
@@ -253,10 +343,9 @@ pub fn router<S: SsSlPositioningManagementService>(
         router,
         "/request-srp",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_request_sr_pos_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_request_sr_pos_info(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

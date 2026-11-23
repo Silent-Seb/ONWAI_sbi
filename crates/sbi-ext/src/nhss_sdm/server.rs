@@ -55,10 +55,19 @@ pub trait NhssSdmService: ::std::marker::Send + ::std::marker::Sync + 'static {
     }
 }
 
-async fn h_get_ue_ctx_in_pgw_data<S: NhssSdmService>(
-    svc: &S,
+const SCOPES_GET_UE_CTX_IN_PGW_DATA: &[&[&str]] = &[&["nhss-sdm"]];
+
+async fn h_get_ue_ctx_in_pgw_data<S: NhssSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_UE_CTX_IN_PGW_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::std::string::String = req.path("ueId")?;
         ::std::result::Result::Ok(ue_id)
@@ -69,10 +78,18 @@ async fn h_get_ue_ctx_in_pgw_data<S: NhssSdmService>(
     }
 }
 
-async fn h_subscribe<S: NhssSdmService>(
-    svc: &S,
+const SCOPES_SUBSCRIBE: &[&[&str]] = &[&["nhss-sdm"]];
+
+async fn h_subscribe<S: NhssSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::std::string::String = req.path("ueId")?;
         let body: crate::nhss_sdm::types::SubscriptionData = req.json()?;
@@ -86,10 +103,18 @@ async fn h_subscribe<S: NhssSdmService>(
     }
 }
 
-async fn h_unsubscribe<S: NhssSdmService>(
-    svc: &S,
+const SCOPES_UNSUBSCRIBE: &[&[&str]] = &[&["nhss-sdm"]];
+
+async fn h_unsubscribe<S: NhssSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_UNSUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::std::string::String = req.path("ueId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -104,10 +129,16 @@ async fn h_unsubscribe<S: NhssSdmService>(
     }
 }
 
-async fn h_modify<S: NhssSdmService>(
-    svc: &S,
+const SCOPES_MODIFY: &[&[&str]] = &[&["nhss-sdm"]];
+
+async fn h_modify<S: NhssSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_MODIFY) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ue_id: ::std::string::String = req.path("ueId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -124,15 +155,29 @@ async fn h_modify<S: NhssSdmService>(
     }
 }
 
-/// Routes of the service (including its base path `/nhss-sdm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nhss-sdm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NhssSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NhssSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/ue-context-in-pgw-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ue_ctx_in_pgw_data(&*s, req).await
         },
     );
@@ -140,28 +185,25 @@ pub fn router<S: NhssSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::se
         router,
         "/{ueId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_subscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_subscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_unsubscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_unsubscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{ueId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_modify(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_modify(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

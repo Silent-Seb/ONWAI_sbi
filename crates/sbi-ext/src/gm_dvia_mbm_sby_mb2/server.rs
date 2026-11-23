@@ -207,10 +207,22 @@ pub trait GmDviaMbmSbyMb2Service: ::std::marker::Send + ::std::marker::Sync + 's
     }
 }
 
-async fn h_fetch_all_tmgi_allocations<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_FETCH_ALL_TMGI_ALLOCATIONS: &[&[&str]] = &[];
+
+async fn h_fetch_all_tmgi_allocations<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_TMGI_ALLOCATIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         ::std::result::Result::Ok(scs_as_id)
@@ -224,10 +236,22 @@ async fn h_fetch_all_tmgi_allocations<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_create_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_CREATE_TMGI_ALLOCATION: &[&[&str]] = &[];
+
+async fn h_create_tmgi_allocation<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_TMGI_ALLOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::gm_dvia_mbm_sby_mb2::types::TMGIAllocation = req.json()?;
@@ -242,10 +266,22 @@ async fn h_create_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_fetch_ind_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_FETCH_IND_TMGI_ALLOCATION: &[&[&str]] = &[];
+
+async fn h_fetch_ind_tmgi_allocation<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_TMGI_ALLOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -260,10 +296,22 @@ async fn h_fetch_ind_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_update_ind_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_UPDATE_IND_TMGI_ALLOCATION: &[&[&str]] = &[];
+
+async fn h_update_ind_tmgi_allocation<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_TMGI_ALLOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -279,10 +327,22 @@ async fn h_update_ind_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_modify_ind_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_MODIFY_IND_TMGI_ALLOCATION: &[&[&str]] = &[];
+
+async fn h_modify_ind_tmgi_allocation<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_TMGI_ALLOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -298,10 +358,22 @@ async fn h_modify_ind_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_delete_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_DELETE_TMGI_ALLOCATION: &[&[&str]] = &[];
+
+async fn h_delete_tmgi_allocation<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_TMGI_ALLOCATION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -316,10 +388,22 @@ async fn h_delete_tmgi_allocation<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_fecth_all_gmd_via_mbms_by_mb2<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_FECTH_ALL_GMD_VIA_MBMS_BY_MB2: &[&[&str]] = &[];
+
+async fn h_fecth_all_gmd_via_mbms_by_mb2<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FECTH_ALL_GMD_VIA_MBMS_BY_MB2)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -334,10 +418,22 @@ async fn h_fecth_all_gmd_via_mbms_by_mb2<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_create_gmd_via_mbms_by_mb2<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_CREATE_GMD_VIA_MBMS_BY_MB2: &[&[&str]] = &[];
+
+async fn h_create_gmd_via_mbms_by_mb2<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_GMD_VIA_MBMS_BY_MB2)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -353,10 +449,22 @@ async fn h_create_gmd_via_mbms_by_mb2<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_fetch_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_FETCH_IND_DELIVERY_VIA_MBMS: &[&[&str]] = &[];
+
+async fn h_fetch_ind_delivery_via_mbms<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_DELIVERY_VIA_MBMS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -372,10 +480,22 @@ async fn h_fetch_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_update_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_UPDATE_IND_DELIVERY_VIA_MBMS: &[&[&str]] = &[];
+
+async fn h_update_ind_delivery_via_mbms<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_DELIVERY_VIA_MBMS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -392,10 +512,22 @@ async fn h_update_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_modify_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_MODIFY_IND_DELIVERY_VIA_MBMS: &[&[&str]] = &[];
+
+async fn h_modify_ind_delivery_via_mbms<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_DELIVERY_VIA_MBMS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -412,10 +544,22 @@ async fn h_modify_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-async fn h_delete_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
-    svc: &S,
+const SCOPES_DELETE_IND_DELIVERY_VIA_MBMS: &[&[&str]] = &[];
+
+async fn h_delete_ind_delivery_via_mbms<
+    S: GmDviaMbmSbyMb2Service,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_DELIVERY_VIA_MBMS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let tmgi: ::std::string::String = req.path("tmgi")?;
@@ -431,17 +575,31 @@ async fn h_delete_ind_delivery_via_mbms<S: GmDviaMbmSbyMb2Service>(
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-group-message-delivery-mb2/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-group-message-delivery-mb2/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: GmDviaMbmSbyMb2Service>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: GmDviaMbmSbyMb2Service, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/tmgi-allocation",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_tmgi_allocations(&*s, req).await
         },
     );
@@ -449,8 +607,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_tmgi_allocation(&*s, req).await
         },
     );
@@ -458,8 +617,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_tmgi_allocation(&*s, req).await
         },
     );
@@ -467,8 +627,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_tmgi_allocation(&*s, req).await
         },
     );
@@ -476,8 +637,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_tmgi_allocation(&*s, req).await
         },
     );
@@ -485,8 +647,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_tmgi_allocation(&*s, req).await
         },
     );
@@ -494,8 +657,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fecth_all_gmd_via_mbms_by_mb2(&*s, req).await
         },
     );
@@ -503,8 +667,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_gmd_via_mbms_by_mb2(&*s, req).await
         },
     );
@@ -512,8 +677,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_delivery_via_mbms(&*s, req).await
         },
     );
@@ -521,8 +687,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_delivery_via_mbms(&*s, req).await
         },
     );
@@ -530,8 +697,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_delivery_via_mbms(&*s, req).await
         },
     );
@@ -539,8 +707,9 @@ pub fn router<S: GmDviaMbmSbyMb2Service>(
         router,
         "/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_delivery_via_mbms(&*s, req).await
         },
     );

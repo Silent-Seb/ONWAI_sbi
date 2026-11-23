@@ -202,10 +202,20 @@ pub trait NnrfNfManagementService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_get_nf_instances<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_GET_NF_INSTANCES: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:nf-instances:read"]];
+
+async fn h_get_nf_instances<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NF_INSTANCES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let options = GetNfInstancesOptions {
@@ -222,10 +232,22 @@ async fn h_get_nf_instances<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_options_nf_instances<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_OPTIONS_NF_INSTANCES: &[&[&str]] = &[&["nnrf-nfm"]];
+
+async fn h_options_nf_instances<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_OPTIONS_NF_INSTANCES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         ::std::result::Result::Ok(())
     })();
@@ -235,10 +257,20 @@ async fn h_options_nf_instances<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_get_nf_instance<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_GET_NF_INSTANCE: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:nf-instances:read"]];
+
+async fn h_get_nf_instance<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NF_INSTANCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let nf_instance_id: crate::ts29571_common_data::types::NfInstanceId =
@@ -257,10 +289,23 @@ async fn h_get_nf_instance<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_register_nf_instance<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_REGISTER_NF_INSTANCE: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:nf-instance:write"]];
+
+async fn h_register_nf_instance<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REGISTER_NF_INSTANCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let nf_instance_id: crate::ts29571_common_data::types::NfInstanceId =
             req.path("nfInstanceID")?;
@@ -280,10 +325,20 @@ async fn h_register_nf_instance<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_update_nf_instance<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_NF_INSTANCE: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:nf-instance:write"]];
+
+async fn h_update_nf_instance<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_NF_INSTANCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let nf_instance_id: crate::ts29571_common_data::types::NfInstanceId =
             req.path("nfInstanceID")?;
@@ -304,10 +359,23 @@ async fn h_update_nf_instance<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_deregister_nf_instance<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_DEREGISTER_NF_INSTANCE: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:nf-instance:write"]];
+
+async fn h_deregister_nf_instance<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DEREGISTER_NF_INSTANCE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let nf_instance_id: crate::ts29571_common_data::types::NfInstanceId =
             req.path("nfInstanceID")?;
@@ -322,10 +390,23 @@ async fn h_deregister_nf_instance<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_get_shared_data_collection<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_GET_SHARED_DATA_COLLECTION: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:shared-data:read"]];
+
+async fn h_get_shared_data_collection<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SHARED_DATA_COLLECTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let shared_data_ids: crate::nnrf_nf_management::types::SharedDataIdList =
@@ -344,10 +425,20 @@ async fn h_get_shared_data_collection<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_get_shared_data<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_GET_SHARED_DATA: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:shared-data:read"]];
+
+async fn h_get_shared_data<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let shared_data_id: ::std::string::String = req.path("sharedDataId")?;
@@ -365,10 +456,23 @@ async fn h_get_shared_data<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_register_shared_data<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_REGISTER_SHARED_DATA: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:shared-data:write"]];
+
+async fn h_register_shared_data<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REGISTER_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let shared_data_id: ::std::string::String = req.path("sharedDataId")?;
         let body: crate::nnrf_nf_management::types::SharedData = req.json()?;
@@ -387,10 +491,20 @@ async fn h_register_shared_data<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_update_shared_data<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_SHARED_DATA: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:shared-data:write"]];
+
+async fn h_update_shared_data<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let shared_data_id: ::std::string::String = req.path("sharedDataId")?;
         let body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem> = req.json()?;
@@ -410,10 +524,20 @@ async fn h_update_shared_data<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_delete_shared_data<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_DELETE_SHARED_DATA: &[&[&str]] =
+    &[&["nnrf-nfm"], &["nnrf-nfm", "nnrf-nfm:shared-data:write"]];
+
+async fn h_delete_shared_data<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let shared_data_id: ::std::string::String = req.path("sharedDataId")?;
         ::std::result::Result::Ok(shared_data_id)
@@ -426,10 +550,25 @@ async fn h_delete_shared_data<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_create_subscription<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_CREATE_SUBSCRIPTION: &[&[&str]] = &[
+    &["nnrf-nfm"],
+    &["nnrf-nfm", "nnrf-nfm:subscriptions:subs-complete-profile"],
+];
+
+async fn h_create_subscription<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nnrf_nf_management::types::SubscriptionData = req.json()?;
         let options = CreateSubscriptionOptions {
@@ -446,10 +585,22 @@ async fn h_create_subscription<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_update_subscription<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_UPDATE_SUBSCRIPTION: &[&[&str]] = &[&["nnrf-nfm"]];
+
+async fn h_update_subscription<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionID")?;
         let body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem> = req.json()?;
@@ -468,10 +619,22 @@ async fn h_update_subscription<S: NnrfNfManagementService>(
     }
 }
 
-async fn h_remove_subscription<S: NnrfNfManagementService>(
-    svc: &S,
+const SCOPES_REMOVE_SUBSCRIPTION: &[&[&str]] = &[&["nnrf-nfm"]];
+
+async fn h_remove_subscription<
+    S: NnrfNfManagementService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionID")?;
         ::std::result::Result::Ok(subscription_id)
@@ -485,62 +648,71 @@ async fn h_remove_subscription<S: NnrfNfManagementService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnrf-nfm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nnrf-nfm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnrfNfManagementService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnrfNfManagementService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_nf_instances(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_nf_instances(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances",
         ::sbi_core::http::Method::OPTIONS,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_options_nf_instances(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_options_nf_instances(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances/{nfInstanceID}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_nf_instance(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_nf_instance(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances/{nfInstanceID}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_register_nf_instance(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_register_nf_instance(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances/{nfInstanceID}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_nf_instance(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_nf_instance(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/nf-instances/{nfInstanceID}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_deregister_nf_instance(&*s, req).await
         },
     );
@@ -548,8 +720,9 @@ pub fn router<S: NnrfNfManagementService>(
         router,
         "/shared-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_shared_data_collection(&*s, req).await
         },
     );
@@ -557,64 +730,57 @@ pub fn router<S: NnrfNfManagementService>(
         router,
         "/shared-data/{sharedDataId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_shared_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_shared_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/shared-data/{sharedDataId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_register_shared_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_register_shared_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/shared-data/{sharedDataId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_shared_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_shared_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/shared-data/{sharedDataId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_shared_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_shared_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_create_subscription(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_create_subscription(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscriptionID}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_subscription(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_subscription(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/subscriptions/{subscriptionID}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_remove_subscription(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_remove_subscription(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

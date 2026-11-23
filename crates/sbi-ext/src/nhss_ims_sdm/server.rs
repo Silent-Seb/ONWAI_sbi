@@ -624,10 +624,22 @@ pub trait NhssImsSdmService: ::std::marker::Send + ::std::marker::Sync + 'static
     }
 }
 
-async fn h_get_registration_status<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_REGISTRATION_STATUS: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:registration-status:read"],
+];
+
+async fn h_get_registration_status<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_REGISTRATION_STATUS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -645,10 +657,22 @@ async fn h_get_registration_status<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_profile_data<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_PROFILE_DATA: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:profile-data:read"],
+];
+
+async fn h_get_profile_data<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PROFILE_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -666,10 +690,22 @@ async fn h_get_profile_data<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_priority_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_PRIORITY_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:priority-levels:read"],
+];
+
+async fn h_get_priority_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PRIORITY_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -687,10 +723,20 @@ async fn h_get_priority_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_ifcs<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_IFCS: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:ifcs:read"],
+];
+
+async fn h_get_ifcs<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_GET_IFCS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -708,10 +754,25 @@ async fn h_get_ifcs<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_service_trace_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SERVICE_TRACE_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &[
+        "nhss-ims-sdm",
+        "nhss-ims-sdm:service-level-trace-information:read",
+    ],
+];
+
+async fn h_get_service_trace_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SERVICE_TRACE_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -729,10 +790,22 @@ async fn h_get_service_trace_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_charging_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_CHARGING_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:charging-info:read"],
+];
+
+async fn h_get_charging_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_CHARGING_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -750,10 +823,22 @@ async fn h_get_charging_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_server_name<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SERVER_NAME: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:server-name:read"],
+];
+
+async fn h_get_server_name<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SERVER_NAME)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -771,10 +856,22 @@ async fn h_get_server_name<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_scscf_capabilities<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SCSCF_CAPABILITIES: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:scscf-capabilities:read"],
+];
+
+async fn h_get_scscf_capabilities<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SCSCF_CAPABILITIES)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         ::std::result::Result::Ok(ims_ue_id)
@@ -787,10 +884,28 @@ async fn h_get_scscf_capabilities<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_scscf_selection_assistance_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SCSCF_SELECTION_ASSISTANCE_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &[
+        "nhss-ims-sdm",
+        "nhss-ims-sdm:scscf-selection-assistance-info:read",
+    ],
+];
+
+async fn h_get_scscf_selection_assistance_info<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SCSCF_SELECTION_ASSISTANCE_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         ::std::result::Result::Ok(ims_ue_id)
@@ -804,10 +919,22 @@ async fn h_get_scscf_selection_assistance_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_loc_ps_domain<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_LOC_PS_DOMAIN: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:ps-domain:location-data:read"],
+];
+
+async fn h_get_loc_ps_domain<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_LOC_PS_DOMAIN)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -831,10 +958,22 @@ async fn h_get_loc_ps_domain<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_loc_cs_domain<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_LOC_CS_DOMAIN: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:cs-domain:location-data:read"],
+];
+
+async fn h_get_loc_cs_domain<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_LOC_CS_DOMAIN)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -856,10 +995,25 @@ async fn h_get_loc_cs_domain<S: NhssImsSdmService>(
     }
 }
 
-async fn h_update_repository_data_serv_ind<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UPDATE_REPOSITORY_DATA_SERV_IND: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:repository-data:modify"],
+];
+
+async fn h_update_repository_data_serv_ind<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_REPOSITORY_DATA_SERV_IND)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         let service_indication: crate::nhss_ims_sdm::types::ServiceIndication =
@@ -876,10 +1030,25 @@ async fn h_update_repository_data_serv_ind<S: NhssImsSdmService>(
     }
 }
 
-async fn h_delete_repository_data_serv_ind<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_DELETE_REPOSITORY_DATA_SERV_IND: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:repository-data:modify"],
+];
+
+async fn h_delete_repository_data_serv_ind<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_REPOSITORY_DATA_SERV_IND)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         let service_indication: crate::nhss_ims_sdm::types::ServiceIndication =
@@ -895,10 +1064,25 @@ async fn h_delete_repository_data_serv_ind<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_repository_data_serv_ind<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_REPOSITORY_DATA_SERV_IND: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:repository-data:read"],
+];
+
+async fn h_get_repository_data_serv_ind<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_REPOSITORY_DATA_SERV_IND)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -918,10 +1102,21 @@ async fn h_get_repository_data_serv_ind<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_msisdns<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_MSISDNS: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:identities:read"],
+];
+
+async fn h_get_msisdns<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GET_MSISDNS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -938,10 +1133,22 @@ async fn h_get_msisdns<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_ims_assoc_ids<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_IMS_ASSOC_IDS: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:identities:read"],
+];
+
+async fn h_get_ims_assoc_ids<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IMS_ASSOC_IDS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         ::std::result::Result::Ok(ims_ue_id)
@@ -954,10 +1161,22 @@ async fn h_get_ims_assoc_ids<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_ims_private_ids<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_IMS_PRIVATE_IDS: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:identities:read"],
+];
+
+async fn h_get_ims_private_ids<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IMS_PRIVATE_IDS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -976,10 +1195,22 @@ async fn h_get_ims_private_ids<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_srvcc_data<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SRVCC_DATA: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:srvcc:read"],
+];
+
+async fn h_get_srvcc_data<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SRVCC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -997,10 +1228,22 @@ async fn h_get_srvcc_data<S: NhssImsSdmService>(
     }
 }
 
-async fn h_update_srvcc_data<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UPDATE_SRVCC_DATA: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:srvcc:modify"],
+];
+
+async fn h_update_srvcc_data<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SRVCC_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1021,10 +1264,22 @@ async fn h_update_srvcc_data<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_psi_state<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_PSI_STATE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:psi-status:read"],
+];
+
+async fn h_get_psi_state<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PSI_STATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1041,10 +1296,22 @@ async fn h_get_psi_state<S: NhssImsSdmService>(
     }
 }
 
-async fn h_update_psi_state<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UPDATE_PSI_STATE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:psi-status:modify"],
+];
+
+async fn h_update_psi_state<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_PSI_STATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1064,10 +1331,22 @@ async fn h_update_psi_state<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_dsai_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_DSAI_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:dsai:read"],
+];
+
+async fn h_get_dsai_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_DSAI_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1088,10 +1367,22 @@ async fn h_get_dsai_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_update_dsai_state<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UPDATE_DSAI_STATE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:dsai:modify"],
+];
+
+async fn h_update_dsai_state<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_DSAI_STATE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1111,10 +1402,25 @@ async fn h_update_dsai_state<S: NhssImsSdmService>(
     }
 }
 
-async fn h_update_sms_registration_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UPDATE_SMS_REGISTRATION_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:sms-registration-info:modify"],
+];
+
+async fn h_update_sms_registration_info<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_SMS_REGISTRATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1133,10 +1439,25 @@ async fn h_update_sms_registration_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_delete_sms_registration_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_DELETE_SMS_REGISTRATION_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:sms-registration-info:modify"],
+];
+
+async fn h_delete_sms_registration_info<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_SMS_REGISTRATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1154,10 +1475,25 @@ async fn h_delete_sms_registration_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_sms_registration_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SMS_REGISTRATION_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:sms-registration-info:read"],
+];
+
+async fn h_get_sms_registration_info<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SMS_REGISTRATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1175,10 +1511,22 @@ async fn h_get_sms_registration_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_imeisv_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_IMEISV_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:identities:read"],
+];
+
+async fn h_get_imeisv_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IMEISV_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1196,10 +1544,22 @@ async fn h_get_imeisv_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_ip_address_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_IP_ADDRESS_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:ps-domain:ip-address:read"],
+];
+
+async fn h_get_ip_address_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_IP_ADDRESS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         ::std::result::Result::Ok(ims_ue_id)
@@ -1212,10 +1572,22 @@ async fn h_get_ip_address_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_tads_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_TADS_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:ps-domain:tads-info:read"],
+];
+
+async fn h_get_tads_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_TADS_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1232,10 +1604,25 @@ async fn h_get_tads_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_ue_reach_ip_subscribe<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UE_REACH_IP_SUBSCRIBE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &[
+        "nhss-ims-sdm",
+        "nhss-ims-sdm:ps-domain:ue-reach-subscriptions:create",
+    ],
+];
+
+async fn h_ue_reach_ip_subscribe<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UE_REACH_IP_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1254,10 +1641,25 @@ async fn h_ue_reach_ip_subscribe<S: NhssImsSdmService>(
     }
 }
 
-async fn h_ue_reach_unsubscribe<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UE_REACH_UNSUBSCRIBE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &[
+        "nhss-ims-sdm",
+        "nhss-ims-sdm:ps-domain:ue-reach-subscriptions:modify",
+    ],
+];
+
+async fn h_ue_reach_unsubscribe<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UE_REACH_UNSUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1276,10 +1678,25 @@ async fn h_ue_reach_unsubscribe<S: NhssImsSdmService>(
     }
 }
 
-async fn h_ue_reach_subs_modify<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UE_REACH_SUBS_MODIFY: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &[
+        "nhss-ims-sdm",
+        "nhss-ims-sdm:ps-domain:ue-reach-subscriptions:modify",
+    ],
+];
+
+async fn h_ue_reach_subs_modify<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UE_REACH_SUBS_MODIFY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1301,10 +1718,22 @@ async fn h_ue_reach_subs_modify<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_ps_user_state_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_PS_USER_STATE_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:ps-domain:user-state:read"],
+];
+
+async fn h_get_ps_user_state_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_PS_USER_STATE_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1323,10 +1752,22 @@ async fn h_get_ps_user_state_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_cs_user_state_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_CS_USER_STATE_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:cs-domain:user-state:read"],
+];
+
+async fn h_get_cs_user_state_info<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_CS_USER_STATE_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1344,10 +1785,20 @@ async fn h_get_cs_user_state_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_csrn<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_CSRN: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:cs-domain:csrn:read"],
+];
+
+async fn h_get_csrn<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_GET_CSRN)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1367,10 +1818,28 @@ async fn h_get_csrn<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_reference_location_info<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_REFERENCE_LOCATION_INFO: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &[
+        "nhss-ims-sdm",
+        "nhss-ims-sdm:wireline-domain:reference-location:read",
+    ],
+];
+
+async fn h_get_reference_location_info<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_REFERENCE_LOCATION_INFO)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1389,10 +1858,22 @@ async fn h_get_reference_location_info<S: NhssImsSdmService>(
     }
 }
 
-async fn h_ims_sdm_subscribe<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_IMS_SDM_SUBSCRIBE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:subscriptions:create"],
+];
+
+async fn h_ims_sdm_subscribe<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SDM_SUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         let body: crate::nhss_ims_sdm::types::ImsSdmSubscription = req.json()?;
@@ -1406,10 +1887,22 @@ async fn h_ims_sdm_subscribe<S: NhssImsSdmService>(
     }
 }
 
-async fn h_ims_sdm_unsubscribe<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_IMS_SDM_UNSUBSCRIBE: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:subscription:modify"],
+];
+
+async fn h_ims_sdm_unsubscribe<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SDM_UNSUBSCRIBE)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -1424,10 +1917,22 @@ async fn h_ims_sdm_unsubscribe<S: NhssImsSdmService>(
     }
 }
 
-async fn h_ims_sdm_subs_modify<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_IMS_SDM_SUBS_MODIFY: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:subscription:modify"],
+];
+
+async fn h_ims_sdm_subs_modify<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_IMS_SDM_SUBS_MODIFY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1448,10 +1953,22 @@ async fn h_ims_sdm_subs_modify<S: NhssImsSdmService>(
     }
 }
 
-async fn h_subscribe_to_shared_data<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_SUBSCRIBE_TO_SHARED_DATA: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:shared-subscriptions:create"],
+];
+
+async fn h_subscribe_to_shared_data<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SUBSCRIBE_TO_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::nhss_ims_sdm::types::ImsSdmSubscription = req.json()?;
         ::std::result::Result::Ok(body)
@@ -1462,10 +1979,25 @@ async fn h_subscribe_to_shared_data<S: NhssImsSdmService>(
     }
 }
 
-async fn h_unsubscribe_for_shared_data<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_UNSUBSCRIBE_FOR_SHARED_DATA: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:shared-subscription:modify"],
+];
+
+async fn h_unsubscribe_for_shared_data<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UNSUBSCRIBE_FOR_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
         ::std::result::Result::Ok(subscription_id)
@@ -1479,10 +2011,22 @@ async fn h_unsubscribe_for_shared_data<S: NhssImsSdmService>(
     }
 }
 
-async fn h_modify_shared_data_subs<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_MODIFY_SHARED_DATA_SUBS: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:shared-subscription:modify"],
+];
+
+async fn h_modify_shared_data_subs<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_SHARED_DATA_SUBS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let subscription_id: ::std::string::String = req.path("subscriptionId")?;
@@ -1502,10 +2046,22 @@ async fn h_modify_shared_data_subs<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_shared_data<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_SHARED_DATA: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:shared-data:read"],
+];
+
+async fn h_get_shared_data<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_SHARED_DATA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let shared_data_ids: ::std::vec::Vec<crate::nhss_ims_sdm::types::SharedDataId> =
@@ -1520,10 +2076,25 @@ async fn h_get_shared_data<S: NhssImsSdmService>(
     }
 }
 
-async fn h_get_repository_data_serv_ind_list<S: NhssImsSdmService>(
-    svc: &S,
+const SCOPES_GET_REPOSITORY_DATA_SERV_IND_LIST: &[&[&str]] = &[
+    &["nhss-ims-sdm"],
+    &["nhss-ims-sdm", "nhss-ims-sdm:repository-data:read"],
+];
+
+async fn h_get_repository_data_serv_ind_list<
+    S: NhssImsSdmService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_REPOSITORY_DATA_SERV_IND_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
@@ -1543,15 +2114,29 @@ async fn h_get_repository_data_serv_ind_list<S: NhssImsSdmService>(
     }
 }
 
-/// Routes of the service (including its base path `/nhss-ims-sdm/v1`) as an axum router.
+/// Routes of the service (including its base path `/nhss-ims-sdm/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/ims-data/registration-status",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_registration_status(&*s, req).await
         },
     );
@@ -1559,35 +2144,33 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/ims-data/profile-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_profile_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_profile_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/ims-data/profile-data/priority-levels",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_priority_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_priority_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/ims-data/profile-data/ifcs",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ifcs(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ifcs(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/ims-data/profile-data/service-level-trace-information",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_service_trace_info(&*s, req).await
         },
     );
@@ -1595,26 +2178,25 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/ims-data/profile-data/charging-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_charging_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_charging_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/ims-data/location-data/server-name",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_server_name(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_server_name(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/ims-data/location-data/scscf-capabilities",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_scscf_capabilities(&*s, req).await
         },
     );
@@ -1622,8 +2204,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/ims-data/location-data/scscf-selection-assistance-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_scscf_selection_assistance_info(&*s, req).await
         },
     );
@@ -1631,26 +2214,25 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/access-data/ps-domain/location-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_loc_ps_domain(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_loc_ps_domain(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/cs-domain/location-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_loc_cs_domain(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_loc_cs_domain(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/repository-data/{serviceIndication}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_repository_data_serv_ind(&*s, req).await
         },
     );
@@ -1658,8 +2240,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/repository-data/{serviceIndication}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_repository_data_serv_ind(&*s, req).await
         },
     );
@@ -1667,8 +2250,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/repository-data/{serviceIndication}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_repository_data_serv_ind(&*s, req).await
         },
     );
@@ -1676,89 +2260,81 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/identities/msisdns",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_msisdns(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_msisdns(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/identities/ims-associated-identities",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ims_assoc_ids(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ims_assoc_ids(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/identities/private-identities",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ims_private_ids(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ims_private_ids(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/srvcc-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_srvcc_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_srvcc_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/srvcc-data",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_srvcc_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_srvcc_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/service-data/psi-status",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_psi_state(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_psi_state(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/service-data/psi-status",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_psi_state(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_psi_state(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/service-data/dsai",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_dsai_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_dsai_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/service-data/dsai",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_dsai_state(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_dsai_state(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/service-data/sms-registration-info",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_sms_registration_info(&*s, req).await
         },
     );
@@ -1766,8 +2342,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/service-data/sms-registration-info",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_sms_registration_info(&*s, req).await
         },
     );
@@ -1775,8 +2352,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/service-data/sms-registration-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_sms_registration_info(&*s, req).await
         },
     );
@@ -1784,35 +2362,33 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/identities/imeisv",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_imeisv_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_imeisv_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/ps-domain/ip-address",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_ip_address_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_ip_address_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/ps-domain/tads-info",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_tads_info(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_tads_info(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/ps-domain/ue-reach-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_ue_reach_ip_subscribe(&*s, req).await
         },
     );
@@ -1820,26 +2396,25 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/access-data/ps-domain/ue-reach-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ue_reach_unsubscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ue_reach_unsubscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/ps-domain/ue-reach-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ue_reach_subs_modify(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ue_reach_subs_modify(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/ps-domain/user-state",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_ps_user_state_info(&*s, req).await
         },
     );
@@ -1847,8 +2422,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/access-data/cs-domain/user-state",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_cs_user_state_info(&*s, req).await
         },
     );
@@ -1856,17 +2432,17 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/access-data/cs-domain/csrn",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_csrn(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_csrn(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/access-data/wireline-domain/reference-location",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_reference_location_info(&*s, req).await
         },
     );
@@ -1874,35 +2450,33 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/{imsUeId}/subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_sdm_subscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_sdm_subscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_sdm_unsubscribe(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_sdm_unsubscribe(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ims_sdm_subs_modify(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ims_sdm_subs_modify(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/shared-data-subscriptions",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_subscribe_to_shared_data(&*s, req).await
         },
     );
@@ -1910,8 +2484,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/shared-data-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_unsubscribe_for_shared_data(&*s, req).await
         },
     );
@@ -1919,8 +2494,9 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/shared-data-subscriptions/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_shared_data_subs(&*s, req).await
         },
     );
@@ -1928,17 +2504,17 @@ pub fn router<S: NhssImsSdmService>(service: ::std::sync::Arc<S>) -> ::sbi_core:
         router,
         "/shared-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_shared_data(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_shared_data(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{imsUeId}/repository-data",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_repository_data_serv_ind_list(&*s, req).await
         },
     );

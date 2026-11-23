@@ -322,10 +322,19 @@ pub trait NudsfDataRepositoryService: ::std::marker::Send + ::std::marker::Sync 
     }
 }
 
-async fn h_search_record<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_SEARCH_RECORD: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record:read"]];
+
+async fn h_search_record<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_SEARCH_RECORD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -350,10 +359,23 @@ async fn h_search_record<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_bulk_delete_records<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_BULK_DELETE_RECORDS: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record:modify"]];
+
+async fn h_bulk_delete_records<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_BULK_DELETE_RECORDS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -374,10 +396,18 @@ async fn h_bulk_delete_records<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_get_record<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_RECORD: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record:read"]];
+
+async fn h_get_record<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GET_RECORD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -399,10 +429,23 @@ async fn h_get_record<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_create_or_modify_record<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_CREATE_OR_MODIFY_RECORD: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record:create"]];
+
+async fn h_create_or_modify_record<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_MODIFY_RECORD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -426,10 +469,19 @@ async fn h_create_or_modify_record<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_patch_record<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_PATCH_RECORD: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record:modify"]];
+
+async fn h_patch_record<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_PATCH_RECORD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -451,10 +503,19 @@ async fn h_patch_record<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_delete_record<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_DELETE_RECORD: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record:modify"]];
+
+async fn h_delete_record<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_RECORD)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -476,10 +537,17 @@ async fn h_delete_record<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_get_meta<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_META: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record-meta:read"]];
+
+async fn h_get_meta<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(&req.headers, SCOPES_GET_META)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -501,10 +569,19 @@ async fn h_get_meta<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_update_meta<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_UPDATE_META: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:record-meta:modify"]];
+
+async fn h_update_meta<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_UPDATE_META)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -527,10 +604,19 @@ async fn h_update_meta<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_get_block_list<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_BLOCK_LIST: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:block:read"]];
+
+async fn h_get_block_list<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_BLOCK_LIST)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -550,10 +636,18 @@ async fn h_get_block_list<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_get_block<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_BLOCK: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:block:read"]];
+
+async fn h_get_block<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) =
+        state.authorizer.authorize(&req.headers, SCOPES_GET_BLOCK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -576,10 +670,23 @@ async fn h_get_block<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_create_or_modify_block<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_CREATE_OR_MODIFY_BLOCK: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:block:create"]];
+
+async fn h_create_or_modify_block<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_MODIFY_BLOCK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -605,10 +712,19 @@ async fn h_create_or_modify_block<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_delete_block<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_DELETE_BLOCK: &[&[&str]] = &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:block:modify"]];
+
+async fn h_delete_block<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_BLOCK)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -631,10 +747,23 @@ async fn h_delete_block<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_get_notification_subscriptions<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_NOTIFICATION_SUBSCRIPTIONS: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:subscription:read"]];
+
+async fn h_get_notification_subscriptions<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NOTIFICATION_SUBSCRIPTIONS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -654,10 +783,23 @@ async fn h_get_notification_subscriptions<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_get_notification_subscription<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_NOTIFICATION_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:subscription:read"]];
+
+async fn h_get_notification_subscription<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NOTIFICATION_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -679,10 +821,23 @@ async fn h_get_notification_subscription<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_delete_notification_subscription<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_DELETE_NOTIFICATION_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:subscription:modify"]];
+
+async fn h_delete_notification_subscription<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_NOTIFICATION_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -713,10 +868,23 @@ async fn h_delete_notification_subscription<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_update_notification_subscription<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_UPDATE_NOTIFICATION_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:subscription:modify"]];
+
+async fn h_update_notification_subscription<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_NOTIFICATION_SUBSCRIPTION)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -739,10 +907,23 @@ async fn h_update_notification_subscription<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_create_and_update_notification_subscription<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_CREATE_AND_UPDATE_NOTIFICATION_SUBSCRIPTION: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:subscription:create"]];
+
+async fn h_create_and_update_notification_subscription<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state.authorizer.authorize(
+        &req.headers,
+        SCOPES_CREATE_AND_UPDATE_NOTIFICATION_SUBSCRIPTION,
+    ) {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -771,10 +952,20 @@ async fn h_create_and_update_notification_subscription<S: NudsfDataRepositorySer
     }
 }
 
-async fn h_get_meta_schema<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_GET_META_SCHEMA: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:meta-schema:read"]];
+
+async fn h_get_meta_schema<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_META_SCHEMA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -796,10 +987,23 @@ async fn h_get_meta_schema<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_create_or_modify_meta_schema<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_CREATE_OR_MODIFY_META_SCHEMA: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:meta-schema:create"]];
+
+async fn h_create_or_modify_meta_schema<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_OR_MODIFY_META_SCHEMA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -823,10 +1027,23 @@ async fn h_create_or_modify_meta_schema<S: NudsfDataRepositoryService>(
     }
 }
 
-async fn h_delete_meta_schema<S: NudsfDataRepositoryService>(
-    svc: &S,
+const SCOPES_DELETE_META_SCHEMA: &[&[&str]] =
+    &[&["nudsf-dr"], &["nudsf-dr", "nudsf-dr:meta-schema:modify"]];
+
+async fn h_delete_meta_schema<
+    S: NudsfDataRepositoryService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_META_SCHEMA)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let realm_id: ::std::string::String = req.path("realmId")?;
@@ -848,44 +1065,55 @@ async fn h_delete_meta_schema<S: NudsfDataRepositoryService>(
     }
 }
 
-/// Routes of the service (including its base path `/nudsf-dr/v1`) as an axum router.
+/// Routes of the service (including its base path `/nudsf-dr/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NudsfDataRepositoryService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NudsfDataRepositoryService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_search_record(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_search_record(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_bulk_delete_records(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_bulk_delete_records(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_record(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_record(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_modify_record(&*s, req).await
         },
     );
@@ -893,62 +1121,57 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/records/{recordId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_patch_record(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_patch_record(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_record(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_record(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}/meta",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_meta(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_meta(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}/meta",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_update_meta(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_update_meta(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}/blocks",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_block_list(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_block_list(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}/blocks/{blockId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_block(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_block(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/records/{recordId}/blocks/{blockId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_modify_block(&*s, req).await
         },
     );
@@ -956,17 +1179,17 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/records/{recordId}/blocks/{blockId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_block(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_block(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/subs-to-notify",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_notification_subscriptions(&*s, req).await
         },
     );
@@ -974,8 +1197,9 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_notification_subscription(&*s, req).await
         },
     );
@@ -983,8 +1207,9 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_notification_subscription(&*s, req).await
         },
     );
@@ -992,8 +1217,9 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_notification_subscription(&*s, req).await
         },
     );
@@ -1001,8 +1227,9 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_and_update_notification_subscription(&*s, req).await
         },
     );
@@ -1010,17 +1237,17 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/meta-schemas/{schemaId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_meta_schema(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_meta_schema(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/{realmId}/{storageId}/meta-schemas/{schemaId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_or_modify_meta_schema(&*s, req).await
         },
     );
@@ -1028,10 +1255,9 @@ pub fn router<S: NudsfDataRepositoryService>(
         router,
         "/{realmId}/{storageId}/meta-schemas/{schemaId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_delete_meta_schema(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_delete_meta_schema(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

@@ -35,10 +35,22 @@ pub trait NnwdafAnalyticsInfoService: ::std::marker::Send + ::std::marker::Sync 
     }
 }
 
-async fn h_get_nwdaf_analytics<S: NnwdafAnalyticsInfoService>(
-    svc: &S,
+const SCOPES_GET_NWDAF_ANALYTICS: &[&[&str]] = &[&["nnwdaf-analyticsinfo"]];
+
+async fn h_get_nwdaf_analytics<
+    S: NnwdafAnalyticsInfoService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NWDAF_ANALYTICS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let event_id: crate::nnwdaf_analytics_info::types::EventId = query.require("event-id")?;
@@ -59,10 +71,28 @@ async fn h_get_nwdaf_analytics<S: NnwdafAnalyticsInfoService>(
     }
 }
 
-async fn h_get_nwdaf_context<S: NnwdafAnalyticsInfoService>(
-    svc: &S,
+const SCOPES_GET_NWDAF_CONTEXT: &[&[&str]] = &[
+    &["nnwdaf-analyticsinfo"],
+    &[
+        "nnwdaf-analyticsinfo",
+        "nnwdaf-analyticsinfo:contexttransfer",
+    ],
+];
+
+async fn h_get_nwdaf_context<
+    S: NnwdafAnalyticsInfoService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_NWDAF_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let context_ids: crate::nnwdaf_analytics_info::types::ContextIdList =
@@ -82,28 +112,39 @@ async fn h_get_nwdaf_context<S: NnwdafAnalyticsInfoService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnwdaf-analyticsinfo/v1`) as an axum router.
+/// Routes of the service (including its base path `/nnwdaf-analyticsinfo/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnwdafAnalyticsInfoService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnwdafAnalyticsInfoService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/analytics",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_nwdaf_analytics(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_nwdaf_analytics(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/context",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_get_nwdaf_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_get_nwdaf_context(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

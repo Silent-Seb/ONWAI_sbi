@@ -21,10 +21,19 @@ pub trait NnssfNsSelectionService: ::std::marker::Send + ::std::marker::Sync + '
     }
 }
 
-async fn h_ns_selection_get<S: NnssfNsSelectionService>(
-    svc: &S,
+const SCOPES_NS_SELECTION_GET: &[&[&str]] = &[&["nnssf-nsselection"]];
+
+async fn h_ns_selection_get<S: NnssfNsSelectionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_NS_SELECTION_GET)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let nf_type: crate::nnrf_nf_management::types::NFType = query.require("nf-type")?;
@@ -54,19 +63,31 @@ async fn h_ns_selection_get<S: NnssfNsSelectionService>(
     }
 }
 
-/// Routes of the service (including its base path `/nnssf-nsselection/v2`) as an axum router.
+/// Routes of the service (including its base path `/nnssf-nsselection/v2`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NnssfNsSelectionService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NnssfNsSelectionService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/network-slice-information",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_ns_selection_get(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_ns_selection_get(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }

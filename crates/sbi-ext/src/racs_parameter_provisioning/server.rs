@@ -106,10 +106,22 @@ pub trait RacsParameterProvisioningService:
     }
 }
 
-async fn h_fetch_all_racs_parameter_provisionings<S: RacsParameterProvisioningService>(
-    svc: &S,
+const SCOPES_FETCH_ALL_RACS_PARAMETER_PROVISIONINGS: &[&[&str]] = &[];
+
+async fn h_fetch_all_racs_parameter_provisionings<
+    S: RacsParameterProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_ALL_RACS_PARAMETER_PROVISIONINGS)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         ::std::result::Result::Ok(scs_as_id)
@@ -123,10 +135,22 @@ async fn h_fetch_all_racs_parameter_provisionings<S: RacsParameterProvisioningSe
     }
 }
 
-async fn h_create_racs_parameter_provisioning<S: RacsParameterProvisioningService>(
-    svc: &S,
+const SCOPES_CREATE_RACS_PARAMETER_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_create_racs_parameter_provisioning<
+    S: RacsParameterProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_CREATE_RACS_PARAMETER_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let body: crate::racs_parameter_provisioning::types::RacsProvisioningData = req.json()?;
@@ -141,10 +165,22 @@ async fn h_create_racs_parameter_provisioning<S: RacsParameterProvisioningServic
     }
 }
 
-async fn h_fetch_ind_racs_parameter_provisioning<S: RacsParameterProvisioningService>(
-    svc: &S,
+const SCOPES_FETCH_IND_RACS_PARAMETER_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_fetch_ind_racs_parameter_provisioning<
+    S: RacsParameterProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_FETCH_IND_RACS_PARAMETER_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
@@ -159,10 +195,22 @@ async fn h_fetch_ind_racs_parameter_provisioning<S: RacsParameterProvisioningSer
     }
 }
 
-async fn h_modify_ind_racs_parameter_provisioning<S: RacsParameterProvisioningService>(
-    svc: &S,
+const SCOPES_MODIFY_IND_RACS_PARAMETER_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_modify_ind_racs_parameter_provisioning<
+    S: RacsParameterProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_MODIFY_IND_RACS_PARAMETER_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
@@ -179,10 +227,22 @@ async fn h_modify_ind_racs_parameter_provisioning<S: RacsParameterProvisioningSe
     }
 }
 
-async fn h_update_ind_racs_parameter_provisioning<S: RacsParameterProvisioningService>(
-    svc: &S,
+const SCOPES_UPDATE_IND_RACS_PARAMETER_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_update_ind_racs_parameter_provisioning<
+    S: RacsParameterProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_UPDATE_IND_RACS_PARAMETER_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
@@ -198,10 +258,22 @@ async fn h_update_ind_racs_parameter_provisioning<S: RacsParameterProvisioningSe
     }
 }
 
-async fn h_delete_ind_racs_parameter_provisioning<S: RacsParameterProvisioningService>(
-    svc: &S,
+const SCOPES_DELETE_IND_RACS_PARAMETER_PROVISIONING: &[&[&str]] = &[];
+
+async fn h_delete_ind_racs_parameter_provisioning<
+    S: RacsParameterProvisioningService,
+    A: ::sbi_core::serve::ScopeAuthorizer,
+>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_DELETE_IND_RACS_PARAMETER_PROVISIONING)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let scs_as_id: ::std::string::String = req.path("scsAsId")?;
         let provisioning_id: ::std::string::String = req.path("provisioningId")?;
@@ -216,17 +288,31 @@ async fn h_delete_ind_racs_parameter_provisioning<S: RacsParameterProvisioningSe
     }
 }
 
-/// Routes of the service (including its base path `/3gpp-racs-pp/v1`) as an axum router.
+/// Routes of the service (including its base path `/3gpp-racs-pp/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: RacsParameterProvisioningService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: RacsParameterProvisioningService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/{scsAsId}/provisionings",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_all_racs_parameter_provisionings(&*s, req).await
         },
     );
@@ -234,8 +320,9 @@ pub fn router<S: RacsParameterProvisioningService>(
         router,
         "/{scsAsId}/provisionings",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_create_racs_parameter_provisioning(&*s, req).await
         },
     );
@@ -243,8 +330,9 @@ pub fn router<S: RacsParameterProvisioningService>(
         router,
         "/{scsAsId}/provisionings/{provisioningId}",
         ::sbi_core::http::Method::GET,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_fetch_ind_racs_parameter_provisioning(&*s, req).await
         },
     );
@@ -252,8 +340,9 @@ pub fn router<S: RacsParameterProvisioningService>(
         router,
         "/{scsAsId}/provisionings/{provisioningId}",
         ::sbi_core::http::Method::PATCH,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_modify_ind_racs_parameter_provisioning(&*s, req).await
         },
     );
@@ -261,8 +350,9 @@ pub fn router<S: RacsParameterProvisioningService>(
         router,
         "/{scsAsId}/provisionings/{provisioningId}",
         ::sbi_core::http::Method::PUT,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_update_ind_racs_parameter_provisioning(&*s, req).await
         },
     );
@@ -270,8 +360,9 @@ pub fn router<S: RacsParameterProvisioningService>(
         router,
         "/{scsAsId}/provisionings/{provisioningId}",
         ::sbi_core::http::Method::DELETE,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_delete_ind_racs_parameter_provisioning(&*s, req).await
         },
     );

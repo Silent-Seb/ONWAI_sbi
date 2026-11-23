@@ -166,6 +166,8 @@ pub struct Operation {
     pub response_ident: String,
     /// `<Op>Options` (only used when there are optional query/header params)
     pub options_ident: String,
+    /// Accepted OAuth2 scope sets (any one suffices); alternatives without scopes are omitted.
+    pub security: Vec<Vec<String>>,
 }
 
 /// Service-level facts of one spec file.

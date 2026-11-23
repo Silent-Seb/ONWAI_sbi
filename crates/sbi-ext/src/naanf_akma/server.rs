@@ -44,10 +44,20 @@ pub trait NaanfAkmaService: ::std::marker::Send + ::std::marker::Sync + 'static 
     }
 }
 
-async fn h_register_akma_key<S: NaanfAkmaService>(
-    svc: &S,
+const SCOPES_REGISTER_AKMA_KEY: &[&[&str]] =
+    &[&["naanf-akma"], &["naanf-akma", "naanf-akma:anchorkey"]];
+
+async fn h_register_akma_key<S: NaanfAkmaService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REGISTER_AKMA_KEY)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::naanf_akma::types::AkmaKeyInfo = req.json()?;
         ::std::result::Result::Ok(body)
@@ -58,10 +68,27 @@ async fn h_register_akma_key<S: NaanfAkmaService>(
     }
 }
 
-async fn h_get_akmaapp_key_material<S: NaanfAkmaService>(
-    svc: &S,
+const SCOPES_GET_AKMAAPP_KEY_MATERIAL: &[&[&str]] = &[
+    &["naanf-akma"],
+    &["naanf-akma", "naanf-akma:applicationkeyget"],
+    &[
+        "naanf-akma",
+        "naanf-akma:applicationkeyget",
+        "naanf-akma:applicationkeyget:supi-access",
+    ],
+];
+
+async fn h_get_akmaapp_key_material<S: NaanfAkmaService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_GET_AKMAAPP_KEY_MATERIAL)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: ::sbi_base::akma::types::AkmaAfKeyRequest = req.json()?;
         ::std::result::Result::Ok(body)
@@ -72,10 +99,20 @@ async fn h_get_akmaapp_key_material<S: NaanfAkmaService>(
     }
 }
 
-async fn h_remove_context<S: NaanfAkmaService>(
-    svc: &S,
+const SCOPES_REMOVE_CONTEXT: &[&[&str]] =
+    &[&["naanf-akma"], &["naanf-akma", "naanf-akma:anchorkey"]];
+
+async fn h_remove_context<S: NaanfAkmaService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    state: &::sbi_core::serve::Guarded<S, A>,
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
+    if let ::std::result::Result::Err(p) = state
+        .authorizer
+        .authorize(&req.headers, SCOPES_REMOVE_CONTEXT)
+    {
+        return ::sbi_core::serve::problem_reply(p);
+    }
+    let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let body: crate::naanf_akma::types::CtxRemove = req.json()?;
         ::std::result::Result::Ok(body)
@@ -86,24 +123,37 @@ async fn h_remove_context<S: NaanfAkmaService>(
     }
 }
 
-/// Routes of the service (including its base path `/naanf-akma/v1`) as an axum router.
+/// Routes of the service (including its base path `/naanf-akma/v1`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: NaanfAkmaService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
+    router_with(service, ::sbi_core::serve::AllowAll)
+}
+
+/// Like [`router`], but asks `authorizer` before every operation, passing the OAuth2 scope sets the spec
+/// accepts for it (`SCOPES_<OPERATION>`).
+pub fn router_with<S: NaanfAkmaService, A: ::sbi_core::serve::ScopeAuthorizer>(
+    service: ::std::sync::Arc<S>,
+    authorizer: A,
+) -> ::sbi_core::server::Router {
+    let state = ::std::sync::Arc::new(::sbi_core::serve::Guarded {
+        service,
+        authorizer,
+    });
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
         "/register-anchorkey",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_register_akma_key(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_register_akma_key(&*s, req).await },
     );
     router = ::sbi_core::server::add_route(
         router,
         "/retrieve-applicationkey",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move {
             h_get_akmaapp_key_material(&*s, req).await
         },
     );
@@ -111,10 +161,9 @@ pub fn router<S: NaanfAkmaService>(service: ::std::sync::Arc<S>) -> ::sbi_core::
         router,
         "/remove-context",
         ::sbi_core::http::Method::POST,
-        service.clone(),
-        |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
-            h_remove_context(&*s, req).await
-        },
+        state.clone(),
+        |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
+         req: ::sbi_core::serve::Incoming| async move { h_remove_context(&*s, req).await },
     );
     ::sbi_core::server::nest_base(router, super::BASE_PATH)
 }
