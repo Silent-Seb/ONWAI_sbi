@@ -376,5 +376,10 @@ serde_json.workspace = true
 sbi-core = { path = "../sbi-core" }
 sbi-base = { path = "../sbi-base" }
 
+[dev-dependencies]
+sbi-core = { path = "../sbi-core", features = ["reqwest", "axum"] }
+tokio.workspace = true
+axum.workspace = true
+
 [lints]
 workspace = true

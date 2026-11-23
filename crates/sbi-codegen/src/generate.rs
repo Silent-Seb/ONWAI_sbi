@@ -402,8 +402,8 @@ fn cargo_toml(
     for d in plan.deps.get(name).into_iter().flatten() {
         s.push_str(&format!("{d} = {{ path = \"../{d}\" }}\n"));
     }
-    if name == plan.kernel_crate {
-        // the kernel's integration tests run generated clients against an axum server over loopback
+    if has_server {
+        // integration tests run generated clients against generated servers over loopback
         s.push_str("\n[dev-dependencies]\nsbi-core = { path = \"../sbi-core\", features = [\"reqwest\", \"axum\"] }\ntokio.workspace = true\naxum.workspace = true\n");
     }
     s.push_str("\n[lints]\nworkspace = true\n");

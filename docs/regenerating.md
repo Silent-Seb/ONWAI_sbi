@@ -19,7 +19,7 @@ cargo xtask stats                            # constructs, $ref graph, cycles, c
 | `cargo test -p sbi-codegen` | the generator's mapping rules (fixtures in `crates/sbi-codegen/tests/mapping.rs`) | little |
 | `cargo clippy/test --workspace --all-features` | the real crates compile and `crates/sbi-base/tests/` pass | **~6 GB RAM**, minutes |
 | `cargo xtask verify` | every generated item compiles, checked in memory-sized slices | ~1.5 GB RAM, tens of minutes |
-| `cargo xtask verify-tests` | `crates/sbi-base/tests/semantics.rs` against a slice with only the types it names | ~1.5 GB RAM |
+| `cargo xtask verify-tests [--only sbi-ext]` | every `crates/*/tests/*.rs` (JSON/multipart/query/callback/OAuth2 round trips, serde semantics) against a slice holding only the types it names (`//! slice-roots:` header) | ~1.5 GB RAM |
 
 Why slices: `sbi-base` is ~5 MB of serde-derived source (about 3,300 types in 122 mutually-referencing spec files, which
 cannot be split into several crates). rustc needs several GB to compile it in one go; on a 2 GB machine it thrashes
@@ -37,3 +37,14 @@ cargo xtask stats          # look for new constructs, cycles, collisions
 cargo xtask crates         # the crate grouping must still be acyclic
 cargo xtask gen && git diff --stat
 ```
+
+## Writing a test for generated code
+
+Put it in `crates/<generated crate>/tests/` and name the types it needs in a header so `verify-tests` can build a small slice:
+
+```rust
+//! slice-roots: nnrf_nf_discovery::@client, ts29571_common_data::Snssai
+```
+
+`module::@client` pulls in a module's client, server, callbacks and every type they use. Plain `cargo test` needs the same
+features the test uses, so CI runs `cargo test --workspace --all-features`.

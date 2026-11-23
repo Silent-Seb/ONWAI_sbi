@@ -1241,20 +1241,24 @@ dependencies = [
 name = "sbi-ext"
 version = "0.0.1"
 dependencies = [
+ "axum",
  "sbi-base",
  "sbi-core",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
 name = "sbi-mgmt"
 version = "0.0.1"
 dependencies = [
+ "axum",
  "sbi-base",
  "sbi-core",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
