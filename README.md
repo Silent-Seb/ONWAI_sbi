@@ -12,7 +12,7 @@ can follow each 3GPP release by re-running the generator.
 > all 495 spec files into three crates:
 > 7,356 schemas as serde types, **441 typed async clients (2,283 operations)**, **provider-side service traits with
 > axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
-> Every generated item is compile-checked, and clients, servers and callbacks are exercised end-to-end against each
+> Every generated item, client, server and callback is compile-checked (35 slices, all passing), and clients, servers and callbacks are exercised end-to-end against each
 > other (see *Verification*). Provider-side OAuth2 is a hook (`router_with` + `ScopeAuthorizer`, fed with the spec's scope sets); token validation is yours. Not done yet: richer string formats
 > (`chrono`/`uuid`), constraint validation, and a facade crate. Sections marked *(planned)* describe the target state.
 
