@@ -25,6 +25,26 @@ enum Command {
     },
     /// List the YAML files found in the spec directory.
     List,
+    /// Generate the Rust crates from the specs (writes `crates/sbi-base`, `sbi-ext`, `sbi-mgmt`).
+    Gen,
+    /// Compile-check the generated types in memory-sized slices (for hosts that cannot compile a whole
+    /// crate at once). Each slice = some items + everything they reference; slices cover all items.
+    Verify {
+        /// Only print the slice plan (sizes), do not compile.
+        #[arg(long)]
+        plan: bool,
+        /// Check only slice number N (0-based).
+        #[arg(long)]
+        only: Option<usize>,
+        /// Upper bound of items per slice when packing small slices together.
+        #[arg(long, default_value_t = 700)]
+        max_items: usize,
+    },
+    /// Run the kernel crate's integration tests against a slice holding just the types they name
+    /// (`// slice-roots: module::Type, …` lines in `crates/sbi-base/tests/*.rs`).
+    VerifyTests,
+    /// Regenerate in memory and fail if the committed generated code differs (CI gate).
+    Check,
     /// Assign every spec file to a crate (rules in `codegen/crates.toml`) and validate the result.
     Crates {
         /// Rules file (default: `codegen/crates.toml`).
@@ -41,6 +61,98 @@ fn workspace_root() -> PathBuf {
         .join("../..")
         .canonicalize()
         .expect("workspace root")
+}
+
+/// Commit of the spec checkout (`git rev-parse HEAD` inside it), or `unknown`.
+fn spec_commit(specs: &std::path::Path) -> String {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(specs)
+        .args(["rev-parse", "HEAD"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// Writes (or, with `check`, compares) generated files; removes stale files of generated crates.
+fn sync_files(
+    root: &std::path::Path,
+    plan: &sbi_codegen::partition::Plan,
+    files: &std::collections::BTreeMap<String, String>,
+    check: bool,
+) -> Result<()> {
+    let mut stale = Vec::new();
+    for (c, fs) in &plan.crates {
+        if fs.is_empty() {
+            continue;
+        }
+        let dir = root.join("crates").join(c);
+        let mut existing = Vec::new();
+        collect(&dir.join("src"), &mut existing);
+        if dir.join("Cargo.toml").exists() {
+            existing.push(dir.join("Cargo.toml"));
+        }
+        for p in existing {
+            let rel = p.strip_prefix(root)?.to_string_lossy().replace('\\', "/");
+            if !files.contains_key(&rel) {
+                stale.push(rel);
+            }
+        }
+    }
+    let mut changed = Vec::new();
+    for (rel, text) in files {
+        let path = root.join(rel);
+        if std::fs::read_to_string(&path).ok().as_deref() != Some(text) {
+            changed.push(rel.clone());
+            if !check {
+                std::fs::create_dir_all(path.parent().expect("parent"))?;
+                std::fs::write(&path, text)?;
+            }
+        }
+    }
+    if check {
+        if changed.is_empty() && stale.is_empty() {
+            println!("generated code is up to date");
+            return Ok(());
+        }
+        for c in changed.iter().take(20) {
+            eprintln!("out of date: {c}");
+        }
+        for s in stale.iter().take(20) {
+            eprintln!("stale: {s}");
+        }
+        eprintln!(
+            "{} file(s) differ, {} stale — run `cargo xtask gen`",
+            changed.len(),
+            stale.len()
+        );
+        std::process::exit(1);
+    }
+    for s in &stale {
+        std::fs::remove_file(root.join(s))?;
+    }
+    println!(
+        "wrote {} changed file(s), removed {} stale",
+        changed.len(),
+        stale.len()
+    );
+    Ok(())
+}
+
+fn collect(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in rd.flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            collect(&p, out);
+        } else {
+            out.push(p);
+        }
+    }
 }
 
 fn main() -> Result<()> {
@@ -78,6 +190,207 @@ fn main() -> Result<()> {
                 }
                 std::process::exit(1);
             }
+        }
+        Command::Verify {
+            plan: plan_only,
+            only,
+            max_items,
+        } => {
+            let root = workspace_root();
+            let cfg = sbi_codegen::partition::Config::parse(&std::fs::read_to_string(
+                root.join("codegen/crates.toml"),
+            )?)?;
+            let names: Vec<String> = corpus.files.keys().cloned().collect();
+            let plan = sbi_codegen::partition::plan(
+                &names,
+                &sbi_codegen::graph::file_edges(&corpus),
+                &cfg,
+            );
+            let built = sbi_codegen::generate::build(&corpus, &plan);
+            let graph = sbi_codegen::slice::reference_graph(&built.modules);
+            let slices = sbi_codegen::slice::pack(sbi_codegen::slice::cover(&graph), max_items);
+            let sizes: Vec<usize> = slices.iter().map(|s| s.len()).collect();
+            println!(
+                "{} items -> {} slices; sizes (largest first): {:?}",
+                graph.len(),
+                slices.len(),
+                &sizes[..sizes.len().min(25)]
+            );
+            if plan_only {
+                return Ok(());
+            }
+            let commit = spec_commit(&specs);
+            let core = root.join("crates/sbi-core");
+            let target = root.join("target/slices-target");
+            let mut failed = 0;
+            for (i, keep) in slices.iter().enumerate() {
+                if only.is_some_and(|o| o != i) {
+                    continue;
+                }
+                let dir = root.join("target/slices").join(i.to_string());
+                let _ = std::fs::remove_dir_all(&dir);
+                let files = sbi_codegen::generate::emit_slice(
+                    &built,
+                    keep,
+                    &commit,
+                    &core.to_string_lossy(),
+                    "slice",
+                )?;
+                for (rel, text) in &files {
+                    let p = dir.join(rel);
+                    std::fs::create_dir_all(p.parent().expect("parent"))?;
+                    std::fs::write(p, text)?;
+                }
+                std::fs::copy(root.join("Cargo.lock"), dir.join("Cargo.lock"))?;
+                let started = std::time::Instant::now();
+                let res = std::process::Command::new("cargo")
+                    .args([
+                        "check",
+                        "--offline",
+                        "--quiet",
+                        "--message-format",
+                        "short",
+                        "-j",
+                        "2",
+                        "--manifest-path",
+                    ])
+                    .arg(dir.join("Cargo.toml"))
+                    .env("CARGO_TARGET_DIR", &target)
+                    .output()?;
+                let log = String::from_utf8_lossy(&res.stderr).to_string();
+                std::fs::write(dir.join("check.log"), &log)?;
+                let errors: Vec<&str> = log.lines().filter(|l| l.contains("error")).collect();
+                println!(
+                    "slice {i}: {} items, {} modules: {} in {:.0}s",
+                    keep.len(),
+                    files.keys().filter(|f| f.ends_with("types.rs")).count(),
+                    if res.status.success() {
+                        "ok".to_string()
+                    } else {
+                        format!(
+                            "FAILED ({} error lines, see {})",
+                            errors.len(),
+                            dir.join("check.log").display()
+                        )
+                    },
+                    started.elapsed().as_secs_f32()
+                );
+                if !res.status.success() {
+                    failed += 1;
+                    errors.iter().take(8).for_each(|e| println!("    {e}"));
+                }
+            }
+            if failed > 0 {
+                std::process::exit(1);
+            }
+        }
+        Command::VerifyTests => {
+            let root = workspace_root();
+            let cfg = sbi_codegen::partition::Config::parse(&std::fs::read_to_string(
+                root.join("codegen/crates.toml"),
+            )?)?;
+            let names: Vec<String> = corpus.files.keys().cloned().collect();
+            let plan = sbi_codegen::partition::plan(
+                &names,
+                &sbi_codegen::graph::file_edges(&corpus),
+                &cfg,
+            );
+            let built = sbi_codegen::generate::build(&corpus, &plan);
+            let graph = sbi_codegen::slice::reference_graph(&built.modules);
+            let kernel = &plan.kernel_crate;
+            let tests_dir = root.join("crates").join(kernel).join("tests");
+            let mut roots = Vec::new();
+            let mut test_files = Vec::new();
+            for e in std::fs::read_dir(&tests_dir)?.flatten() {
+                let text = std::fs::read_to_string(e.path())?;
+                for line in text
+                    .lines()
+                    .filter_map(|l| l.trim().strip_prefix("//! slice-roots:"))
+                {
+                    for r in line.split(',').map(str::trim).filter(|r| !r.is_empty()) {
+                        let (module, ty) = r
+                            .split_once("::")
+                            .ok_or_else(|| anyhow::anyhow!("bad root `{r}`"))?;
+                        let file = built
+                            .names
+                            .modules
+                            .iter()
+                            .find(|(_, m)| m.ident == module)
+                            .map(|(f, _)| f.clone())
+                            .ok_or_else(|| anyhow::anyhow!("no module `{module}`"))?;
+                        roots.push(sbi_codegen::ir::TypeId {
+                            file,
+                            name: ty.to_string(),
+                        });
+                    }
+                }
+                test_files.push(e.path());
+            }
+            let mut keep = std::collections::BTreeSet::new();
+            for r in &roots {
+                anyhow::ensure!(graph.contains_key(r), "unknown root {}::{}", r.file, r.name);
+                keep.extend(sbi_codegen::slice::closure(&graph, r));
+            }
+            println!("{} roots -> slice of {} items", roots.len(), keep.len());
+            let dir = root.join("target/slice-tests");
+            let _ = std::fs::remove_dir_all(&dir);
+            // the slice is published under the kernel crate's own name so `use sbi_base::…` works
+            let files = sbi_codegen::generate::emit_slice(
+                &built,
+                &keep,
+                &spec_commit(&specs),
+                &root.join("crates/sbi-core").to_string_lossy(),
+                kernel,
+            )?;
+            for (rel, text) in &files {
+                let p = dir.join(rel);
+                std::fs::create_dir_all(p.parent().expect("parent"))?;
+                std::fs::write(p, text)?;
+            }
+            std::fs::create_dir_all(dir.join("tests"))?;
+            for t in &test_files {
+                std::fs::copy(t, dir.join("tests").join(t.file_name().expect("name")))?;
+            }
+            std::fs::copy(root.join("Cargo.lock"), dir.join("Cargo.lock"))?;
+            let status = std::process::Command::new("cargo")
+                .args(["test", "--offline", "-j", "2", "--manifest-path"])
+                .arg(dir.join("Cargo.toml"))
+                .env("CARGO_TARGET_DIR", root.join("target/slices-target"))
+                .status()?;
+            if !status.success() {
+                std::process::exit(1);
+            }
+        }
+        Command::Gen | Command::Check => {
+            let check = matches!(cli.command, Command::Check);
+            let root = workspace_root();
+            let cfg = sbi_codegen::partition::Config::parse(&std::fs::read_to_string(
+                root.join("codegen/crates.toml"),
+            )?)?;
+            let names: Vec<String> = corpus.files.keys().cloned().collect();
+            let plan = sbi_codegen::partition::plan(
+                &names,
+                &sbi_codegen::graph::file_edges(&corpus),
+                &cfg,
+            );
+            if !plan.problems.is_empty() {
+                plan.problems.iter().for_each(|p| eprintln!("PROBLEM: {p}"));
+                std::process::exit(1);
+            }
+            let commit = spec_commit(&specs);
+            let out = sbi_codegen::generate::generate(&corpus, &plan, &commit, &root)?;
+            for w in &out.warnings {
+                eprintln!("warning: {w}");
+            }
+            println!(
+                "{} modules, {} items, {} by-value edges boxed, {} warnings, {} files",
+                out.summary.modules,
+                out.summary.items,
+                out.summary.boxed_edges,
+                out.warnings.len(),
+                out.files.len()
+            );
+            sync_files(&root, &plan, &out.files, check)?;
         }
         Command::List => {
             for (name, f) in &corpus.files {

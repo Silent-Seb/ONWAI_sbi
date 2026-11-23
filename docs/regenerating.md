@@ -1,0 +1,39 @@
+# Regenerating and verifying the generated crates
+
+The generated crates (`sbi-base`, `sbi-ext`, `sbi-mgmt`) are committed. They are produced from the 3GPP OpenAPI
+files in the `specs/5G_APIs` submodule (<https://forge.3gpp.org/rep/all/5G_APIs>, pinned commit in
+`.gitmodules` / `NOTICE.md`). Never edit generated files: fix `crates/sbi-codegen` or `codegen/crates.toml`.
+
+```bash
+git submodule update --init specs/5G_APIs   # fetch the spec checkout
+cargo xtask gen                              # regenerate crates/sbi-{base,ext,mgmt}
+cargo xtask check                            # regenerate in memory and diff against the committed files (CI gate)
+cargo xtask crates [--files]                 # show/validate the file → crate assignment
+cargo xtask stats                            # constructs, $ref graph, cycles, collisions in the specs
+```
+
+## Verifying the generated code
+
+| Command | What it proves | Needs |
+|---|---|---|
+| `cargo test -p sbi-codegen` | the generator's mapping rules (fixtures in `crates/sbi-codegen/tests/mapping.rs`) | little |
+| `cargo clippy/test --workspace --all-features` | the real crates compile and `crates/sbi-base/tests/` pass | **~6 GB RAM**, minutes |
+| `cargo xtask verify` | every generated item compiles, checked in memory-sized slices | ~1.5 GB RAM, tens of minutes |
+| `cargo xtask verify-tests` | `crates/sbi-base/tests/semantics.rs` against a slice with only the types it names | ~1.5 GB RAM |
+
+Why slices: `sbi-base` is ~5 MB of serde-derived source (about 3,300 types in 122 mutually-referencing spec files, which
+cannot be split into several crates). rustc needs several GB to compile it in one go; on a 2 GB machine it thrashes
+the swap for hours. `cargo xtask verify` takes the transitive closure of type references from root types, packs closed
+sets into slices of at most `--max-items` (default 700) items, emits each into a throwaway crate under `target/slices/`
+and runs `cargo check` on it. Slices overlap but together cover every item, so a green run means every generated item
+compiles. (`cargo xtask verify --plan` prints the slice sizes; `--only N` checks one slice.)
+
+## Moving to a new spec release
+
+```bash
+git -C specs/5G_APIs fetch origin && git -C specs/5G_APIs checkout <REL-xx or commit>
+# update the pinned commit in NOTICE.md and sbi-core (SPEC_COMMIT / SPEC_RELEASE)
+cargo xtask stats          # look for new constructs, cycles, collisions
+cargo xtask crates         # the crate grouping must still be acyclic
+cargo xtask gen && git diff --stat
+```

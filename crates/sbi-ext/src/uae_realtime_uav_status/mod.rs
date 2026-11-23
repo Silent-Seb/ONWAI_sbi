@@ -1,0 +1,11 @@
+//! UAE Server Real-time UAV Status Service (API version 1.3.0-alpha.2)
+//!
+//! Generated from `TS29257_UAE_RealtimeUAVStatus.yaml`.
+//!
+//! Specification: 3GPP TS 29.257 V20.1.0; Application layer support for Uncrewed Aerial System (UAS); UAS Application Enabler (UAE) Server Services; Stage 3.
+//!
+//! UAE Server Real-time UAV Status Service.
+//! © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

@@ -1,0 +1,259 @@
+//! One tiny OpenAPI document per mapping rule (see `docs/mapping-rules.md`).
+
+use std::collections::BTreeMap;
+
+use sbi_codegen::emit::{self, EmitCtx};
+use sbi_codegen::generate::{Built, build};
+use sbi_codegen::ir::{Kind, Prim, Ty};
+use sbi_codegen::loader::Corpus;
+use sbi_codegen::partition::{Config, plan};
+
+const FIXTURE: &str = r##"
+openapi: 3.0.0
+info: {title: Fixture API, version: 1.2.3}
+paths: {}
+components:
+  schemas:
+    NullValue: {enum: [null], description: JSON null}
+    Color:
+      type: string
+      enum: [RED, DARK_GREEN, 3D]
+    ColorExt:
+      anyOf:
+        - $ref: '#/components/schemas/Color'
+        - type: string
+    InlineExt:
+      anyOf:
+        - type: string
+          enum: [ON, OFF]
+        - type: string
+    DnnRm: {type: string, nullable: true}
+    ColorRm:
+      anyOf:
+        - $ref: '#/components/schemas/Color'
+        - $ref: '#/components/schemas/NullValue'
+    Point:
+      type: object
+      required: [x, kind2]
+      properties:
+        x: {type: integer, format: int32}
+        y: {type: number}
+        type: {type: string}
+        self: {type: string}
+        kind: {$ref: '#/components/schemas/ColorRm'}
+        kind2: {$ref: '#/components/schemas/Color'}
+        maybe: {type: string, nullable: true}
+        tags: {type: array, items: {type: string}}
+        mode: {type: string, enum: [A, B]}
+        5gGuti: {type: string}
+        weird-name: {type: string}
+        weird_name: {type: string}
+    Base:
+      type: object
+      properties:
+        id: {type: string}
+    Derived:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [n]
+          properties:
+            n: {type: integer}
+    Shape:
+      oneOf:
+        - $ref: '#/components/schemas/Point'
+        - $ref: '#/components/schemas/Base'
+        - type: array
+          items: {type: string}
+    Tree:
+      type: object
+      properties:
+        children: {type: array, items: {$ref: '#/components/schemas/Tree'}}
+        parent: {$ref: '#/components/schemas/Tree'}
+    Bag: {type: object, additionalProperties: {type: integer}}
+    Open:
+      type: object
+      properties: {a: {type: string}}
+      additionalProperties: true
+    Anything: {description: no type at all}
+    Wrapped:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+      description: single-member allOf is just the member
+    5GThing-Single: {type: object, properties: {a: {type: string}}}
+    Option: {type: object, properties: {a: {type: string}}}
+"##;
+
+fn built() -> Built {
+    let corpus = Corpus::from_strs(&[("TS99999_Fixture.yaml", FIXTURE)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    assert!(p.problems.is_empty(), "{:?}", p.problems);
+    build(&corpus, &p)
+}
+
+fn kind<'a>(b: &'a Built, name: &str) -> &'a Kind {
+    &b.modules[0]
+        .items
+        .iter()
+        .find(|i| i.name == name)
+        .unwrap_or_else(|| panic!("no item {name}"))
+        .kind
+}
+
+fn fields<'a>(b: &'a Built, name: &str) -> &'a [sbi_codegen::ir::Field] {
+    match kind(b, name) {
+        Kind::Struct(f) => f,
+        k => panic!("{name} is not a struct: {k:?}"),
+    }
+}
+
+fn field<'a>(b: &'a Built, s: &str, json: &str) -> &'a sbi_codegen::ir::Field {
+    fields(b, s)
+        .iter()
+        .find(|f| f.json == json)
+        .unwrap_or_else(|| panic!("no field {json}"))
+}
+
+#[test]
+fn module_identity() {
+    let b = built();
+    assert_eq!(b.modules[0].ident, "fixture");
+    assert_eq!(b.modules[0].title.as_deref(), Some("Fixture API"));
+}
+
+#[test]
+fn string_enums_and_variant_names() {
+    let b = built();
+    let Kind::StringEnum(vs) = kind(&b, "Color") else {
+        panic!()
+    };
+    let got: Vec<(&str, &str)> = vs
+        .iter()
+        .map(|v| (v.ident.as_str(), v.json.as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        [("Red", "RED"), ("DarkGreen", "DARK_GREEN"), ("_3D", "3D")]
+    );
+}
+
+#[test]
+fn extensible_enums_and_removable_aliases() {
+    let b = built();
+    assert!(
+        matches!(kind(&b, "ColorExt"), Kind::Alias(Ty::Ext(inner)) if matches!(**inner, Ty::Named(_)))
+    );
+    // inline enum member becomes its own `…Known` enum
+    assert!(matches!(kind(&b, "InlineExt"), Kind::Alias(Ty::Ext(_))));
+    assert!(matches!(kind(&b, "InlineExtKnown"), Kind::StringEnum(_)));
+    // both Rm spellings give Nullable
+    assert!(matches!(kind(&b, "ColorRm"), Kind::Alias(Ty::Nullable(_))));
+    assert!(
+        matches!(kind(&b, "DnnRm"), Kind::Alias(Ty::Nullable(inner)) if **inner == Ty::Prim(Prim::String))
+    );
+    assert!(matches!(
+        kind(&b, "NullValue"),
+        Kind::Alias(Ty::Prim(Prim::Unit))
+    ));
+}
+
+#[test]
+fn struct_fields_names_and_optionality() {
+    let b = built();
+    let f = |j: &str| field(&b, "Point", j);
+    assert_eq!(f("x").ty, Ty::Prim(Prim::I32));
+    assert!(f("x").required);
+    assert_eq!(f("y").ty, Ty::Prim(Prim::F64));
+    assert!(!f("y").required);
+    assert_eq!(f("type").ident, "type_");
+    assert_eq!(f("self").ident, "self_");
+    assert_eq!(f("5gGuti").ident, "_5g_guti");
+    assert_eq!(f("weird-name").ident, "weird_name");
+    assert_eq!(
+        f("weird_name").ident,
+        "weird_name2",
+        "colliding idents are numbered"
+    );
+    assert!(f("maybe").nullable);
+    assert!(matches!(f("tags").ty, Ty::Vec(_)));
+    // anonymous inline enum became a synthesised, named type
+    assert!(matches!(&f("mode").ty, Ty::Named(id) if id.name == "PointMode"));
+    assert!(matches!(kind(&b, "PointMode"), Kind::StringEnum(_)));
+}
+
+#[test]
+fn composition_and_unions() {
+    let b = built();
+    let d = fields(&b, "Derived");
+    assert!(d[0].flatten && matches!(&d[0].ty, Ty::Named(id) if id.name == "Base"));
+    assert!(d.iter().any(|f| f.json == "n" && f.required));
+
+    let Kind::Union(vs) = kind(&b, "Shape") else {
+        panic!()
+    };
+    let names: Vec<&str> = vs.iter().map(|v| v.ident.as_str()).collect();
+    assert_eq!(names, ["Point", "Base", "StringList"]);
+
+    assert!(matches!(kind(&b, "Wrapped"), Kind::Alias(Ty::Named(id)) if id.name == "Base"));
+}
+
+#[test]
+fn maps_free_form_and_names() {
+    let b = built();
+    assert!(matches!(kind(&b, "Bag"), Kind::Alias(Ty::Map(v)) if **v == Ty::Prim(Prim::I64)));
+    assert!(matches!(
+        kind(&b, "Anything"),
+        Kind::Alias(Ty::Prim(Prim::Json))
+    ));
+    let open = fields(&b, "Open");
+    assert!(
+        open.iter()
+            .any(|f| f.flatten && f.ident == "additional_properties")
+    );
+    assert!(
+        b.modules[0]
+            .items
+            .iter()
+            .any(|i| i.name == "_5GThingSingle")
+    );
+}
+
+#[test]
+fn recursion_is_boxed_only_where_infinite() {
+    let b = built();
+    assert!(
+        matches!(field(&b, "Tree", "children").ty, Ty::Vec(ref inner) if matches!(**inner, Ty::Named(_))),
+        "Vec needs no box"
+    );
+    assert!(
+        matches!(field(&b, "Tree", "parent").ty, Ty::Boxed(_)),
+        "by-value self reference is boxed"
+    );
+    assert_eq!(b.boxed_edges, 1);
+}
+
+#[test]
+fn emitted_source_parses_and_uses_qualified_paths() {
+    let b = built();
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: "k",
+    };
+    let src = emit::types_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    // a schema called `Option` must not break the std paths used around it
+    assert!(src.contains("pub struct Option"));
+    assert!(src.contains("::std::option::Option<"));
+    assert!(src.contains("pub type ColorRm = ::sbi_core::Nullable<"));
+    assert!(src.contains("pub type ColorExt = ::sbi_core::ExtEnum<"));
+    assert!(src.contains("#[serde(untagged)]"));
+    assert!(src.contains("#[serde(flatten)]"));
+    assert!(src.contains("::std::boxed::Box<"));
+    assert!(src.contains("with = \"::sbi_core::nullable::field\""));
+    assert!(src.contains("rename = \"type\""));
+    assert!(src.contains("@generated by sbi-codegen from `TS99999_Fixture.yaml`"));
+}

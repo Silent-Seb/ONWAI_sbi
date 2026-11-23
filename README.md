@@ -7,11 +7,12 @@ AUSF, UDR, NSSF, CHF, NWDAF, NEF, …).
 The library is **generated from the official 3GPP OpenAPI specifications**, not transcribed by hand, so it
 can follow each 3GPP release by re-running the generator.
 
-> **Status: pre-alpha.** Done so far (Phase 0–2): the Cargo workspace, the pinned spec submodule, the spec
-> **loader / `$ref` resolver / dependency-graph analysis and crate partitioner** (`cargo xtask stats`,
-> `cargo xtask crates`), which parse all 495 files and resolve all 57,462 `$ref`s, and the hand-written
-> **`sbi-core` runtime** (tested, incl. a real client↔server loopback test). Not done yet: the code emitters, so
-> there are no generated crates to depend on today. Sections marked *(planned)* describe the target state.
+> **Status: pre-alpha.** Done so far (Phase 0–3): workspace and pinned spec submodule; the spec analysis tooling
+> (`cargo xtask stats | crates`); the hand-written **`sbi-core` runtime**; and the **type generator**: all 7,356
+> schemas of the 495 spec files are generated as serde types into `sbi-base` / `sbi-ext` / `sbi-mgmt`
+> (9,288 Rust items including synthesised inline types), every item compile-checked, with runtime semantics tests.
+> Not done yet: operations (clients, server traits, callbacks) — the generated crates currently contain data
+> types only. Sections marked *(planned)* describe the target state.
 
 ---
 
@@ -240,7 +241,10 @@ generated output.
 2. ✅ `sbi-core` runtime (Nullable, ExtEnum, multipart/related, headers, URI/query, client transport, auth seam,
    axum helpers; 20 unit tests + 5 loopback tests). Deferred until the generator needs them: `validation`
    (newtype `validate()`), and callback helpers (generated per API on top of `SbiClient`).
-3. Type generation, starting with a slice of `sbi-base` (TS29571, TS29122), then all 7,356 schemas.
+3. ✅ Type generation for all 7,356 schemas (`cargo xtask gen`): 9,288 items in 3 crates, rustfmt-clean and
+   reproducible (`cargo xtask check`). Verified by compiling every item (`cargo xtask verify`, 24 memory-sized
+   slices) and by runtime semantics tests on real 3GPP types (Nullable, ExtEnum, flatten, untagged unions, renames).
+   Rules: [`docs/mapping-rules.md`](docs/mapping-rules.md); workflow: [`docs/regenerating.md`](docs/regenerating.md).
 4. Client generation, starting with `Nnrf_*`, `Namf_Communication`, `Nudm_SDM`, `Npcf_PolicyAuthorization`.
 5. Server traits, axum adapter, callbacks, examples.
 6. Scale-out to all crates plus a facade crate; `tests/spec_coverage.rs` asserts every YAML file is mapped.

@@ -1,0 +1,652 @@
+//! Lowering of OpenAPI `components/schemas` into the IR.
+//!
+//! See `docs/mapping-rules.md` (and the README table) for the rules; this file is their implementation.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use rayon::prelude::*;
+
+use crate::ir::{Field, Item, Kind, Module, Prim, Ty, TypeId, Variant};
+use crate::loader::{Corpus, Value};
+use crate::naming::{self, Registry, pascal, snake, variant};
+use crate::partition::Plan;
+use crate::refs::{RefTarget, percent_decode};
+
+/// Module identity of one spec file.
+#[derive(Debug, Clone)]
+pub struct ModInfo {
+    pub ident: String,
+    pub crate_name: String,
+}
+
+/// Names that must be known globally before any schema is lowered (cross-file references).
+#[derive(Debug, Default, Clone)]
+pub struct Names {
+    pub modules: BTreeMap<String, ModInfo>,
+    /// `(file, schema name)` → Rust type name
+    pub types: HashMap<(String, String), String>,
+}
+
+pub fn build_names(corpus: &Corpus, plan: &Plan) -> Names {
+    let mut crate_of: HashMap<&str, &str> = HashMap::new();
+    for (c, files) in &plan.crates {
+        for f in files {
+            crate_of.insert(f.as_str(), c.as_str());
+        }
+    }
+
+    // module identifiers: unique across the whole corpus, spec-number prefixed on collision
+    let parts: BTreeMap<&String, (String, String)> = corpus
+        .files
+        .keys()
+        .map(|f| (f, naming::module_parts(f)))
+        .collect();
+    let mut count: HashMap<&str, usize> = HashMap::new();
+    for (_, base) in parts.values() {
+        *count.entry(base.as_str()).or_default() += 1;
+    }
+    let mut names = Names::default();
+    for (file, (num, base)) in &parts {
+        let ident = if count[base.as_str()] > 1 && !num.is_empty() {
+            format!("ts{num}_{base}")
+        } else {
+            base.clone()
+        };
+        let crate_name = crate_of
+            .get(file.as_str())
+            .copied()
+            .unwrap_or("sbi-ext")
+            .to_string();
+        names
+            .modules
+            .insert((*file).clone(), ModInfo { ident, crate_name });
+    }
+
+    for (file, f) in &corpus.files {
+        let mut reg = Registry::new();
+        if let Some(schemas) = schemas_of(&f.doc) {
+            for k in schemas.keys().filter_map(Value::as_str) {
+                names
+                    .types
+                    .insert((file.clone(), k.to_string()), reg.alloc(&pascal(k)));
+            }
+        }
+    }
+    names
+}
+
+fn schemas_of(doc: &Value) -> Option<&serde_yaml_ng::Mapping> {
+    doc.get("components")?.get("schemas")?.as_mapping()
+}
+
+#[derive(Debug)]
+pub struct Lowered {
+    pub module: Module,
+    pub warnings: Vec<String>,
+}
+
+pub fn lower_corpus(corpus: &Corpus, names: &Names) -> Vec<Lowered> {
+    let files: Vec<&String> = corpus.files.keys().collect();
+    files
+        .par_iter()
+        .map(|f| lower_file(corpus, names, f))
+        .collect()
+}
+
+fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
+    let f = &corpus.files[file];
+    let info = &names.modules[file];
+    let mut cx = Cx {
+        res: Resolver {
+            corpus,
+            names,
+            file: corpus
+                .files
+                .get_key_value(file)
+                .map(|(k, _)| k.as_str())
+                .unwrap(),
+        },
+        reg: Registry::new(),
+        items: Vec::new(),
+        warnings: Vec::new(),
+    };
+    if let Some(schemas) = schemas_of(&f.doc) {
+        for (k, _) in schemas {
+            if let Some(k) = k.as_str() {
+                cx.reg
+                    .alloc(&names.types[&(file.to_string(), k.to_string())]);
+            }
+        }
+        for (k, v) in schemas {
+            let Some(k) = k.as_str() else { continue };
+            let rust = names.types[&(file.to_string(), k.to_string())].clone();
+            let mut kind = cx.kind_for(&rust, v);
+            // `XxxRm` primitives are written as `type: string, nullable: true` (objects/enums use
+            // `anyOf [T, NullValue]`, handled by `Shape::Rm`): keep absent/null/value distinguishable.
+            if v.get("nullable").and_then(Value::as_bool) == Some(true)
+                && let Kind::Alias(t) = &mut kind
+                && !matches!(t, Ty::Nullable(_) | Ty::Prim(Prim::Json | Prim::Unit))
+            {
+                *t = Ty::Nullable(Box::new(t.clone()));
+            }
+            cx.items.push(Item {
+                name: rust,
+                schema: Some(k.to_string()),
+                doc: description(v),
+                kind,
+            });
+        }
+    }
+    let info_s = |key: &str| {
+        f.doc
+            .get("info")
+            .and_then(|i| i.get(key))
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_string())
+    };
+    Lowered {
+        warnings: cx
+            .warnings
+            .into_iter()
+            .map(|w| format!("{file}: {w}"))
+            .collect(),
+        module: Module {
+            file: file.to_string(),
+            ident: info.ident.clone(),
+            crate_name: info.crate_name.clone(),
+            title: info_s("title"),
+            version: info_s("version"),
+            description: info_s("description"),
+            external_docs: f
+                .doc
+                .get("externalDocs")
+                .and_then(|e| e.get("description"))
+                .and_then(Value::as_str)
+                .map(|s| s.trim().to_string()),
+            items: cx.items,
+        },
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// shape classification (read-only; shared by lowering and struct-likeness checks)
+
+#[derive(Clone, Copy)]
+struct Resolver<'a> {
+    corpus: &'a Corpus,
+    names: &'a Names,
+    file: &'a str,
+}
+
+enum Shape<'a> {
+    Ref(&'a str),
+    /// `allOf`/`oneOf`/`anyOf` with a single member and nothing else of substance.
+    Single(&'a Value),
+    AllOf(&'a Vec<Value>),
+    /// `anyOf: [T, NullValue]` — payload is `T`.
+    Rm(&'a Value),
+    /// `anyOf: [string enum, string]` — payload is the enum member.
+    Ext(&'a Value),
+    Union(&'a Vec<Value>),
+    StringEnum(Vec<String>),
+    Prim(Prim),
+    Array(Option<&'a Value>),
+    Object,
+    /// Free-form map; `Some` = value schema, `None` = any JSON.
+    Map(Option<&'a Value>),
+    Json,
+}
+
+fn seq<'v>(v: &'v Value, key: &str) -> Option<&'v Vec<Value>> {
+    v.get(key)?.as_sequence()
+}
+
+fn has_properties(v: &Value) -> bool {
+    v.get("properties")
+        .and_then(Value::as_mapping)
+        .is_some_and(|m| !m.is_empty())
+}
+
+fn description(v: &Value) -> Option<String> {
+    let d = v.get("description")?.as_str()?.trim();
+    (!d.is_empty()).then(|| d.to_string())
+}
+
+impl<'a> Resolver<'a> {
+    /// Resolves a `$ref` to `(file, schema name)`. Every `$ref` inside schemas targets
+    /// `#/components/schemas/<name>` (verified over the whole corpus by `cargo xtask stats`).
+    fn parse_ref(&self, raw: &str) -> Option<(&'a str, String)> {
+        let t = RefTarget::parse(raw);
+        let file = match &t.file {
+            None => self.file,
+            Some(f) => self.corpus.files.get_key_value(f.as_str())?.0.as_str(),
+        };
+        let name = percent_decode(&t.pointer)
+            .strip_prefix("/components/schemas/")?
+            .to_string();
+        let name = name.replace("~1", "/").replace("~0", "~");
+        (!name.contains('/')).then_some((file, name))
+    }
+
+    fn schema(&self, file: &str, name: &str) -> Option<&'a Value> {
+        schemas_of(&self.corpus.files.get(file)?.doc)?.get(name)
+    }
+
+    fn in_file(&self, file: &'a str) -> Resolver<'a> {
+        Resolver { file, ..*self }
+    }
+
+    fn is_null_value_ref(&self, v: &Value) -> bool {
+        v.get("$ref")
+            .and_then(Value::as_str)
+            .is_some_and(|r| r.ends_with("/NullValue"))
+    }
+
+    fn is_string_enum(&self, v: &'a Value, depth: u8) -> bool {
+        if depth > 16 {
+            return false;
+        }
+        if let Some(r) = v.get("$ref").and_then(Value::as_str) {
+            return match self
+                .parse_ref(r)
+                .and_then(|(f, n)| self.schema(f, &n).map(|s| (f, s)))
+            {
+                Some((f, s)) => self.in_file(f).is_string_enum(s, depth + 1),
+                None => false,
+            };
+        }
+        matches!(self.shape(v), Shape::StringEnum(_))
+    }
+
+    fn is_plain_string(v: &Value) -> bool {
+        v.get("$ref").is_none()
+            && v.get("enum").is_none()
+            && v.get("type").and_then(Value::as_str) == Some("string")
+            && !matches!(v.get("format").and_then(Value::as_str), Some("binary"))
+    }
+
+    fn shape(&self, v: &'a Value) -> Shape<'a> {
+        if let Some(r) = v.get("$ref").and_then(Value::as_str) {
+            return Shape::Ref(r);
+        }
+        if let Some(a) = seq(v, "allOf") {
+            return if a.len() == 1 && !has_properties(v) {
+                Shape::Single(&a[0])
+            } else {
+                Shape::AllOf(a)
+            };
+        }
+        for key in ["oneOf", "anyOf"] {
+            let Some(a) = seq(v, key) else { continue };
+            if a.len() == 1 {
+                return Shape::Single(&a[0]);
+            }
+            if a.len() == 2 {
+                if let Some(i) = a.iter().position(|e| self.is_null_value_ref(e)) {
+                    return Shape::Rm(&a[1 - i]);
+                }
+                for i in 0..2 {
+                    if Self::is_plain_string(&a[i]) && self.is_string_enum(&a[1 - i], 0) {
+                        return Shape::Ext(&a[1 - i]);
+                    }
+                }
+            }
+            return Shape::Union(a);
+        }
+        let ty = v.get("type").and_then(Value::as_str);
+        if let Some(values) = seq(v, "enum") {
+            let strings: Vec<String> = values.iter().filter_map(scalar_to_string).collect();
+            if strings.is_empty() {
+                return Shape::Prim(Prim::Unit);
+            }
+            return match ty {
+                Some("boolean") => Shape::Prim(Prim::Bool),
+                Some("integer") | Some("number") => Shape::Prim(prim_of(v)),
+                _ => Shape::StringEnum(strings),
+            };
+        }
+        if has_properties(v) {
+            return Shape::Object;
+        }
+        match ty {
+            Some("object") | None if v.get("additionalProperties").is_some() => {
+                match v.get("additionalProperties") {
+                    Some(m) if m.is_mapping() => Shape::Map(Some(m)),
+                    Some(Value::Bool(true)) => Shape::Map(None),
+                    _ => Shape::Json,
+                }
+            }
+            Some("array") => Shape::Array(v.get("items")),
+            Some("string" | "integer" | "number" | "boolean") => Shape::Prim(prim_of(v)),
+            _ => Shape::Json,
+        }
+    }
+
+    /// Can this schema be `#[serde(flatten)]`ed into a struct?
+    fn struct_like(&self, v: &'a Value, depth: u8) -> bool {
+        if depth > 16 {
+            return false;
+        }
+        match self.shape(v) {
+            Shape::Object | Shape::AllOf(_) | Shape::Map(_) => true,
+            Shape::Single(e) => self.struct_like(e, depth + 1),
+            Shape::Ref(r) => match self
+                .parse_ref(r)
+                .and_then(|(f, n)| self.schema(f, &n).map(|s| (f, s)))
+            {
+                Some((f, s)) => self.in_file(f).struct_like(s, depth + 1),
+                None => false,
+            },
+            _ => false,
+        }
+    }
+}
+
+fn scalar_to_string(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        Value::Bool(b) => Some(b.to_string()),
+        _ => None,
+    }
+}
+
+fn prim_of(v: &Value) -> Prim {
+    let format = v.get("format").and_then(Value::as_str);
+    match (v.get("type").and_then(Value::as_str), format) {
+        (Some("string"), Some("binary")) => Prim::Binary,
+        (Some("string"), _) => Prim::String,
+        (Some("integer"), Some("int32")) => Prim::I32,
+        (Some("integer"), _) => Prim::I64,
+        (Some("number"), Some("float")) => Prim::F32,
+        (Some("number"), _) => Prim::F64,
+        (Some("boolean"), _) => Prim::Bool,
+        _ => Prim::Json,
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// lowering
+
+struct Cx<'a> {
+    res: Resolver<'a>,
+    reg: Registry,
+    items: Vec<Item>,
+    warnings: Vec<String>,
+}
+
+/// A property before identifier assignment.
+struct RawField {
+    json: String,
+    ty: Ty,
+    nullable: bool,
+    doc: Option<String>,
+}
+
+impl<'a> Cx<'a> {
+    fn id(&self, name: &str) -> TypeId {
+        TypeId {
+            file: self.res.file.to_string(),
+            name: name.to_string(),
+        }
+    }
+
+    fn ty_for_ref(&mut self, raw: &str) -> Ty {
+        let target = self.res.parse_ref(raw).and_then(|(f, n)| {
+            self.res
+                .names
+                .types
+                .get(&(f.to_string(), n))
+                .map(|rust| TypeId {
+                    file: f.to_string(),
+                    name: rust.clone(),
+                })
+        });
+        match target {
+            Some(id) => Ty::Named(id),
+            None => {
+                self.warnings.push(format!(
+                    "unresolvable $ref `{raw}` replaced by serde_json::Value"
+                ));
+                Ty::Prim(Prim::Json)
+            }
+        }
+    }
+
+    /// The `Kind` of the item named `name` that is defined by schema `v`.
+    fn kind_for(&mut self, name: &str, v: &'a Value) -> Kind {
+        match self.res.shape(v) {
+            Shape::Single(e) => self.kind_for(name, e),
+            Shape::Object => {
+                let (raws, required) = self.properties(name, v);
+                let mut fields = Vec::new();
+                let mut reg = Registry::new();
+                self.push_raws(&mut fields, &mut reg, raws, &required);
+                self.additional_properties_field(name, v, &mut fields, &mut reg);
+                Kind::Struct(fields)
+            }
+            Shape::AllOf(members) => Kind::Struct(self.allof_fields(name, v, members)),
+            Shape::Union(members) => Kind::Union(self.union_variants(name, members)),
+            Shape::StringEnum(values) => {
+                let mut reg = Registry::new();
+                Kind::StringEnum(
+                    values
+                        .into_iter()
+                        .map(|j| Variant {
+                            ident: reg.alloc(&variant(&j)),
+                            json: j,
+                            ty: None,
+                        })
+                        .collect(),
+                )
+            }
+            _ => Kind::Alias(self.lower_ty(name, v)),
+        }
+    }
+
+    /// A type usable at a use site; anonymous inline objects/enums/unions become new named items.
+    fn lower_ty(&mut self, hint: &str, v: &'a Value) -> Ty {
+        match self.res.shape(v) {
+            Shape::Ref(r) => self.ty_for_ref(r),
+            Shape::Prim(p) => Ty::Prim(p),
+            Shape::Json => Ty::Prim(Prim::Json),
+            Shape::Single(e) => self.lower_ty(hint, e),
+            Shape::Array(items) => Ty::Vec(Box::new(match items {
+                Some(i) => self.lower_ty(&format!("{hint}Item"), i),
+                None => Ty::Prim(Prim::Json),
+            })),
+            Shape::Map(values) => Ty::Map(Box::new(match values {
+                Some(s) => self.lower_ty(&format!("{hint}Value"), s),
+                None => Ty::Prim(Prim::Json),
+            })),
+            Shape::Rm(e) => Ty::Nullable(Box::new(self.lower_ty(hint, e))),
+            Shape::Ext(e) => Ty::Ext(Box::new(self.lower_ty(&format!("{hint}Known"), e))),
+            Shape::Object | Shape::AllOf(_) | Shape::Union(_) | Shape::StringEnum(_) => {
+                let name = self.reg.alloc(&pascal(hint));
+                let kind = self.kind_for(&name, v);
+                self.items.push(Item {
+                    name: name.clone(),
+                    schema: None,
+                    doc: description(v),
+                    kind,
+                });
+                Ty::Named(self.id(&name))
+            }
+        }
+    }
+
+    /// The `properties` of `v`, lowered, plus its `required` list.
+    fn properties(&mut self, name: &str, v: &'a Value) -> (Vec<RawField>, HashSet<String>) {
+        let required: HashSet<String> = seq(v, "required")
+            .map(|r| {
+                r.iter()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let mut raws = Vec::new();
+        if let Some(props) = v.get("properties").and_then(Value::as_mapping) {
+            for (k, pv) in props {
+                let Some(k) = k.as_str() else { continue };
+                let ty = self.lower_ty(&format!("{name}{}", pascal(k)), pv);
+                raws.push(RawField {
+                    json: k.to_string(),
+                    ty,
+                    nullable: pv.get("nullable").and_then(Value::as_bool).unwrap_or(false),
+                    doc: description(pv),
+                });
+            }
+        }
+        (raws, required)
+    }
+
+    fn push_raws(
+        &mut self,
+        fields: &mut Vec<Field>,
+        reg: &mut Registry,
+        raws: Vec<RawField>,
+        required: &HashSet<String>,
+    ) {
+        for r in raws {
+            fields.push(Field {
+                ident: reg.alloc(&snake(&r.json)),
+                required: required.contains(&r.json),
+                json: r.json,
+                ty: r.ty,
+                nullable: r.nullable,
+                flatten: false,
+                doc: r.doc,
+            });
+        }
+    }
+
+    /// `additionalProperties` next to declared properties: capture unknown members in a flattened map.
+    fn additional_properties_field(
+        &mut self,
+        name: &str,
+        v: &'a Value,
+        fields: &mut Vec<Field>,
+        reg: &mut Registry,
+    ) {
+        let value_ty = match v.get("additionalProperties") {
+            Some(m) if m.is_mapping() => Some(self.lower_ty(&format!("{name}Value"), m)),
+            Some(Value::Bool(true)) => Some(Ty::Prim(Prim::Json)),
+            _ => None,
+        };
+        if let Some(t) = value_ty {
+            fields.push(Field {
+                json: String::new(),
+                ident: reg.alloc("additional_properties"),
+                ty: Ty::Map(Box::new(t)),
+                required: true,
+                nullable: false,
+                flatten: true,
+                doc: Some("Members not declared by the schema.".into()),
+            });
+        }
+    }
+
+    fn allof_fields(&mut self, name: &str, v: &'a Value, members: &'a [Value]) -> Vec<Field> {
+        let mut raws = Vec::new();
+        let mut required = HashSet::new();
+        let mut flattened: Vec<(String, Ty)> = Vec::new();
+        self.collect_allof(name, v, members, &mut raws, &mut required, &mut flattened);
+
+        let mut fields = Vec::new();
+        let mut reg = Registry::new();
+        for (base, ty) in flattened {
+            fields.push(Field {
+                json: String::new(),
+                ident: reg.alloc(&snake(&base)),
+                ty,
+                required: true,
+                nullable: false,
+                flatten: true,
+                doc: None,
+            });
+        }
+        // duplicate property names across members: keep the first definition
+        let mut seen = HashSet::new();
+        raws.retain(|r: &RawField| seen.insert(r.json.clone()));
+        self.push_raws(&mut fields, &mut reg, raws, &required);
+        self.additional_properties_field(name, v, &mut fields, &mut reg);
+        fields
+    }
+
+    fn collect_allof(
+        &mut self,
+        name: &str,
+        v: &'a Value,
+        members: &'a [Value],
+        raws: &mut Vec<RawField>,
+        required: &mut HashSet<String>,
+        flattened: &mut Vec<(String, Ty)>,
+    ) {
+        for m in members {
+            if let Some(r) = m.get("$ref").and_then(Value::as_str) {
+                let target = self
+                    .res
+                    .parse_ref(r)
+                    .and_then(|(f, n)| self.res.schema(f, &n).map(|s| (f, n, s)));
+                match target {
+                    Some((f, n, s)) if self.res.in_file(f).struct_like(s, 0) => {
+                        let ty = self.ty_for_ref(r);
+                        flattened.push((n, ty));
+                    }
+                    _ => self.warnings.push(format!(
+                        "{name}: allOf member `{r}` is not an object schema and was dropped"
+                    )),
+                }
+            } else if let Some(inner) = seq(m, "allOf") {
+                self.collect_allof(name, m, inner, raws, required, flattened);
+            } else {
+                if seq(m, "oneOf").is_some() || seq(m, "anyOf").is_some() {
+                    self.warnings
+                        .push(format!("{name}: oneOf/anyOf inside allOf was dropped"));
+                }
+                let (r, req) = self.properties(name, m);
+                raws.extend(r);
+                required.extend(req);
+            }
+        }
+        let (r, req) = self.properties(name, v);
+        raws.extend(r);
+        required.extend(req);
+    }
+
+    fn union_variants(&mut self, name: &str, members: &'a [Value]) -> Vec<Variant> {
+        let mut reg = Registry::new();
+        members
+            .iter()
+            .enumerate()
+            .map(|(i, m)| {
+                let ty = self.lower_ty(&format!("{name}{}", i + 1), m);
+                Variant {
+                    ident: reg.alloc(&pascal(&variant_ident(&ty))),
+                    json: String::new(),
+                    ty: Some(ty),
+                }
+            })
+            .collect()
+    }
+}
+
+/// Variant name for an untagged-union member, derived from its type.
+fn variant_ident(ty: &Ty) -> String {
+    match ty {
+        Ty::Named(id) => id.name.trim_start_matches('_').to_string(),
+        Ty::Prim(p) => match p {
+            Prim::String => "String",
+            Prim::I32 | Prim::I64 => "Integer",
+            Prim::F32 | Prim::F64 => "Number",
+            Prim::Bool => "Boolean",
+            Prim::Json => "Json",
+            Prim::Unit => "Null",
+            Prim::Binary => "Binary",
+        }
+        .to_string(),
+        Ty::Vec(t) => format!("{}List", variant_ident(t)),
+        Ty::Map(t) => format!("{}Map", variant_ident(t)),
+        Ty::Nullable(t) | Ty::Ext(t) | Ty::Boxed(t) => variant_ident(t),
+    }
+}

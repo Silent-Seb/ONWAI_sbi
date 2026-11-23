@@ -31,6 +31,27 @@ pub struct Corpus {
     pub errors: Vec<LoadError>,
 }
 
+impl Corpus {
+    /// Builds a corpus from in-memory `(file name, YAML text)` pairs (fixtures and tests).
+    pub fn from_strs(files: &[(&str, &str)]) -> Result<Corpus> {
+        let mut corpus = Corpus::default();
+        for (name, text) in files {
+            let doc: Value =
+                serde_yaml_ng::from_str(text).with_context(|| format!("parsing {name}"))?;
+            corpus.files.insert(
+                (*name).to_string(),
+                SpecFile {
+                    name: (*name).to_string(),
+                    path: PathBuf::from(name),
+                    bytes: text.len(),
+                    doc,
+                },
+            );
+        }
+        Ok(corpus)
+    }
+}
+
 /// Parses every `*.yaml` file directly inside `dir` (the 3GPP repo is flat). Per-file failures are
 /// collected in [`Corpus::errors`] instead of aborting the run.
 pub fn load_dir(dir: &Path) -> Result<Corpus> {

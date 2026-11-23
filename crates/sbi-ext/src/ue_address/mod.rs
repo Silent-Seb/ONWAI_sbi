@@ -1,0 +1,11 @@
+//! 3gpp-ue-address (API version 1.1.0)
+//!
+//! Generated from `TS29522_UEAddress.yaml`.
+//!
+//! Specification: 3GPP TS 29.522 V19.5.0; 5G System; Network Exposure Function Northbound APIs.
+//!
+//! API for UE Address service.
+//! © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

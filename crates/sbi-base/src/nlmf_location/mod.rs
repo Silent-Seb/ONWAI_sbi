@@ -1,0 +1,11 @@
+//! LMF Location (API version 1.5.0-alpha.2)
+//!
+//! Generated from `TS29572_Nlmf_Location.yaml`.
+//!
+//! Specification: 3GPP TS 29.572 V20.1.0; 5G System; Location Management Services; Stage 3
+//!
+//! LMF Location Service.
+//! © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

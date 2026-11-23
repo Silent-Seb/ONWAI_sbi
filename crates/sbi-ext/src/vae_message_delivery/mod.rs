@@ -1,0 +1,11 @@
+//! VAE_MessageDelivery (API version 1.3.0)
+//!
+//! Generated from `TS29486_VAE_MessageDelivery.yaml`.
+//!
+//! Specification: 3GPP TS 29.486 V19.4.0 V2X Application Enabler (VAE) Services
+//!
+//! API for VAE Message Delivery Service
+//! © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

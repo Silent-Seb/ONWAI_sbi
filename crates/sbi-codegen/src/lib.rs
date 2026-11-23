@@ -3,8 +3,15 @@
 //! Pipeline: [`loader`] → [`refs`] (global `$ref` resolution) → [`graph`] (file dependency graph)
 //! → IR → emit. Only loading, resolution, graph analysis, [`partition`] and [`stats`] exist so far.
 
+pub mod boxing;
+pub mod emit;
+pub mod generate;
 pub mod graph;
+pub mod ir;
 pub mod loader;
+pub mod lower;
+pub mod naming;
 pub mod partition;
 pub mod refs;
+pub mod slice;
 pub mod stats;

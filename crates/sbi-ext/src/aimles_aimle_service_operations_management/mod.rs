@@ -1,0 +1,11 @@
+//! AIMLE Service Operations Control and Management Service (API version 1.0.0)
+//!
+//! Generated from `TS29482_AIMLES_AIMLEServiceOperationsManagement.yaml`.
+//!
+//! Specification: 3GPP TS 29.482 v19.0.0; Artificial Intelligence Machine Learning Enablement (AIMLE) Services; Stage 3.
+//!
+//! AIMLES Service Operations Management Service.
+//! © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

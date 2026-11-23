@@ -1,0 +1,343 @@
+//! Orchestration: corpus → names → IR → boxing → emitted files for every generated crate.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+use anyhow::Result;
+use rayon::prelude::*;
+
+use crate::boxing::box_cycles;
+use crate::emit::{self, EmitCtx};
+use crate::graph::{FileGraph, file_edges};
+use crate::ir::{Kind, TypeId};
+use crate::loader::Corpus;
+use crate::lower::{build_names, lower_corpus};
+use crate::partition::Plan;
+
+#[derive(Debug, Default)]
+pub struct Summary {
+    pub modules: usize,
+    pub items: usize,
+    pub boxed_edges: usize,
+}
+
+#[derive(Debug, Default)]
+pub struct Output {
+    /// Workspace-relative path → file contents. Covers every generated file of every generated crate.
+    pub files: BTreeMap<String, String>,
+    pub warnings: Vec<String>,
+    pub summary: Summary,
+}
+
+const LIB_ALLOWS: &str = "#![allow(\n    non_camel_case_types,\n    non_snake_case,\n    clippy::all,\n    clippy::pedantic,\n    clippy::large_enum_variant,\n    clippy::enum_variant_names\n)]";
+
+fn kebab(ident: &str) -> String {
+    ident.replace('_', "-")
+}
+
+/// Everything after lowering: names, IR (boxed), and the alias index used when emitting.
+#[derive(Debug)]
+pub struct Built {
+    pub names: crate::lower::Names,
+    pub modules: Vec<crate::ir::Module>,
+    pub aliases: HashMap<TypeId, crate::ir::Ty>,
+    pub warnings: Vec<String>,
+    pub boxed_edges: usize,
+}
+
+/// Names → IR → cycle boxing (no text is emitted yet).
+pub fn build(corpus: &Corpus, plan: &Plan) -> Built {
+    let names = build_names(corpus, plan);
+    let lowered = lower_corpus(corpus, &names);
+    let mut warnings = Vec::new();
+    let mut modules = Vec::new();
+    for l in lowered {
+        warnings.extend(l.warnings);
+        modules.push(l.module);
+    }
+    warnings.sort();
+    warnings.dedup();
+    let boxed_edges = box_cycles(&mut modules);
+    let aliases = alias_index(&modules);
+    Built {
+        names,
+        modules,
+        aliases,
+        warnings,
+        boxed_edges,
+    }
+}
+
+pub fn alias_index(modules: &[crate::ir::Module]) -> HashMap<TypeId, crate::ir::Ty> {
+    modules
+        .iter()
+        .flat_map(|m| {
+            m.items.iter().filter_map(|it| match &it.kind {
+                Kind::Alias(t) => Some((
+                    TypeId {
+                        file: m.file.clone(),
+                        name: it.name.clone(),
+                    },
+                    t.clone(),
+                )),
+                _ => None,
+            })
+        })
+        .collect()
+}
+
+pub fn generate(
+    corpus: &Corpus,
+    plan: &Plan,
+    commit: &str,
+    workspace_root: &std::path::Path,
+) -> Result<Output> {
+    let Built {
+        names,
+        modules,
+        aliases,
+        warnings,
+        boxed_edges,
+    } = build(corpus, plan);
+    let mut out = Output {
+        warnings,
+        ..Output::default()
+    };
+    out.summary.boxed_edges = boxed_edges;
+    out.summary.modules = modules.len();
+    out.summary.items = modules.iter().map(|m| m.items.len()).sum();
+
+    // per-module files, in parallel
+    let emitted: Vec<Result<(String, String, String, String)>> = modules
+        .par_iter()
+        .map(|m| {
+            let ctx = EmitCtx {
+                names: &names,
+                aliases: &aliases,
+                crate_name: &m.crate_name,
+            };
+            let types = emit::types_rs(m, &ctx, commit)?;
+            Ok((m.crate_name.clone(), m.ident.clone(), types, mod_rs(m)))
+        })
+        .collect();
+    let mut crate_text: BTreeMap<String, String> = BTreeMap::new();
+    for e in emitted {
+        let (c, ident, types, modrs) = e?;
+        crate_text.entry(c.clone()).or_default().push_str(&types);
+        out.files
+            .insert(format!("crates/{c}/src/{ident}/types.rs"), types);
+        out.files
+            .insert(format!("crates/{c}/src/{ident}/mod.rs"), modrs);
+    }
+
+    // crate-level files
+    let edges = file_edges(corpus);
+    for (c, files) in &plan.crates {
+        if files.is_empty() {
+            continue;
+        }
+        let mods: Vec<&crate::ir::Module> = modules.iter().filter(|m| &m.crate_name == c).collect();
+        let (lib, features) = lib_rs_and_features(c, &mods, &edges, plan, commit);
+        emit::validate(&lib)?;
+        out.files.insert(format!("crates/{c}/src/lib.rs"), lib);
+        let text = crate_text.get(c).map(String::as_str).unwrap_or("");
+        out.files.insert(
+            format!("crates/{c}/Cargo.toml"),
+            cargo_toml(c, plan, &features, text, mods.len()),
+        );
+    }
+
+    // format every .rs file with the pinned rustfmt, in parallel
+    let to_format: Vec<(String, String)> = out
+        .files
+        .iter()
+        .filter(|(k, _)| k.ends_with(".rs"))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    let formatted: Vec<Result<(String, String)>> = to_format
+        .par_iter()
+        .map(|(k, v)| Ok((k.clone(), emit::rustfmt(v, workspace_root)?)))
+        .collect();
+    for f in formatted {
+        let (k, v) = f?;
+        out.files.insert(k, v);
+    }
+    Ok(out)
+}
+
+pub fn mod_rs(m: &crate::ir::Module) -> String {
+    fn one_line(t: &str) -> String {
+        t.split_whitespace().collect::<Vec<_>>().join(" ")
+    }
+    fn block(s: &mut String, text: &str) {
+        for line in text.lines() {
+            let line = line.trim();
+            s.push_str(&if line.is_empty() {
+                "//!\n".to_string()
+            } else {
+                format!("//! {line}\n")
+            });
+        }
+    }
+    let mut s = format!("//! {}", one_line(m.title.as_deref().unwrap_or(&m.ident)));
+    if let Some(v) = &m.version {
+        s.push_str(&format!(" (API version {})", one_line(v)));
+    }
+    s.push_str(&format!("\n//!\n//! Generated from `{}`.\n", m.file));
+    if let Some(d) = &m.external_docs {
+        s.push_str(&format!("//!\n//! Specification: {}\n", one_line(d)));
+    }
+    if let Some(d) = &m.description {
+        s.push_str("//!\n");
+        block(&mut s, d);
+    }
+    s.push_str("\npub mod types;\n");
+    s
+}
+
+/// Features: one per strongly connected group of modules inside a crate (cyclic modules must be
+/// enabled together, and Cargo forbids cyclic features). The kernel crate has none.
+fn lib_rs_and_features(
+    crate_name: &str,
+    mods: &[&crate::ir::Module],
+    edges: &BTreeMap<(String, String), usize>,
+    plan: &Plan,
+    commit: &str,
+) -> (String, Vec<(String, Vec<String>)>) {
+    let mut lib = format!(
+        "//! Generated 3GPP 5G SBI types — crate `{crate_name}`.\n//!\n//! Source: <https://forge.3gpp.org/rep/all/5G_APIs> (commit `{commit}`).\n//! © 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). See `NOTICE.md`.\n//! @generated by sbi-codegen — DO NOT EDIT.\n\n{LIB_ALLOWS}\n\n"
+    );
+    let mut sorted: Vec<&&crate::ir::Module> = mods.iter().collect();
+    sorted.sort_by(|a, b| a.ident.cmp(&b.ident));
+
+    if crate_name == plan.kernel_crate {
+        for m in &sorted {
+            lib.push_str(&format!("pub mod {};\n", m.ident));
+        }
+        return (lib, Vec::new());
+    }
+
+    // group modules of this crate into SCC units
+    let ident_of: HashMap<&str, &str> = mods
+        .iter()
+        .map(|m| (m.file.as_str(), m.ident.as_str()))
+        .collect();
+    let files: Vec<String> = mods.iter().map(|m| m.file.clone()).collect();
+    let inner: BTreeMap<(String, String), usize> = edges
+        .iter()
+        .filter(|((a, b), _)| {
+            ident_of.contains_key(a.as_str()) && ident_of.contains_key(b.as_str())
+        })
+        .map(|(k, v)| (k.clone(), *v))
+        .collect();
+    let graph = FileGraph::new(&files, &inner);
+    let mut feature_of: HashMap<String, String> = HashMap::new(); // file → feature name
+    for comp in graph.components() {
+        let rep = comp
+            .iter()
+            .map(|f| ident_of[f.as_str()])
+            .min()
+            .expect("non-empty component");
+        for f in &comp {
+            feature_of.insert(f.clone(), kebab(rep));
+        }
+    }
+    let mut deps: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for f in feature_of.values() {
+        deps.entry(f.clone()).or_default();
+    }
+    for (a, b) in inner.keys() {
+        let (fa, fb) = (&feature_of[a], &feature_of[b]);
+        if fa != fb {
+            deps.get_mut(fa).expect("feature").insert(fb.clone());
+        }
+    }
+    for m in &sorted {
+        lib.push_str(&format!(
+            "#[cfg(feature = \"{}\")]\npub mod {};\n",
+            feature_of[&m.file], m.ident
+        ));
+    }
+    let features = deps
+        .into_iter()
+        .map(|(f, d)| (f, d.into_iter().collect()))
+        .collect();
+    (lib, features)
+}
+
+fn cargo_toml(
+    name: &str,
+    plan: &Plan,
+    features: &[(String, Vec<String>)],
+    text: &str,
+    n_mods: usize,
+) -> String {
+    let mut s = format!(
+        "# @generated by sbi-codegen — DO NOT EDIT\n[package]\nname = \"{name}\"\ndescription = \"Generated 3GPP 5G SBI data types ({n_mods} API modules)\"\nversion.workspace = true\nedition.workspace = true\nrust-version.workspace = true\nlicense.workspace = true\nauthors.workspace = true\npublish.workspace = true\n\n[lib]\n# 3GPP descriptions contain indented text that rustdoc would treat as code blocks\ndoctest = false\n\n"
+    );
+    if !features.is_empty() {
+        s.push_str("[features]\ndefault = []\n");
+        let all: Vec<String> = features.iter().map(|(f, _)| format!("\"{f}\"")).collect();
+        s.push_str(&format!("all = [{}]\n", all.join(", ")));
+        for (f, d) in features {
+            let d: Vec<String> = d.iter().map(|x| format!("\"{x}\"")).collect();
+            s.push_str(&format!("{f} = [{}]\n", d.join(", ")));
+        }
+        s.push('\n');
+    }
+    s.push_str("[dependencies]\nserde.workspace = true\n");
+    if text.contains("::serde_json::") {
+        s.push_str("serde_json.workspace = true\n");
+    }
+    if text.contains("::sbi_core::") {
+        s.push_str("sbi-core = { path = \"../sbi-core\" }\n");
+    }
+    for d in plan.deps.get(name).into_iter().flatten() {
+        s.push_str(&format!("{d} = {{ path = \"../{d}\" }}\n"));
+    }
+    s.push_str("\n[lints]\nworkspace = true\n");
+    s
+}
+
+/// Files of a throwaway crate named `package` holding only the items in `keep`; used by `xtask verify`.
+/// All modules live in this one crate, so cross-crate paths become `crate::` paths.
+pub fn emit_slice(
+    built: &Built,
+    keep: &std::collections::BTreeSet<TypeId>,
+    commit: &str,
+    sbi_core_path: &str,
+    package: &str,
+) -> Result<BTreeMap<String, String>> {
+    let mut names = built.names.clone();
+    for m in names.modules.values_mut() {
+        m.crate_name = "slice".into();
+    }
+    let mut mods = crate::slice::restrict(&built.modules, keep);
+    for m in &mut mods {
+        m.crate_name = "slice".into();
+    }
+    let ctx = EmitCtx {
+        names: &names,
+        aliases: &built.aliases,
+        crate_name: "slice",
+    };
+    let mut files = BTreeMap::new();
+    let mut lib = format!("{LIB_ALLOWS}\n");
+    mods.sort_by(|a, b| a.ident.cmp(&b.ident));
+    for m in &mods {
+        lib.push_str(&format!("pub mod {};\n", m.ident));
+        files.insert(
+            format!("src/{}/types.rs", m.ident),
+            emit::types_rs(m, &ctx, commit)?,
+        );
+        files.insert(format!("src/{}/mod.rs", m.ident), mod_rs(m));
+    }
+    emit::validate(&lib)?;
+    files.insert("src/lib.rs".into(), lib);
+    files.insert(
+        "Cargo.toml".into(),
+        format!(
+            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\" }}\n\n[workspace]\n"
+        ),
+    );
+    Ok(files)
+}

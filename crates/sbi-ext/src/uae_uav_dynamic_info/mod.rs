@@ -1,0 +1,11 @@
+//! UAE Server UAV Dynamic Information Service (API version 1.2.0-alpha.1)
+//!
+//! Generated from `TS29257_UAE_UAVDynamicInfo.yaml`.
+//!
+//! Specification: 3GPP TS 29.257 V20.0.0; Application layer support for Uncrewed Aerial System (UAS); UAS Application Enabler (UAE) Server Services; Stage 3.
+//!
+//! UAE Server UAV Dynamic Information Service.
+//! © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

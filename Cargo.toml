@@ -28,6 +28,8 @@ anyhow = "1"
 toml = "0.9"
 clap = { version = "4", features = ["derive"] }
 rayon = "1"
+syn = { version = "2", default-features = false, features = ["full", "parsing", "printing", "clone-impls"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

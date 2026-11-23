@@ -1,0 +1,11 @@
+//! NSSF NSSAI Availability (API version 1.5.0-alpha.1)
+//!
+//! Generated from `TS29531_Nnssf_NSSAIAvailability.yaml`.
+//!
+//! Specification: 3GPP TS 29.531 V20.0.0; 5G System; Network Slice Selection Services; Stage 3
+//!
+//! NSSF NSSAI Availability Service.
+//! © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+//! All rights reserved.
+
+pub mod types;

@@ -63,6 +63,8 @@ impl Config {
 
 #[derive(Debug, Default)]
 pub struct Plan {
+    /// Name of the kernel crate (the one every other generated crate may depend on).
+    pub kernel_crate: String,
     /// crate → files (sorted)
     pub crates: BTreeMap<String, Vec<String>>,
     /// crate → crates it depends on
@@ -99,7 +101,10 @@ pub fn plan(names: &[String], edges: &BTreeMap<(String, String), usize>, cfg: &C
         .clone();
 
     let mut assign: BTreeMap<String, String> = BTreeMap::new();
-    let mut p = Plan::default();
+    let mut p = Plan {
+        kernel_crate: kernel_crate.clone(),
+        ..Plan::default()
+    };
 
     if let Some(kernel_scc) = comps.first() {
         for f in graph.reachable_from(kernel_scc) {

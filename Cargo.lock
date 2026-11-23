@@ -1188,14 +1188,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "sbi-base"
+version = "0.0.1"
+dependencies = [
+ "sbi-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sbi-codegen"
 version = "0.0.1"
 dependencies = [
  "anyhow",
  "petgraph",
+ "proc-macro2",
  "rayon",
  "serde",
  "serde_yaml_ng",
+ "syn 2.0.119",
  "toml",
 ]
 
@@ -1212,6 +1223,25 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tokio",
+]
+
+[[package]]
+name = "sbi-ext"
+version = "0.0.1"
+dependencies = [
+ "sbi-base",
+ "sbi-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "sbi-mgmt"
+version = "0.0.1"
+dependencies = [
+ "sbi-base",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
