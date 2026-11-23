@@ -1107,3 +1107,41 @@ pub enum EcsAuthMethodKnown {
 
 /// Contains the ECS Authentication Methods.
 pub type EcsAuthMethod = ::sbi_core::ExtEnum<crate::nudm_pp::types::EcsAuthMethodKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum GetPpDataUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum UpdateUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum CreatePpDataEntryUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum DeletePpDataEntryUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum GetPpDataEntryUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}

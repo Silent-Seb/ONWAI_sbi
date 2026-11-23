@@ -4,11 +4,118 @@
 
 /// Represents a network parameters configuration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NpConfiguration {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NpConfiguration {
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<::sbi_base::ts29122_common_data::types::Link>,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+    /// Identifies the MTC Service Provider and/or MTC Application.
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(
+        rename = "maximumLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_latency: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maximumResponseTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_response_time:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    /// This parameter may be included to identify the number of packets that the serving gateway shall buffer in case that the UE is not reachable.
+    #[serde(
+        rename = "suggestedNumberOfDlPackets",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub suggested_number_of_dl_packets: ::std::option::Option<i64>,
+    #[serde(
+        rename = "groupReportingGuardTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub group_reporting_guard_time:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "notificationDestination",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notification_destination:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::Link>,
+    /// Set to true by the SCS/AS to request the SCEF to send a test notification as defined in clause 5.2.5.3. Set to false or omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(
+        rename = "validityTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::MacAddr48>,
+    #[serde(
+        rename = "mpsforMsgInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mpsfor_msg_ind: ::std::option::Option<crate::np_configuration::types::MPSforMsgInd>,
 }
 
 /// Represents parameters used to request the modification of a network parameters configuration resource.

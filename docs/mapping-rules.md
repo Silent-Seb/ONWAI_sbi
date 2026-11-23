@@ -62,6 +62,33 @@ called `Option` or `Serialize` cannot shadow anything.
 | `oneOf`/`anyOf` *inside* `allOf` | dropped with a warning — in these specs it only expresses "at least one of these properties is required" |
 | `allOf` member that is not an object | dropped with a warning (8 cases in Rel-20) |
 
+## Operations (clients)
+
+Each file with `paths` gets `<module>/client.rs` with a `<Module>Client<T, A>` and one `async fn` per operation.
+`<module>::BASE_PATH` (`servers[0].url` after `{apiRoot}`) and `<module>::SCOPE` (first OAuth2 scope of the root
+`security`) are module constants. Path items that are `$ref`s to other files (175, the TS 26 aggregator files and
+`Nudr_DR`) are skipped: the operations live in the referenced files' own clients.
+
+| Spec | Rust |
+|---|---|
+| `operationId` | method name in `snake_case` (no id: derived from method + path) |
+| path parameter | positional argument (`&str` for strings, `&T` otherwise), in template order; a path template naming an undeclared parameter gets a synthesised `&str` argument (the specs occasionally forget one) |
+| required query/header parameter | positional argument after the path parameters |
+| optional query/header parameters | fields of `<Op>Options` (`Default`), passed as the last argument |
+| query array, `explode: true` (default for `form`) | `?a=1&a=2` |
+| query array, `explode: false` | `?a=1,2` |
+| parameter with `content: application/json` | compact JSON text |
+| request body | `body: &T`; several media types → `<Op>Body` enum (`Json`, `JsonPatch`, `MergePatch`, `Multipart`, `Binary`); optional body → `Option<…>` |
+| `multipart/related` | `&sbi_core::multipart_related::MultipartRelated` (JSON root part + binary parts) |
+| other media types (`octet-stream`, `x-pem-file`, forms, `*/*`) | `&[u8]` / `Vec<u8>` |
+| response | `<Op>Response` enum, one variant per declared 1xx–3xx status and per 4xx/5xx status that has its own (non-problem) body, e.g. `Ok200`, `Created201`, `TemporaryRedirect307`; each holds `Reply<B>` (headers + typed body) |
+| several media types for one status | `<Op><Variant>Body` enum chosen by the response `Content-Type` |
+| standard 4xx/5xx with `application/problem+json` | **collapsed** into one `Problem(ProblemReply<ProblemDetails>)` variant (decoded problem details + raw body); 25,451 repeated `$ref`s to the shared responses would otherwise bloat every operation |
+| any status the operation does not declare | `Other(Response)` — never an error, so servers adding statuses do not break clients |
+| `default` response | documentation only; handled by `Problem` / `Other` |
+
+Callbacks (`callbacks:`, 295 operations) and server-side traits are not generated yet.
+
 ## Recursion
 
 A type that contains itself *by value* (directly, or through `Option`/`Nullable`/`ExtEnum`) has infinite
@@ -71,6 +98,9 @@ and `HashMap` need no box. On Rel-20 no by-value cycle exists, so nothing is box
 unit test and will engage if a later release introduces one.
 
 ## Known limitations
+
+- A schema with `properties` next to a `oneOf`/`anyOf` whose members are real schemas (5 in TS 28.572) loses its
+  properties; `required`-only alternatives (506 schemas) are recognised as validation and ignored.
 
 - String formats are not mapped to richer types (`chrono`, `uuid`, URI newtypes): they stay `String`.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.

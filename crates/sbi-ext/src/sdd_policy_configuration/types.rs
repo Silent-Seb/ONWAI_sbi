@@ -4,10 +4,46 @@
 
 /// Represents a SEALDD Policy Configuration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PolicyConfig {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PolicyConfig {
+    #[serde(rename = "appTrafficIds")]
+    pub app_traffic_ids: ::std::vec::Vec<::std::string::String>,
+    #[serde(
+        rename = "valTargetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_target_id: ::std::option::Option<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    #[serde(
+        rename = "sliceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "sealddPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sealdd_pol: ::std::option::Option<crate::sdd_policy_configuration::types::SealddPolicy>,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTimeRo>,
+    #[serde(
+        rename = "multimodsddPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub multimodsdd_pol:
+        ::std::option::Option<crate::sdd_policy_configuration::types::MultiModalSealddPolicy>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modifications to a SEALDD Policy Configuration.
@@ -30,14 +66,49 @@ pub struct PolicyConfigPatch {
 
 /// Represents a SEALDD Policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SealddPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct SealddPolicy {
+    #[serde(
+        rename = "qualGuarPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qual_guar_pol:
+        ::std::option::Option<crate::sdd_policy_configuration::types::QualGuarPolicy>,
+    #[serde(
+        rename = "qualOptPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qual_opt_pol: ::std::option::Option<crate::sdd_policy_configuration::types::QualGuarPolicy>,
+    #[serde(
+        rename = "bdwCtrlSets",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdw_ctrl_sets: ::std::option::Option<
+        ::std::vec::Vec<crate::sdd_policy_configuration::types::BdwCtrlPolicy>,
+    >,
+    #[serde(
+        rename = "geoPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geo_pol: ::std::option::Option<
+        ::std::vec::Vec<crate::sdd_policy_configuration::types::GeofencingPolicy>,
+    >,
+    #[serde(
+        rename = "tempPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub temp_pol: ::std::option::Option<crate::sdd_policy_configuration::types::TempPolicy>,
+    #[serde(
+        rename = "non3gppAccMeasPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub non3gpp_acc_meas_pol:
+        ::std::option::Option<crate::sdd_policy_configuration::types::Non3gppAccessMeasPol>,
 }
 
 /// Represents the quality guarantee policy.
@@ -65,36 +136,98 @@ pub struct GeofencingPolicy {
 }
 
 /// Represents a geofencing area.
-pub type GeofencingArea = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GeofencingArea {
+    #[serde(
+        rename = "geoAreas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geo_areas:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nlmf_location::types::GeographicArea>>,
+}
 
 /// Represents a Multi-modal SEALDD Policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MultiModalSealddPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct MultiModalSealddPolicy {
+    /// Contains the synchronization policy. The key of the map shall be set to the multi-modal flow type provided within the "flowType" attribute of the corresponding map value encoded using the SyncPolicy data structure.
+    #[serde(
+        rename = "syncPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sync_pol:
+        ::std::option::Option<::std::vec::Vec<crate::sdd_policy_configuration::types::SyncPolicy>>,
+    #[serde(
+        rename = "alignmentPol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alignment_pol:
+        ::std::option::Option<crate::sdd_policy_configuration::types::AlignmentPolicy>,
+    #[serde(
+        rename = "ueToUePol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_to_ue_pol: ::std::option::Option<crate::sdd_policy_configuration::types::UEToUEPolicy>,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTimeRo>,
 }
 
 /// Represents a temporal policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TempPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TempPolicy {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub schedule: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    >,
+    #[serde(
+        rename = "timeWindow",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_window: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
 }
 
 /// Represents the non-3GPP access measurement policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Non3gppAccessMeasPol {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct Non3gppAccessMeasPol {
+    #[serde(
+        rename = "accessIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub thresholds: ::std::option::Option<
+        ::std::vec::Vec<crate::sdd_policy_configuration::types::SignalStrengthThreshold>,
+    >,
+    #[serde(
+        rename = "thrHandling",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub thr_handling:
+        ::std::option::Option<crate::ss_network_resource_monitoring::types::ThresholdHandlingMode>,
+    #[serde(
+        rename = "timeThr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_thr: ::std::option::Option<crate::sdd_policy_configuration::types::TempPolicy>,
 }
 
 /// Represents the signal strength value.
-pub type SignalStrength = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SignalStrength {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub rssi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+}
 
 /// Represents the signal strength threshold.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -116,56 +249,200 @@ pub struct SyncPolicy {
 
 /// Represents the multi-modal flows alignment policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AlignmentPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AlignmentPolicy {
+    #[serde(
+        rename = "multiModalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub multi_modal_id:
+        ::std::option::Option<::sbi_base::npcf_policy_authorization::types::MultiModalId>,
+    #[serde(
+        rename = "maxAlignTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_align_time:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationMilliSec>,
 }
 
 /// Represents the multi-modal UE-to-UE policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UEToUEPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct UEToUEPolicy {
+    #[serde(
+        rename = "entProxThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ent_prox_thresh:
+        ::std::option::Option<crate::sdd_policy_configuration::types::ProximityThresholds>,
+    #[serde(
+        rename = "leavProxThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub leav_prox_thresh:
+        ::std::option::Option<crate::sdd_policy_configuration::types::ProximityThresholds>,
+    #[serde(
+        rename = "entQoSThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ent_qo_s_thresh:
+        ::std::option::Option<crate::sdd_policy_configuration::types::QoSThresholds>,
+    #[serde(
+        rename = "leavQoSThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub leav_qo_s_thresh:
+        ::std::option::Option<crate::sdd_policy_configuration::types::QoSThresholds>,
+    #[serde(
+        rename = "entQoEThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ent_qo_e_thresh:
+        ::std::option::Option<crate::sdd_policy_configuration::types::QoEThresholds>,
+    #[serde(
+        rename = "leavQoEThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub leav_qo_e_thresh:
+        ::std::option::Option<crate::sdd_policy_configuration::types::QoEThresholds>,
 }
 
 /// Represents the proximity thresholds for entering/leaving the UE-to-UE direct communication mode.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ProximityThresholds {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ProximityThresholds {
+    #[serde(
+        rename = "minUeToUedist",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_ue_to_uedist: ::std::option::Option<f64>,
+    #[serde(
+        rename = "avgUeToUedist",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_ue_to_uedist: ::std::option::Option<f64>,
+    #[serde(
+        rename = "maxUeToUedist",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_ue_to_uedist: ::std::option::Option<f64>,
 }
 
 /// Represents the QoS thresholds for entering/leaving the UE-to-UE direct communication mode.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QoSThresholds {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
-    Json9(::serde_json::Value),
-    Json10(::serde_json::Value),
-    Json11(::serde_json::Value),
-    Json12(::serde_json::Value),
-    Json13(::serde_json::Value),
-    Json14(::serde_json::Value),
-    Json15(::serde_json::Value),
+pub struct QoSThresholds {
+    #[serde(
+        rename = "minLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "maxLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "avgBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "minPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "avgPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "maxPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "minPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "avgPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "maxPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "minJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "avgJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "maxJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
 }
 
 /// Represents the QoE thresholds for entering/leaving the UE-to-UE direct communication mode.
-pub type QoEThresholds = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct QoEThresholds {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub mos: ::std::option::Option<i64>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum BdwCtrlPolicyKnown {

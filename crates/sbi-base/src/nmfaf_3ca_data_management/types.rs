@@ -4,10 +4,24 @@
 
 /// Represents the data or analytics or notification of availability of data or analytics to notification endpoints.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NmfafDataRetrievalNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NmfafDataRetrievalNotification {
+    /// Represents the Analytics Consumer Notification Correlation ID or Data Consumer Notification Correlation ID. It shall be set to the same value as the "correId" attribute of MessageConfiguration data type.
+    #[serde(rename = "correId")]
+    pub corre_id: ::std::string::String,
+    #[serde(
+        rename = "dataAnaNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_ana_notif:
+        ::std::option::Option<crate::nmfaf_3ca_data_management::types::NmfafDataAnaNotification>,
+    #[serde(
+        rename = "fetchInstruction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fetch_instruction:
+        ::std::option::Option<crate::nmfaf_3ca_data_management::types::FetchInstruction>,
 }
 
 /// The fetch instructions indicate whether the data or analytics are to be fetched by the consumer.
@@ -24,9 +38,31 @@ pub struct FetchInstruction {
 
 /// MFAF data or analytics.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NmfafDataAnaNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NmfafDataAnaNotification {
+    /// List of analytics subscription notifications.
+    #[serde(
+        rename = "anaNotifications",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_notifications: ::std::option::Option<
+        ::std::vec::Vec<
+            crate::nnwdaf_events_subscription::types::NnwdafEventsSubscriptionNotification,
+        >,
+    >,
+    #[serde(
+        rename = "dataNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_notif: ::std::option::Option<crate::nadrf_data_management::types::DataNotification>,
+    /// List of reports with summarized data or analytics from multiple notifications.
+    #[serde(
+        rename = "dataReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_reports: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::NotifSummaryReport>,
+    >,
 }

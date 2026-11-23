@@ -80,10 +80,19 @@ pub struct MLModelInfo {
 
 /// Represents informatiom of the allowed consumer list of the ML Model.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AllowedConsumer {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AllowedConsumer {
+    #[serde(
+        rename = "nfInstanceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_instance_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "nfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_set_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfSetId>,
 }
 
 /// Represents informatiom of the ML Model.

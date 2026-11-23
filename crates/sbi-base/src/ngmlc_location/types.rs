@@ -1072,11 +1072,23 @@ pub struct IntegrityResult {
 
 /// Represents the user plane addressing information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UpLocRepAddrAf {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UpLocRepAddrAf {
+    #[serde(
+        rename = "ipv4Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
 }
 
 /// Contains one or more LocationData

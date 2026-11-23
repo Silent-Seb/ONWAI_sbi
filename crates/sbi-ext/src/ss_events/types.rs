@@ -447,11 +447,39 @@ pub struct ValidityConditions {
 
 /// Represents the location monitoring filter information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonitorLocationInterestFilter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct MonitorLocationInterestFilter {
+    /// List of VAL Users or UE IDs for which location monitoring is requested.
+    #[serde(rename = "tgtUes")]
+    pub tgt_ues: ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    #[serde(
+        rename = "locInt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_int: ::std::option::Option<::sbi_base::monitoring_event::types::LocationInfo>,
+    #[serde(
+        rename = "valSvcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_svc_id:
+        ::std::option::Option<crate::ss_val_service_area_configuration::types::ValSvcAreaId>,
+    #[serde(rename = "notInt")]
+    pub not_int: ::sbi_base::ts29122_common_data::types::DurationSec,
+    #[serde(
+        rename = "dynamicLoc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dynamic_loc: ::std::option::Option<crate::ss_events::types::ReferenceUEDetail>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub events: ::std::option::Option<::std::vec::Vec<crate::ss_events::types::LocDevNotification>>,
+    #[serde(
+        rename = "geofCond",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geof_cond: ::std::option::Option<crate::ss_events::types::GeofencingConditions>,
 }
 
 /// Location deviation monitoring report.
@@ -503,10 +531,26 @@ pub struct MonLocAreaInterestFltr {
 
 /// Geographic location and reference UE details, where the UEs moving in and out to be monitored.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocationInfoCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct LocationInfoCriteria {
+    #[serde(
+        rename = "geoArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geo_area: ::std::option::Option<::sbi_base::nlmf_location::types::GeographicArea>,
+    #[serde(
+        rename = "refUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ref_ue: ::std::option::Option<crate::ss_events::types::ReferenceUEDetail>,
+    #[serde(
+        rename = "valSvcAreaId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_svc_area_id:
+        ::std::option::Option<crate::ss_val_service_area_configuration::types::ValSvcAreaId>,
 }
 
 /// Reference UE details, where the UEs moving in and out to be monitored.
@@ -605,26 +649,62 @@ pub struct MoveInOutUEDetails {
 
 /// Represents the partial failure report during the subscription creation or update.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PartialEventSubscFailRep {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PartialEventSubscFailRep {
+    /// List of VAL user(s) / VAL UE(s) whose identifier(s) is not found.
+    #[serde(
+        rename = "valTgtUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_tgt_ues: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    >,
+    /// List of VAL group(s) whose identifier(s) is not found.
+    #[serde(
+        rename = "valGrpIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_grp_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Represents the required information when the target UE's location data is calculated.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataStatisticsReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataStatisticsReq {
+    #[serde(
+        rename = "timeReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_reqs: ::std::option::Option<crate::ss_events::types::TimeReqs>,
+    #[serde(
+        rename = "locReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_reqs: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_network_resource_adaptation::types::GeoArea>,
+    >,
 }
 
 /// Represents the time information when the target UE's location data is calculated.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TimeReqs {
+    #[serde(
+        rename = "timeWindows",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_windows:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    #[serde(
+        rename = "timeSchedule",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_schedule: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    >,
 }
 
 /// Represents the geofencing conditions.
@@ -665,10 +745,11 @@ pub struct GeofencingConditions {
 
 /// Represents the timing information of a VAL UE's movements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MovTimingInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MovTimingInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub timestamp: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub duration: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
 }
 
 /// Represents the event report of satellite SF information.

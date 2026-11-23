@@ -335,19 +335,35 @@ pub struct PcEventNotification {
         ::std::option::Option<crate::npcf_am_policy_authorization::types::SliceReplOutcomeInfo>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PduSessionInformation2 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
 /// Represents PDU session identification information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PduSessionInformation {
-    Json(::serde_json::Value),
-    PduSessionInformation2(crate::npcf_event_exposure::types::PduSessionInformation2),
+pub struct PduSessionInformation {
+    pub snssai: crate::ts29571_common_data::types::Snssai,
+    pub dnn: crate::ts29571_common_data::types::Dnn,
+    #[serde(
+        rename = "ueIpv4",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv4: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ueIpv6",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv6: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Prefix>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "ueMac",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
 }
 
 /// Represents a combination of S-NSSAI and DNN(s).

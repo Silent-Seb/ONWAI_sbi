@@ -91,10 +91,31 @@ pub struct VRUZoneMngtSubscPatch {
 
 /// Represents a VRU Zone Management Enter/Leave Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EnterLeaveNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EnterLeaveNotif {
+    #[serde(
+        rename = "groupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub group_id: ::std::option::Option<crate::vae_message_delivery::types::V2xGroupId>,
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<crate::vae_message_delivery::types::V2xUeId>,
+    #[serde(rename = "vruZoneInfo")]
+    pub vru_zone_info: crate::vae_vru_zone_management::types::VRUZoneInfo,
+    #[serde(rename = "vruZoneId")]
+    pub vru_zone_id: ::std::string::String,
+    #[serde(rename = "enterLeaveInfo")]
+    pub enter_leave_info: crate::vae_vru_zone_management::types::EnterLeaveInfo,
+    #[serde(
+        rename = "mobilityInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mobility_info: ::std::option::Option<crate::vae_vru_zone_management::types::MobilityInfo>,
 }
 
 /// Represents VRU zone related information.
@@ -108,18 +129,39 @@ pub struct VRUZoneInfo {
 
 /// Represents VRU application requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum VRUAppReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct VRUAppReqs {
+    #[serde(
+        rename = "supportedMsgs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_msgs:
+        ::std::option::Option<::std::vec::Vec<crate::vae_vru_zone_management::types::MsgType>>,
+    #[serde(
+        rename = "appQosReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_qos_req: ::std::option::Option<
+        crate::vae_session_oriented_service::types::AppplicationQosRequirement,
+    >,
 }
 
 /// Represents the time validity information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeValidity {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TimeValidity {
+    #[serde(
+        rename = "startTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub start_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "endTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }
 
 /// Represents the information related to a V2X UE or a V2X group entering/leaving a VRU zone.
@@ -132,10 +174,11 @@ pub struct EnterLeaveInfo {
 
 /// Represents mobility information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MobilityInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MobilityInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub speed: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub direction: ::std::option::Option<::sbi_base::nnwdaf_events_subscription::types::Direction>,
 }
 
 /// Geographic area specified by different shape.

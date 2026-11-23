@@ -96,7 +96,14 @@ pub fn lower_corpus(corpus: &Corpus, names: &Names) -> Vec<Lowered> {
 fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
     let f = &corpus.files[file];
     let info = &names.modules[file];
+    let home = corpus
+        .files
+        .get_key_value(file)
+        .map(|(k, _)| k.as_str())
+        .unwrap();
     let mut cx = Cx {
+        home,
+        creg: Registry::new(),
         res: Resolver {
             corpus,
             names,
@@ -137,6 +144,7 @@ fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
             });
         }
     }
+    let (service, ops) = cx.lower_service(&f.doc, &info.ident);
     let info_s = |key: &str| {
         f.doc
             .get("info")
@@ -164,6 +172,8 @@ fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
                 .and_then(Value::as_str)
                 .map(|s| s.trim().to_string()),
             items: cx.items,
+            service,
+            ops,
         },
     }
 }
@@ -172,10 +182,10 @@ fn lower_file(corpus: &Corpus, names: &Names, file: &str) -> Lowered {
 // shape classification (read-only; shared by lowering and struct-likeness checks)
 
 #[derive(Clone, Copy)]
-struct Resolver<'a> {
-    corpus: &'a Corpus,
-    names: &'a Names,
-    file: &'a str,
+pub(crate) struct Resolver<'a> {
+    pub(crate) corpus: &'a Corpus,
+    pub(crate) names: &'a Names,
+    pub(crate) file: &'a str,
 }
 
 enum Shape<'a> {
@@ -197,7 +207,7 @@ enum Shape<'a> {
     Json,
 }
 
-fn seq<'v>(v: &'v Value, key: &str) -> Option<&'v Vec<Value>> {
+pub(crate) fn seq<'v>(v: &'v Value, key: &str) -> Option<&'v Vec<Value>> {
     v.get(key)?.as_sequence()
 }
 
@@ -207,7 +217,7 @@ fn has_properties(v: &Value) -> bool {
         .is_some_and(|m| !m.is_empty())
 }
 
-fn description(v: &Value) -> Option<String> {
+pub(crate) fn description(v: &Value) -> Option<String> {
     let d = v.get("description")?.as_str()?.trim();
     (!d.is_empty()).then(|| d.to_string())
 }
@@ -215,7 +225,7 @@ fn description(v: &Value) -> Option<String> {
 impl<'a> Resolver<'a> {
     /// Resolves a `$ref` to `(file, schema name)`. Every `$ref` inside schemas targets
     /// `#/components/schemas/<name>` (verified over the whole corpus by `cargo xtask stats`).
-    fn parse_ref(&self, raw: &str) -> Option<(&'a str, String)> {
+    pub(crate) fn parse_ref(&self, raw: &str) -> Option<(&'a str, String)> {
         let t = RefTarget::parse(raw);
         let file = match &t.file {
             None => self.file,
@@ -228,11 +238,43 @@ impl<'a> Resolver<'a> {
         (!name.contains('/')).then_some((file, name))
     }
 
-    fn schema(&self, file: &str, name: &str) -> Option<&'a Value> {
+    /// Resolves a `$ref` to `#/components/<section>/<name>` (following chains of refs) and returns the
+    /// file that finally defines it together with the value.
+    pub(crate) fn component(&self, raw: &str, section: &str) -> Option<(&'a str, &'a Value)> {
+        let mut file = self.file;
+        let mut raw = raw.to_string();
+        for _ in 0..8 {
+            let t = RefTarget::parse(&raw);
+            let f = match &t.file {
+                None => file,
+                Some(f) => self.corpus.files.get_key_value(f.as_str())?.0.as_str(),
+            };
+            let pointer = percent_decode(&t.pointer);
+            let name = pointer.strip_prefix(&format!("/components/{section}/"))?;
+            let value = self
+                .corpus
+                .files
+                .get(f)?
+                .doc
+                .get("components")?
+                .get(section)?
+                .get(name)?;
+            match value.get("$ref").and_then(Value::as_str) {
+                Some(next) => {
+                    file = f;
+                    raw = next.to_string();
+                }
+                None => return Some((f, value)),
+            }
+        }
+        None
+    }
+
+    pub(crate) fn schema(&self, file: &str, name: &str) -> Option<&'a Value> {
         schemas_of(&self.corpus.files.get(file)?.doc)?.get(name)
     }
 
-    fn in_file(&self, file: &'a str) -> Resolver<'a> {
+    pub(crate) fn in_file(&self, file: &'a str) -> Resolver<'a> {
         Resolver { file, ..*self }
     }
 
@@ -278,6 +320,11 @@ impl<'a> Resolver<'a> {
         }
         for key in ["oneOf", "anyOf"] {
             let Some(a) = seq(v, key) else { continue };
+            // `required: [a]` alternatives next to `properties` only constrain which properties must be
+            // present ("at least one of"); the schema itself is still an object
+            if has_properties(v) && a.iter().all(is_constraint_only) {
+                continue;
+            }
             if a.len() == 1 {
                 return Shape::Single(&a[0]);
             }
@@ -342,6 +389,22 @@ impl<'a> Resolver<'a> {
     }
 }
 
+/// A `oneOf`/`anyOf` member that only restricts (`required`, `not`, possibly nested in `allOf`/`anyOf`/
+/// `oneOf`), without describing a shape.
+fn is_constraint_only(v: &Value) -> bool {
+    let Some(m) = v.as_mapping() else {
+        return false;
+    };
+    !m.is_empty()
+        && m.iter().all(|(k, val)| match k.as_str() {
+            Some("required" | "not" | "description" | "title") => true,
+            Some("allOf" | "anyOf" | "oneOf") => val
+                .as_sequence()
+                .is_some_and(|s| !s.is_empty() && s.iter().all(is_constraint_only)),
+            _ => false,
+        })
+}
+
 fn scalar_to_string(v: &Value) -> Option<String> {
     match v {
         Value::String(s) => Some(s.clone()),
@@ -368,11 +431,16 @@ fn prim_of(v: &Value) -> Prim {
 // ---------------------------------------------------------------------------------------------
 // lowering
 
-struct Cx<'a> {
-    res: Resolver<'a>,
-    reg: Registry,
-    items: Vec<Item>,
-    warnings: Vec<String>,
+pub(crate) struct Cx<'a> {
+    pub(crate) res: Resolver<'a>,
+    /// Module whose items we are producing; synthesised `TypeId`s belong here even while `res` points
+    /// at another file (lowering a `$ref`'d response/parameter).
+    pub(crate) home: &'a str,
+    pub(crate) reg: Registry,
+    /// Names inside `client.rs` (clients, response enums, option structs).
+    pub(crate) creg: Registry,
+    pub(crate) items: Vec<Item>,
+    pub(crate) warnings: Vec<String>,
 }
 
 /// A property before identifier assignment.
@@ -386,7 +454,7 @@ struct RawField {
 impl<'a> Cx<'a> {
     fn id(&self, name: &str) -> TypeId {
         TypeId {
-            file: self.res.file.to_string(),
+            file: self.home.to_string(),
             name: name.to_string(),
         }
     }
@@ -426,7 +494,14 @@ impl<'a> Cx<'a> {
                 Kind::Struct(fields)
             }
             Shape::AllOf(members) => Kind::Struct(self.allof_fields(name, v, members)),
-            Shape::Union(members) => Kind::Union(self.union_variants(name, members)),
+            Shape::Union(members) => {
+                if has_properties(v) {
+                    self.warnings.push(format!(
+                        "{name}: `properties` next to oneOf/anyOf with real members are ignored"
+                    ));
+                }
+                Kind::Union(self.union_variants(name, members))
+            }
             Shape::StringEnum(values) => {
                 let mut reg = Registry::new();
                 Kind::StringEnum(
@@ -445,7 +520,7 @@ impl<'a> Cx<'a> {
     }
 
     /// A type usable at a use site; anonymous inline objects/enums/unions become new named items.
-    fn lower_ty(&mut self, hint: &str, v: &'a Value) -> Ty {
+    pub(crate) fn lower_ty(&mut self, hint: &str, v: &'a Value) -> Ty {
         match self.res.shape(v) {
             Shape::Ref(r) => self.ty_for_ref(r),
             Shape::Prim(p) => Ty::Prim(p),

@@ -36,8 +36,15 @@ pub struct RslppiPpDataPatch {
 
 /// Represents RSLPPI Parameters data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RslppiData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RslppiData {
+    #[serde(
+        rename = "extGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    pub rslppi: ::sbi_base::nudm_sdm::types::Rslppi,
 }

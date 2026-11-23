@@ -7,3 +7,11 @@
 //! OAS 3.0.1 definition of the File Data Reporting MnS © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/fileDataReportingMnS/{MnSVersion}";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "";
+
+#[cfg(feature = "file-data-reporting-mn-s")]
+pub mod client;

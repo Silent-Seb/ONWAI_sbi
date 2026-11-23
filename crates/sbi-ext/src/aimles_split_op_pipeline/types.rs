@@ -49,10 +49,20 @@ pub struct SplitOpPipelineDiscReq {
 
 /// Represents the AIMLE Split Operation Pipeline Discovery response.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SplitOpPipelineDiscResp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SplitOpPipelineDiscResp {
+    #[serde(
+        rename = "discoveredNodes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub discovered_nodes: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "splitOpProfiles",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub split_op_profiles:
+        ::std::option::Option<::std::vec::Vec<crate::aimles_split_op_event::types::SplitOpProfile>>,
 }
 
 /// Represents the AIMLE Split Operation Pipeline requirements.

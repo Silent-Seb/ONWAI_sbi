@@ -4,10 +4,38 @@
 
 /// Represents the V2P Application Requirements Provisioning.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum V2pAppReqData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct V2pAppReqData {
+    #[serde(rename = "requestorId")]
+    pub requestor_id: ::std::string::String,
+    #[serde(
+        rename = "serviceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_id: ::std::option::Option<crate::vae_message_delivery::types::V2xServiceId>,
+    #[serde(
+        rename = "groupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub group_id: ::std::option::Option<crate::vae_message_delivery::types::V2xGroupId>,
+    #[serde(rename = "v2pQosReqs")]
+    pub v2p_qos_reqs: crate::vae_session_oriented_service::types::AppplicationQosRequirement,
+    #[serde(rename = "trafficPattern")]
+    pub traffic_pattern: crate::vae_v2_p_application_requirement::types::AppTrafficPattern,
+    #[serde(
+        rename = "paramOverPc5",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub param_over_pc5:
+        ::std::option::Option<::sbi_base::service_parameter::types::ParameterOverPc5>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modifications to a V2P Application Requirements Provisioning.

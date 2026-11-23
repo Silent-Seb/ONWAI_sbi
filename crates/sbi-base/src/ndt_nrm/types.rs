@@ -276,10 +276,20 @@ pub struct NDTOutputDescription {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ScopeDefinition {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ScopeDefinition {
+    #[serde(
+        rename = "managedEntitiesScope",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub managed_entities_scope:
+        ::std::option::Option<::std::vec::Vec<crate::com_defs::types::DnRo>>,
+    #[serde(
+        rename = "areaScope",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_scope: ::std::option::Option<::std::vec::Vec<crate::com_defs::types::GeoArea>>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -351,10 +361,25 @@ pub struct SimulationData {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PerformanceData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PerformanceData {
+    #[serde(
+        rename = "performanceDataName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub performance_data_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "performanceDataValue",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub performance_data_value: ::std::option::Option<i64>,
+    #[serde(
+        rename = "performanceDataScalingFactor",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub performance_data_scaling_factor: ::std::option::Option<i64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -441,10 +466,19 @@ pub struct DataGeneration {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataGenQuantity {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataGenQuantity {
+    #[serde(
+        rename = "numberOfDataCaptures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub number_of_data_captures: ::std::option::Option<i64>,
+    #[serde(
+        rename = "dataGenPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_gen_period: ::std::option::Option<i64>,
 }
 
 pub type NDTJobMultiple = ::std::vec::Vec<crate::ndt_nrm::types::NDTJobSingle>;

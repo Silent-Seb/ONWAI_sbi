@@ -44,11 +44,13 @@ pub struct InterPlmnServContReq {
 
 /// Represents application QoS requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AppReqs {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub reliability: ::std::option::Option<f32>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub delay: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
 }
 
 /// Represents an Inter-PLMN Service Continuity Notification.

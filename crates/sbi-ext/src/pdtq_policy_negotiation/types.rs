@@ -4,10 +4,114 @@
 
 /// Represents a PDTQ Policy Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Pdtq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct Pdtq {
+    /// Contains the alternative QoS requirements as a list of individual QoS parameters sets in a prioritized order.
+    #[serde(
+        rename = "altQosParamSets",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_param_sets: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::npcf_pdtq_policy_control::types::AltQosParamSet>,
+    >,
+    /// Contains the alternative QoS requirements as a list of QoS References in a prioritized order.
+    #[serde(
+        rename = "altQosRefs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_refs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::ApplicationId>,
+    /// Contains the identifier of the application service provider.
+    #[serde(rename = "aspId")]
+    pub asp_id: ::std::string::String,
+    /// Contains the time interval(s).
+    #[serde(rename = "desTimeInts")]
+    pub des_time_ints: ::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "locationArea5G",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_area5_g:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "notifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    /// Contains the number of UEs.
+    #[serde(rename = "numberOfUEs")]
+    pub number_of_u_es: i64,
+    /// Contains the PDTQ policies.
+    #[serde(
+        rename = "pdtqPolicies",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdtq_policies: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::npcf_pdtq_policy_control::types::PdtqPolicy>,
+    >,
+    #[serde(
+        rename = "qosParamSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_param_set:
+        ::std::option::Option<::sbi_base::npcf_pdtq_policy_control::types::QosParameterSet>,
+    /// Contains the requested QoS requirements expressed as a QoS Reference.
+    #[serde(
+        rename = "qosReference",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reference: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "referenceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reference_id:
+        ::std::option::Option<::sbi_base::npcf_pdtq_policy_control::types::PdtqReferenceId>,
+    /// Contains the identifier of the selected PDTQ policy. This attribute shall not be present during resource creation, it may be provided only in a subsequent resource update.
+    #[serde(
+        rename = "selectedPolicy",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub selected_policy: ::std::option::Option<i64>,
+    /// Indicates whether the PDTQ warning notification is enabled (true) or not (false). Default value is false when this attribute is omitted.
+    #[serde(
+        rename = "warnNotifEnabled",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub warn_notif_enabled: ::std::option::Option<bool>,
+    /// Contains the Energy Indicator that indicates whether there is interest in transferring data in time windows that consume lower energy. true indicates that there is interest in transferring data in time windows that consume lower energy. false (default) indicates that there is no interest in transferring data in time windows that consume lower energy.
+    #[serde(
+        rename = "energyInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "timeWinTol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_win_tol: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modification to a PDTQ Policy Subscription.

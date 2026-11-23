@@ -24,10 +24,19 @@ pub struct DiscoveredAPIs {
 
 /// Represents the UE IP address information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IpAddrInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct IpAddrInfo {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv6Addr>,
 }
 
 /// Represents the resourse and/or service operation.

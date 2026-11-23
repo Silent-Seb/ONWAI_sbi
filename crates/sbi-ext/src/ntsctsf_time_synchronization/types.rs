@@ -4,13 +4,74 @@
 
 /// Contains the parameters for the subscription to notification of capability of time  synchronization service.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeSyncExposureSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct TimeSyncExposureSubsc {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Supi>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "interGrpId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inter_grp_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::GroupId>,
+    #[serde(
+        rename = "exterGrpId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_grp_id:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::ExternalGroupId>,
+    /// Identifies whether the request applies to any UE. This attribute shall set to true if  applicable for any UE, otherwise, set to false.
+    #[serde(
+        rename = "anyUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "notifMethod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_method:
+        ::std::option::Option<::sbi_base::nsmf_event_exposure::types::NotificationMethod>,
+    pub dnn: ::sbi_base::ts29571_common_data::types::Dnn,
+    pub snssai: ::sbi_base::ts29571_common_data::types::Snssai,
+    #[serde(rename = "subscribedEvents")]
+    pub subscribed_events: ::std::vec::Vec<crate::time_sync_exposure::types::SubscribedEvent>,
+    #[serde(
+        rename = "eventFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_filters:
+        ::std::option::Option<::std::vec::Vec<crate::time_sync_exposure::types::EventFilter>>,
+    #[serde(rename = "subsNotifUri")]
+    pub subs_notif_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    /// Notification Correlation ID assigned by the NF service consumer.
+    #[serde(rename = "subsNotifId")]
+    pub subs_notif_id: ::std::string::String,
+    #[serde(
+        rename = "maxReportNbr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_report_nbr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub expiry: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "repPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_period: ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Contains the notification of time synchronization service.
@@ -49,18 +110,57 @@ pub struct SubsEventNotification {
 
 /// Contains the capability of time synchronization service.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeSyncCapability {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TimeSyncCapability {
+    #[serde(rename = "upNodeId")]
+    pub up_node_id: ::sbi_base::ts29571_common_data::types::Uint64,
+    #[serde(
+        rename = "gmCapables",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gm_capables:
+        ::std::option::Option<::std::vec::Vec<crate::time_sync_exposure::types::GmCapable>>,
+    #[serde(
+        rename = "asTimeRes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub as_time_res: ::std::option::Option<crate::time_sync_exposure::types::AsTimeResource>,
+    /// Contains the PTP capabilities supported by each of the SUPI(s). The key of the map is the SUPI.
+    #[serde(
+        rename = "ptpCapForUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ptp_cap_for_ues: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ntsctsf_time_synchronization::types::PtpCapabilitiesPerUe,
+        >,
+    >,
+    /// Contains the PTP capabilities supported by each of the GPSI(s). The key of the map is the GPSI.
+    #[serde(
+        rename = "ptpCapForGpsis",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ptp_cap_for_gpsis: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ntsctsf_time_synchronization::types::PtpCapabilitiesPerUe,
+        >,
+    >,
 }
 
 /// Contains the supported PTP capabilities per UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PtpCapabilitiesPerUe {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PtpCapabilitiesPerUe {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(rename = "ptpCaps")]
+    pub ptp_caps: ::std::vec::Vec<crate::time_sync_exposure::types::ReportedCapability>,
 }
 
 /// Contains the notification of time synchronization service state.
@@ -103,10 +203,20 @@ pub struct StateOfConfiguration {
 
 /// Contains the PTP port state of a DS-TT.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum StateOfDstt {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct StateOfDstt {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    /// When the PTP port state is Leader, Follower or Passive, it is included and set to true to indicate the state of configuration for DS-TT port is active; when PTP port state is in any other case, it is included and set to false to indicate the state of configuration for DS-TT port is inactive.
+    pub state: bool,
+    #[serde(
+        rename = "clkQltIndOfDstt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub clk_qlt_ind_of_dstt:
+        ::std::option::Option<crate::time_sync_exposure::types::AcceptanceCriteriaResultIndication>,
 }
 
 /// Contains the Time Synchronization Configuration parameters.
@@ -195,9 +305,45 @@ pub struct PtpInstance {
 
 /// Contains configuration for each port.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConfigForPort {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ConfigForPort {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "n6Ind",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n6_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "ptpEnable",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ptp_enable: ::std::option::Option<bool>,
+    #[serde(
+        rename = "logSyncInter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_sync_inter: ::std::option::Option<i64>,
+    #[serde(
+        rename = "logSyncInterInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_sync_inter_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "logAnnouInter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_annou_inter: ::std::option::Option<i64>,
+    #[serde(
+        rename = "logAnnouInterInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_annou_inter_ind: ::std::option::Option<bool>,
 }

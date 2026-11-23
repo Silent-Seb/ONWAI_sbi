@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/nudm-ueau/v1";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "nudm-ueau";
+
+#[cfg(feature = "nudm-ueau")]
+pub mod client;

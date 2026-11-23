@@ -95,10 +95,43 @@ pub struct AppPerfSub {
 
 /// Represents notification of the VAL performance event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppPerfNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AppPerfNotif {
+    #[serde(
+        rename = "analyticsOutput",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub analytics_output:
+        ::std::option::Option<crate::ss_adae_val_performance_analytics::types::AnalyticsOutput>,
+    /// Provided output for analytics.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub output: ::std::option::Option<::std::string::String>,
+    /// VAL Server identifier.
+    #[serde(rename = "valServerId")]
+    pub val_server_id: ::std::string::String,
+    /// List of VAL UE identifiers.
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "confLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_level: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "timeHorizon",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_horizon: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
 }
 
 /// Represents capability of the data producer.
@@ -172,18 +205,59 @@ pub struct AnalyticsType {
 
 /// Represents the performance data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PerfData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
-    Json9(::serde_json::Value),
-    Json10(::serde_json::Value),
+pub struct PerfData {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub rtt: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgDataRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_data_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxDataRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_data_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "qoeMos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qoe_mos: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "qoeStalEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qoe_stal_event: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "qoeStalRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qoe_stal_ratio: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "qosProfileLoad",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_profile_load: ::std::option::Option<i64>,
+    #[serde(
+        rename = "valTrafLoad",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_traf_load: ::std::option::Option<i64>,
+    #[serde(
+        rename = "valSesPerfChange",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ses_perf_change: ::std::option::Option<i64>,
 }
 
 /// Represents the performance threshold.
@@ -196,10 +270,21 @@ pub struct PerfThreshold {
 
 /// Represents the ADAE client application data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ClientApplicationData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ClientApplicationData {
+    #[serde(
+        rename = "ueRoute",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_route: ::std::option::Option<crate::uae_change_uss_management::types::UasRoute>,
+    #[serde(
+        rename = "sesSched",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ses_sched: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::ScheduledCommunicationTime>,
+    >,
 }
 
 /// Represents the VAL performance analytics output.

@@ -34,10 +34,60 @@ pub struct ServiceSecurity {
 
 /// Represents the interface details and the security method.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SecurityInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SecurityInformation {
+    #[serde(
+        rename = "interfaceDetails",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub interface_details:
+        ::std::option::Option<crate::capif_publish_service_api::types::InterfaceDescription>,
+    /// Identifier of the API exposing function
+    #[serde(
+        rename = "aefId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aef_id: ::std::option::Option<::std::string::String>,
+    /// API identifier
+    #[serde(
+        rename = "apiId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub api_id: ::std::option::Option<::std::string::String>,
+    /// Security methods preferred by the API invoker for the API interface.
+    #[serde(rename = "prefSecurityMethods")]
+    pub pref_security_methods:
+        ::std::vec::Vec<crate::capif_publish_service_api::types::SecurityMethod>,
+    #[serde(
+        rename = "selSecurityMethod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sel_security_method:
+        ::std::option::Option<crate::capif_publish_service_api::types::SecurityMethod>,
+    /// Authentication related information
+    #[serde(
+        rename = "authenticationInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub authentication_info: ::std::option::Option<::std::string::String>,
+    /// Authorization related information
+    #[serde(
+        rename = "authorizationInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub authorization_info: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "grantType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub grant_type:
+        ::std::option::Option<::std::vec::Vec<crate::capif_security_api::types::OAuthGrantType>>,
 }
 
 /// Represents the revoked authorization notification details.
@@ -131,7 +181,11 @@ pub struct AccessTokenClaims {
 }
 
 /// Represents the identifier of the resource owner.
-pub type ResOwnerId = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ResOwnerId {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum AccessTokenErrError {

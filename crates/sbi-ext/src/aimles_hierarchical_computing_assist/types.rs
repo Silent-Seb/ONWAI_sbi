@@ -49,11 +49,25 @@ pub struct AimlHierAssitResp {
 
 /// Represents the requestor identifier.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RequestorId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct RequestorId {
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "easId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "casId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cas_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the assistance information.

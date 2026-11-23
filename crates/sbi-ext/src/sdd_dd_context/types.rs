@@ -177,7 +177,15 @@ pub struct SddSContext {
 }
 
 /// Represents the content breakpoint information.
-pub type ContentBreakpoint = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ContentBreakpoint {
+    #[serde(
+        rename = "seqNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seq_num: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+}
 
 /// Represents the ACR event information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

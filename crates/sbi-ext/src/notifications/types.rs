@@ -4,11 +4,20 @@
 
 /// A message sent by the Media AF on an MQTT notification channel.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NotificationMessage {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NotificationMessage {
+    #[serde(rename = "type")]
+    pub type_: crate::notifications::types::NotificationMessageType,
+    pub reason: crate::notifications::types::NotificationReason,
+    #[serde(rename = "entityTag", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub entity_tag: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "lastModified", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub last_modified: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(rename = "serviceAccessInformation", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub service_access_information: ::std::option::Option<crate::maf_session_handling_service_access_information::types::ServiceAccessInformationResource>,
+    #[serde(rename = "dynamicPolicy", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dynamic_policy: ::std::option::Option<crate::maf_session_handling_dynamic_policy::types::DynamicPolicy>,
+    #[serde(rename = "networkAssistanceSession", default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub network_assistance_session: ::std::option::Option<crate::maf_session_handling_network_assistance::types::NetworkAssistanceSession>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

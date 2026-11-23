@@ -4,11 +4,73 @@
 
 /// Represents the resources for communication pattern parameter provisioning.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum CpInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct CpInfo {
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<crate::ts29122_common_data::types::Link>,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    /// Identifies the MTC Service Provider and/or MTC Application.
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<crate::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<crate::ts29122_common_data::types::Msisdn>,
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<crate::ts29122_common_data::types::ExternalGroupId>,
+    /// Identifies a set of CP parameter information that may be part of this CpInfo structure. Any string value can be used as a key of the map.
+    #[serde(rename = "cpParameterSets")]
+    pub cp_parameter_sets: ::std::collections::HashMap<
+        ::std::string::String,
+        crate::cp_provisioning::types::CpParameterSet,
+    >,
+    /// Supplied by the SCEF and contains the CP set identifiers for which CP parameter(s) are not added or modified successfully. The failure reason is also included. Each element provides the related information for one or more CP set identifier(s) and is identified in the map via the failure identifier as key.
+    #[serde(
+        rename = "cpReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cp_reports: ::std::option::Option<
+        ::std::collections::HashMap<::std::string::String, crate::cp_provisioning::types::CpReport>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
 }
 
 /// Represents an offered communication pattern parameter set.
@@ -185,10 +247,51 @@ pub struct UmtLocationArea5G {
 
 /// Contains the Application Specificf Expected UE Behaviour parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppExpUeBehaviour {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AppExpUeBehaviour {
+    /// Indicates the Application Identifier.
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "expPduSesInacTm",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_pdu_ses_inac_tm: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    /// Represents a 3-tuple with protocol, server ip and server port for UL/DL application traffic. The content of the string has the same encoding as the IPFilterRule AVP value as defined in IETF RFC 6733.
+    #[serde(
+        rename = "flowDescriptions",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_descriptions: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "confidenceLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub confidence_level: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "accuracyLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accuracy_level: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "failureCode",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub failure_code: ::std::option::Option<crate::cp_provisioning::types::CpFailureCode>,
+    #[serde(
+        rename = "validityTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_time: ::std::option::Option<crate::ts29122_common_data::types::DateTime>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

@@ -125,11 +125,18 @@ pub struct NTZEventInfo {
 
 /// Represents the time validity requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeValidityReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct TimeValidityReqs {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub duration: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "timeWindow",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_window: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub schedule:
+        ::std::option::Option<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
 }
 
 /// Represents the NTZ related transmission information.
@@ -142,11 +149,25 @@ pub struct NTZTransInfo {
 
 /// Represents the NTZ related enforcement information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NTZEnforceInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NTZEnforceInfo {
+    #[serde(
+        rename = "estStartTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub est_start_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "estEndTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub est_end_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "compTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub comp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }
 
 /// Represents a frequency band.
@@ -165,10 +186,19 @@ pub struct FreqBand {
 
 /// Represents the altitude related requirements for NTZ.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AltitudeReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AltitudeReqs {
+    #[serde(
+        rename = "floorLimit",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub floor_limit: ::std::option::Option<::sbi_base::nlmf_location::types::Altitude>,
+    #[serde(
+        rename = "ceilingLimit",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ceiling_limit: ::std::option::Option<::sbi_base::nlmf_location::types::Altitude>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

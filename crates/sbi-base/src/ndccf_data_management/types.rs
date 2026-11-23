@@ -224,23 +224,131 @@ pub struct NdccfDataSubscription {
 
 /// Represents a notification for a DCCF analytics subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NdccfAnalyticsSubscriptionNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct NdccfAnalyticsSubscriptionNotification {
+    /// Notification correlation identifier.
+    #[serde(rename = "anaNotifCorrId")]
+    pub ana_notif_corr_id: ::std::string::String,
+    /// List of analytics subscription notifications.
+    #[serde(
+        rename = "anaNotifications",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_notifications: ::std::option::Option<
+        ::std::vec::Vec<
+            crate::nnwdaf_events_subscription::types::NnwdafEventsSubscriptionNotification,
+        >,
+    >,
+    /// List of reports with summarized data from multiple analytics notifications that the DCCF has received from NWDAF.
+    #[serde(
+        rename = "anaReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_reports: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::NotifSummaryReport>,
+    >,
+    #[serde(
+        rename = "fetchInstruct",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fetch_instruct:
+        ::std::option::Option<crate::nmfaf_3ca_data_management::types::FetchInstruction>,
+    /// If provided and set to true, it indicates the termination of the data management subscription that requested by the DCCF, i.e. no further notifications related to this subscription will be provided, apart from sending final report (if available). The default value is false.
+    #[serde(
+        rename = "terminationReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub termination_req: ::std::option::Option<bool>,
+    #[serde(
+        rename = "delAlert",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub del_alert: ::std::option::Option<crate::ndccf_data_management::types::DeletionAlert>,
+    #[serde(rename = "timeStamp")]
+    pub time_stamp: crate::ts29571_common_data::types::DateTime,
 }
 
 /// Represents a notification for a DCCF data subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NdccfDataSubscriptionNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct NdccfDataSubscriptionNotification {
+    /// Notification correlation identifier.
+    #[serde(rename = "dataNotifCorrId")]
+    pub data_notif_corr_id: ::std::string::String,
+    #[serde(
+        rename = "newSubscriptionUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub new_subscription_uri: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(
+        rename = "dataNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_notif: ::std::option::Option<crate::nadrf_data_management::types::DataNotification>,
+    /// List of reports with summarized data from multiple notifications received from data producer.
+    #[serde(
+        rename = "dataReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_reports: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::NotifSummaryReport>,
+    >,
+    #[serde(
+        rename = "delAlert",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub del_alert: ::std::option::Option<crate::ndccf_data_management::types::DeletionAlert>,
+    #[serde(
+        rename = "fetchInstruct",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fetch_instruct:
+        ::std::option::Option<crate::nmfaf_3ca_data_management::types::FetchInstruction>,
+    /// If provided and set to true, it indicates the termination of the data management subscription that requested by the DCCF, i.e. no further notifications related to this subscription will be provided, apart from sending final report (if available). The default value is false.
+    #[serde(
+        rename = "terminationReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub termination_req: ::std::option::Option<bool>,
+    #[serde(
+        rename = "termCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub term_cause: ::std::option::Option<crate::ndccf_data_management::types::TermCause>,
+    #[serde(
+        rename = "pendDataNotifCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pend_data_notif_cause:
+        ::std::option::Option<crate::nnwdaf_data_management::types::PendingNotificationCause>,
+    /// The purposes of data collection for which the user consent is revoked.
+    #[serde(
+        rename = "reUserConsentPurs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub re_user_consent_purs: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::DataCollectionPurpose>,
+    >,
+    #[serde(rename = "timeStamp")]
+    pub time_stamp: crate::ts29571_common_data::types::DateTime,
 }
 
 /// Contains data or analytics formatting instructions.
@@ -264,12 +372,44 @@ pub struct FormattingInstruction {
 
 /// Represents reporting options for processed notifications.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReportingOptions {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct ReportingOptions {
+    #[serde(
+        rename = "notifyWindow",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notify_window: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "notifyPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notify_period: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "notifyPeriodInc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notify_period_inc: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    /// Notifications for the present subscription are sent only upon occurrence of events of the subscription with identifier that matches this attribute.
+    #[serde(
+        rename = "depEventSubId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dep_event_sub_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "minClubbedNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_clubbed_notif: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "maxClubbedNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_clubbed_notif: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// Contains instructions related to the processing of notifications.
@@ -306,19 +446,73 @@ pub struct NotifyEndpoint {
 
 /// Identifies the (event exposure or analytics) event that the processing instructions  shall apply to. Contains all event IDs related to DCCF.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DccfEvent {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
-    Json9(::serde_json::Value),
-    Json10(::serde_json::Value),
-    Json11(::serde_json::Value),
+pub struct DccfEvent {
+    #[serde(
+        rename = "nwdafEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nwdaf_event: ::std::option::Option<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    #[serde(
+        rename = "smfEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smf_event: ::std::option::Option<crate::nsmf_event_exposure::types::SmfEvent>,
+    #[serde(
+        rename = "amfEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_event: ::std::option::Option<crate::namf_event_exposure::types::AmfEventType>,
+    #[serde(
+        rename = "nefEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nef_event: ::std::option::Option<crate::nnef_event_exposure::types::NefEvent>,
+    #[serde(
+        rename = "udmEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udm_event: ::std::option::Option<crate::nudm_ee::types::EventType>,
+    #[serde(
+        rename = "afEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_event: ::std::option::Option<crate::naf_event_exposure::types::AfEvent>,
+    #[serde(
+        rename = "sacEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sac_event: ::std::option::Option<crate::nnsacf_slice_event_exposure::types::SACEvent>,
+    #[serde(
+        rename = "nrfEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nrf_event: ::std::option::Option<crate::nnrf_nf_management::types::NotificationEventType>,
+    #[serde(
+        rename = "gmlcEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gmlc_event: ::std::option::Option<crate::ngmlc_location::types::EventNotifyDataType>,
+    #[serde(
+        rename = "upfEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_event: ::std::option::Option<crate::nupf_event_exposure::types::EventType>,
+    #[serde(
+        rename = "pcfEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_event: ::std::option::Option<crate::npcf_event_exposure::types::PcEvent>,
 }
 
 /// Contains an event parameter name and the respective event parameter values and sets of attributes to be used in summarized reports.

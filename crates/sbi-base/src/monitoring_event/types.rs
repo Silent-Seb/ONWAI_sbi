@@ -4,10 +4,498 @@
 
 /// Represents a subscription to event(s) monitoring.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonitoringEventSubscription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MonitoringEventSubscription {
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<crate::ts29122_common_data::types::Link>,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    /// Identifies the MTC Service Provider and/or MTC Application.
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id: ::std::option::Option<::std::string::String>,
+    /// Identifies the Application Identifier(s)
+    #[serde(
+        rename = "appIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<crate::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<crate::ts29122_common_data::types::Msisdn>,
+    /// Indicates the added external Identifier(s) within the active group.
+    #[serde(
+        rename = "addedExternalIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub added_external_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::ExternalId>>,
+    /// Indicates the added MSISDN(s) within the active group.
+    #[serde(
+        rename = "addedMsisdns",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub added_msisdns:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::Msisdn>>,
+    /// Indicates cancellation of the external Identifier(s) within the active group.
+    #[serde(
+        rename = "excludedExternalIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub excluded_external_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::ExternalId>>,
+    /// Indicates cancellation of the MSISDN(s) within the active group.
+    #[serde(
+        rename = "excludedMsisdns",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub excluded_msisdns:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::Msisdn>>,
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<crate::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(
+        rename = "addExtGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub add_ext_group_id:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::ExternalGroupId>>,
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29122_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29122_common_data::types::Ipv6Addr>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(rename = "notificationDestination")]
+    pub notification_destination: crate::ts29122_common_data::types::Link,
+    /// Set to true by the SCS/AS to request the SCEF to send a test notification as defined in clause 5.2.5.3. Set to false by the SCS/AS indicates not request SCEF to send a test notification, default false if omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<crate::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(rename = "monitoringType")]
+    pub monitoring_type: crate::monitoring_event::types::MonitoringType,
+    /// Identifies the maximum number of event reports to be generated by the HSS, MME/SGSN as specified in clause 5.6.0 of 3GPP TS 23.682.
+    #[serde(
+        rename = "maximumNumberOfReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_number_of_reports: ::std::option::Option<i64>,
+    #[serde(
+        rename = "monitorExpireTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub monitor_expire_time: ::std::option::Option<crate::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "repPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_period: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "repTimeWin",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_time_win: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    /// Contains the reporting thresholds of the Energy consumption information. The key of the map shall be set to the value of the energy monitoring type, i.e., either UE_ENERGY, UE_SNSSAI_ENERGY, PDU_SESSION_ENERGY or SERVICE_FLOW_ENERGY, to which the energy reporting thresholds provided within the map value are related. This attribute may contain more than one map element only in case several energy monitoring types are subscribed via the monitoringType attribute and the addnMonTypes attribute. If there is only a single energy monitoring type that is subscribed, then a single map element may be provided within this attribute, with its map key set to the value of the monitoringType attribute. This attribute shall be present only in case threshold-based reporting of the Energy consumption information is requested.
+    #[serde(
+        rename = "enrgRepThres",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub enrg_rep_thres: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::monitoring_event::types::EnergyInfo,
+        >,
+    >,
+    #[serde(
+        rename = "repPeriodThres",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_period_thres: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "groupReportGuardTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub group_report_guard_time:
+        ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maximumDetectionTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_detection_time:
+        ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "reachabilityType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reachability_type: ::std::option::Option<crate::monitoring_event::types::ReachabilityType>,
+    #[serde(
+        rename = "maximumLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_latency: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maximumResponseTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_response_time:
+        ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    /// If "monitoringType" is "UE_REACHABILITY", this parameter may be included to identify the number of packets that the serving gateway shall buffer in case that the UE is not reachable.
+    #[serde(
+        rename = "suggestedNumberOfDlPackets",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub suggested_number_of_dl_packets: ::std::option::Option<i64>,
+    /// If "monitoringType" is set to "UE_REACHABILITY" or "AVAILABILITY_AFTER_DDN_FAILURE", this parameter may be included to indicate the notification of when a UE, for which PSM is enabled, transitions into idle mode. "true"  indicates enabling of notification; "false"  indicate no need to notify. Default value is "false" if omitted.
+    #[serde(
+        rename = "idleStatusIndication",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub idle_status_indication: ::std::option::Option<bool>,
+    #[serde(
+        rename = "locationType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_type: ::std::option::Option<crate::monitoring_event::types::LocationType>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub accuracy: ::std::option::Option<crate::monitoring_event::types::Accuracy>,
+    #[serde(
+        rename = "minimumReportInterval",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub minimum_report_interval:
+        ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maxRptExpireIntvl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_rpt_expire_intvl: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "samplingInterval",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sampling_interval: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    /// Indicates whether to request the location estimate for event reporting. If "monitoringType" is "LOCATION_REPORTING", this parameter may be included to indicate whether event reporting requires the location information. If set to true, the location estimation information shall be included in event reporting. If set to "false", indicates the location estimation information shall not be included in event reporting. Default "false" if omitted.
+    #[serde(
+        rename = "reportingLocEstInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reporting_loc_est_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "linearDistance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub linear_distance: ::std::option::Option<crate::nlmf_location::types::LinearDistance>,
+    #[serde(
+        rename = "locQoS",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_qo_s: ::std::option::Option<crate::nlmf_location::types::LocationQoS>,
+    #[serde(
+        rename = "svcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub svc_id: ::std::option::Option<crate::ngmlc_location::types::ServiceIdentity>,
+    #[serde(
+        rename = "ldrType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ldr_type: ::std::option::Option<crate::nlmf_location::types::LdrType>,
+    #[serde(
+        rename = "velocityRequested",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub velocity_requested: ::std::option::Option<crate::nlmf_location::types::VelocityRequested>,
+    #[serde(
+        rename = "maxAgeOfLocEst",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_age_of_loc_est:
+        ::std::option::Option<crate::nlmf_location::types::AgeOfLocationEstimate>,
+    #[serde(
+        rename = "locTimeWindow",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_time_window: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "supportedGADShapes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_gad_shapes:
+        ::std::option::Option<::std::vec::Vec<crate::nlmf_location::types::SupportedGADShapes>>,
+    #[serde(
+        rename = "codeWord",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub code_word: ::std::option::Option<crate::ngmlc_location::types::CodeWord>,
+    /// Indicates whether location reporting over user plane is requested or not. "true" indicates the location reporting over user plane is requested. "false" indicates the location reporting over user plane is not requested. Default value is "false" if omitted.
+    #[serde(
+        rename = "upLocRepIndAf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_loc_rep_ind_af: ::std::option::Option<bool>,
+    #[serde(
+        rename = "upLocRepAddrAf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_loc_rep_addr_af: ::std::option::Option<crate::monitoring_event::types::UpLocRepAddrAfRm>,
+    #[serde(
+        rename = "associationType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub association_type: ::std::option::Option<crate::monitoring_event::types::AssociationType>,
+    /// If "monitoringType" is "ROAMING_STATUS", this parameter may be included to indicate the notification of UE's Serving PLMN ID. Value "true" indicates enabling of notification; "false" indicates disabling of notification. Default value is "false" if omitted.
+    #[serde(
+        rename = "plmnIndication",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_indication: ::std::option::Option<bool>,
+    #[serde(
+        rename = "locationArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_area: ::std::option::Option<crate::ts29122_common_data::types::LocationArea>,
+    #[serde(
+        rename = "locationArea5G",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_area5_g: ::std::option::Option<crate::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "dddTraDescriptors",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ddd_tra_descriptors: ::std::option::Option<
+        ::std::vec::Vec<crate::ts29571_common_data::types::DddTrafficDescriptor>,
+    >,
+    #[serde(
+        rename = "dddStati",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ddd_stati: ::std::option::Option<
+        ::std::vec::Vec<crate::ts29571_common_data::types::DlDataDeliveryStatus>,
+    >,
+    #[serde(
+        rename = "apiNames",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub api_names: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "monitoringEventReport",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub monitoring_event_report:
+        ::std::option::Option<crate::monitoring_event::types::MonitoringEventReport>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "tgtNsThreshold",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ns_threshold: ::std::option::Option<crate::ts29571_common_data::types::SACInfo>,
+    #[serde(
+        rename = "nsRepFormat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ns_rep_format: ::std::option::Option<crate::monitoring_event::types::SACRepFormat>,
+    #[serde(
+        rename = "afServiceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_service_id: ::std::option::Option<::std::string::String>,
+    /// Indicates whether an immediate reporting is requested or not. "true" indicate an immediate reporting is requested. "false" indicate an immediate reporting is not requested. Default value "false" if omitted.
+    #[serde(
+        rename = "immediateRep",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub immediate_rep: ::std::option::Option<bool>,
+    #[serde(
+        rename = "uavPolicy",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uav_policy: ::std::option::Option<crate::monitoring_event::types::UavPolicy>,
+    /// Set to true by the SCS/AS so that only UAV's with "PDU session established for DNN(s) subject to aerial service" are to be listed in the Event report. Set to false or default false if omitted otherwise.
+    #[serde(
+        rename = "sesEstInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ses_est_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "subType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sub_type: ::std::option::Option<crate::monitoring_event::types::SubType>,
+    #[serde(
+        rename = "addnMonTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub addn_mon_types:
+        ::std::option::Option<::std::vec::Vec<crate::monitoring_event::types::MonitoringType>>,
+    #[serde(
+        rename = "addnMonEventReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub addn_mon_event_reports: ::std::option::Option<
+        ::std::vec::Vec<crate::monitoring_event::types::MonitoringEventReport>,
+    >,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    #[serde(
+        rename = "revocationNotifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub revocation_notif_uri: ::std::option::Option<crate::ts29122_common_data::types::Uri>,
+    #[serde(
+        rename = "reqRangSlRes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub req_rang_sl_res:
+        ::std::option::Option<::std::vec::Vec<crate::nlmf_location::types::RangingSlResult>>,
+    /// Contains a list of the related UE(s) for the ranging and sidelink positioning and the corresponding information. The key of the map shall be any unique string set to the value.
+    #[serde(
+        rename = "relatedUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub related_ues: ::std::option::Option<
+        ::std::collections::HashMap<::std::string::String, crate::nlmf_location::types::RelatedUe>,
+    >,
+    /// Describes the application traffic service data flows.
+    #[serde(
+        rename = "flowDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_descs: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::FlowDescription>,
+    >,
+    /// Indicates that the energy consumption ranking information is requested. true indicates that the energy consumption ranking information is requested. When present, this attribute shall be set to true. The presence of this attribute set to the value false is forbidden. This attribute may be present only if the monitoringType attribute (and/or an array element of the addnMonTypes attribute) is set to UE_ENERGY and/or PDU_SESSION_ENERGY.
+    #[serde(
+        rename = "appRankingInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ranking_ind: ::std::option::Option<bool>,
+    /// Indicates that energy consumption per bit information is requested. true indicates that the energy consumption per bit information is requested. When present, this attribute shall be set to true. The presence of this attribute set to the value false is forbidden. This attribute may be present only if the "monitoringType" attribute (and/or an array element of the "addnMonTypes" attribute) is set to "UE_ENERGY", "PDU_SESSION_ENERGY", "SERVICE_FLOW_ENERGY" and/or "UE_SNSSAI_ENERGY".
+    #[serde(
+        rename = "enePerBitInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ene_per_bit_ind: ::std::option::Option<bool>,
+    /// Indicates that the energy consumption category information is requested. true indicates that the energy consumption category information is requested. When present, this attribute shall be set to "true". The presence of this attribute set to the value "false" is forbidden. This attribute may be present only if the "monitoringType" attribute (and/or an array element of the "addnMonTypes" attribute) is set to "UE_ENERGY", "PDU_SESSION_ENERGY", "SERVICE_FLOW_ENERGY" and/or "UE_SNSSAI_ENERGY".
+    #[serde(
+        rename = "energyCatInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_cat_ind: ::std::option::Option<bool>,
 }
 
 /// Represents an event monitoring notification.
@@ -681,27 +1169,56 @@ pub struct ConsentRevocNotif {
 
 /// Represents the information related to a revoked user consent.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConsentRevoked {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ConsentRevoked {
+    #[serde(rename = "ucPurpose")]
+    pub uc_purpose: crate::nudm_sdm::types::UcPurpose,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<crate::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<crate::ts29122_common_data::types::Msisdn>,
 }
 
 /// Represents information on the change(s) to a group's members list.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GroupMembListChanges {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct GroupMembListChanges {
+    #[serde(
+        rename = "addedUEs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub added_u_es: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "removedUEs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_u_es:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
 }
 
 /// Represents the user plane addressing information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UpLocRepAddrAfRm {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UpLocRepAddrAfRm {
+    #[serde(
+        rename = "ipv4Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::Ipv6Addr>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
 }
 
 /// Represents the cumulative event report.
@@ -717,10 +1234,29 @@ pub struct UpCumEvtRep {
 
 /// Contains the Store and Forward operation information for satellite access.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeStrAndFwdSatInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeStrAndFwdSatInfo {
+    #[serde(rename = "ueStrAndFwdStatus")]
+    pub ue_str_and_fwd_status: crate::monitoring_event::types::UeStrAndFwdStatus,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<crate::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<crate::ts29122_common_data::types::Msisdn>,
+    #[serde(
+        rename = "estTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub est_time: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "fLinkAvail",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub f_link_avail: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
 }
 
 /// Contains the Energy consumption information for the UE.
@@ -1035,3 +1571,24 @@ pub enum UeStrAndFwdStatusKnown {
 /// registered in Store and Forward mode.
 pub type UeStrAndFwdStatus =
     ::sbi_core::ExtEnum<crate::monitoring_event::types::UeStrAndFwdStatusKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum CreateMonitoringEventSubscriptionResponse200Json {
+    MonitoringEventReport(crate::monitoring_event::types::MonitoringEventReport),
+    MonitoringEventReports(crate::monitoring_event::types::MonitoringEventReports),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum UpdateIndMonitoringEventSubscriptionResponse200Json {
+    MonitoringEventSubscription(crate::monitoring_event::types::MonitoringEventSubscription),
+    MonitoringEventReports(crate::monitoring_event::types::MonitoringEventReports),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifyIndMonitoringEventSubscriptionResponse200Json {
+    MonitoringEventSubscription(crate::monitoring_event::types::MonitoringEventSubscription),
+    MonitoringEventReports(crate::monitoring_event::types::MonitoringEventReports),
+}

@@ -5,3 +5,10 @@
 //! OAS 3.0.1 specification for the Streaming data reporting service (Streaming MnS) © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/StreamingDataReportingMnS/{MnSVersion}";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "";
+
+pub mod client;

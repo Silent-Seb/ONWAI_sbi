@@ -4,11 +4,68 @@
 
 /// Represents an Individual application AM context exposure resource.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppAmContextExpData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AppAmContextExpData {
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<crate::ts29122_common_data::types::Link>,
+    #[serde(
+        rename = "evSubscs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ev_subscs:
+        ::std::option::Option<crate::npcf_am_policy_authorization::types::AmEventsSubscData>,
+    pub gpsi: crate::ts29571_common_data::types::Gpsi,
+    #[serde(
+        rename = "highThruInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub high_thru_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "covReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cov_reqs: ::std::option::Option<
+        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+    >,
+    #[serde(
+        rename = "policyDuration",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub policy_duration: ::std::option::Option<crate::ts29122_common_data::types::DurationSecRm>,
+    #[serde(
+        rename = "sliceReplReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_repl_req: ::std::option::Option<crate::am_policy_authorization::types::SliceReplReq>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    /// Set to true by the AF to request the NEF to send a test notification as defined in clause 5.2.5.3 of 3GPP TS 29.122. Set to false or omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<crate::ts29122_common_data::types::WebsockNotifConfig>,
 }
 
 /// Contains the modification(s) to be applied to the Individual application AM context exposure resource.
@@ -73,10 +130,27 @@ pub enum AppAmContextExpRespData {
 
 /// Represents the AF requested Network Slice Replacement requirements information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SliceReplReqInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SliceReplReqInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "altSnssai",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "afServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "altAfServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_af_serv_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the requested Network Slice Replacement requirements.

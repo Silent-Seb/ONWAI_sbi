@@ -4,8 +4,73 @@
 
 /// Represents roaming data subscription information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RoamingDataSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RoamingDataSub {
+    #[serde(rename = "notificationUri")]
+    pub notification_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    /// Notification correlation identifier.
+    #[serde(rename = "notifCorrId")]
+    pub notif_corr_id: ::std::string::String,
+    #[serde(rename = "plmnId")]
+    pub plmn_id: ::sbi_base::ts29571_common_data::types::PlmnId,
+    #[serde(
+        rename = "dataSub",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_sub: ::std::option::Option<::sbi_base::nadrf_data_management::types::DataSubscription>,
+    #[serde(
+        rename = "anaSub",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_sub: ::std::option::Option<
+        ::sbi_base::nnwdaf_events_subscription::types::NnwdafEventsSubscription,
+    >,
+    #[serde(
+        rename = "formatInstruct",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub format_instruct:
+        ::std::option::Option<::sbi_base::ndccf_data_management::types::FormattingInstruction>,
+    /// Processing instructions to be used for sending event notifications.
+    #[serde(
+        rename = "procInstructs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub proc_instructs: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ndccf_data_management::types::ProcessingInstruction>,
+    >,
+    #[serde(
+        rename = "timePeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_period: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "targetNfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_nf_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "targetNfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_nf_set_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "immReport",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imm_report:
+        ::std::option::Option<::sbi_base::nnwdaf_data_management::types::NnwdafDataManagementNotif>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }

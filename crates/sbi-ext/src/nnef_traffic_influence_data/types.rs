@@ -4,10 +4,74 @@
 
 /// Represents an Individual Traffic Influence Subscription data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficInfluDataSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TrafficInfluDataSub {
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    /// Notification correlation identifier.
+    #[serde(rename = "notifCorrId")]
+    pub notif_corr_id: ::std::string::String,
+    /// Each element identifies a DNN.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnns: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Dnn>>,
+    /// Each element identifies a slice.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssais:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Snssai>>,
+    /// Each element identifies the user.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Supi>>,
+    /// Identifies any UE when setting to true. Default value is false if omitted.
+    #[serde(
+        rename = "anyUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue: ::std::option::Option<bool>,
+    #[serde(
+        rename = "hplmnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub hplmn_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::PlmnId>,
+    /// Each element identifies an IPv4 address.
+    #[serde(
+        rename = "ipv4Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addrs:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ipv4Addr>>,
+    /// Each element identifies an IPv6 address.
+    #[serde(
+        rename = "ipv6Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addrs:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "rptInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rpt_info:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    /// Immediate report with Traffic Influence Data that match this subscription.
+    #[serde(
+        rename = "immReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imm_reports: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::application_data::types::TrafficInfluData>,
+    >,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents notifications for traffic influence data.

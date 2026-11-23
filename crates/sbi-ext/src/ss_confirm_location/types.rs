@@ -4,10 +4,25 @@
 
 /// Represents a Location Confirmation Service Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocConfirmSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct LocConfirmSubsc {
+    #[serde(
+        rename = "appIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valServiceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_service_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the parameters to request the modification of a Location Confirmation Service Subscription.
@@ -37,8 +52,21 @@ pub struct LocConfirmUsageNotif {
 
 /// Represents a Location Confirmation Service Usage Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocConfirmUsageReport {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct LocConfirmUsageReport {
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "valServiceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_service_id: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "valUeId")]
+    pub val_ue_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub timestamp: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }

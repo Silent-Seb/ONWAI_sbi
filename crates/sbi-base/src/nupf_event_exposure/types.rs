@@ -30,11 +30,115 @@ pub struct NotificationData {
 
 /// represents a report on one subscribed event
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NotificationItem {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NotificationItem {
+    #[serde(rename = "eventType")]
+    pub event_type: crate::nupf_event_exposure::types::EventType,
+    #[serde(
+        rename = "ueIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ueIpv6Prefix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv6_prefix: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Prefix>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(rename = "timeStamp")]
+    pub time_stamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(
+        rename = "startTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub start_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "ratType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rat_type: ::std::option::Option<crate::ts29571_common_data::types::RatType>,
+    #[serde(
+        rename = "qosMonitoringMeasurement",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_monitoring_measurement:
+        ::std::option::Option<crate::nupf_event_exposure::types::ExtQosMonitoringMeasurement>,
+    #[serde(
+        rename = "redQosMonitoringMeasurement",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub red_qos_monitoring_measurement:
+        ::std::option::Option<crate::nupf_event_exposure::types::ExtQosMonitoringMeasurement>,
+    #[serde(
+        rename = "tscMngtInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsc_mngt_info: ::std::option::Option<crate::nupf_event_exposure::types::TscManagementInfo>,
+    #[serde(
+        rename = "userDataUsageMeasurements",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub user_data_usage_measurements: ::std::option::Option<
+        ::std::vec::Vec<crate::nupf_event_exposure::types::UserDataUsageMeasurements>,
+    >,
+    #[serde(
+        rename = "ueNatMappingInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_nat_mapping_info:
+        ::std::option::Option<crate::nupf_event_exposure::types::UeNatMappingInfo>,
+    #[serde(
+        rename = "handlingOfPayloadHeaderInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub handling_of_payload_header_info: ::std::option::Option<
+        ::std::vec::Vec<crate::nupf_event_exposure::types::HandlingOfPayloadHeader>,
+    >,
+    #[serde(
+        rename = "terminationCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub termination_cause:
+        ::std::option::Option<crate::nupf_event_exposure::types::TerminationCause>,
+    #[serde(
+        rename = "skippedReportInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub skipped_report_info: ::std::option::Option<
+        ::std::vec::Vec<crate::nupf_event_exposure::types::SkipReportingCondition>,
+    >,
+    #[serde(
+        rename = "abnormalTrafficInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub abnormal_traffic_info: ::std::option::Option<
+        ::std::vec::Vec<crate::nupf_event_exposure::types::AbnormalTrafficInfo>,
+    >,
 }
 
 /// UPF Event Subscription
@@ -766,10 +870,34 @@ pub struct UeNatMappingInfo {
 
 /// NAT Mapping
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NatMapping {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NatMapping {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(rename = "portNumber")]
+    pub port_number: crate::ts29571_common_data::types::Uint16,
+    #[serde(
+        rename = "transportProtocol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub transport_protocol:
+        ::std::option::Option<crate::ts29571_common_data::types::TransportProtocol>,
+    #[serde(
+        rename = "remotePortNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remote_port_number: ::std::option::Option<crate::ts29571_common_data::types::Uint16>,
 }
 
 /// Handling of Payload Header status
@@ -942,10 +1070,74 @@ pub struct AbnormalTrafficReportingThresholds {
 
 /// Abnormal traffic pattern information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AbnormalTrafficInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AbnormalTrafficInfo {
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "abnTrafficPatternIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub abn_traffic_pattern_ids: ::std::option::Option<
+        ::std::vec::Vec<crate::ts29571_common_data::types::AbnormalTrafficPatternId>,
+    >,
+    #[serde(
+        rename = "opConfTrafficPatternIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub op_conf_traffic_pattern_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "incidentRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub incident_rate: ::std::option::Option<crate::ts29571_common_data::types::PacketRate>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub throughputs:
+        ::std::option::Option<crate::nupf_event_exposure::types::ThroughputMeasurement>,
+    #[serde(
+        rename = "flowInfoParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_info_params: ::std::option::Option<
+        ::std::vec::Vec<crate::nupf_event_exposure::types::FlowInfoParameters>,
+    >,
+    #[serde(
+        rename = "incidentRateIncrease",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub incident_rate_increase: ::std::option::Option<i64>,
+    #[serde(
+        rename = "ulDataRateIncrease",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_data_rate_increase: ::std::option::Option<i64>,
+    #[serde(
+        rename = "dlDataRateIncrease",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_data_rate_increase: ::std::option::Option<i64>,
+    #[serde(
+        rename = "upfLoad",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_load: ::std::option::Option<i64>,
+    #[serde(
+        rename = "upfNodeAggInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_node_agg_ind: ::std::option::Option<bool>,
 }
 
 /// Characteristics of an individual traffic flow

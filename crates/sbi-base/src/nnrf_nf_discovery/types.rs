@@ -1290,10 +1290,21 @@ pub struct ScpDomainRoutingInfoNotification {
 
 /// NF service instance
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NfServiceInstance {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NfServiceInstance {
+    #[serde(rename = "serviceInstanceId")]
+    pub service_instance_id: ::std::string::String,
+    #[serde(
+        rename = "nfInstanceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_instance_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "nfServiceSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_service_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfServiceSetId>,
 }
 
 /// Provides the reason for not finding NF matching the search criteria

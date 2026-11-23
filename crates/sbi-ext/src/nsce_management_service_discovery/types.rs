@@ -81,10 +81,23 @@ pub struct MnSInfo {
 
 /// Represents the exposure capability requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ExpCapReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ExpCapReqs {
+    #[serde(
+        rename = "reqPerm",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub req_perm: ::std::option::Option<
+        ::std::vec::Vec<crate::nsce_management_service_discovery::types::MnSPermission>,
+    >,
+    #[serde(
+        rename = "expCapType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_cap_type: ::std::option::Option<
+        ::std::vec::Vec<crate::nsce_management_service_discovery::types::ExpCapType>,
+    >,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

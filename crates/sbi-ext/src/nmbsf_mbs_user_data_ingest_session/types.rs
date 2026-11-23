@@ -859,3 +859,14 @@ pub struct ProblemDetailsMBS {
     pub mbs_dist_sess_failure_sets:
         crate::nmbsf_mbs_user_data_ingest_session::types::MbsDistSessFailureSets,
 }
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifyIndMbsUserDataIngSessionRequestMergePatch {
+    MBSUserDataIngSessionPatch(
+        crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngSessionPatch,
+    ),
+    MBSUserDataIngSessionPatchEnh(
+        crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngSessionPatchEnh,
+    ),
+}

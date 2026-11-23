@@ -201,11 +201,23 @@ pub struct OnboardingCriteria {
 
 /// Represents onboarding related criteria.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RelatedCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct RelatedCriteria {
+    #[serde(
+        rename = "aefIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aef_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub apis: ::std::option::Option<
+        ::std::vec::Vec<crate::capif_api_invoker_management_api::types::ApiInfo>,
+    >,
+    #[serde(
+        rename = "serviceAPICategories",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_api_categories: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Represents service API identification related information.

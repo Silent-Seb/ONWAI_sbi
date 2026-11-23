@@ -30,11 +30,247 @@ pub struct AppSessionContext {
 
 /// Identifies the service requirements of an Individual Application Session Context.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppSessionContextReqData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AppSessionContextReqData {
+    #[serde(
+        rename = "afAppId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_app_id: ::std::option::Option<crate::npcf_policy_authorization::types::AfAppId>,
+    #[serde(
+        rename = "afChargId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_charg_id:
+        ::std::option::Option<crate::ts29571_common_data::types::ApplicationChargingId>,
+    #[serde(
+        rename = "afReqData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_req_data:
+        ::std::option::Option<crate::npcf_policy_authorization::types::AfRequestedData>,
+    #[serde(
+        rename = "afRoutReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_rout_req:
+        ::std::option::Option<crate::npcf_policy_authorization::types::AfRoutingRequirement>,
+    #[serde(
+        rename = "afSfcReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_sfc_req:
+        ::std::option::Option<crate::npcf_policy_authorization::types::AfSfcRequirement>,
+    #[serde(
+        rename = "afHdrReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_hdr_req:
+        ::std::option::Option<crate::npcf_policy_authorization::types::AfHeaderHandlingControlInfo>,
+    #[serde(
+        rename = "aspId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub asp_id: ::std::option::Option<crate::npcf_policy_authorization::types::AspId>,
+    #[serde(
+        rename = "bdtRefId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdt_ref_id: ::std::option::Option<crate::ts29122_common_data::types::BdtReferenceId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "evSubsc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ev_subsc:
+        ::std::option::Option<crate::npcf_policy_authorization::types::EventsSubscReqData>,
+    /// Indication of MCPTT service request.
+    #[serde(
+        rename = "mcpttId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mcptt_id: ::std::option::Option<::std::string::String>,
+    /// Indication of MCVideo service request.
+    #[serde(
+        rename = "mcVideoId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mc_video_id: ::std::option::Option<::std::string::String>,
+    /// Contains media component information. The key of the map is the medCompN attribute.
+    #[serde(
+        rename = "medComponents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub med_components: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::npcf_policy_authorization::types::MediaComponent,
+        >,
+    >,
+    #[serde(
+        rename = "multiModalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub multi_modal_id:
+        ::std::option::Option<crate::npcf_policy_authorization::types::MultiModalId>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mpsAction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mps_action: ::std::option::Option<crate::npcf_policy_authorization::types::MpsAction>,
+    /// Indication of MPS service request.
+    #[serde(
+        rename = "mpsId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mps_id: ::std::option::Option<::std::string::String>,
+    /// Indication of MCS service request.
+    #[serde(
+        rename = "mcsId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mcs_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "preemptControlInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub preempt_control_info: ::std::option::Option<
+        crate::npcf_policy_authorization::types::PreemptionControlInformation,
+    >,
+    #[serde(
+        rename = "qosDuration",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_duration: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "qosInactInt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_inact_int: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "resPrio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub res_prio: ::std::option::Option<crate::npcf_policy_authorization::types::ReservPriority>,
+    #[serde(
+        rename = "servInfStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serv_inf_status:
+        ::std::option::Option<crate::npcf_policy_authorization::types::ServiceInfoStatus>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: crate::ts29571_common_data::types::Uri,
+    #[serde(
+        rename = "servUrn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serv_urn: ::std::option::Option<crate::npcf_policy_authorization::types::ServiceUrn>,
+    #[serde(
+        rename = "sliceInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_info: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "sponId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spon_id: ::std::option::Option<crate::npcf_policy_authorization::types::SponId>,
+    #[serde(
+        rename = "sponStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spon_status:
+        ::std::option::Option<crate::npcf_policy_authorization::types::SponsoringStatus>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(rename = "suppFeat")]
+    pub supp_feat: crate::ts29571_common_data::types::SupportedFeatures,
+    #[serde(
+        rename = "ueIpv4",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv4: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ueIpv6",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv6: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "ueMac",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    #[serde(
+        rename = "tsnBridgeManCont",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsn_bridge_man_cont:
+        ::std::option::Option<crate::npcf_sm_policy_control::types::BridgeManagementContainer>,
+    #[serde(
+        rename = "tsnPortManContDstt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsn_port_man_cont_dstt:
+        ::std::option::Option<crate::npcf_sm_policy_control::types::PortManagementContainer>,
+    #[serde(
+        rename = "tsnPortManContNwtts",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsn_port_man_cont_nwtts: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_sm_policy_control::types::PortManagementContainer>,
+    >,
+    #[serde(
+        rename = "tscNotifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsc_notif_uri: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    /// Correlation identifier for TSC management information notifications.
+    #[serde(
+        rename = "tscNotifCorreId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsc_notif_corre_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Describes the authorization data of an Individual Application Session Context created by the PCF.
@@ -2139,10 +2375,19 @@ pub struct AfRoutingRequirementRm {
 
 /// Describes the address of the access network gateway control node.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AnGwAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AnGwAddress {
+    #[serde(
+        rename = "anGwIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub an_gw_ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "anGwIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub an_gw_ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
 }
 
 /// Identifies the flows.
@@ -2337,19 +2582,34 @@ pub struct AcceptableServiceInfo {
 
 /// Represents 5GS-Level UE identities.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeIdentityInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UeIdentityInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pei: ::std::option::Option<crate::ts29571_common_data::types::Pei>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
 }
 
 /// Describes the access network charging identifier.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AccessNetChargingIdentifier {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AccessNetChargingIdentifier {
+    #[serde(
+        rename = "accNetChaIdValue",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_net_cha_id_value: ::std::option::Option<crate::ts29571_common_data::types::ChargingId>,
+    /// A character string containing the access network charging identifier.
+    #[serde(
+        rename = "accNetChargIdString",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_net_charg_id_string: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub flows:
+        ::std::option::Option<::std::vec::Vec<crate::npcf_policy_authorization::types::Flows>>,
 }
 
 /// Indicates the SDFs without available credit and the corresponding termination action.
@@ -2544,10 +2804,35 @@ pub struct QosMonitoringInformationRm {
 
 /// Indicates P-CSCF restoration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PcscfRestorationRequestData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PcscfRestorationRequestData {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "sliceInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_info: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(
+        rename = "ueIpv4",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv4: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ueIpv6",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv6: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
 }
 
 /// QoS Monitoring reporting information.
@@ -2859,10 +3144,33 @@ pub enum EventsSubscPutData {
 
 /// Contains the acceptable range (which is formulated as lower bound and upper bound of the periodicity of the start twobursts in reference to the external GM) or acceptable periodicity value(s) (which is formulated as a list of values for the periodicity).
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PeriodicityRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PeriodicityRange {
+    #[serde(
+        rename = "lowerBound",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lower_bound: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "upperBound",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upper_bound: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "periodicVals",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub periodic_vals:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Uinteger>>,
+    #[serde(
+        rename = "addPeriodicVals",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub add_periodic_vals:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Uinteger>>,
 }
 
 /// Indicates the offset of the BAT and the optionally adjusted periodicity.
@@ -3160,13 +3468,37 @@ pub struct RateLimitRepo {
 
 /// Contains the (S)RTP Multiplexed Media Identification Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MpxMediaInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct MpxMediaInfo {
+    #[serde(
+        rename = "ssrcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ssrc_id: ::std::option::Option<crate::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "payloadType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub payload_type: ::std::option::Option<i64>,
+    #[serde(
+        rename = "identificationTag",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub identification_tag: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "rtpSdesHdrExtId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rtp_sdes_hdr_ext_id: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "rtcpPacketType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rtcp_packet_type: ::std::option::Option<i64>,
 }
 
 /// Extends ProblemDetails to also include the acceptable service info.

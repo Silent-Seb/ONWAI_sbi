@@ -54,10 +54,35 @@ pub struct BaseDnsPatternCreatedData {
 
 /// Baseline DNS message detection template
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum BaselineDnsMdt {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct BaselineDnsMdt {
+    #[serde(rename = "mdtId")]
+    pub mdt_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub label: ::std::option::Option<::std::string::String>,
+    /// map of DNS query message detection templates where a valid JSON string serves as key
+    #[serde(
+        rename = "dnsQueryMdtList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dns_query_mdt_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::neasdf_dns_context::types::DnsQueryMdt,
+        >,
+    >,
+    /// map of DNS response message detection templates where a valid JSON string serves as key
+    #[serde(
+        rename = "dnsRspMdtList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dns_rsp_mdt_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::neasdf_dns_context::types::DnsRspMdt,
+        >,
+    >,
 }
 
 /// Baseline DNS action information Template

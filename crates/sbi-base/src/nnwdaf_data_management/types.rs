@@ -4,19 +4,175 @@
 
 /// Represents an Individual NWDAF Data Management Subscription resource.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NnwdafDataManagementSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NnwdafDataManagementSubsc {
+    #[serde(
+        rename = "adrfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "adrfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "anaSub",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_sub:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::NnwdafEventsSubscription>,
+    /// The purposes of data collection. This attribute may only be provided if user consent is reqiured depending on local policy and regulations and the consumer has not checked user consent.
+    #[serde(
+        rename = "dataCollectPurposes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_collect_purposes: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::DataCollectionPurpose>,
+    >,
+    /// Indication that the NF service consumer has already checked the user consent.
+    #[serde(
+        rename = "checkedConsentInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub checked_consent_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "dataSub",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_sub: ::std::option::Option<crate::nadrf_data_management::types::DataSubscription>,
+    #[serde(
+        rename = "formatInstruct",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub format_instruct:
+        ::std::option::Option<crate::ndccf_data_management::types::FormattingInstruction>,
+    /// Notification correlation identifier.
+    #[serde(rename = "notifCorrId")]
+    pub notif_corr_id: ::std::string::String,
+    #[serde(rename = "notificURI")]
+    pub notific_uri: crate::ts29571_common_data::types::Uri,
+    /// The information of notification endpoints.
+    #[serde(
+        rename = "notifEndpoints",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_endpoints:
+        ::std::option::Option<::std::vec::Vec<crate::ndccf_data_management::types::NotifyEndpoint>>,
+    #[serde(
+        rename = "procInstruct",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub proc_instruct:
+        ::std::option::Option<crate::ndccf_data_management::types::ProcessingInstruction>,
+    /// Processing instructions to be used for sending event notifications.
+    #[serde(
+        rename = "multiProcInstructs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub multi_proc_instructs: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::ProcessingInstruction>,
+    >,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(
+        rename = "targetNfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_nf_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "targetNfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_nf_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "timePeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "immReport",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imm_report:
+        ::std::option::Option<crate::nnwdaf_data_management::types::NnwdafDataManagementNotif>,
+    #[serde(
+        rename = "storeHandl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub store_handl:
+        ::std::option::Option<crate::ndccf_data_management::types::StorageHandlingInformation>,
 }
 
 /// Represents an Individual Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NnwdafDataManagementNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NnwdafDataManagementNotif {
+    #[serde(
+        rename = "dataNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_notification:
+        ::std::option::Option<crate::nadrf_data_management::types::DataNotification>,
+    /// List of summary reports of processed notifications.
+    #[serde(
+        rename = "dataReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_reports: ::std::option::Option<
+        ::std::vec::Vec<crate::ndccf_data_management::types::NotifSummaryReport>,
+    >,
+    #[serde(
+        rename = "delAlert",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub del_alert: ::std::option::Option<crate::ndccf_data_management::types::DeletionAlert>,
+    /// Notification correlation identifier.
+    #[serde(rename = "notifCorrId")]
+    pub notif_corr_id: ::std::string::String,
+    /// It indicates that the termination of the data management subscription is requested by the NWDAF.
+    #[serde(
+        rename = "terminationReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub termination_req: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "fetchInstruct",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fetch_instruct:
+        ::std::option::Option<crate::nmfaf_3ca_data_management::types::FetchInstruction>,
+    #[serde(rename = "notifTimestamp")]
+    pub notif_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(
+        rename = "pendNotifCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pend_notif_cause:
+        ::std::option::Option<crate::nnwdaf_data_management::types::PendingNotificationCause>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

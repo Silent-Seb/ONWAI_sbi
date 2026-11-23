@@ -248,10 +248,34 @@ pub struct EASServiceKPI {
 
 /// Represents the EAS bundle information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EASBundleInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EASBundleInfo {
+    #[serde(rename = "bdlType")]
+    pub bdl_type: crate::eees_eas_registration::types::BdlType,
+    /// Indicates a bundle ID.
+    #[serde(
+        rename = "bdlId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdl_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "easIdsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_ids_list: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "easBdlReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_bdl_reqs: ::std::option::Option<crate::eees_eas_registration::types::EASBdlReqs>,
+    #[serde(
+        rename = "mainEasId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub main_eas_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the EAS bundle requirements.
@@ -291,20 +315,44 @@ pub struct CoordinatedAcrReqs {
 
 /// Represents the end point information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EndPoint {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct EndPoint {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Fqdn>,
+    /// IPv4 addresses of the edge server.
+    #[serde(
+        rename = "ipv4Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addrs:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::Ipv4Addr>>,
+    /// IPv6 addresses of the edge server.
+    #[serde(
+        rename = "ipv6Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addrs:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::Ipv6Addr>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
 }
 
 /// Represents the associated device along with the UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AssociatedDevice {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AssociatedDevice {
+    #[serde(
+        rename = "devInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dev_info: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "devType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dev_type: ::std::option::Option<crate::eees_eas_registration::types::DeviceType>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

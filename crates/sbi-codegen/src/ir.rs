@@ -78,6 +78,107 @@ pub struct Item {
     pub kind: Kind,
 }
 
+/// What a media type means to the generated client.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum MediaClass {
+    /// `application/json` and other `+json` types (including `3gppHal+json`).
+    Json,
+    JsonPatch,
+    MergePatch,
+    /// `application/problem+json`
+    Problem,
+    /// `multipart/related`
+    Multipart,
+    /// everything else (`octet-stream`, `x-pem-file`, `*/*`, forms, …): raw bytes.
+    Binary,
+}
+
+/// One media type of a request or response body.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Body {
+    pub class: MediaClass,
+    /// The media type as written in the spec (first one seen for this class).
+    pub content_type: String,
+    /// Payload type for `Json`/`JsonPatch`/`MergePatch`/`Problem`; `None` for raw bytes and multipart.
+    pub ty: Option<Ty>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParamIn {
+    Path,
+    Query,
+    Header,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Param {
+    /// Name on the wire.
+    pub name: String,
+    pub ident: String,
+    pub location: ParamIn,
+    pub ty: Ty,
+    pub required: bool,
+    /// Array parameter rendered as repeated `name=a&name=b` (OpenAPI `form` + `explode: true`, the default).
+    pub explode: bool,
+    /// Declared with `content: application/json` instead of `schema`.
+    pub as_json: bool,
+    pub doc: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct RequestBody {
+    pub required: bool,
+    pub bodies: Vec<Body>,
+    /// Name of the generated enum when more than one body class is possible.
+    pub enum_ident: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ResponseVariant {
+    pub status: u16,
+    /// e.g. `Ok200`
+    pub ident: String,
+    pub bodies: Vec<Body>,
+    /// Name of the generated enum when more than one body class is possible.
+    pub enum_ident: Option<String>,
+    /// Response header names declared by the spec (documentation only).
+    pub headers: Vec<String>,
+    pub doc: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Operation {
+    /// Method name on the client (`snake_case` of `operationId`).
+    pub name: String,
+    pub operation_id: Option<String>,
+    /// Upper-case HTTP method.
+    pub method: String,
+    pub path: String,
+    pub doc: Option<String>,
+    /// Path params in template order, then query, then header params.
+    pub params: Vec<Param>,
+    pub request: Option<RequestBody>,
+    /// Typed (non-collapsed) response statuses, ascending.
+    pub responses: Vec<ResponseVariant>,
+    /// `ProblemDetails` type used to decode every other error status, when the spec names one.
+    pub problem_ty: Option<Ty>,
+    /// `<Op>Response`
+    pub response_ident: String,
+    /// `<Op>Options` (only used when there are optional query/header params)
+    pub options_ident: String,
+}
+
+/// Service-level facts of one spec file.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Service {
+    /// Path prefix after `{apiRoot}`, e.g. `/namf-comm/v1` (no trailing slash; may be empty).
+    pub base_path: String,
+    /// First OAuth2 scope of the root `security` requirement, e.g. `namf-comm`.
+    pub scope: Option<String>,
+    /// `<Module>Client`
+    pub client_ident: String,
+}
+
 /// All generated items of one spec file.
 #[derive(Debug, Clone)]
 pub struct Module {
@@ -89,6 +190,8 @@ pub struct Module {
     pub description: Option<String>,
     pub external_docs: Option<String>,
     pub items: Vec<Item>,
+    pub service: Service,
+    pub ops: Vec<Operation>,
 }
 
 impl Ty {

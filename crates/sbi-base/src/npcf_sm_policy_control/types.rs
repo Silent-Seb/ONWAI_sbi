@@ -2503,18 +2503,51 @@ pub struct AppDetectionInfo {
 
 /// Contains the access network charging identifier for the PCC rule(s) or for the whole PDU session.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AccNetChId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AccNetChId {
+    #[serde(
+        rename = "accNetChaIdValue",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_net_cha_id_value: ::std::option::Option<crate::ts29571_common_data::types::ChargingId>,
+    /// A character string containing the access network charging id.
+    #[serde(
+        rename = "accNetChargId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_net_charg_id: ::std::option::Option<::std::string::String>,
+    /// Contains the identifier of the PCC rule(s) associated to the provided Access Network Charging Identifier.
+    #[serde(
+        rename = "refPccRuleIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ref_pcc_rule_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// When it is included and set to true, indicates the Access Network Charging Identifier applies to the whole PDU Session
+    #[serde(
+        rename = "sessionChScope",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub session_ch_scope: ::std::option::Option<bool>,
 }
 
 /// Describes the network entity within the access network performing charging
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AccNetChargingAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AccNetChargingAddress {
+    #[serde(
+        rename = "anChargIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub an_charg_ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "anChargIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub an_charg_ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
 }
 
 /// Contains rule data requested by the PCF to receive information associated with PCC rule(s).
@@ -3554,7 +3587,17 @@ pub struct L4sSupportInfo {
 }
 
 /// Represents network slice usage control information.
-pub type SliceUsgCtrlInfo = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SliceUsgCtrlInfo {
+    #[serde(
+        rename = "pduSessInactivTimer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub pdu_sess_inactiv_timer:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSecRm>,
+}
 
 /// Indicates the offset of the BAT and the optionally adjusted periodicity.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -3601,20 +3644,56 @@ pub struct Non3gppDeviceInfo {
     pub n3g_dev_addr: crate::npcf_sm_policy_control::types::UserPlaneAddress,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UserPlaneAddress1 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-}
-
 /// Represents a user plane address.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UserPlaneAddress {
-    UserPlaneAddress1(crate::npcf_sm_policy_control::types::UserPlaneAddress1),
-    Json(::serde_json::Value),
+pub struct UserPlaneAddress {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    /// Contains Ipv4 address range(s).
+    #[serde(
+        rename = "ipv4PortRanges",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_port_ranges:
+        ::std::option::Option<::std::vec::Vec<crate::npcf_sm_policy_control::types::PortRange>>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "ipv6Prefix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_prefix: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Prefix>,
+    /// Contains Ipv6 address port range(s).
+    #[serde(
+        rename = "ipv6PortRanges",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_port_ranges:
+        ::std::option::Option<::std::vec::Vec<crate::npcf_sm_policy_control::types::PortRange>>,
+    #[serde(
+        rename = "macAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    /// Contains a VLAN Tag ID.
+    #[serde(
+        rename = "vlanTag",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vlan_tag: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents a port range.
@@ -4443,10 +4522,19 @@ pub type ReportingFrequency =
 
 /// describes the address of the SGSN
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SgsnAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SgsnAddress {
+    #[serde(
+        rename = "sgsnIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sgsn_ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "sgsnIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sgsn_ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

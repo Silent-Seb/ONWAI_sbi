@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/ntsctsf-qos-tscai/v1";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "ntsctsf-qos-tscai";
+
+#[cfg(feature = "ntsctsf-qo-sand-tsc-assistance")]
+pub mod client;

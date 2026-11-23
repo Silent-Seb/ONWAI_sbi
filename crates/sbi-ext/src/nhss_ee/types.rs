@@ -290,11 +290,26 @@ pub struct LocationReportingConfiguration {
 
 /// Contains data needed for a Monitoring Configuration, specific to the 'Reachability for Data' event type
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReachabilityForDataConfiguration {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ReachabilityForDataConfiguration {
+    #[serde(
+        rename = "maximumLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maximumResponseTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_response_time:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "suggestedPacketNumDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub suggested_packet_num_dl: ::std::option::Option<i64>,
 }
 
 /// Contains data needed for a Monitoring Configuration, specific to the 'PDN Connectivity Status' event type

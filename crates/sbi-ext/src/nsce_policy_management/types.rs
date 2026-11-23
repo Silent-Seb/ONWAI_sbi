@@ -93,10 +93,27 @@ pub struct PolicyPatch {
 
 /// Represents the content of a policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PolicyData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PolicyData {
+    #[serde(rename = "policyType")]
+    pub policy_type: crate::nsce_policy_management::types::PolicyType,
+    #[serde(rename = "areaOfInterest")]
+    pub area_of_interest: crate::nsce_ns_info_delivery::types::ServArea,
+    pub triggers: crate::nsce_policy_management::types::PolicyTriggers,
+    pub actions: crate::nsce_policy_management::types::PolicyActions,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub lifetime: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maxNumTimes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_num_times: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub priority: ::std::option::Option<crate::nsce_policy_management::types::PriorityLevel>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub schedule: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub preemption: ::std::option::Option<crate::nsce_policy_management::types::PriorityLevel>,
 }
 
 /// Represents a Policy Usage Subscription.
@@ -253,11 +270,17 @@ pub struct HarmonizationResp {
 
 /// Represents the network slice identification information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NetSliceId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NetSliceId {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "nsiId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nsi_id: ::std::option::Option<::sbi_base::nnssf_ns_selection::types::NsiId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ensi: ::std::option::Option<crate::nsce_policy_management::types::Ensi>,
 }
 
 /// Represents the policy related triggers.
@@ -310,11 +333,26 @@ pub struct PolicyActions {
 
 /// Represents the time period related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimePeriodInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct TimePeriodInfo {
+    #[serde(
+        rename = "startTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub start_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "endTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "daysOfWeek",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub days_of_week:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::DayOfWeek>>,
 }
 
 /// Represents an unsigned integer, within the range 1 to 255, indicating the priority level of a policy or the pre-emption capability of a policy.

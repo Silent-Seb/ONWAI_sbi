@@ -98,10 +98,22 @@ pub struct Notification {
 
 /// Description of an MBS related N2 procedure failure
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RanFailure {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RanFailure {
+    #[serde(rename = "ranId")]
+    pub ran_id: ::sbi_base::ts29571_common_data::types::GlobalRanNodeId,
+    #[serde(
+        rename = "ranFailureCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ran_failure_cause: ::std::option::Option<::sbi_base::ts29571_common_data::types::NgApCause>,
+    #[serde(
+        rename = "ranFailureIndication",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ran_failure_indication:
+        ::std::option::Option<crate::namf_mbs_communication::types::RanFailureIndication>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

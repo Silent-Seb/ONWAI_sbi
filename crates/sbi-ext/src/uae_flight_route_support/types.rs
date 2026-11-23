@@ -20,7 +20,22 @@ pub struct FlightRouteReq {
 }
 
 /// Represents a flight route response.
-pub type FlightRouteResp = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct FlightRouteResp {
+    #[serde(
+        rename = "frWaypointsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fr_waypoints_list:
+        ::std::option::Option<::std::vec::Vec<crate::uae_flight_path_monitoring::types::Waypoint>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+}
 
 /// Represents the flight characteristics.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

@@ -857,11 +857,26 @@ pub struct SmcceInfo {
 
 /// Represents the List of UEs classified based on experience level of Session Management congestion control.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SmcceUeList {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct SmcceUeList {
+    #[serde(
+        rename = "highLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub high_level: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "mediumLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub medium_level:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "lowLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub low_level: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
 }
 
 /// Represents an existing subscription for data collection to a specific data source NF.

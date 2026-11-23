@@ -657,10 +657,45 @@ pub struct BdtPolicyDataPatch {
 
 /// Represents IPTV configuration data information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IptvConfigData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct IptvConfigData {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(
+        rename = "interGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inter_group_id: ::std::option::Option<crate::ts29571_common_data::types::GroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(rename = "afAppId")]
+    pub af_app_id: ::std::string::String,
+    /// Identifies a list of multicast address access control information. Any string value can be used as a key of the map.
+    #[serde(rename = "multiAccCtrls")]
+    pub multi_acc_ctrls: ::std::collections::HashMap<
+        ::std::string::String,
+        crate::iptv_configuration::types::MulticastAccessControl,
+    >,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(
+        rename = "resUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub res_uri: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "resetIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reset_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Represents the service parameter data.
@@ -1715,10 +1750,26 @@ pub struct DnaiEasMapping {
 
 /// Contains EAS information for a DNAI.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnaiEasInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnaiEasInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    /// DNAI(s) for the EAS Deployment Information.
+    pub dnais: ::std::vec::Vec<crate::ts29571_common_data::types::Dnai>,
+    /// Each element contains EAS IP address(es), IP address ranges, and/or IPv6 prefixes.
+    #[serde(
+        rename = "easIpAddrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_ip_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::IpAddr>>,
+    /// Each element contains FQDN for the EAS(s) of a DNAI.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdns: ::std::option::Option<
+        ::std::vec::Vec<crate::ts29571_common_data::types::FqdnPatternMatchingRule>,
+    >,
 }
 
 /// Represents ECS Address Data.

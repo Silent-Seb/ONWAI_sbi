@@ -236,11 +236,26 @@ pub struct EASInstantiationInfo {
 
 /// Represents the instantiation criteria for an EAS.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InstantiationCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct InstantiationCriteria {
+    #[serde(
+        rename = "instantiationTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub instantiation_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    /// A list time windows at which the EAS is instantiated.
+    #[serde(
+        rename = "instWindows",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inst_windows:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    /// Represents the EAS instantiation schedule.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub scheds: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    >,
 }
 
 /// Represents EDN related information.

@@ -38,5 +38,35 @@ pub struct MetricsSession {
     >,
 }
 
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct MetricsSampleMediaStreamingClientData {
+    #[serde(flatten)]
+    pub media_streaming_client_data: crate::client_data::types::MediaStreamingClientData,
+}
+
 /// An abstract timestamped sample of one or more metrics
-pub type MetricsSample = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct MetricsSample {
+    #[serde(rename = "sampleTimestamp")]
+    pub sample_timestamp: ::sbi_base::ts29571_common_data::types::DateTime,
+    #[serde(
+        rename = "sliceInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_info: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "dataNetworkName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_network_name: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "mediaStreamingClientData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub media_streaming_client_data: ::std::option::Option<
+        crate::maf_session_handling_metrics_reporting::types::MetricsSampleMediaStreamingClientData,
+    >,
+}

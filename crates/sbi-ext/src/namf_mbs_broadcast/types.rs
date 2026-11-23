@@ -4,10 +4,55 @@
 
 /// Data within ContextCreate Request
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ContextCreateReqData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ContextCreateReqData {
+    #[serde(rename = "mbsSessionId")]
+    pub mbs_session_id: ::sbi_base::ts29571_common_data::types::MbsSessionId,
+    #[serde(
+        rename = "mbsServiceAreaInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_service_area_info_list: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::MbsServiceAreaInfo>,
+    >,
+    #[serde(
+        rename = "mbsServiceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_service_area:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::MbsServiceArea>,
+    #[serde(rename = "n2MbsSmInfo")]
+    pub n2_mbs_sm_info: crate::namf_mbs_broadcast::types::N2MbsSmInfo,
+    #[serde(rename = "notifyUri")]
+    pub notify_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    #[serde(
+        rename = "maxResponseTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_response_time:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    pub snssai: ::sbi_base::ts29571_common_data::types::Snssai,
+    #[serde(
+        rename = "mbsmfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbsmf_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "mbsmfServiceInstId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbsmf_service_inst_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "associatedSessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub associated_session_id:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::AssociatedSessionId>,
 }
 
 /// Data within ContextCreate Response

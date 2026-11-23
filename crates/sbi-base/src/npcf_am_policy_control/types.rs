@@ -945,10 +945,22 @@ pub struct SliceUsgCtrlInfo {
 
 /// Represents the list of the S-NSSAI(s) rejected partially in the RA.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SnssaiPartRejected {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SnssaiPartRejected {
+    pub snssai: crate::ts29571_common_data::types::Snssai,
+    #[serde(
+        rename = "allowedTaiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_tai_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "rejectedTaiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rejected_tai_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
 }
 
 /// Contains the Deferred AM related policy information.

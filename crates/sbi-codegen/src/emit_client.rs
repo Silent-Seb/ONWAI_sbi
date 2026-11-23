@@ -1,0 +1,475 @@
+//! IR → `client.rs`: a typed async client per service (one method per operation).
+//!
+//! Shape of the generated API (see `docs/mapping-rules.md` for the rules):
+//!
+//! ```text
+//! let client = NnrfNfManagementClient::new(transport, "https://nrf.example.com");
+//! match client.get_nf_instance("uuid", &GetNfInstanceOptions::default()).await? {
+//!     GetNfInstanceResponse::Ok200(reply) => reply.body,   // typed NFProfile
+//!     GetNfInstanceResponse::Problem(p)   => …,            // any other 4xx/5xx
+//!     GetNfInstanceResponse::Other(raw)   => …,            // undeclared status
+//! }
+//! ```
+//!
+//! Every path is fully qualified (`::sbi_core::…`) so that a schema named like a runtime type cannot
+//! shadow it.
+
+use std::fmt::Write as _;
+
+use anyhow::{Context, Result};
+
+use crate::emit::{self, EmitCtx};
+use crate::ir::{Body, MediaClass, Module, Operation, Param, ParamIn, Prim, Ty};
+
+const CORE: &str = "::sbi_core";
+
+fn class_variant(c: MediaClass) -> &'static str {
+    match c {
+        MediaClass::Json => "Json",
+        MediaClass::JsonPatch => "JsonPatch",
+        MediaClass::MergePatch => "MergePatch",
+        MediaClass::Problem => "Problem",
+        MediaClass::Multipart => "Multipart",
+        MediaClass::Binary => "Binary",
+    }
+}
+
+fn doc(out: &mut String, indent: &str, text: Option<&str>) {
+    let Some(text) = text else { return };
+    for line in text.lines() {
+        let line = line.trim();
+        let _ = if line.is_empty() {
+            writeln!(out, "{indent}///")
+        } else {
+            writeln!(out, "{indent}/// {line}")
+        };
+    }
+}
+
+impl EmitCtx<'_> {
+    /// `String`, or an alias chain ending in it: such parameters are taken as `&str`.
+    fn is_string_like(&self, ty: &Ty) -> bool {
+        let mut cur = ty;
+        for _ in 0..32 {
+            match cur {
+                Ty::Prim(Prim::String) => return true,
+                Ty::Named(id) => match self.aliases.get(id) {
+                    Some(t) => cur = t,
+                    None => return false,
+                },
+                _ => return false,
+            }
+        }
+        false
+    }
+
+    /// Type of a by-reference argument.
+    fn arg_ty(&self, ty: &Ty) -> String {
+        match ty {
+            Ty::Vec(inner) => format!("&[{}]", self.ty(inner)),
+            t if self.is_string_like(t) => "&str".to_string(),
+            t => format!("&{}", self.ty(t)),
+        }
+    }
+
+    fn body_ty(&self, b: &Body) -> String {
+        match (&b.class, &b.ty) {
+            (MediaClass::Multipart, _) => format!("{CORE}::multipart_related::MultipartRelated"),
+            (MediaClass::Binary, _) => "::std::vec::Vec<u8>".to_string(),
+            (_, Some(t)) => self.ty(t),
+            (_, None) => "::serde_json::Value".to_string(),
+        }
+    }
+}
+
+/// Emits `enum <name> { Json(T), … }` for a body with several media types.
+fn body_enum(out: &mut String, ctx: &EmitCtx, name: &str, bodies: &[Body]) {
+    let _ = writeln!(out, "#[derive(Debug, Clone)]\npub enum {name} {{");
+    for b in bodies {
+        let _ = writeln!(out, "    {}({}),", class_variant(b.class), ctx.body_ty(b));
+    }
+    let _ = writeln!(out, "}}\n");
+}
+
+/// Statements that attach `expr` (a reference to the body value) to `req`.
+fn apply_body(class: MediaClass, content_type: &str, expr: &str) -> String {
+    match class {
+        MediaClass::Multipart => format!("req = req.multipart_related({expr})?;"),
+        MediaClass::Binary => format!("req = req.body({content_type:?}, ({expr}).to_vec())?;"),
+        _ => format!("req = req.json_as({content_type:?}, {expr})?;"),
+    }
+}
+
+fn request_param(ctx: &EmitCtx, op: &Operation) -> Option<String> {
+    let rb = op.request.as_ref()?;
+    let ty = match (&rb.enum_ident, rb.bodies.first()) {
+        (Some(e), _) => format!("&{e}"),
+        (None, Some(b)) => match b.class {
+            MediaClass::Binary => "&[u8]".to_string(),
+            _ => format!("&{}", ctx.body_ty(b)),
+        },
+        (None, None) => return None,
+    };
+    Some(if rb.required {
+        format!("body: {ty}")
+    } else {
+        format!("body: ::std::option::Option<{ty}>")
+    })
+}
+
+fn param_value(p: &Param, expr: &str) -> String {
+    match p.location {
+        ParamIn::Path => unreachable!("path parameters are expanded separately"),
+        ParamIn::Query if p.as_json => format!("query.push_json({:?}, {expr})?;", p.name),
+        ParamIn::Query if matches!(p.ty, Ty::Vec(_)) && p.explode => {
+            format!("query.push_values_exploded({:?}, {expr})?;", p.name)
+        }
+        ParamIn::Query if matches!(p.ty, Ty::Vec(_)) => {
+            format!("query.push_values_csv({:?}, {expr})?;", p.name)
+        }
+        ParamIn::Query => format!("query.push_value({:?}, {expr})?;", p.name),
+        ParamIn::Header => format!("req = req.header_named({:?}, {expr})?;", p.name),
+    }
+}
+
+fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation) {
+    // ---- signature
+    let required: Vec<&Param> = op.params.iter().filter(|p| p.required).collect();
+    let optional: Vec<&Param> = op.params.iter().filter(|p| !p.required).collect();
+    let mut args: Vec<String> = Vec::new();
+    for p in &required {
+        args.push(format!("{}: {}", p.ident, ctx.arg_ty(&p.ty)));
+    }
+    if let Some(b) = request_param(ctx, op) {
+        args.push(b);
+    }
+    if !optional.is_empty() {
+        args.push(format!("options: &{}", op.options_ident));
+    }
+
+    let mut text = op.doc.clone().unwrap_or_default();
+    if !text.is_empty() {
+        text.push_str("\n\n");
+    }
+    text.push_str(&format!("`{} {}`", op.method, op.path));
+    if let Some(id) = &op.operation_id {
+        text.push_str(&format!(" (operationId `{id}`)"));
+    }
+    doc(out, "    ", Some(&text));
+    let _ = writeln!(
+        out,
+        "    pub async fn {}(&self{}{}) -> {CORE}::Result<{}> {{",
+        op.name,
+        if args.is_empty() { "" } else { ", " },
+        args.join(", "),
+        op.response_ident
+    );
+
+    // ---- path
+    let path_params: Vec<&Param> = op
+        .params
+        .iter()
+        .filter(|p| p.location == ParamIn::Path)
+        .collect();
+    for p in &path_params {
+        let _ = writeln!(
+            out,
+            "        let p_{} = {CORE}::uri::value_to_string({})?;",
+            p.ident, p.ident
+        );
+    }
+    let pairs: Vec<String> = path_params
+        .iter()
+        .map(|p| format!("({:?}, p_{}.as_str())", p.name, p.ident))
+        .collect();
+    let _ = writeln!(
+        out,
+        "        let path = {CORE}::uri::expand_path({:?}, &[{}])?;",
+        op.path,
+        pairs.join(", ")
+    );
+
+    // ---- query
+    let has_query = op.params.iter().any(|p| p.location == ParamIn::Query);
+    if has_query {
+        let _ = writeln!(out, "        let mut query = {CORE}::uri::Query::new();");
+        for p in op.params.iter().filter(|p| p.location == ParamIn::Query) {
+            if p.required {
+                let _ = writeln!(out, "        {}", param_value(p, &p.ident));
+            } else {
+                let _ = writeln!(
+                    out,
+                    "        if let ::std::option::Option::Some(v) = &options.{} {{ {} }}",
+                    p.ident,
+                    param_value(p, "v")
+                );
+            }
+        }
+    }
+    let _ = writeln!(
+        out,
+        "        let mut req = {CORE}::client::Request::new({CORE}::http::Method::{}, self.inner.url(super::BASE_PATH, &path)){};",
+        op.method,
+        if has_query { ".query(&query)" } else { "" }
+    );
+
+    // ---- headers
+    for p in op.params.iter().filter(|p| p.location == ParamIn::Header) {
+        if p.required {
+            let _ = writeln!(out, "        {}", param_value(p, &p.ident));
+        } else {
+            let _ = writeln!(
+                out,
+                "        if let ::std::option::Option::Some(v) = &options.{} {{ {} }}",
+                p.ident,
+                param_value(p, "v")
+            );
+        }
+    }
+
+    // ---- body
+    if let Some(rb) = &op.request {
+        let wrap = |inner: String| {
+            if rb.required {
+                inner
+            } else {
+                format!("if let ::std::option::Option::Some(body) = body {{ {inner} }}")
+            }
+        };
+        match (&rb.enum_ident, rb.bodies.first()) {
+            (Some(e), _) => {
+                let arms: Vec<String> = rb
+                    .bodies
+                    .iter()
+                    .map(|b| {
+                        format!(
+                            "{e}::{}(v) => {{ {} }}",
+                            class_variant(b.class),
+                            apply_body(b.class, &b.content_type, "v")
+                        )
+                    })
+                    .collect();
+                let _ = writeln!(
+                    out,
+                    "        {}",
+                    wrap(format!("match body {{ {} }}", arms.join(" ")))
+                );
+            }
+            (None, Some(b)) => {
+                let _ = writeln!(
+                    out,
+                    "        {}",
+                    wrap(apply_body(b.class, &b.content_type, "body"))
+                );
+            }
+            (None, None) => {}
+        }
+    }
+
+    let _ = writeln!(
+        out,
+        "        let resp = self.inner.execute(req, super::SCOPE).await?;"
+    );
+    let _ = writeln!(
+        out,
+        "        {}::from_response(resp)\n    }}\n",
+        op.response_ident
+    );
+}
+
+/// Expression decoding the body of `resp` into the type of `bodies`.
+fn decode_body(enum_ident: &Option<String>, bodies: &[Body]) -> String {
+    match (enum_ident, bodies) {
+        (_, []) => "()".to_string(),
+        (None, [b]) => decode_one(b.class),
+        (Some(e), bodies) => {
+            let mut arms = Vec::new();
+            if bodies.iter().any(|b| b.class == MediaClass::Problem) {
+                arms.push(format!(
+                    "::std::option::Option::Some(\"application/problem+json\") => {e}::Problem({})",
+                    decode_one(MediaClass::Problem)
+                ));
+            }
+            if bodies.iter().any(|b| b.class == MediaClass::Multipart) {
+                arms.push(format!(
+                    "::std::option::Option::Some(\"multipart/related\") => {e}::Multipart({})",
+                    decode_one(MediaClass::Multipart)
+                ));
+            }
+            let fallback = bodies
+                .iter()
+                .find(|b| !matches!(b.class, MediaClass::Problem | MediaClass::Multipart))
+                .or_else(|| bodies.first())
+                .expect("non-empty");
+            arms.push(format!(
+                "_ => {e}::{}({})",
+                class_variant(fallback.class),
+                decode_one(fallback.class)
+            ));
+            format!(
+                "match resp.media_type().as_deref() {{ {} }}",
+                arms.join(", ")
+            )
+        }
+        (None, _) => unreachable!("several bodies always get an enum"),
+    }
+}
+
+fn decode_one(class: MediaClass) -> String {
+    match class {
+        MediaClass::Multipart => "resp.multipart_related()?".into(),
+        MediaClass::Binary => "resp.body.to_vec()".into(),
+        _ => "resp.json()?".into(),
+    }
+}
+
+fn responses(out: &mut String, ctx: &EmitCtx, op: &Operation) {
+    for v in &op.responses {
+        if let Some(e) = &v.enum_ident {
+            body_enum(out, ctx, e, &v.bodies);
+        }
+    }
+    let problem = op
+        .problem_ty
+        .as_ref()
+        .map_or_else(|| "::serde_json::Value".to_string(), |t| ctx.ty(t));
+    let _ = writeln!(out, "/// Result of the `{}` operation.", op.name);
+    let _ = writeln!(
+        out,
+        "#[derive(Debug, Clone)]\npub enum {} {{",
+        op.response_ident
+    );
+    for v in &op.responses {
+        let body = match (&v.enum_ident, v.bodies.as_slice()) {
+            (_, []) => "()".to_string(),
+            (None, [b]) => ctx.body_ty(b),
+            (Some(e), _) => e.clone(),
+            (None, _) => unreachable!(),
+        };
+        let mut d = v.doc.clone().unwrap_or_default();
+        if !v.headers.is_empty() {
+            if !d.is_empty() {
+                d.push_str("\n\n");
+            }
+            d.push_str(&format!(
+                "Declared response headers: {}.",
+                v.headers.join(", ")
+            ));
+        }
+        doc(out, "    ", (!d.is_empty()).then_some(d.as_str()));
+        let _ = writeln!(out, "    {}({CORE}::client::Reply<{body}>),", v.ident);
+    }
+    let _ = writeln!(
+        out,
+        "    /// Any other error status (4xx/5xx) with the decoded problem details, if the server sent some."
+    );
+    let _ = writeln!(out, "    Problem({CORE}::client::ProblemReply<{problem}>),");
+    let _ = writeln!(
+        out,
+        "    /// A status this operation does not declare.\n    Other({CORE}::client::Response),\n}}\n"
+    );
+
+    let _ = writeln!(
+        out,
+        "impl {} {{\n    fn from_response(resp: {CORE}::client::Response) -> {CORE}::Result<Self> {{",
+        op.response_ident
+    );
+    let _ = writeln!(out, "        match resp.status.as_u16() {{");
+    for v in &op.responses {
+        let _ = writeln!(
+            out,
+            "            {} => {{ let headers = resp.headers.clone(); let body = {}; ::std::result::Result::Ok(Self::{}({CORE}::client::Reply {{ headers, body }})) }}",
+            v.status,
+            decode_body(&v.enum_ident, &v.bodies),
+            v.ident
+        );
+    }
+    let _ = writeln!(
+        out,
+        "            s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),"
+    );
+    let _ = writeln!(
+        out,
+        "            _ => ::std::result::Result::Ok(Self::Other(resp)),\n        }}\n    }}\n}}\n"
+    );
+}
+
+fn options(out: &mut String, ctx: &EmitCtx, op: &Operation) {
+    let optional: Vec<&Param> = op.params.iter().filter(|p| !p.required).collect();
+    if optional.is_empty() {
+        return;
+    }
+    let _ = writeln!(
+        out,
+        "/// Optional query and header parameters of the `{}` operation.",
+        op.name
+    );
+    let _ = writeln!(
+        out,
+        "#[derive(Debug, Clone, Default)]\npub struct {} {{",
+        op.options_ident
+    );
+    for p in optional {
+        doc(out, "    ", p.doc.as_deref());
+        let _ = writeln!(
+            out,
+            "    pub {}: ::std::option::Option<{}>,",
+            p.ident,
+            ctx.ty(&p.ty)
+        );
+    }
+    let _ = writeln!(out, "}}\n");
+}
+
+/// Source of `<module>/client.rs` (syntax-checked; formatting is done on the final files).
+pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
+    let c = &m.service.client_ident;
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "//! Typed client for `{}` (module `{}`).",
+        m.file, m.ident
+    );
+    let _ = writeln!(
+        out,
+        "//!\n//! @generated by sbi-codegen from `{}` (3GPP 5G_APIs commit `{commit}`). DO NOT EDIT.\n",
+        m.file
+    );
+
+    for op in &m.ops {
+        if let Some(e) = op
+            .request
+            .as_ref()
+            .and_then(|r| r.enum_ident.as_ref().map(|e| (e, r)))
+        {
+            body_enum(&mut out, ctx, e.0, &e.1.bodies);
+        }
+        options(&mut out, ctx, op);
+        responses(&mut out, ctx, op);
+    }
+
+    let _ = writeln!(
+        out,
+        "/// Client for the `{}` service.",
+        m.title.as_deref().unwrap_or(&m.ident)
+    );
+    let _ = writeln!(
+        out,
+        "#[derive(Debug, Clone)]\npub struct {c}<T, A = {CORE}::auth::NoAuth> {{\n    inner: {CORE}::client::SbiClient<T, A>,\n}}\n"
+    );
+    let _ = writeln!(
+        out,
+        "impl<T: {CORE}::client::Transport> {c}<T> {{\n    /// `api_root` is the scheme and authority of the producer NF, e.g. `https://amf.example.com:8080`.\n    pub fn new(transport: T, api_root: impl ::std::convert::Into<::std::string::String>) -> Self {{\n        Self {{ inner: {CORE}::client::SbiClient::new(transport, api_root) }}\n    }}\n}}\n"
+    );
+    let _ = writeln!(
+        out,
+        "impl<T: {CORE}::client::Transport, A: {CORE}::auth::TokenProvider> {c}<T, A> {{\n    /// Adds an OAuth2 token provider (called with the service's scope before every request).\n    pub fn with_auth<B: {CORE}::auth::TokenProvider>(self, auth: B) -> {c}<T, B> {{\n        {c} {{ inner: self.inner.with_auth(auth) }}\n    }}\n"
+    );
+    for op in &m.ops {
+        operation(&mut out, ctx, op);
+    }
+    let _ = writeln!(out, "}}");
+
+    emit::validate(&out).with_context(|| format!("emitting client for {}", m.file))?;
+    Ok(out)
+}

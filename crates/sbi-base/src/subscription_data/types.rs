@@ -1035,10 +1035,20 @@ pub struct MessageWaitingData {
 
 /// Addresses of SM-Service Center entities with SMS wating to be delivered to the UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SmscData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SmscData {
+    #[serde(
+        rename = "smscMapAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smsc_map_address: ::std::option::Option<crate::nudm_uecm::types::E164Number>,
+    #[serde(
+        rename = "smscDiameterAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smsc_diameter_address:
+        ::std::option::Option<crate::nudm_uecm::types::NetworkNodeDiameterAddress>,
 }
 
 /// Information related to active subscriptions at the SMF(s)
@@ -1447,4 +1457,43 @@ pub struct PeiUpdateInfoExt {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub previous_pei_timestamp: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum CreatePpDataEntryUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum DeletePpDataEntryUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum GetPpDataEntryUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum GetMultiplePpDataEntriesUeId {
+    VarUeId(crate::ts29571_common_data::types::VarUeId),
+    ExtGroupId(crate::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifysubscriptionDataSubscriptionResponse200Json {
+    PatchResult(crate::ts29571_common_data::types::PatchResult),
+    SubscriptionDataSubscriptions(crate::subscription_data::types::SubscriptionDataSubscriptions),
 }

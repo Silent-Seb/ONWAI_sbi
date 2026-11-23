@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/nnssf-nsselection/v2";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "nnssf-nsselection";
+
+#[cfg(feature = "nnssf-ns-selection")]
+pub mod client;

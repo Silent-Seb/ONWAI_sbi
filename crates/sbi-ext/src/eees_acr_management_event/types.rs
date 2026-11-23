@@ -299,13 +299,33 @@ pub struct FailureAcrMgntEventInfo {
 
 /// Identifies the target UE information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TargetUeIdentification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct TargetUeIdentification {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "edgeUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub edge_ue_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "intGrpId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub int_grp_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::GroupId>,
+    #[serde(
+        rename = "extGrpId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_grp_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::ExternalGroupId>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
 }
 
 /// Represents the availability information of user plane path management events monitoring via the 3GPP 5GC network.
@@ -378,20 +398,51 @@ pub struct UpPathChangeInfo {
 
 /// Represents identification information of a UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IndUeIdentification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct IndUeIdentification {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
 }
 
 /// Represents the Traffic Filter Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficFilterInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct TrafficFilterInfo {
+    /// Contains the flow description for the Uplink and/or Downlink IP flows.
+    #[serde(
+        rename = "ipFlows",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_flows: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::npcf_policy_authorization::types::FlowDescription>,
+    >,
+    /// Indicates URI(s) matching criteria.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uris: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Indicates Domain Name matching criteria.
+    #[serde(
+        rename = "domainNames",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub domain_names: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "dnProtocol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dn_protocol: ::std::option::Option<::sbi_base::pfd_management::types::DomainNameProtocol>,
 }
 
 /// Represents the selected ACR scenario(s) applicable for a given combination of AC and UE.

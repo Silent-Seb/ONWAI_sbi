@@ -83,11 +83,82 @@ pub struct MulticastSubscription {
 
 /// Represents a network resource adaptation subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UnicastSubscription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UnicastSubscription {
+    #[serde(
+        rename = "valUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ues: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "valTgtUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_tgt_ue: ::std::option::Option<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    #[serde(
+        rename = "bdtId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdt_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "uniQosReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uni_qos_req: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "qosReqsExt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reqs_ext: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ss_network_resource_adaptation::types::QoSReqsExt,
+        >,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub duration: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "reqTestNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub req_test_notif: ::std::option::Option<bool>,
+    #[serde(
+        rename = "wsNotifCfg",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ws_notif_cfg:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(
+        rename = "qosReqsFails",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reqs_fails: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ss_network_resource_adaptation::types::QoSReqsFail,
+        >,
+    >,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modifications to a network resource adaptation subscription.
@@ -260,18 +331,109 @@ pub struct MBSResourceReq {
 
 /// Represents an MBS Resource.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MBSResource {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MBSResource {
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "valUeIdsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids_list: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    >,
+    #[serde(rename = "servAnmtMode")]
+    pub serv_anmt_mode: crate::ss_network_resource_adaptation::types::ServiceAnnoucementMode,
+    #[serde(rename = "mbsResServInfo")]
+    pub mbs_res_serv_info: ::sbi_base::ts29571_common_data::types::MbsServiceInfo,
+    #[serde(
+        rename = "mbsResServiceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_res_service_area:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::ExternalMbsServiceArea>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "netSysInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_sys_ind:
+        ::std::option::Option<crate::ss_network_resource_adaptation::types::NetSysIndicator>,
+    #[serde(
+        rename = "localMbmsInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub local_mbms_info: ::std::option::Option<crate::vae_file_distribution::types::LocalMbmsInfo>,
+    #[serde(
+        rename = "localMbmsActInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub local_mbms_act_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "mbsResRespInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_res_resp_info:
+        ::std::option::Option<crate::ss_network_resource_adaptation::types::MBSResourceRespInfo>,
 }
 
 /// Represents NRM Server side information related to the MBS Resource.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MBSResourceRespInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MBSResourceRespInfo {
+    #[serde(
+        rename = "mbs5gSessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs5g_session_id:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::MbsSessionId>,
+    #[serde(
+        rename = "mbmsBearerId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbms_bearer_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::MbsSessionId>,
+    #[serde(
+        rename = "upIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_ipv4_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "upIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_ipv6_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "upPortNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_port_num: ::std::option::Option<::sbi_base::ts29122_common_data::types::Port>,
+    #[serde(
+        rename = "mbs5GInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs5_g_info: ::std::option::Option<::sbi_base::ts29571_common_data::types::MbsSession>,
+    #[serde(
+        rename = "epsMbmsInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eps_mbms_info:
+        ::std::option::Option<crate::ss_network_resource_adaptation::types::EpsMbmsInfo>,
 }
 
 /// Represents a response to an MBS Resource creation/modification request.
@@ -352,10 +514,69 @@ pub struct MbsResDeact {
 
 /// Represents the parameters related to the BDT Policy configuration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum BdtPolConfig {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct BdtPolConfig {
+    #[serde(rename = "valServId")]
+    pub val_serv_id: ::std::string::String,
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(rename = "dataVolUe")]
+    pub data_vol_ue: ::sbi_base::ts29122_common_data::types::UsageThreshold,
+    #[serde(rename = "desiredTimeWindow")]
+    pub desired_time_window: ::sbi_base::ts29122_common_data::types::TimeWindow,
+    #[serde(
+        rename = "grantTimeWindow",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub grant_time_window:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(rename = "desiredGeoArea")]
+    pub desired_geo_area: crate::ss_network_resource_adaptation::types::GeoArea,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "policyGuidance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub policy_guidance:
+        ::std::option::Option<crate::ss_network_resource_adaptation::types::PolicyGuidance>,
+    #[serde(
+        rename = "policyGuidances",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub policy_guidances: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_network_resource_adaptation::types::PolicyGuidance>,
+    >,
+    #[serde(
+        rename = "bdtPolRefId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdt_pol_ref_id: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the parameters to request modification of the BDT Policy configuration.
@@ -603,18 +824,51 @@ pub struct AppTraffDesc {
 
 /// Represents VAL UE address information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ValUeAddrInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ValUeAddrInfo {
+    #[serde(
+        rename = "valUeIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ipv4_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "valUeIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ipv6_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub port: ::std::option::Option<::sbi_base::ts29122_common_data::types::Port>,
 }
 
 /// Represents the extended QoS requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QoSReqsExt {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct QoSReqsExt {
+    #[serde(
+        rename = "qosServType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_serv_type:
+        ::std::option::Option<crate::ss_network_resource_adaptation::types::QosServType>,
+    #[serde(
+        rename = "trafficTypesData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub traffic_types_data: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ss_network_resource_adaptation::types::TrafficTypeInfo,
+        >,
+    >,
+    #[serde(
+        rename = "qosReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reqs:
+        ::std::option::Option<crate::ss_network_resource_adaptation::types::QoSReqsExtData>,
 }
 
 /// This data type is defined in the same way as the QoSReqsExt data type, but with the OpenAPI "nullable" property set to "true".
@@ -646,26 +900,121 @@ pub struct TrafficTypeInfo {
 
 /// Represents the extended QoS requirements data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QoSReqsExtData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
-    Json9(::serde_json::Value),
-    Json10(::serde_json::Value),
-    Json11(::serde_json::Value),
-    Json12(::serde_json::Value),
-    Json13(::serde_json::Value),
-    Json14(::serde_json::Value),
-    Json15(::serde_json::Value),
-    Json16(::serde_json::Value),
-    Json17(::serde_json::Value),
-    Json18(::serde_json::Value),
+pub struct QoSReqsExtData {
+    #[serde(
+        rename = "minLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "maxLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "avgBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "minPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "avgPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "maxPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "minPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "avgPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "maxPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "minJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "avgJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "maxJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "minBw",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_bw: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bandwidth>,
+    #[serde(
+        rename = "avgBw",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_bw: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bandwidth>,
+    #[serde(
+        rename = "maxBw",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_bw: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bandwidth>,
 }
 
 pub type EpsMbmsInfo = ::sbi_base::ts29571_common_data::types::Bytes;

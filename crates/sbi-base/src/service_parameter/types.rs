@@ -592,10 +592,42 @@ pub struct RouteSelectionParameterSet {
 
 /// Represents the Non-3GPP device identifier(s) information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Non3gppDeviceInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct Non3gppDeviceInformation {
+    #[serde(rename = "non3gppDevId")]
+    pub non3gpp_dev_id: ::std::string::String,
+    #[serde(
+        rename = "dnnSnssaiInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_snssai_info: ::std::option::Option<crate::am_influence::types::DnnSnssaiInformation>,
+    #[serde(
+        rename = "flowInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_infos:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    #[serde(
+        rename = "ethFlowInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eth_flow_infos:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::EthFlowInfo>>,
+    #[serde(
+        rename = "qosReference",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reference: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "indQosParamSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ind_qos_param_set:
+        ::std::option::Option<crate::npcf_pdtq_policy_control::types::QosParameterSet>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -625,39 +657,141 @@ pub type Event = ::sbi_core::ExtEnum<crate::service_parameter::types::EventKnown
 
 /// Notifications upon AF Service Parameter Authorization Update e.g. to revoke the authorization, and/or AF subscribed event notification of the outcome related to the invocation of service parameter provisioning.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AfNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficDescriptorComponents2 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
+pub struct AfNotification {
+    pub subscription: crate::ts29122_common_data::types::Link,
+    #[serde(
+        rename = "reportEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub report_event: ::std::option::Option<crate::service_parameter::types::Event>,
+    #[serde(
+        rename = "authResult",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub auth_result: ::std::option::Option<crate::service_parameter::types::AuthorizationResult>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "eventInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_info: ::std::option::Option<crate::service_parameter::types::EventInfo>,
+    /// Detailed outcome of the AF service parameter request. The key of the map is the attribute "gpsi". It is only applicable if the "reportEvent" attribute has the value "PARTLY_UNSUCC_UE_POL_DEL_SP".
+    #[serde(
+        rename = "detEventInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub det_event_info: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::service_parameter::types::DetailedEventInfo,
+        >,
+    >,
 }
 
 /// Traffic descriptor components for the requested URSP.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficDescriptorComponents {
-    Json(::serde_json::Value),
-    TrafficDescriptorComponents2(crate::service_parameter::types::TrafficDescriptorComponents2),
+pub struct TrafficDescriptorComponents {
+    /// Describes the operation systems and the corresponding applications for each operation systems. The key of map is osId.
+    #[serde(
+        rename = "appDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_descs: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::_5_glan_parameter_provision::types::AppDescriptor,
+        >,
+    >,
+    /// Represents a 3-tuple with protocol, server ip and server port for UL/DL application traffic. The content of the string has the same encoding as the IPFilterRule AVP value as defined in IETF RFC 6733.
+    #[serde(
+        rename = "flowDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_descs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// FQDN(s) or a regular expression which are used as a domain name matching criteria.
+    #[serde(
+        rename = "domainDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub domain_descs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Descriptor(s) for destination information of non-IP traffic in which only ethernet flow description is defined.
+    #[serde(
+        rename = "ethFlowDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eth_flow_descs: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::EthFlowDescription>,
+    >,
+    /// This is matched against the DNN information provided by the application.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnns: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Dnn>>,
+    /// This is matched against the information provided by a UE application when it requests a network connection with certain capabilities.
+    #[serde(
+        rename = "connCaps",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conn_caps: ::std::option::Option<
+        ::std::vec::Vec<crate::service_parameter::types::ConnectionCapabilities>,
+    >,
+    /// Operator specific connection capabilities.
+    #[serde(
+        rename = "opSpecConnCaps",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub op_spec_conn_caps:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Bytes>>,
+    /// This is matched against a PIN ID for a specific PIN configured in the PEGC.
+    #[serde(
+        rename = "pinId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pin_id: ::std::option::Option<::std::string::String>,
+    /// This is matched against a Connectivity Group ID for a specific Connectivity Group configured in 5G-RG.
+    #[serde(
+        rename = "connGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conn_group_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the description of a PLMN, by the definition of the PLMN ID, the MCC (and applicable MNC(s)) or the indication of any PLMN.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NetworkDescription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NetworkDescription {
+    #[serde(
+        rename = "plmnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_id: ::std::option::Option<crate::ts29571_common_data::types::PlmnId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub mcc: ::std::option::Option<crate::ts29571_common_data::types::Mcc>,
+    /// Represents the applicable MNC(s) for the indicated MCC.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub mncs: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Mnc>>,
+    /// Indicates any PLMN.
+    #[serde(
+        rename = "anyPlmnInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_plmn_ind: ::std::option::Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

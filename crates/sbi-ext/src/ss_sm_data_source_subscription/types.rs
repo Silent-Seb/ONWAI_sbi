@@ -4,10 +4,37 @@
 
 /// Represents the Spatial Map Data Source Subscription request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SmDataSourceSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SmDataSourceSub {
+    #[serde(rename = "svcId")]
+    pub svc_id: ::std::string::String,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "smDsIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sm_ds_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "areaInt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_int: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
+    #[serde(rename = "triggerCriteria")]
+    pub trigger_criteria: crate::ss_sm_data_source_subscription::types::TriggerCriteria,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the Spatial Map Data Source Subscription modification.

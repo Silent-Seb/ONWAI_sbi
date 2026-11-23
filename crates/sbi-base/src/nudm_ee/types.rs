@@ -719,10 +719,20 @@ pub struct PdnConnectivityStatReport {
 
 /// Represents information on the change(s) to a group's members list.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GroupMembListChanges {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct GroupMembListChanges {
+    #[serde(
+        rename = "addedUEs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub added_u_es: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "removedUEs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_u_es:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
 }
 
 /// Additional Information for EE Subscription Error.
@@ -976,3 +986,10 @@ pub enum SubscriptionTypeKnown {
 
 /// UE Subscription Type.
 pub type SubscriptionType = ::sbi_core::ExtEnum<crate::nudm_ee::types::SubscriptionTypeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum UpdateEeSubscriptionResponse200Json {
+    CreatedEeSubscription(crate::nudm_ee::types::CreatedEeSubscription),
+    PatchResult(crate::ts29571_common_data::types::PatchResult),
+}

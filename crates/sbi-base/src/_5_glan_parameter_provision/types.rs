@@ -265,10 +265,19 @@ pub struct AppDescriptorRm {
 
 /// Represents the Maximum Group Data Rate related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MaxGrpDataRateInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MaxGrpDataRateInfo {
+    #[serde(
+        rename = "maxGrpDataRateUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_grp_data_rate_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxGrpDataRateDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_grp_data_rate_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
 }
 
 /// Represents Communication Pattern parameters.
@@ -372,10 +381,21 @@ pub struct ECSAddrParams {
 
 /// Represents DNN and S-NSSAI specific Group Parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnnSnssaiParams {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnnSnssaiParams {
+    #[serde(
+        rename = "defQos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub def_qos:
+        ::std::option::Option<crate::group_parameters_provisioning::types::AfReqDefaultQoS>,
+    #[serde(
+        rename = "ladnServArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ladn_serv_area:
+        ::std::option::Option<crate::group_parameters_provisioning::types::LadnServArea>,
 }
 
 /// Represents a 5G LAN Parameter Provisioning Event Notification.

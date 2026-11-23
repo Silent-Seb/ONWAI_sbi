@@ -114,33 +114,60 @@ pub struct C2Result {
 
 /// Represents the identifier of a UAS (i.e. pair of UAV and UAV-C).
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UasId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UasId {
+    #[serde(
+        rename = "groupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub group_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(
+        rename = "individualUasId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub individual_uas_id: ::std::option::Option<
+        ::std::vec::Vec<crate::uae_c2_operation_mode_management::types::UavId>,
+    >,
 }
 
 /// Represents the identifier of a UAV (e.g. UAV, UAV-C).
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UavId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum C2ServiceArea2 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UavId {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "caaId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub caa_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents a C2 service area.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum C2ServiceArea {
-    Json(::serde_json::Value),
-    C2ServiceArea2(crate::uae_c2_operation_mode_management::types::C2ServiceArea2),
+pub struct C2ServiceArea {
+    #[serde(
+        rename = "ncgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ncgi_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ncgi>>,
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "geographicAreaList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographic_area_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nlmf_location::types::GeographicArea>>,
 }
 
 /// Represents the C2 Operation Mode Management Completion status for a UAV (e.g. UAV, UAV-C).
@@ -236,21 +263,65 @@ pub struct C2LinkQualityThrlds {
 
 /// Represents the "Direct C2 Communication" mode availability reporting requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum C2DirectAvailRepReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct C2DirectAvailRepReqs {
+    #[serde(
+        rename = "proseAppCodeSuffixPool",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub prose_app_code_suffix_pool: ::std::option::Option<
+        ::sbi_base::n5g_ddnmf_discovery::types::ProseApplicationCodeSuffixPool,
+    >,
+    #[serde(
+        rename = "proseAppMasks",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub prose_app_masks: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::n5g_ddnmf_discovery::types::ProseApplicationMask>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "repReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_reqs:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
 }
 
 /// Represents the Dual C2 communication mode related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DualC2Data {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct DualC2Data {
+    #[serde(
+        rename = "link1C2SwitchPolicies",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub link1_c2_switch_policies:
+        ::std::option::Option<crate::uae_c2_operation_mode_management::types::C2SwitchPolicies>,
+    #[serde(
+        rename = "link1C2ServiceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub link1_c2_service_area:
+        ::std::option::Option<crate::uae_c2_operation_mode_management::types::C2ServiceArea>,
+    #[serde(
+        rename = "link2C2SwitchPolicies",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub link2_c2_switch_policies:
+        ::std::option::Option<crate::uae_c2_operation_mode_management::types::C2SwitchPolicies>,
+    #[serde(
+        rename = "link2C2ServiceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub link2_c2_service_area:
+        ::std::option::Option<crate::uae_c2_operation_mode_management::types::C2ServiceArea>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

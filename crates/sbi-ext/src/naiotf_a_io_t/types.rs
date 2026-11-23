@@ -4,10 +4,61 @@
 
 /// Represents the AIoT Inventory request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InventoryReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct InventoryReq {
+    #[serde(rename = "afId")]
+    pub af_id: ::std::string::String,
+    #[serde(
+        rename = "targetArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_area: ::std::option::Option<::sbi_base::ts29571_common_data::types::AiotArea>,
+    #[serde(
+        rename = "targetDevices",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_devices: ::std::option::Option<crate::naiotf_a_io_t::types::AIoTDevices>,
+    #[serde(
+        rename = "numDevices",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub num_devices: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "timeInterval",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_interval: ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    /// Indicates that the location information of the target AIoT Device(s) is requested. "true" indicates that the location information of the target AIoT Device(s) is requested. When present, this attribute shall be set to "true". The presence of this attribute set to the value "false" is forbidden.
+    #[serde(
+        rename = "devLocReqInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dev_loc_req_ind: ::std::option::Option<bool>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    #[serde(
+        rename = "notifId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "ueReadersInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_readers_info:
+        ::std::option::Option<::std::vec::Vec<crate::naiotf_a_io_t::types::UeReaderInfo>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the AIoT Inventory response.
@@ -25,10 +76,63 @@ pub struct InventoryResp {
 
 /// Represents the AIoT Command request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum CommandReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct CommandReq {
+    #[serde(rename = "afId")]
+    pub af_id: ::std::string::String,
+    #[serde(rename = "commandType")]
+    pub command_type: crate::a_io_t::types::CommandType,
+    #[serde(
+        rename = "targetArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_area: ::std::option::Option<::sbi_base::ts29571_common_data::types::AiotArea>,
+    #[serde(
+        rename = "targetDevices",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_devices: ::std::option::Option<crate::naiotf_a_io_t::types::AIoTDevices>,
+    #[serde(
+        rename = "numDevices",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub num_devices: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub offset: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub length: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub data: ::std::option::Option<::sbi_base::ts29571_common_data::types::Bytes>,
+    /// Indicates that the location information of the target AIoT Device(s) is requested. "true" indicates that the location information of the target AIoT Device(s) is requested. When present, this attribute shall be set to "true". The presence of this attribute set to the value "false" is forbidden.
+    #[serde(
+        rename = "devLocReqInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dev_loc_req_ind: ::std::option::Option<bool>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    #[serde(
+        rename = "notifId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "ueReadersInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_readers_info:
+        ::std::option::Option<::std::vec::Vec<crate::naiotf_a_io_t::types::UeReaderInfo>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the AIoT Command response.
@@ -80,10 +184,18 @@ pub struct AIoTNotif {
 
 /// Represents the AIoT Device(s) related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AIoTDevices {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AIoTDevices {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub devices: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::AiotDevPermId>,
+    >,
+    #[serde(
+        rename = "filteringInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub filtering_info:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::AiotFilteringInformation>,
 }
 
 /// Represents the AIoT Device(s) related reporting information.
@@ -115,11 +227,27 @@ pub struct DevicesRepInfo {
 
 /// Represents the AIoT Device's location information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AIoTDeviceLoc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AIoTDeviceLoc {
+    #[serde(
+        rename = "customLocInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub custom_loc_info: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "geographicAreas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographic_areas:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nlmf_location::types::GeographicArea>>,
+    #[serde(
+        rename = "civicAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub civic_addresses:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nlmf_location::types::CivicAddress>>,
 }
 
 /// Represents the serving AMF information.

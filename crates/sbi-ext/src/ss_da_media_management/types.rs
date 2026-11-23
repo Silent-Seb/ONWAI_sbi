@@ -54,10 +54,11 @@ pub struct DigitalAssetMediaPatch {
 
 /// Represents the DA Media information patch.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DaMediaInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DaMediaInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub object: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the identifier of the digital asset.

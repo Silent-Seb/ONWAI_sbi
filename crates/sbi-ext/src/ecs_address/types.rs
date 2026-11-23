@@ -48,12 +48,30 @@ pub struct EcsAddrInfo {
 
 /// Contains criteria to be used for deleting ECS Address Configuration information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EcsAddrDeleteCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct EcsAddrDeleteCriteria {
+    /// AF identifiers to be used as deletion criterion.
+    #[serde(
+        rename = "afIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "ecsAddrInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ecs_addr_info: ::std::option::Option<crate::ecs_address::types::EcsAddrInfo>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modifications to an ECS Address Configuration Information Set.

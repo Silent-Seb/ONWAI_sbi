@@ -4,10 +4,26 @@
 
 /// Represents an applied BDT policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppliedBdtPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AppliedBdtPolicy {
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(rename = "bdtRefId")]
+    pub bdt_ref_id: ::sbi_base::ts29122_common_data::types::BdtReferenceId,
+    #[serde(rename = "suppFeat")]
+    pub supp_feat: ::sbi_base::ts29571_common_data::types::SupportedFeatures,
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<::sbi_base::ts29122_common_data::types::Link>,
 }
 
 /// Represents the parameters to request the modification of a subscription to applied BDT policy.

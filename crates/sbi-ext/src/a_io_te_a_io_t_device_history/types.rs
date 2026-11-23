@@ -34,27 +34,64 @@ pub struct HistoryResp {
 
 /// Represents the requested criteria information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RequestCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RequestCriteria {
+    #[serde(
+        rename = "targetDevices",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_devices: ::std::option::Option<crate::naiotf_a_io_t::types::AIoTDevices>,
+    #[serde(
+        rename = "targetAreas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_areas: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_val_service_area_configuration::types::ValServiceArea>,
+    >,
+    /// Indicates whether the statistical information (max/min/average) of the AIoT device number is requested. "true" indicates that statistical information is requested. When present, this attribute shall be set to "true". The presence of this attribute  set to the value "false" is forbidden.
+    #[serde(
+        rename = "reqDevNumStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub req_dev_num_stats: ::std::option::Option<bool>,
 }
 
 /// Represents the matched AIoT Device History data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MatchedResult {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct MatchedResult {
+    #[serde(
+        rename = "devIDs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dev_i_ds: ::std::option::Option<crate::naiotf_a_io_t::types::AIoTDevices>,
+    #[serde(
+        rename = "devLoc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dev_loc:
+        ::std::option::Option<crate::ss_val_service_area_configuration::types::ValServiceArea>,
+    #[serde(
+        rename = "deviceNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub device_number:
+        ::std::option::Option<crate::a_io_te_a_io_t_device_history::types::DeviceNumber>,
 }
 
 /// Represents the statistical information of the AIoT device number.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DeviceNumber {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct DeviceNumber {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub max: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub min: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub average: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub total: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }

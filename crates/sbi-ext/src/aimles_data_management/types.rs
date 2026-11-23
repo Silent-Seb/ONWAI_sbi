@@ -4,10 +4,59 @@
 
 /// Represents the AIMLE Data Management Assistance Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataMgmtAssistSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataMgmtAssistSubsc {
+    #[serde(
+        rename = "clientList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub client_list: ::std::option::Option<
+        ::std::vec::Vec<crate::aimles_context_transfer::types::AimleClientId>,
+    >,
+    #[serde(
+        rename = "selCriteria",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sel_criteria:
+        ::std::option::Option<crate::aimles_aimle_client_discovery::types::ClientDiscCriteria>,
+    #[serde(rename = "dataMgmtOp")]
+    pub data_mgmt_op: crate::aimles_data_management::types::DataMgmtOp,
+    #[serde(
+        rename = "dataPrepReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_prep_reqs:
+        ::std::option::Option<crate::aimles_data_management::types::DataProcessReqs>,
+    #[serde(
+        rename = "dataAnalysisReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_analysis_reqs:
+        ::std::option::Option<crate::aimles_data_management::types::DataProcessReqs>,
+    #[serde(
+        rename = "dataDriftDetectReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_drift_detect_reqs:
+        ::std::option::Option<crate::aimles_data_management::types::DataProcessReqs>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the AIMLE Data Management Assistance Notification.
@@ -53,10 +102,29 @@ pub struct DataProcessReqs {
 
 /// Represents the data operation requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataOperReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataOperReqs {
+    #[serde(rename = "dataId")]
+    pub data_id: ::std::string::String,
+    #[serde(rename = "dataSetFeatId")]
+    pub data_set_feat_id: ::std::string::String,
+    #[serde(
+        rename = "baselineDataSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub baseline_data_set_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "dataOperFuncId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_oper_func_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "dataOperFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_oper_function: ::std::option::Option<::sbi_base::ts29571_common_data::types::Bytes>,
 }
 
 /// Represents the requested modifications to an AIMLE Data Management Assistance Subscription.
@@ -139,15 +207,33 @@ pub struct AggregatedDataAnaOutputs {
 
 /// Represents the statistical output.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum StatisticalOutput {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
+pub struct StatisticalOutput {
+    #[serde(rename = "featureId")]
+    pub feature_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub mean: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub std: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub min: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub max: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "outlierValues",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub outlier_values:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Float>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub anomalies:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Float>>,
+    #[serde(
+        rename = "featureCorrelatedInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub feature_correlated_info: ::std::option::Option<::std::string::String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

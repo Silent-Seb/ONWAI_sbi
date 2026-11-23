@@ -384,10 +384,25 @@ pub enum SchedulingTime {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NpnIdType {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NpnIdType {
+    #[serde(
+        rename = "plmnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_id: ::std::option::Option<crate::com_defs::types::PlmnId>,
+    #[serde(
+        rename = "cAGIdList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub c_ag_id_list: ::std::option::Option<::std::vec::Vec<crate::com_defs::types::CagId>>,
+    #[serde(
+        rename = "nIDList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n_id_list: ::std::option::Option<::std::vec::Vec<crate::com_defs::types::Nid>>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

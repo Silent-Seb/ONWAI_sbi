@@ -67,10 +67,33 @@ pub struct UeAddrSubsc {
 
 /// Represents the UE Public Address information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeAddrInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeAddrInfo {
+    #[serde(rename = "uePrivateIpAddr")]
+    pub ue_private_ip_addr: ::sbi_base::ts29571_common_data::types::IpAddr,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "remoteIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remote_ipv4_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "remoteIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remote_ipv6_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "remotePortNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remote_port_number: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint16>,
 }
 
 /// Represents the UE Address Notification.

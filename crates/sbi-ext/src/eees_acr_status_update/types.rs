@@ -4,11 +4,33 @@
 
 /// Represents the parameters to update the information related to ACR (e.g. indicate the status of ACT, update the notification target address).
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ACRUpdateData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ACRUpdateData {
+    #[serde(rename = "easId")]
+    pub eas_id: ::std::string::String,
+    #[serde(
+        rename = "acId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ac_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "actResultInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub act_result_info: ::std::option::Option<crate::eees_acr_status_update::types::ACTResultInfo>,
+    #[serde(
+        rename = "e3SubscIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e3_subsc_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "e3NotificationUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e3_notification_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
 }
 
 /// Represents the ACR status information.

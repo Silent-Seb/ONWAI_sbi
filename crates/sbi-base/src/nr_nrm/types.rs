@@ -752,10 +752,19 @@ pub struct ParameterRange {
 pub type NTNTAClist = ::std::vec::Vec<crate::nr_nrm::types::NRTAC>;
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Ephemeris {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct Ephemeris {
+    #[serde(rename = "satelliteId")]
+    pub satellite_id: crate::nr_nrm::types::SatelliteId,
+    #[serde(rename = "epochTime")]
+    pub epoch_time: crate::com_defs::types::DateTime,
+    #[serde(
+        rename = "positionVelocity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub position_velocity: ::std::option::Option<crate::nr_nrm::types::PositionVelocity>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub orbital: ::std::option::Option<crate::nr_nrm::types::Orbital>,
 }
 
 pub type EphemerisInfos = ::std::vec::Vec<crate::nr_nrm::types::Ephemeris>;

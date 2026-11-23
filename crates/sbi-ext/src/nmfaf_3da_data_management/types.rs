@@ -4,10 +4,23 @@
 
 /// Represents an Individual MFAF Configuration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MfafConfiguration {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MfafConfiguration {
+    /// The configuration of the MFAF for mapping data or analytics.
+    #[serde(
+        rename = "messageConfigurations",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub message_configurations: ::std::option::Option<
+        ::std::vec::Vec<crate::nmfaf_3da_data_management::types::MessageConfiguration>,
+    >,
+    #[serde(
+        rename = "mfafTransferInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mfaf_transfer_info:
+        ::std::option::Option<crate::nmfaf_3da_data_management::types::MfafTransferInfo>,
 }
 
 /// Represents the message configuration.
@@ -82,10 +95,52 @@ pub struct MfafNotiInfo {
 
 /// MFAF transfer information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MfafTransferInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MfafTransferInfo {
+    #[serde(
+        rename = "mfafId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mfaf_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "mfafSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mfaf_set_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfSetId>,
+    /// The resource URIs of the MFAF configurations to be transfered.
+    #[serde(rename = "refIds")]
+    pub ref_ids: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::Uri>,
+    /// A map of the pre-transfer resource URis to the post-transfer resource URIs of the configurations that were requested to be transferred.
+    #[serde(
+        rename = "newRefIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub new_ref_ids: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::sbi_base::ts29571_common_data::types::Uri,
+        >,
+    >,
+    /// The target MFAF notification information.
+    #[serde(
+        rename = "tgtMfafNotiInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_mfaf_noti_infos: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nmfaf_3da_data_management::types::TargetMfafNotiInfo,
+        >,
+    >,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// A list of target MFAF notification information.

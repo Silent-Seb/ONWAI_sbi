@@ -4,10 +4,47 @@
 
 /// Represents a SEALDD BDT Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum BdtSubscription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct BdtSubscription {
+    #[serde(rename = "valServiceId")]
+    pub val_service_id: ::std::string::String,
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "timeWnd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_wnd: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "policyGuidances",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub policy_guidances: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_network_resource_adaptation::types::PolicyGuidance>,
+    >,
+    #[serde(rename = "dataVolume")]
+    pub data_volume: ::sbi_base::ts29122_common_data::types::UsageThreshold,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the parameters to request the modification of a SEALDD BDT Subscription.

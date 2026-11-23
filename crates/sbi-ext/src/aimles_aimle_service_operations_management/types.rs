@@ -4,10 +4,62 @@
 
 /// Represents the AIMLE service operations control and management request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AimlServOperReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AimlServOperReq {
+    #[serde(
+        rename = "valSvcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_svc_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub clients: ::std::option::Option<
+        ::std::vec::Vec<crate::aimles_context_transfer::types::AimleClientId>,
+    >,
+    #[serde(
+        rename = "setId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub set_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "operId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub oper_id: ::std::option::Option<
+        crate::aimles_aimle_service_operations_management::types::AimleOperId,
+    >,
+    #[serde(
+        rename = "operInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub oper_info: ::std::option::Option<
+        crate::aimles_aimle_service_operations_management::types::AimleOperInfo,
+    >,
+    #[serde(rename = "operMode")]
+    pub oper_mode: crate::aimles_aimle_service_operations_management::types::AimleOperMode,
+    #[serde(
+        rename = "confModes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_modes: ::std::option::Option<
+        ::std::vec::Vec<crate::aimles_aimle_service_operations_management::types::AimleConfigMode>,
+    >,
+    #[serde(
+        rename = "operModeStatReport",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub oper_mode_stat_report:
+        ::std::option::Option<crate::aimles_aimle_service_operations_management::types::StatReport>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the AIMLE service operations control and management response.
@@ -33,10 +85,19 @@ pub struct AimlServOperResp {
 
 /// Represents the AIMLE service operation identifier.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AimleOperId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AimleOperId {
+    #[serde(
+        rename = "trainingId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub training_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "taskId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub task_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the AIMLE service operation information.
@@ -81,10 +142,17 @@ pub struct MeasurementData {
 
 /// Contains AIML operation status reporting modes.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum StatReport {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct StatReport {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub period: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "servOperEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serv_oper_event: ::std::option::Option<
+        crate::aimles_aimle_service_operations_management::types::ServiceOperEvent,
+    >,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

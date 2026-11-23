@@ -14,18 +14,29 @@ pub struct DeregistrationRequest {
 
 /// It represents the request body of the IMEI update request sent by UDM to HSS, and contains the IMSI of the UE and the new IMEI(SV)
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImeiUpdateInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ImeiUpdateInfo {
+    pub imsi: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub imei: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub imeisv: ::std::option::Option<::std::string::String>,
 }
 
 /// It represents the response body of the IMEI update request sent by UDM to HSS, and contains the previous IMEI(SV) stored by HSS
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImeiUpdateResponse {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ImeiUpdateResponse {
+    #[serde(
+        rename = "previousImei",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub previous_imei: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "previousImeisv",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub previous_imeisv: ::std::option::Option<::std::string::String>,
 }
 
 /// It represents the request body of the Roaming Status Update request sent by UDM to HSS, and contains the IMSI of the UE and the new PLMN-ID

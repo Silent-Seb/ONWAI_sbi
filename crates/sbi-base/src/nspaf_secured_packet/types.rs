@@ -4,11 +4,27 @@
 
 /// Represents UICC Configuration Parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UiccConfigurationParameter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UiccConfigurationParameter {
+    #[serde(
+        rename = "routingId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub routing_id: ::std::option::Option<crate::nspaf_secured_packet::types::RoutingId>,
+    #[serde(
+        rename = "steeringContainer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub steering_container:
+        ::std::option::Option<::std::vec::Vec<crate::nausf_so_r_protection::types::SteeringInfo>>,
+    #[serde(
+        rename = "extendedSteeringContainer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub extended_steering_container:
+        ::std::option::Option<crate::nspaf_secured_packet::types::ExtendedSteeringContainer>,
 }
 
 /// Represents Extended Steering Containers.

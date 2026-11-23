@@ -54,10 +54,11 @@ pub struct VALServiceInfo {
 
 /// Represents the connectivity information related to the application service.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServConnectInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ServConnectInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnais: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Dnai>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
 }
 
 /// Represents the Spatial Anchor profile information.
@@ -148,26 +149,48 @@ pub struct SpatialAnchorRm {
 
 /// Represents the access control rules.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AllowedRules {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AllowedRules {
+    #[serde(
+        rename = "allowedEntities",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_entities:
+        ::std::option::Option<::std::vec::Vec<crate::ss_s_an_management::types::AllowedEntity>>,
+    #[serde(
+        rename = "valServiceList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_service_list: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Represents the allowed application entity.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AllowedEntity {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AllowedEntity {
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<crate::ss_s_an_management::types::EntityType>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub identifier: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the positioning information of the Spatial Anchor and the related Spatial Map.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PositionInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PositionInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pos:
+        ::std::option::Option<::sbi_base::nlmf_location::types::Local3dPointUncertaintyEllipsoid>,
+    #[serde(
+        rename = "spaMapPos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spa_map_pos:
+        ::std::option::Option<crate::ss_s_an_management::types::SpatialAnchorMapPosition>,
 }
 
 /// Represents the Spatial map positioning of the Spatial Anchor.
@@ -314,11 +337,25 @@ pub struct AnchorsReport {
 
 /// Represents the UE with Spatial Anchors interest.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UEAnchorInterest {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UEAnchorInterest {
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "anchrId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub anchr_id: ::std::option::Option<crate::ss_s_an_management::types::SpatialAnchorId>,
+    #[serde(
+        rename = "anchrRng",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub anchr_rng: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
 }
 
 /// Represents the Spatial Anchors subscription event and filters.
@@ -399,11 +436,26 @@ pub struct RangeFilter {
 
 /// Represents the applicable spatial anchors filters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AnchorFilter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AnchorFilter {
+    #[serde(
+        rename = "anchIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub anch_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ss_s_an_management::types::SpatialAnchorId>>,
+    #[serde(
+        rename = "svcIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub svc_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "areaInt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_int: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
 }
 
 /// Represents the spatial anchor profile.

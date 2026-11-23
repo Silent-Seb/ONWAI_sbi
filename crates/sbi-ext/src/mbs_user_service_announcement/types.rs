@@ -182,13 +182,42 @@ pub struct AvailabilityInformation {
         ::std::option::Option<::sbi_base::ts29571_common_data::types::NrRedCapUeInfo>,
 }
 
-/// Target Service Area
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
-pub enum TargetServiceArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub enum TargetServiceAreaGeographicAreaListItem {
+    Polygon(::sbi_base::nlmf_location::types::Polygon),
+    PointUncertaintyCircle(::sbi_base::nlmf_location::types::PointUncertaintyCircle),
+}
+
+/// Target Service Area
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct TargetServiceArea {
+    /// List of NR Cell Identifiers
+    #[serde(
+        rename = "ncgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ncgi_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ncgi>>,
+    /// List of Tracking Area Identifiers
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "geographicAreaList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographic_area_list: ::std::option::Option<
+        ::std::vec::Vec<
+            crate::mbs_user_service_announcement::types::TargetServiceAreaGeographicAreaListItem,
+        >,
+    >,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -232,17 +261,39 @@ pub struct ObjectRepairParameters {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum BackOffParameters {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct BackOffParameters {
+    #[serde(
+        rename = "offsetTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub offset_time: ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "randomTimePeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub random_time_period:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServiceScheduleDescription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ServiceScheduleDescription {
+    pub id: ::std::string::String,
+    pub version: i64,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub stop: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "repetitionRule",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub repetition_rule:
+        ::std::option::Option<crate::mbs_user_service_announcement::types::RepetitionRule>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub cancelled: ::std::option::Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

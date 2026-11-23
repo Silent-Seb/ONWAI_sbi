@@ -452,10 +452,19 @@ pub struct GNSSAssistDataInfo {
 
 /// Represents the serving area of the GNSS Assistance Data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GNSSServArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct GNSSServArea {
+    #[serde(
+        rename = "geographicalArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographical_area: ::std::option::Option<crate::nlmf_location::types::GeographicArea>,
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

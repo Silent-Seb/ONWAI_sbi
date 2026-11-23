@@ -390,10 +390,23 @@ pub struct MatchInfoForRestricted {
 
 /// Contains the Restricted Code Suffix Pool.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RestrictedCodeSuffixPool {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RestrictedCodeSuffixPool {
+    #[serde(
+        rename = "codeSuffixList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub code_suffix_list: ::std::option::Option<
+        ::std::vec::Vec<crate::n5g_ddnmf_discovery::types::RestrictedCodeSuffix>,
+    >,
+    #[serde(
+        rename = "codeSuffixRangeList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub code_suffix_range_list: ::std::option::Option<
+        ::std::vec::Vec<crate::n5g_ddnmf_discovery::types::RestrictedCodeSuffixRange>,
+    >,
 }
 
 /// Contains a range of the Restricted Code Suffixes which are consecutive.
@@ -407,10 +420,20 @@ pub struct RestrictedCodeSuffixRange {
 
 /// Contains the Prose Application Code Suffix Pool.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ProseApplicationCodeSuffixPool {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ProseApplicationCodeSuffixPool {
+    #[serde(
+        rename = "codeSuffix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub code_suffix: ::std::option::Option<crate::n5g_ddnmf_discovery::types::ProseAppCodeSuffix>,
+    #[serde(
+        rename = "codeSuffixRange",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub code_suffix_range:
+        ::std::option::Option<crate::n5g_ddnmf_discovery::types::ProseAppCodeSuffixRange>,
 }
 
 /// Contains a range of the Prose Application Code Suffixes which are consecutive.

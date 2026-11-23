@@ -4,10 +4,53 @@
 
 /// Represents a ML Model monitoring registration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelMonitorReg {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelMonitorReg {
+    #[serde(
+        rename = "consumerId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub consumer_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "consumerSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub consumer_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    #[serde(rename = "modelId")]
+    pub model_id: crate::ts29571_common_data::types::Uinteger,
+    /// Indicates the ML Model accuracy transfer indication.
+    #[serde(
+        rename = "modelAccuInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_accu_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "mLEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event: ::std::option::Option<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    #[serde(
+        rename = "mLEventFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event_filter: ::std::option::Option<crate::nnwdaf_analytics_info::types::EventFilter>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(
+        rename = "tgtUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::TargetUeInformation>,
 }
 
 /// Represents parameters to request the modification of a ML Model monitoring registration.
@@ -82,10 +125,54 @@ pub struct MLModelMonitorSub {
 
 /// Represents notifications on events that occurred.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelMonitorNotify {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelMonitorNotify {
+    /// Notification correlation identifier.
+    #[serde(rename = "notifCorrId")]
+    pub notif_corr_id: ::std::string::String,
+    /// The accuracy related information of the ML model.
+    #[serde(
+        rename = "modelAccuInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_accu_infos: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_ml_model_monitor::types::MLModelAccuracyInfo>,
+    >,
+    /// The analytics feedback information.
+    #[serde(
+        rename = "anaFeedbacks",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_feedbacks: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_ml_model_monitor::types::AnalyticsFeedback>,
+    >,
+    /// Set to "true" to indicate that the analytics accuracy of the ML model meet the requirement of accuracy for the ML model. Otherwise, default value is "false" if omitted.
+    #[serde(
+        rename = "accuMeetInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accu_meet_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "mLEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event: ::std::option::Option<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    #[serde(
+        rename = "mLEventFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event_filter: ::std::option::Option<crate::nnwdaf_analytics_info::types::EventFilter>,
+    #[serde(
+        rename = "tgtUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::TargetUeInformation>,
 }
 
 /// Represents the ML Model accuracy information.

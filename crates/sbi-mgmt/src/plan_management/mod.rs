@@ -7,3 +7,10 @@
 //! OAS 3.0.1 specification of API for managing network configuration plans and related jobs © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/plan-management/{MnSVersion}";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "";
+
+pub mod client;

@@ -216,12 +216,33 @@ pub struct ACInformation {
 
 /// Represents the EAS bundle indication information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EASBdlInd {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct EASBdlInd {
+    #[serde(
+        rename = "bdlType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdl_type: ::std::option::Option<crate::eees_eas_registration::types::BdlType>,
+    /// Indicates a bundle ID.
+    #[serde(
+        rename = "bdlId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bdl_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "easBdlReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_bdl_reqs: ::std::option::Option<crate::eees_eas_registration::types::EASBdlReqs>,
+    /// Set to true to indicate that the partial bundle determination is requested. Set to false to indicate that the partial bundle determination is not requested. Set to false or omitted otherwise.
+    #[serde(
+        rename = "parBundDet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub par_bund_det: ::std::option::Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

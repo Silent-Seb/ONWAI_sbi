@@ -14,16 +14,36 @@ pub struct ProfileDoc {
 
 /// Represents the information identifying a VAL user ID or a VAL UE ID.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ValTargetUe {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ValTargetUe {
+    /// Unique identifier of a VAL user.
+    #[serde(
+        rename = "valUserId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_user_id: ::std::option::Option<::std::string::String>,
+    /// Unique identifier of a VAL UE.
+    #[serde(
+        rename = "valUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the same as the ValTargetUe data type but with the OpenAPI "nullable" property set to "true".
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ValTargetUeRm {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ValTargetUeRm {
+    #[serde(
+        rename = "valUserId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_user_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "valUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_id: ::std::option::Option<::std::string::String>,
 }

@@ -4691,18 +4691,37 @@ pub type OctetString = ::std::string::String;
 pub type E164 = ::std::string::String;
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IMSAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct IMSAddress {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub e164: ::std::option::Option<crate::nchf_converged_charging::types::E164>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServingNodeAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ServingNodeAddress {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -6452,3 +6471,52 @@ pub enum LocationTypeKnown {
 
 pub type LocationType =
     ::sbi_core::ExtEnum<crate::nchf_converged_charging::types::LocationTypeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataResponse400Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataResponse403Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataResponse404Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataChargingDataRefUpdateResponse400Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataChargingDataRefUpdateResponse403Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataChargingDataRefUpdateResponse404Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum PostChargingdataChargingDataRefReleaseResponse404Problem {
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
+    ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+}

@@ -687,10 +687,26 @@ pub struct AfAckInfo {
 
 /// Represents a set of traffic filters and the corresponding N6 traffic routing requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficDataSet {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TrafficDataSet {
+    #[serde(rename = "setId")]
+    pub set_id: ::std::string::String,
+    #[serde(
+        rename = "trafficFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub traffic_filters:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    #[serde(
+        rename = "ethTrafficFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eth_traffic_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::EthFlowDescription>,
+    >,
+    #[serde(rename = "trafficRoutes")]
+    pub traffic_routes: ::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>,
 }
 
 /// This data type is defined in the same way as the TrafficDataSet data, but with the OpenAPI nullable property set to true. Removable attributes trafficFilters and ethTrafficFilters and trafficRoutes are defined as nullable in the OpenAPI.

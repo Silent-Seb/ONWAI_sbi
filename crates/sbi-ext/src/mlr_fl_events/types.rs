@@ -96,10 +96,20 @@ pub struct FlEvtsNotif {
 
 /// Represents the FL member information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlMbrInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct FlMbrInfo {
+    /// Identity of the FL member
+    #[serde(
+        rename = "flMbrId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "flMbrType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_type: ::std::option::Option<crate::mlr_fl_events::types::FlMbrType>,
 }
 
 /// Represents the event information.
@@ -213,10 +223,19 @@ pub struct RenewableEnergyInfo {
 
 /// Represents the target for renewable eneregy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RenewableEnergyTarget {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RenewableEnergyTarget {
+    #[serde(
+        rename = "targetRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_ratio: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_ratio: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

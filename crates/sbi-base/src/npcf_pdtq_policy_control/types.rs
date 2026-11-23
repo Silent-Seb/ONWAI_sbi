@@ -4,10 +4,115 @@
 
 /// Describes an Individual PDTQ policy resource.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PdtqPolicyData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PdtqPolicyData {
+    /// Contains the alternative QoS requirements expressed as the list of individual QoS parameter sets in a prioritized order. The lower the index of the array for a given entry, the higher the priority.
+    #[serde(
+        rename = "altQosParamSets",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_param_sets: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_pdtq_policy_control::types::AltQosParamSet>,
+    >,
+    /// Contains the alternative QoS requirements expressed as the list of QoS References in a prioritized order. The lower the index of the array for a given entry, the higher the priority.
+    #[serde(
+        rename = "altQosRefs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_refs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    /// Contains an identity of an application service provider.
+    #[serde(rename = "aspId")]
+    pub asp_id: ::std::string::String,
+    /// Contains a list of desired time windows for PDTQ.
+    #[serde(rename = "desTimeInts")]
+    pub des_time_ints: ::std::vec::Vec<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "notifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_uri: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "nwAreaInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nw_area_info: ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    /// Indicates a number of UEs.
+    #[serde(rename = "numOfUes")]
+    pub num_of_ues: i64,
+    /// Contains PDTQ policies.
+    #[serde(
+        rename = "pdtqPolicies",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdtq_policies:
+        ::std::option::Option<::std::vec::Vec<crate::npcf_pdtq_policy_control::types::PdtqPolicy>>,
+    #[serde(
+        rename = "pdtqRefId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdtq_ref_id: ::std::option::Option<crate::npcf_pdtq_policy_control::types::PdtqReferenceId>,
+    #[serde(
+        rename = "qosParamSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_param_set:
+        ::std::option::Option<crate::npcf_pdtq_policy_control::types::QosParameterSet>,
+    /// Contains the requested QoS requirements expressed as the QoS Reference which represents a pre-defined QoS information.
+    #[serde(
+        rename = "qosReference",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reference: ::std::option::Option<::std::string::String>,
+    /// Contains the identity of the selected PDTQ policy.
+    #[serde(
+        rename = "selPdtqPolicyId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sel_pdtq_policy_id: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    /// Indicates whether the PDTQ warning notification is enabled (true) or disabled (false). Default value is false.
+    #[serde(
+        rename = "warnNotifReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub warn_notif_req: ::std::option::Option<bool>,
+    /// Contains the Energy Indicator that indicates whether there is  interest in transferring data in time windows that consume lower energy. true indicates that there is interest in transferring data in time windows that consume lower energy. false (default) indicates that there is no interest in transferring data in time windows that consume lower energy.
+    #[serde(
+        rename = "energyInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "timeWinTol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_win_tol: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
 }
 
 /// Contains the QoS requirements expressed as one or more individual QoS parameters.

@@ -63,3 +63,27 @@ pub struct CommunicationCharacteristicsAF {
 
 /// Downlink buffering suggested packet count
 pub type PpDlPacketCount = ::sbi_core::Nullable<i64>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum CreatePpDataEntryUeId {
+    VarUeId(::sbi_base::ts29571_common_data::types::VarUeId),
+    ExtGroupId(::sbi_base::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum DeletePpDataEntryUeId {
+    VarUeId(::sbi_base::ts29571_common_data::types::VarUeId),
+    ExtGroupId(::sbi_base::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum GetPpDataEntryUeId {
+    VarUeId(::sbi_base::ts29571_common_data::types::VarUeId),
+    ExtGroupId(::sbi_base::nudm_sdm::types::ExtGroupId),
+    String(::std::string::String),
+}

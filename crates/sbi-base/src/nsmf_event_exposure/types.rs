@@ -1049,21 +1049,30 @@ pub struct UpfInformation {
     pub nf_data_vol: ::std::option::Option<crate::ts29571_common_data::types::VolumeTimedReport>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficCorrelationNotification2 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
 /// Represents notifications for 5GC determined Traffic Correlation Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficCorrelationNotification {
-    Json(::serde_json::Value),
-    TrafficCorrelationNotification2(
-        crate::nsmf_event_exposure::types::TrafficCorrelationNotification2,
-    ),
+pub struct TrafficCorrelationNotification {
+    #[serde(rename = "smfId")]
+    pub smf_id: crate::ts29571_common_data::types::NfInstanceId,
+    /// Identification of a set of UEs accessing the application identified by the  Application Identifier or traffic filtering information.
+    #[serde(rename = "tfcCorrId")]
+    pub tfc_corr_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnais: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Dnai>>,
+    #[serde(
+        rename = "easFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "easIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(rename = "pduSessionNbr")]
+    pub pdu_session_nbr: crate::ts29571_common_data::types::Uinteger,
 }
 
 /// Represents the installation outcome of the requested traffic routing requirements.
@@ -1220,11 +1229,35 @@ pub struct UeSessBehavTrends {
 
 /// Contains N6 Delay Measurement information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum N6DelayMeasurementReport {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct N6DelayMeasurementReport {
+    #[serde(rename = "upfId")]
+    pub upf_id: crate::ts29571_common_data::types::NfInstanceId,
+    #[serde(rename = "endpointAddr")]
+    pub endpoint_addr: crate::ts29571_common_data::types::IpAddr,
+    #[serde(
+        rename = "endpointPort",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub endpoint_port: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_delay: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_delay: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "maxDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_delay: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

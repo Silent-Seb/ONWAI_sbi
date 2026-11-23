@@ -576,17 +576,55 @@ pub struct EventSubscription {
     >,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct NnwdafEventsSubscriptionNotification2 {}
-
 /// Represents an Individual NWDAF Event Subscription Notification resource.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NnwdafEventsSubscriptionNotification {
-    Json(::serde_json::Value),
-    NnwdafEventsSubscriptionNotification2(
-        crate::nnwdaf_events_subscription::types::NnwdafEventsSubscriptionNotification2,
-    ),
+pub struct NnwdafEventsSubscriptionNotification {
+    /// Notifications about Individual Events
+    #[serde(
+        rename = "eventNotifications",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_notifications: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::EventNotification>,
+    >,
+    /// String identifying a subscription to the Nnwdaf_EventsSubscription Service
+    #[serde(rename = "subscriptionId")]
+    pub subscription_id: ::std::string::String,
+    /// Notification correlation identifier.
+    #[serde(
+        rename = "notifCorrId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_corr_id: ::std::option::Option<::std::string::String>,
+    /// Subscription ID which was allocated by the source NWDAF. This parameter shall be present if the notification is for informing the assignment of a new Subscription Id by the target NWDAF.
+    #[serde(
+        rename = "oldSubscriptionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub old_subscription_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "resourceUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub resource_uri: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "termCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub term_cause: ::std::option::Option<crate::nnwdaf_events_subscription::types::TermCause>,
+    #[serde(
+        rename = "transEvents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub trans_events: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    >,
 }
 
 /// Represents a notification on events that occurred.
@@ -1238,18 +1276,36 @@ pub struct LocationInfo {
 
 /// Represents the UE direction information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DirectionInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DirectionInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "numOfUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub num_of_ue: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avrSpeed",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avr_speed: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ratio: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
+    pub direction: crate::nnwdaf_events_subscription::types::Direction,
 }
 
 /// Represents the geographical distribution of the UEs.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GeoDistributionInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct GeoDistributionInfo {
+    pub loc: crate::ts29571_common_data::types::UserLocation,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
 }
 
 /// Represents UE communication information.
@@ -1321,10 +1377,49 @@ pub struct UeCommunication {
 
 /// Identifies the detailed traffic characterization.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficCharacterization {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TrafficCharacterization {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "fDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub f_descs: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::IpEthFlowDescription>,
+    >,
+    #[serde(
+        rename = "ulVol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_vol: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "ulVolVariance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_vol_variance: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "dlVol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_vol: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "dlVolVariance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_vol_variance: ::std::option::Option<crate::ts29571_common_data::types::Float>,
 }
 
 /// Represents the user data congestion information.
@@ -1368,28 +1463,128 @@ pub struct CongestionInfo {
 
 /// Top application that contributes the most to the traffic.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TopApplication {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TopApplication {
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "ipTrafficFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_traffic_filter: ::std::option::Option<crate::ts29122_common_data::types::FlowInfo>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ratio: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
 }
 
 /// Represents the QoS Sustainability information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QosSustainabilityInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct QosSustainabilityInfo {
+    #[serde(
+        rename = "areaInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_info: ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    /// This attribute contains the geographical locations in a fine granularity.
+    #[serde(
+        rename = "fineAreaInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fine_area_infos: ::std::option::Option<
+        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+    >,
+    #[serde(
+        rename = "startTs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub start_ts: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "endTs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_ts: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "qosFlowRetThd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_flow_ret_thd:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::RetainabilityThreshold>,
+    #[serde(
+        rename = "ranUeThrouThd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ran_ue_throu_thd: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "e2eDelayThd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e2e_delay_thd: ::std::option::Option<crate::ts29571_common_data::types::PacketDelBudget>,
+    #[serde(
+        rename = "qosFlowMaintThd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_flow_maint_thd:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::MaintainabilityThreshold>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub confidence: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents the QoS requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QosRequirement {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct QosRequirement {
+    #[serde(
+        rename = "5qi",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub _5qi: ::std::option::Option<crate::ts29571_common_data::types::_5Qi>,
+    #[serde(
+        rename = "gfbrUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gfbr_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "gfbrDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gfbr_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "resType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub res_type: ::std::option::Option<crate::ts29571_common_data::types::QosResourceType>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pdb: ::std::option::Option<crate::ts29571_common_data::types::PacketDelBudget>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub per: ::std::option::Option<crate::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "deviceSpeed",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub device_speed: ::std::option::Option<crate::nlmf_location::types::VelocityEstimate>,
+    #[serde(
+        rename = "deviceType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub device_type: ::std::option::Option<crate::nnwdaf_events_subscription::types::DeviceType>,
 }
 
 /// Represents a threshold level.
@@ -1693,11 +1888,27 @@ pub struct NfLoadLevelInformation {
 
 /// Contains the percentage of time spent on various NF states.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NfStatus {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NfStatus {
+    #[serde(
+        rename = "statusRegistered",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub status_registered: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
+    #[serde(
+        rename = "statusUnregistered",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub status_unregistered:
+        ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
+    #[serde(
+        rename = "statusUndiscoverable",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub status_undiscoverable:
+        ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
 }
 
 /// "false" represents not applicable for all slices. "true" represents applicable for all slices.
@@ -1793,10 +2004,21 @@ pub struct AdditionalMeasurement {
 
 /// Contains the description of an Uplink and/or Downlink Ethernet flow.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IpEthFlowDescription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct IpEthFlowDescription {
+    #[serde(
+        rename = "ipTrafficFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_traffic_filter:
+        ::std::option::Option<crate::npcf_policy_authorization::types::FlowDescription>,
+    #[serde(
+        rename = "ethTrafficFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eth_traffic_filter:
+        ::std::option::Option<crate::npcf_policy_authorization::types::EthFlowDescription>,
 }
 
 /// Represents a list of IPv4 and/or IPv6 addresses.
@@ -1835,15 +2057,27 @@ pub struct CircumstanceDescription {
     pub vol: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct RetainabilityThreshold1 {}
-
 /// Represents a QoS flow retainability threshold.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RetainabilityThreshold {
-    RetainabilityThreshold1(crate::nnwdaf_events_subscription::types::RetainabilityThreshold1),
-    Json(::serde_json::Value),
+pub struct RetainabilityThreshold {
+    #[serde(
+        rename = "relFlowNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rel_flow_num: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "relTimeUnit",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rel_time_unit: ::std::option::Option<crate::nnwdaf_events_subscription::types::TimeUnit>,
+    #[serde(
+        rename = "relFlowRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rel_flow_ratio: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
 }
 
 /// Represents a QoS flow maintainability threshold.
@@ -2092,10 +2326,27 @@ pub struct ModelInfo {
 
 /// Contains information about an ML models.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelInfo {
+    #[serde(
+        rename = "mlFileAddrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_file_addrs: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_ml_model_provision::types::MLModelAddr>,
+    >,
+    #[serde(
+        rename = "modelProvId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_prov_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "modelProvSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_prov_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
 }
 
 /// Contains information about available analytics contexts.
@@ -2680,31 +2931,78 @@ pub struct WlanPerSsIdPerformanceInfo {
 
 /// The WLAN performance per UE ID.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum WlanPerUeIdPerformanceInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct WlanPerUeIdPerformanceInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    /// WLAN performance information per Time Slot during the analytics target period.
+    #[serde(rename = "wlanPerTsInfos")]
+    pub wlan_per_ts_infos:
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::WlanPerTsPerformanceInfo>,
 }
 
 /// WLAN performance information per Time Slot during the analytics target period.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum WlanPerTsPerformanceInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct WlanPerTsPerformanceInfo {
+    #[serde(rename = "tsStart")]
+    pub ts_start: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "tsDuration")]
+    pub ts_duration: crate::ts29571_common_data::types::DurationSec,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub rssi: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub rtt: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "trafficInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub traffic_info:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::TrafficInformation>,
+    #[serde(
+        rename = "numberOfUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub number_of_ues: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub confidence: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// Traffic information including UL/DL data rate and/or Traffic volume.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TrafficInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct TrafficInformation {
+    #[serde(
+        rename = "uplinkRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uplink_rate: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "downlinkRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_rate: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "uplinkVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uplink_volume: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "downlinkVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_volume: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "totalVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub total_volume: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
 }
 
 /// Represents the analytics of the application list used by UE.
@@ -2813,10 +3111,38 @@ pub struct RatFreqInformation {
 
 /// Information of the previous subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PrevSubInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PrevSubInfo {
+    #[serde(
+        rename = "producerId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub producer_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "producerSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub producer_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    /// The identifier of a subscription.
+    #[serde(rename = "subscriptionId")]
+    pub subscription_id: ::std::string::String,
+    #[serde(
+        rename = "nfAnaEvents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_ana_events: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    >,
+    #[serde(
+        rename = "ueAnaEvents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ana_events: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::UeAnalyticsContextDescriptor>,
+    >,
 }
 
 /// The current usage of the virtual resources assigned to the NF instances belonging to a particular network slice instance.
@@ -2842,19 +3168,27 @@ pub struct ResourceUsage {
     pub storage_usage: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConsumerNfInformation1 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
 /// Represents the analytics consumer NF Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConsumerNfInformation {
-    ConsumerNfInformation1(crate::nnwdaf_events_subscription::types::ConsumerNfInformation1),
-    Json(::serde_json::Value),
+pub struct ConsumerNfInformation {
+    #[serde(
+        rename = "nfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "nfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
 }
 
 /// UE communication analytics requirement.
@@ -3057,11 +3391,29 @@ pub struct TdTraffic {
 
 /// Represents the PDU Session traffic analytics requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PduSesTrafficReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct PduSesTrafficReq {
+    /// Indicates traffic flow filtering description(s) for IP flow(s).
+    #[serde(
+        rename = "flowDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_descs: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::FlowDescription>,
+    >,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    /// FQDN(s) or a regular expression which are used as a domain name matching criteria.
+    #[serde(
+        rename = "domainDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub domain_descs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// resource usage requirement.
@@ -3083,18 +3435,67 @@ pub struct ResourceUsageRequirement {
 
 /// Represents other E2E data volume transfer time analytics requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum E2eDataVolTransTimeReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct E2eDataVolTransTimeReq {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub criterion: ::std::option::Option<
+        crate::nnwdaf_events_subscription::types::E2eDataVolTransTimeCriterion,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub order: ::std::option::Option<crate::nnwdaf_events_subscription::types::MatchingDirection>,
+    #[serde(
+        rename = "highTransTmThr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub high_trans_tm_thr: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "lowTransTmThr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub low_trans_tm_thr: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "repeatDataTrans",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub repeat_data_trans: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "tsIntervalDataTrans",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ts_interval_data_trans:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "dataVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_volume: ::std::option::Option<crate::nnwdaf_events_subscription::types::DataVolume>,
+    #[serde(
+        rename = "maxNumberUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_number_ues: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// Data Volume including UL/DL.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataVolume {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataVolume {
+    #[serde(
+        rename = "uplinkVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uplink_volume: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "downlinkVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_volume: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
 }
 
 /// Represents the E2E data volume transfer time analytics information when subscribed event is "E2E_DATA_VOL_TRANS_TIME", the "dataVlTrnsTmInfos" attribute shall be included.
@@ -3137,19 +3538,116 @@ pub struct E2eDataVolTransTimePerTS {
 
 /// Represents the E2E data volume transfer time per UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum E2eDataVolTransTimePerUe {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct E2eDataVolTransTimePerUe {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "accessType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_type: ::std::option::Option<crate::ts29571_common_data::types::AccessType>,
+    /// The RAT types.
+    #[serde(
+        rename = "ratTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rat_types:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RatType>>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "ueLoc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_loc: ::std::option::Option<crate::ts29571_common_data::types::UserLocation>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "spatialValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spatial_validity:
+        ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    #[serde(
+        rename = "validityPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "dataVolTransTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_vol_trans_time:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::DataVolumeTransferTime>,
 }
 
 /// Contains the list of UEs classified based on experience level of E2E Data Volume Transfer  Time
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum E2eDataVolTransTimeUeList {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct E2eDataVolTransTimeUeList {
+    #[serde(
+        rename = "highLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub high_level: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "mediumLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub medium_level:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "lowLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub low_level: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "lowRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub low_ratio: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
+    #[serde(
+        rename = "mediumRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub medium_ratio: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
+    #[serde(
+        rename = "highRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub high_ratio: ::std::option::Option<crate::ts29571_common_data::types::SamplingRatio>,
+    #[serde(
+        rename = "spatialValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spatial_validity:
+        ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    #[serde(
+        rename = "validityPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
 }
 
 /// Indicates the E2E data volume transfer time and the data volume used to derive the transfer time.
@@ -3193,16 +3691,29 @@ pub struct DataVolumeTransferTime {
     pub var_trans_time_dl: ::std::option::Option<crate::ts29571_common_data::types::Float>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct GeoLocation3 {}
-
 /// Represents a horizontal and optionally vertical location using either geographic or local coordinates.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GeoLocation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    GeoLocation3(crate::nnwdaf_events_subscription::types::GeoLocation3),
+pub struct GeoLocation {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub point: ::std::option::Option<crate::nlmf_location::types::Point>,
+    #[serde(
+        rename = "pointAlt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub point_alt: ::std::option::Option<crate::nlmf_location::types::PointAltitude>,
+    #[serde(
+        rename = "refPoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ref_point: ::std::option::Option<crate::nlmf_location::types::LocalOrigin>,
+    #[serde(
+        rename = "localCoords",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub local_coords: ::std::option::Option<crate::nlmf_location::types::RelativeCartesianLocation>,
 }
 
 /// Contains location accuracy analytics requirements.
@@ -3356,10 +3867,39 @@ pub struct AccuracyReq {
 
 /// The analytics accuracy information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AccuracyInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AccuracyInfo {
+    #[serde(
+        rename = "accuracyVal",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accuracy_val: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "lossVal",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loss_val: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "anaMetric",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_metric: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLModelMetric>,
+    #[serde(
+        rename = "accuSampleNbr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accu_sample_nbr: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "anaAccuInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_accu_ind: ::std::option::Option<
+        crate::nnwdaf_events_subscription::types::AnalyticsAccuracyIndication,
+    >,
 }
 
 /// Represents the Movement Behaviour analytics requirements.
@@ -3567,10 +4107,14 @@ pub struct UeProximity {
 
 /// Represents timestamped UE positions.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeTrajectory {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeTrajectory {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(rename = "timestampedLocs")]
+    pub timestamped_locs:
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::TimestampedLocation>,
 }
 
 /// Timestamped location of the UE.
@@ -3749,10 +4293,97 @@ pub struct SignalStormReq {
 
 /// The signalling storm analytics information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SignalStormInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SignalStormInfo {
+    /// The NF instance ID(s) of the target NFs impacted by the signalling storm.
+    #[serde(
+        rename = "tgtNfInstanceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_nf_instance_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NfInstanceId>>,
+    /// The NF set ID(s) of the target NFs impacted by the signalling storm.
+    #[serde(
+        rename = "tgtNfSetIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_nf_set_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NfSetId>>,
+    #[serde(
+        rename = "srcIntGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub src_int_group_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::GroupId>>,
+    #[serde(
+        rename = "srcExterGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub src_exter_group_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ExternalGroupId>>,
+    #[serde(
+        rename = "srcSupis",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub src_supis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "srcGpsis",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub src_gpsis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    /// Represents the potential causes of the signalling storm.
+    #[serde(rename = "sigStormCauses")]
+    pub sig_storm_causes: ::std::vec::Vec<crate::nnwdaf_events_subscription::types::TargetCauseId>,
+    /// The NF instance ID(s) of the source NFs which cause the signalling storm.
+    #[serde(
+        rename = "srcNfInstanceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub src_nf_instance_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NfInstanceId>>,
+    /// The NF set ID(s) of the source NFs which cause the signalling storm.
+    #[serde(
+        rename = "srcNfSetIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub src_nf_set_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NfSetId>>,
+    /// Represents the signalling information.
+    #[serde(
+        rename = "sigInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sig_info: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::SignalInfo>,
+    >,
+    /// Represents the timer information.
+    #[serde(
+        rename = "timerInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub timer_info:
+        ::std::option::Option<::std::vec::Vec<crate::nnwdaf_events_subscription::types::TimerInfo>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub priority: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub capacity: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub confidence: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    /// Represents the DNN(s) which corresponds to the source UE(s) causing the signalling storm.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnns: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Dnn>>,
+    /// Represents the network slice(s) which corresponds to the source UE(s) causing the signalling storm.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssais: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Snssai>>,
 }
 
 /// Represents the signalling information.
@@ -3880,10 +4511,117 @@ pub struct QosPolicyAssistInfo {
 
 /// The QoS and policy assistance parameter set.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QosPolicyAssistSet {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct QosPolicyAssistSet {
+    #[serde(
+        rename = "qosParamSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_param_set: ::std::option::Option<crate::nnwdaf_events_subscription::types::QosPara>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "fDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub f_descs: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::IpEthFlowDescription>,
+    >,
+    #[serde(
+        rename = "appDuration",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_duration: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "predictedAvgQoe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub predicted_avg_qoe: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "predictedMaxQoe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub predicted_max_qoe: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "predictedMinQoe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub predicted_min_qoe: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "predQoeVariance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pred_qoe_variance: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "qosPolTimeWin",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_pol_time_win: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub freqs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ArfcnValueNR>>,
+    #[serde(
+        rename = "ratTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rat_types:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RatType>>,
+    #[serde(
+        rename = "validityPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "spatialValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spatial_validity:
+        ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    #[serde(
+        rename = "maxQoSFlowUsgDur",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_qo_s_flow_usg_dur:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "minQoSFlowUsgDur",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_qo_s_flow_usg_dur:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "avgQoSFlowUsgDur",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_qo_s_flow_usg_dur:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "qosFlowUsgNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_flow_usg_number: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub confidence: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// The QoS and policy assistance parameter sets per Time Slot.
@@ -4152,10 +4890,49 @@ pub struct TrafficPattern {
 
 /// The Abnormal User Plane Traffic requirement information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AbnormalUpTrafficReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AbnormalUpTrafficReq {
+    #[serde(
+        rename = "stdAbnTraPatTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub std_abn_tra_pat_types: ::std::option::Option<
+        ::std::vec::Vec<crate::ts29571_common_data::types::AbnormalTrafficPatternId>,
+    >,
+    #[serde(
+        rename = "optAbnTraPatTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub opt_abn_tra_pat_types: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "upfIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NfInstanceId>>,
+    #[serde(
+        rename = "networkIns",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub network_ins: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Reduced output request indication.
+    #[serde(
+        rename = "reducedInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reduced_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "reportThresholds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub report_thresholds: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_events_subscription::types::ThresholdLevel>,
+    >,
 }
 
 /// The Abnormal User Plane Traffic information.

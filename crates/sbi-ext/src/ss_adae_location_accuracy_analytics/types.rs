@@ -67,10 +67,24 @@ pub struct LocAccurSub {
 
 /// Represents notification of the location accuracy performance event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocAccurNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct LocAccurNotif {
+    #[serde(
+        rename = "analyticsOutput",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub analytics_output: ::std::option::Option<
+        crate::ss_adae_location_accuracy_analytics::types::LocAccurAnalyticsOutput,
+    >,
+    /// Event output data.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub output: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "confLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_level: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents the location accuracy analytics output.

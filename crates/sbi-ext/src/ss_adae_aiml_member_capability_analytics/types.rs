@@ -96,10 +96,28 @@ pub struct AppAimlMemCapSubPatch {
 
 /// Represents the information related to the analytics subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppAimlMemCapAnalyticsSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AppAimlMemCapAnalyticsSub {
+    /// One or more VAL UE IDs whose analytics or data collection are subject to subscription.
+    #[serde(
+        rename = "ueIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// One or more AIML members whose analytics or data collection are subject to subscription.
+    #[serde(
+        rename = "aimlMemberIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aiml_member_ids: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_adae_aiml_member_capability_analytics::types::AimlMemberId>,
+    >,
+    #[serde(rename = "aimlMemCapAttribute")]
+    pub aiml_mem_cap_attribute:
+        crate::ss_adae_aiml_member_capability_analytics::types::AppAimlMemCapAttributes,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
 }
 
 /// Represents analytics output information in the notification.
@@ -121,10 +139,37 @@ pub struct AppAimlMemCapAnalyticsOutput {
 
 /// Represents analytics output information in the notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AnalyticsOutput {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AnalyticsOutput {
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "aimlMemberId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aiml_member_id:
+        ::std::option::Option<crate::ss_adae_aiml_member_capability_analytics::types::AimlMemberId>,
+    #[serde(
+        rename = "timeValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(rename = "aimlMemAvails")]
+    pub aiml_mem_avails:
+        ::std::vec::Vec<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    #[serde(
+        rename = "aimlMemCap",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aiml_mem_cap: ::std::option::Option<
+        crate::ss_adae_aiml_member_capability_analytics::types::AimlMemCapability,
+    >,
 }
 
 /// Represents AIML member capability information in the notification.

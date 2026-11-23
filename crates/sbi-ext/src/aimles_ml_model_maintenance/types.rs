@@ -4,10 +4,40 @@
 
 /// Represents the ML Model Maintenance Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelMaintSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelMaintSub {
+    #[serde(rename = "mlModelId")]
+    pub ml_model_id: ::std::string::String,
+    #[serde(
+        rename = "mlModelRetEndPoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_ret_end_point:
+        ::std::option::Option<crate::eees_eas_registration::types::EndPoint>,
+    #[serde(
+        rename = "mlModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model: ::std::option::Option<::sbi_base::ts29571_common_data::types::Bytes>,
+    #[serde(rename = "mlModelMaintReq")]
+    pub ml_model_maint_req: crate::aimles_ml_model_maintenance::types::MLModelMaintReq,
+    #[serde(rename = "notifReq")]
+    pub notif_req: crate::aimles_ml_model_maintenance::types::NotifReq,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the ML Model Maintenance Subscription Patch.
@@ -61,18 +91,43 @@ pub struct MLModelMaintSubPatch {
 
 /// Represents the ML Model Maintenance Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelMaintNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelMaintNotif {
+    #[serde(rename = "subId")]
+    pub sub_id: ::std::string::String,
+    #[serde(
+        rename = "updatedMlModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub updated_ml_model: ::std::option::Option<::sbi_base::ts29571_common_data::types::Bytes>,
+    #[serde(
+        rename = "mlModelStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_status:
+        ::std::option::Option<crate::aimles_ml_model_maintenance::types::MLModelStatus>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub timestamp: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }
 
 /// Represents the ML Model Maintenance Requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelMaintReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelMaintReq {
+    #[serde(rename = "mlModelPerfReq")]
+    pub ml_model_perf_req: crate::aimles_ml_model_perf_evaluation::types::MLModelPerfInfo,
+    #[serde(rename = "mlModelEvalProfId")]
+    pub ml_model_eval_prof_id: ::std::string::String,
+    #[serde(
+        rename = "datasetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dataset_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub clients: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(rename = "maintMode")]
+    pub maint_mode: crate::aimles_ml_model_maintenance::types::MaintMode,
 }
 
 /// Represents the Maintenance Mode.

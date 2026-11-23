@@ -560,11 +560,28 @@ pub struct EasDiscoverySubscriptionPatch {
 
 /// Represents identifier of the requestor.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RequestorId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct RequestorId {
+    /// The identifier of the EES (e.g. S-EES).
+    #[serde(
+        rename = "eesId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ees_id: ::std::option::Option<::std::string::String>,
+    /// The application identifier of the EAS (e.g. S-EAS), e.g. FQDN, URI.
+    #[serde(
+        rename = "easId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_id: ::std::option::Option<::std::string::String>,
+    /// The identifier of the EEC.
+    #[serde(
+        rename = "eecId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eec_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Contains the statistical analytics data and predictive analytics data for each discovered application server.

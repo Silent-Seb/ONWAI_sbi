@@ -4,18 +4,58 @@
 
 /// Represents the Power Saving Assistance Request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PowSavAssistReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PowSavAssistReq {
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valUsers",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_users: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(rename = "valServId")]
+    pub val_serv_id: ::std::string::String,
+    #[serde(rename = "powSavReqs")]
+    pub pow_sav_reqs: crate::ss_val_ue_configuration::types::PowSavReqs,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the Power Saving Assistance Response.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PowSavAssistResp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PowSavAssistResp {
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valUsers",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_users: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "powSavConf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pow_sav_conf: ::std::option::Option<crate::ss_val_ue_configuration::types::PowSavConf>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the Power Saving Requirements.

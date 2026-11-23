@@ -4,11 +4,824 @@
 
 /// Information of an NF Instance registered in the NRF
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NFProfile {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NFProfile {
+    #[serde(rename = "nfInstanceId")]
+    pub nf_instance_id: crate::ts29571_common_data::types::NfInstanceId,
+    #[serde(
+        rename = "nfInstanceName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_instance_name: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "nfType")]
+    pub nf_type: crate::nnrf_nf_management::types::NFType,
+    #[serde(rename = "nfStatus")]
+    pub nf_status: crate::nnrf_nf_management::types::NFStatus,
+    #[serde(
+        rename = "collocatedNfInstances",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub collocated_nf_instances: ::std::option::Option<
+        ::std::vec::Vec<crate::nnrf_nf_management::types::CollocatedNfInstance>,
+    >,
+    #[serde(
+        rename = "heartBeatTimer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub heart_beat_timer: ::std::option::Option<i64>,
+    #[serde(
+        rename = "plmnList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PlmnId>>,
+    #[serde(
+        rename = "snpnList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub snpn_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PlmnIdNid>>,
+    #[serde(
+        rename = "sNssais",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub s_nssais:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ExtSnssai>>,
+    #[serde(
+        rename = "perPlmnSnssaiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub per_plmn_snssai_list:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::PlmnSnssai>>,
+    #[serde(
+        rename = "nsiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nsi_list: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "interPlmnFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inter_plmn_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "ipv4Addresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6Addresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "allowedPlmns",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_plmns:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PlmnId>>,
+    #[serde(
+        rename = "allowedSnpns",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_snpns:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PlmnIdNid>>,
+    #[serde(
+        rename = "allowedNfTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_nf_types:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::NFType>>,
+    #[serde(
+        rename = "allowedNfDomains",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_nf_domains: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "allowedNssais",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_nssais:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ExtSnssai>>,
+    /// A map (list of key-value pairs) where a valid JSON pointer Id serves as key
+    #[serde(
+        rename = "allowedRuleSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_rule_set: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::RuleSet,
+        >,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub priority: ::std::option::Option<i64>,
+    #[serde(
+        rename = "energyPriority",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_priority: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub capacity: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub load: ::std::option::Option<i64>,
+    #[serde(
+        rename = "loadTimeStamp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub load_time_stamp: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub locality: ::std::option::Option<::std::string::String>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key representing a type of locality
+    #[serde(
+        rename = "extLocality",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_locality: ::std::option::Option<
+        ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    >,
+    #[serde(
+        rename = "udrInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udr_info: ::std::option::Option<crate::nnrf_nf_management::types::UdrInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of UdrInfo
+    #[serde(
+        rename = "udrInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udr_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::UdrInfo,
+        >,
+    >,
+    #[serde(
+        rename = "udmInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udm_info: ::std::option::Option<crate::nnrf_nf_management::types::UdmInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of UdmInfo
+    #[serde(
+        rename = "udmInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udm_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::UdmInfo,
+        >,
+    >,
+    #[serde(
+        rename = "ausfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ausf_info: ::std::option::Option<crate::nnrf_nf_management::types::AusfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of AusfInfo
+    #[serde(
+        rename = "ausfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ausf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::AusfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "amfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_info: ::std::option::Option<crate::nnrf_nf_management::types::AmfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of AmfInfo
+    #[serde(
+        rename = "amfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::AmfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "smfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smf_info: ::std::option::Option<crate::nnrf_nf_management::types::SmfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of SmfInfo
+    #[serde(
+        rename = "smfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::SmfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "upfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_info: ::std::option::Option<crate::nnrf_nf_management::types::UpfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of UpfInfo
+    #[serde(
+        rename = "upfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::UpfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "pcfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_info: ::std::option::Option<crate::nnrf_nf_management::types::PcfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of PcfInfo
+    #[serde(
+        rename = "pcfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::PcfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "bsfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bsf_info: ::std::option::Option<crate::nnrf_nf_management::types::BsfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of BsfInfo
+    #[serde(
+        rename = "bsfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bsf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::BsfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "chfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub chf_info: ::std::option::Option<crate::nnrf_nf_management::types::ChfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of ChfInfo
+    #[serde(
+        rename = "chfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub chf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::ChfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "nefInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nef_info: ::std::option::Option<crate::nnrf_nf_management::types::NefInfo>,
+    #[serde(
+        rename = "nrfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nrf_info: ::std::option::Option<crate::nnrf_nf_management::types::NrfInfo>,
+    #[serde(
+        rename = "udsfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udsf_info: ::std::option::Option<crate::nnrf_nf_management::types::UdsfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of UdsfInfo
+    #[serde(
+        rename = "udsfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udsf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::UdsfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "nwdafInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nwdaf_info: ::std::option::Option<crate::nnrf_nf_management::types::NwdafInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of NwdafInfo
+    #[serde(
+        rename = "nwdafInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nwdaf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::NwdafInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of PcscfInfo
+    #[serde(
+        rename = "pcscfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcscf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::PcscfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of HssInfo
+    #[serde(
+        rename = "hssInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub hss_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::HssInfo,
+        >,
+    >,
+    #[serde(
+        rename = "customInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub custom_info: ::std::option::Option<::serde_json::Value>,
+    #[serde(
+        rename = "recoveryTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub recovery_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "nfServicePersistence",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_service_persistence: ::std::option::Option<bool>,
+    #[serde(
+        rename = "nfServices",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_services:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::NFService>>,
+    /// A map (list of key-value pairs) where serviceInstanceId serves as key of NFService
+    #[serde(
+        rename = "nfServiceList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_service_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::NFService,
+        >,
+    >,
+    #[serde(
+        rename = "nfProfileChangesSupportInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_profile_changes_support_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "nfProfilePartialUpdateChangesSupportInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_profile_partial_update_changes_support_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "nfProfileChangesInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_profile_changes_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "defaultNotificationSubscriptions",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub default_notification_subscriptions: ::std::option::Option<
+        ::std::vec::Vec<crate::nnrf_nf_management::types::DefaultNotificationSubscription>,
+    >,
+    #[serde(
+        rename = "lmfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lmf_info: ::std::option::Option<crate::nnrf_nf_management::types::LmfInfo>,
+    #[serde(
+        rename = "gmlcInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gmlc_info: ::std::option::Option<crate::nnrf_nf_management::types::GmlcInfo>,
+    #[serde(
+        rename = "nfSetIdList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_set_id_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NfSetId>>,
+    #[serde(
+        rename = "servingScope",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serving_scope: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "lcHSupportInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lc_h_support_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "olcHSupportInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub olc_h_support_ind: ::std::option::Option<bool>,
+    /// A map (list of key-value pairs) where NfSetId serves as key of DateTime
+    #[serde(
+        rename = "nfSetRecoveryTimeList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_set_recovery_time_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ts29571_common_data::types::DateTime,
+        >,
+    >,
+    /// A map (list of key-value pairs) where NfServiceSetId serves as key of DateTime
+    #[serde(
+        rename = "serviceSetRecoveryTimeList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_set_recovery_time_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::ts29571_common_data::types::DateTime,
+        >,
+    >,
+    #[serde(
+        rename = "scpDomains",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scp_domains: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "scpInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scp_info: ::std::option::Option<crate::nnrf_nf_management::types::ScpInfo>,
+    #[serde(
+        rename = "seppInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sepp_info: ::std::option::Option<crate::nnrf_nf_management::types::SeppInfo>,
+    #[serde(
+        rename = "vendorId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vendor_id: ::std::option::Option<crate::nnrf_nf_management::types::VendorId>,
+    /// The key of the map is the IANA-assigned SMI Network Management Private Enterprise Codes
+    #[serde(
+        rename = "supportedVendorSpecificFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_vendor_specific_features: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::std::vec::Vec<crate::nnrf_nf_management::types::VendorSpecificFeature>,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of AanfInfo
+    #[serde(
+        rename = "aanfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aanf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::AanfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "5gDdnmfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub _5g_ddnmf_info: ::std::option::Option<crate::nnrf_nf_management::types::_5GDdnmfInfo>,
+    #[serde(
+        rename = "mfafInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mfaf_info: ::std::option::Option<crate::nnrf_nf_management::types::MfafInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of EasdfInfo
+    #[serde(
+        rename = "easdfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub easdf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::EasdfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "dccfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dccf_info: ::std::option::Option<crate::nnrf_nf_management::types::DccfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of NsacfInfo
+    #[serde(
+        rename = "nsacfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nsacf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::NsacfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of MbSmfInfo
+    #[serde(
+        rename = "mbSmfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mb_smf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::MbSmfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of TsctsfInfo
+    #[serde(
+        rename = "tsctsfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsctsf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::TsctsfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of MbUpfInfo
+    #[serde(
+        rename = "mbUpfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mb_upf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::MbUpfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "trustAfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub trust_af_info: ::std::option::Option<crate::nnrf_nf_management::types::TrustAfInfo>,
+    #[serde(
+        rename = "nssaafInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nssaaf_info: ::std::option::Option<crate::nnrf_nf_management::types::NssaafInfo>,
+    #[serde(
+        rename = "hniList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub hni_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Fqdn>>,
+    #[serde(
+        rename = "iwmscInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub iwmsc_info: ::std::option::Option<crate::nnrf_nf_management::types::IwmscInfo>,
+    #[serde(
+        rename = "mnpfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mnpf_info: ::std::option::Option<crate::nnrf_nf_management::types::MnpfInfo>,
+    #[serde(
+        rename = "smsfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smsf_info: ::std::option::Option<crate::nnrf_nf_management::types::SmsfInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of DcsfInfo
+    #[serde(
+        rename = "dcsfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dcsf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::DcsfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of MrfInfo
+    #[serde(
+        rename = "mrfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mrf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::MrfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of MrfpInfo
+    #[serde(
+        rename = "mrfpInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mrfp_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::MrfpInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of MfInfo
+    #[serde(
+        rename = "mfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::MfInfo,
+        >,
+    >,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of AdrfInfo
+    #[serde(
+        rename = "adrfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::AdrfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "selectionConditions",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub selection_conditions:
+        ::std::option::Option<crate::nnrf_nf_management::types::SelectionConditions>,
+    #[serde(
+        rename = "canaryRelease",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub canary_release: ::std::option::Option<bool>,
+    #[serde(
+        rename = "exclusiveCanaryReleaseSelection",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exclusive_canary_release_selection: ::std::option::Option<bool>,
+    #[serde(
+        rename = "sharedProfileDataId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub shared_profile_data_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "shutdownTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub shutdown_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "supportedRcfs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_rcfs:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::RcfId>>,
+    #[serde(
+        rename = "canaryPrecedenceOverPreferred",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub canary_precedence_over_preferred: ::std::option::Option<bool>,
+    #[serde(
+        rename = "imsasInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imsas_info: ::std::option::Option<crate::nnrf_nf_management::types::ImsasInfo>,
+    /// A map (list of key-value pairs) where a (unique) valid JSON string serves as key of AiotfInfo
+    #[serde(
+        rename = "aiotfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aiotf_info_list: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::nnrf_nf_management::types::AiotfInfo,
+        >,
+    >,
+    #[serde(
+        rename = "nssfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nssf_info: ::std::option::Option<crate::nnrf_nf_management::types::NssfInfo>,
+    #[serde(
+        rename = "admInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adm_info: ::std::option::Option<crate::nnrf_nf_management::types::AdmInfo>,
+    #[serde(
+        rename = "senfInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub senf_info: ::std::option::Option<crate::nnrf_nf_management::types::SenfInfo>,
 }
 
 /// Identifier of a Resource Content Filter
@@ -705,10 +1518,19 @@ pub struct ServiceNameListCond {
 
 /// Subscription to a set of AMFs, based on AMF Set Id and/or AMF Region Id
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AmfCond {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AmfCond {
+    #[serde(
+        rename = "amfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_set_id: ::std::option::Option<crate::ts29571_common_data::types::AmfSetId>,
+    #[serde(
+        rename = "amfRegionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_region_id: ::std::option::Option<crate::ts29571_common_data::types::AmfRegionId>,
 }
 
 /// Subscription to a set of AMFs, based on their GUAMIs
@@ -891,26 +1713,35 @@ pub struct SharedDataIdRange {
 
 /// A range of SUPIs (subscriber identities), either based on a numeric range, or based on regular-expression matching
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SupiRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SupiRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 /// A range of GPSIs (subscriber identities), either based on a numeric range, or based on regular-expression matching
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IdentityRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct IdentityRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 /// A range of Group IDs (internal group identities), either based on a numeric range, or based on regular-expression matching
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InternalGroupIdRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct InternalGroupIdRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<crate::ts29571_common_data::types::GroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<crate::ts29571_common_data::types::GroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -1237,10 +2068,22 @@ pub struct SmfInfo {
 
 /// Set of parameters supported by SMF for a given S-NSSAI
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SnssaiSmfInfoItem {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SnssaiSmfInfoItem {
+    #[serde(rename = "sNssai")]
+    pub s_nssai: crate::ts29571_common_data::types::ExtSnssai,
+    #[serde(
+        rename = "dnnSmfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_smf_info_list:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::DnnSmfInfoItem>>,
+    #[serde(
+        rename = "dnnSmfInfoListId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_smf_info_list_id: ::std::option::Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1489,10 +2332,36 @@ pub struct UpfInfo {
 
 /// Set of parameters supported by UPF for a given S-NSSAI
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SnssaiUpfInfoItem {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SnssaiUpfInfoItem {
+    #[serde(rename = "sNssai")]
+    pub s_nssai: crate::ts29571_common_data::types::ExtSnssai,
+    #[serde(
+        rename = "dnnUpfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_upf_info_list:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::DnnUpfInfoItem>>,
+    #[serde(
+        rename = "redundantTransport",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub redundant_transport: ::std::option::Option<bool>,
+    #[serde(
+        rename = "interfaceUpfInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub interface_upf_info_list: ::std::option::Option<
+        ::std::vec::Vec<crate::nnrf_nf_management::types::InterfaceUpfInfoItem>,
+    >,
+    #[serde(
+        rename = "dnnUpfInfoListId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_upf_info_list_id: ::std::option::Option<i64>,
 }
 
 /// Set of parameters supported by UPF for a given DNN
@@ -1592,11 +2461,42 @@ pub struct DnnUpfInfoItem {
 
 /// Information of a given IP interface of an UPF
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InterfaceUpfInfoItem {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct InterfaceUpfInfoItem {
+    #[serde(rename = "interfaceType")]
+    pub interface_type: crate::nnrf_nf_management::types::UPInterfaceType,
+    #[serde(
+        rename = "ipv4EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "endpointFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub endpoint_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "networkInstance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub network_instance: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "portRangeList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub port_range_list:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::PortRange>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -1659,20 +2559,52 @@ pub type UPInterfaceType =
 
 /// Information of the W-AGF end-points
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum WAgfInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct WAgfInfo {
+    #[serde(
+        rename = "ipv4EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "endpointFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub endpoint_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
 }
 
 /// Infomation of the TNGF endpoints
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TngfInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct TngfInfo {
+    #[serde(
+        rename = "ipv4EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "endpointFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub endpoint_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
 }
 
 /// Information of a PCF NF Instance
@@ -2205,6 +3137,8 @@ pub struct NotificationDataNfProfileNfServiceListValue {
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct NotificationDataNfProfile {
+    #[serde(flatten)]
+    pub nf_profile: crate::nnrf_nf_management::types::NFProfile,
     #[serde(
         rename = "nfServices",
         default,
@@ -2712,10 +3646,27 @@ pub type ServiceName = ::sbi_core::ExtEnum<crate::nnrf_nf_management::types::Ser
 
 /// AMF N2 interface information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum N2InterfaceAmfInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct N2InterfaceAmfInfo {
+    #[serde(
+        rename = "ipv4EndpointAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_address:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_address:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "amfName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_name: ::std::option::Option<crate::ts29571_common_data::types::AmfName>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -2747,18 +3698,24 @@ pub struct TaiRange {
 
 /// Range of TACs (Tracking Area Codes)
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TacRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TacRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 /// Range of PLMN IDs
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PlmnRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PlmnRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -3816,10 +4773,21 @@ pub struct NwdafInfo {
 
 /// Weight assigned to TAI List(s) and/or TAI range List(s). A higher value indicates a higher priority.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TaiWeightInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TaiWeightInfo {
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "taiRangeList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_range_list:
+        ::std::option::Option<::std::vec::Vec<crate::nnrf_nf_management::types::TaiRange>>,
+    pub weight: i64,
 }
 
 /// Information of an LMF NF Instance
@@ -4132,19 +5100,38 @@ pub struct HssInfo {
 
 /// A range of IMSIs (subscriber identities), either based on a numeric range, or based on regular-expression matching
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImsiRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ImsiRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 /// Addressing information (IP addresses, FQDN) of the TWIF
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TwifInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct TwifInfo {
+    #[serde(
+        rename = "ipv4EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "endpointFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub endpoint_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
 }
 
 /// Vendor ID of the NF Service instance (Private Enterprise Number assigned by IANA)
@@ -5689,10 +6676,21 @@ pub struct MfInfo {
 
 /// Information of the ePDG end-points
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EpdgInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EpdgInfo {
+    #[serde(
+        rename = "ipv4EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
 }
 
 /// media capability offered by NF instance
@@ -5788,10 +6786,15 @@ pub enum SelectionConditions {
 
 /// List (array) of conditions (joined by the "and" or "or" logical relationship), under which an NF Instance with an NFStatus or NFServiceStatus value set to, "CANARY_RELEASE", or with a "canaryRelease" attribute set to true, shall be selected by an NF Service Consumer.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConditionGroup {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ConditionGroup {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub and: ::std::option::Option<
+        ::std::vec::Vec<crate::nnrf_nf_management::types::SelectionConditions>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub or: ::std::option::Option<
+        ::std::vec::Vec<crate::nnrf_nf_management::types::SelectionConditions>,
+    >,
 }
 
 /// A ConditionItem consists of a number of attributes representing individual conditions (e.g. a SUPI range, or a TAI list). If several attributes/conditions are present, the evaluation of the ConditionItem is <true> if all attributes/conditions are evaluated as <true> (i.e., it follows the AND logical relationship).

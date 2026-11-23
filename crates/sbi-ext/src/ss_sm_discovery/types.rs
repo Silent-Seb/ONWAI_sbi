@@ -15,10 +15,33 @@ pub struct SpatialMapsDiscFilter {
 
 /// Represents the spatial maps discovery response.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SpatialMapsDiscResp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SpatialMapsDiscResp {
+    #[serde(
+        rename = "svcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub svc_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mapsDisc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maps_disc:
+        ::std::option::Option<::std::vec::Vec<crate::ss_sm_discovery::types::SpatialMapDiscovered>>,
+    #[serde(
+        rename = "smasList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smas_list:
+        ::std::option::Option<::std::vec::Vec<crate::ss_sm_smas_registration::types::SMASProfile>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the discovered spatial maps.

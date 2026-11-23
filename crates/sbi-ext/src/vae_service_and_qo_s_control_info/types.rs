@@ -93,7 +93,11 @@ pub struct AdaptFeedback {
 }
 
 /// Represents the QoS change related information.
-pub type QoSChangeInfo = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct QoSChangeInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub loa: ::std::option::Option<crate::vae_service_and_qo_s_control_info::types::LoA>,
+}
 
 /// Represents a QoS Change Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -108,19 +112,43 @@ pub struct QoSChangeNotif {
 
 /// Represents a QoS Change report.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QoSChangeReport {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct QoSChangeReport {
+    #[serde(
+        rename = "ueIdsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ids_list:
+        ::std::option::Option<::std::vec::Vec<crate::vae_message_delivery::types::V2xUeId>>,
+    #[serde(
+        rename = "serviceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_id: ::std::option::Option<crate::vae_message_delivery::types::V2xServiceId>,
 }
 
 /// Represents the targeted V2X entity.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum V2xTarget {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct V2xTarget {
+    #[serde(
+        rename = "groupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub group_id: ::std::option::Option<crate::vae_message_delivery::types::V2xGroupId>,
+    #[serde(
+        rename = "serviceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_id: ::std::option::Option<crate::vae_message_delivery::types::V2xServiceId>,
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<crate::vae_message_delivery::types::V2xUeId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

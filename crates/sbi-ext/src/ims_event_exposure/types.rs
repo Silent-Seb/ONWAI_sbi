@@ -4,10 +4,41 @@
 
 /// Represents an IMS Event Exposure Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImsEESubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ImsEESubsc {
+    #[serde(rename = "eventReqs")]
+    pub event_reqs: ::std::vec::Vec<crate::ims_event_exposure::types::ImsEventRequirement>,
+    #[serde(rename = "imsReptReq")]
+    pub ims_rept_req: ::sbi_base::ts29571_common_data::types::ImsReportingOptions,
+    #[serde(
+        rename = "immReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imm_reports:
+        ::std::option::Option<::std::vec::Vec<crate::ims_event_exposure::types::ImsEventReport>>,
+    #[serde(
+        rename = "tgtUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue_ids: ::std::option::Option<::std::vec::Vec<crate::nhss_ims_sdm::types::ImsPublicId>>,
+    /// Identifies whether the subscription is for any UE. true indicates that the subscription is for any UE. When present, this attribute shall be set to true. The presence of this attribute set to the value false is forbidden.
+    #[serde(
+        rename = "anyUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue_ind: ::std::option::Option<bool>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(rename = "notifCorrelationId")]
+    pub notif_correlation_id: ::std::string::String,
 }
 
 /// Represents the requested modifications to an IMS Event Exposure Subscription.
@@ -38,11 +69,44 @@ pub struct ImsEESubscPatch {
 
 /// Represents an IMS Event Exposure Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImsEENotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ImsEENotif {
+    #[serde(
+        rename = "subscriptionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub subscription_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "sessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub session_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::SessionId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub reports:
+        ::std::option::Option<::std::vec::Vec<crate::ims_event_exposure::types::ImsEventReport>>,
+    /// Contains the failure cause provided from the IMS AS.
+    #[serde(
+        rename = "imsFailureCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ims_failure_cause: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "tgtUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue_id: ::std::option::Option<crate::nhss_ims_sdm::types::ImsPublicId>,
+    #[serde(
+        rename = "eventsRemoved",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub events_removed:
+        ::std::option::Option<::std::vec::Vec<crate::ims_event_exposure::types::ImsEventType>>,
+    #[serde(rename = "notifCorrelationId")]
+    pub notif_correlation_id: ::std::string::String,
 }
 
 /// Represents the IMS Event Requirements.

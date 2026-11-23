@@ -4,10 +4,65 @@
 
 /// Represents the AIMLE Client Energy Sustainability Request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AimleClientEnergySustReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AimleClientEnergySustReq {
+    #[serde(rename = "analyticsType")]
+    pub analytics_type: crate::ss_adae_val_performance_analytics::types::AnalyticsType,
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    >,
+    #[serde(
+        rename = "valAddrInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_addr_infos: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_network_resource_adaptation::types::ValUeAddrInfo>,
+    >,
+    #[serde(
+        rename = "srvId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub srv_id: ::std::option::Option<::std::string::String>,
+    /// Contains the mobility and route information of the target VAL UEs. The key of the map shall be set to the value of the identifier of the VAL UE  (among the ones provided within the valUeIds attribute or the VAL UE address identified by the valAddrInfos attribute) to which the mobility and route information provided within the map value is related.
+    #[serde(
+        rename = "ueMobs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mobs: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::sbi_base::nnwdaf_events_subscription::types::UeMobility,
+        >,
+    >,
+    #[serde(
+        rename = "dataColReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_col_req:
+        ::std::option::Option<crate::ss_adccf_data_collection::types::DataCollectionReq>,
+    #[serde(
+        rename = "confLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_level: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "reportReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub report_reqs:
+        ::std::option::Option<crate::ss_network_resource_monitoring::types::ReportingRequirements>,
 }
 
 /// Represents the AIMLE Client Energy Sustainability Response.

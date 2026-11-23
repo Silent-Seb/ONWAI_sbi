@@ -260,14 +260,66 @@ pub struct EventsSubs {
 
 /// Represents event filter information for an event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EventFilter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct EventFilter {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "exterGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_group_ids: ::std::option::Option<::std::vec::Vec<crate::nudm_sdm::types::ExtGroupId>>,
+    #[serde(
+        rename = "interGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inter_group_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::GroupId>>,
+    #[serde(
+        rename = "anyUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "appIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ApplicationId>>,
+    #[serde(
+        rename = "locArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_area: ::std::option::Option<crate::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "collAttrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub coll_attrs: ::std::option::Option<
+        ::std::vec::Vec<crate::naf_event_exposure::types::CollectiveBehaviourFilter>,
+    >,
+    #[serde(
+        rename = "exceptionReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exception_reqs:
+        ::std::option::Option<::std::vec::Vec<crate::nnwdaf_events_subscription::types::Exception>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tws: ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::TimeWindow>>,
 }
 
 /// Contains service experience information associated with an application.
@@ -429,18 +481,68 @@ pub struct CommunicationCollection {
 
 /// Represents the exceptions information provided by the AF.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ExceptionInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ExceptionInfo {
+    #[serde(
+        rename = "ipTrafficFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_traffic_filter: ::std::option::Option<crate::ts29122_common_data::types::FlowInfo>,
+    #[serde(
+        rename = "ethTrafficFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eth_traffic_filter:
+        ::std::option::Option<crate::npcf_policy_authorization::types::EthFlowDescription>,
+    pub exceps: ::std::vec::Vec<crate::nnwdaf_events_subscription::types::Exception>,
 }
 
 /// Contains User Data Congestion Analytics related information collection.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UserDataCongestionCollection {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UserDataCongestionCollection {
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "ipTrafficFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_traffic_filter: ::std::option::Option<crate::ts29122_common_data::types::FlowInfo>,
+    #[serde(
+        rename = "timeInterv",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_interv: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "thrputUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub thrput_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "thrputDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub thrput_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "thrputPkUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub thrput_pk_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "thrputPkDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub thrput_pk_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
 }
 
 /// Contains Performance Data Analytics related information collection.
@@ -585,11 +687,45 @@ pub struct AddrFqdn {
 
 /// Contains the dispersion information collected for an AF.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DispersionCollection {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct DispersionCollection {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(
+        rename = "ueAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "timeStamp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_stamp: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(rename = "dataUsage")]
+    pub data_usage: crate::ts29122_common_data::types::UsageThreshold,
+    #[serde(
+        rename = "flowDesp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_desp: ::std::option::Option<crate::npcf_policy_authorization::types::FlowDescription>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnais: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Dnai>>,
+    #[serde(
+        rename = "appDur",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_dur: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
 }
 
 /// Contains the collective behaviour filter information to be collected from UE.
@@ -624,10 +760,69 @@ pub struct CollectiveBehaviourFilter {
 
 /// Contains the collective behaviour information to be reported to the subscriber.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum CollectiveBehaviourInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct CollectiveBehaviourInfo {
+    #[serde(
+        rename = "colAttrib",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub col_attrib:
+        ::std::option::Option<::std::vec::Vec<crate::naf_event_exposure::types::PerUeAttribute>>,
+    /// Total number of UEs that fulfil a collective within the area of interest.
+    #[serde(
+        rename = "noOfUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub no_of_ues: ::std::option::Option<i64>,
+    #[serde(
+        rename = "appIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ApplicationId>>,
+    #[serde(
+        rename = "extUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_ue_ids: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "ueIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ids: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "collisionDist",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub collision_dist: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "absDirs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub abs_dirs:
+        ::std::option::Option<::std::vec::Vec<crate::nnwdaf_events_subscription::types::Direction>>,
+    #[serde(
+        rename = "relDirs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rel_dirs:
+        ::std::option::Option<::std::vec::Vec<crate::naf_event_exposure::types::RelativeDirection>>,
+    #[serde(
+        rename = "ueTrajectory",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_trajectory:
+        ::std::option::Option<crate::naf_event_exposure::types::UeTrajectoryCollection>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub confidence: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// UE application data collected per UE.
@@ -691,26 +886,49 @@ pub struct MSAccessActivityCollection {
     pub ms_acc_acts: ::std::vec::Vec<crate::r4_data_reporting::types::MediaStreamingAccessRecord>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DatVolTransTimeCollection1 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DatVolTransTimeCollection2 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
 /// Contains the collective data volume transfer time information to be reported to the subscriber.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DatVolTransTimeCollection {
-    DatVolTransTimeCollection1(crate::naf_event_exposure::types::DatVolTransTimeCollection1),
-    DatVolTransTimeCollection2(crate::naf_event_exposure::types::DatVolTransTimeCollection2),
+pub struct DatVolTransTimeCollection {
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "appServerInst",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_server_inst: ::std::option::Option<crate::naf_event_exposure::types::AddrFqdn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(
+        rename = "ulTransVol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_trans_vol: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "dlTransVol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_trans_vol: ::std::option::Option<crate::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "ulTransTimeDur",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_trans_time_dur: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "dlTransTimeDur",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_trans_time_dur: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
 }
 
 /// Contains the activation time information of the application.
@@ -724,10 +942,44 @@ pub struct AppActiveTimeInfo {
 
 /// Contains the activation time information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ActiveTimeInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ActiveTimeInfo {
+    #[serde(
+        rename = "ueNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_num: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "exterGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_group_ids: ::std::option::Option<::std::vec::Vec<crate::nudm_sdm::types::ExtGroupId>>,
+    #[serde(
+        rename = "interGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inter_group_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::GroupId>>,
+    #[serde(
+        rename = "activeTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub active_time:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::TimeWindow>>,
+    #[serde(
+        rename = "inactiveTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inactive_time:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::TimeWindow>>,
 }
 
 /// Contains Aerial UE altitude information.
@@ -744,11 +996,31 @@ pub struct UeAltitudeInfo {
 
 /// Contains information related to Abnormal User Plane Traffic.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AbnormalUpTrafficInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AbnormalUpTrafficInfo {
+    #[serde(rename = "appId")]
+    pub app_id: crate::ts29571_common_data::types::ApplicationId,
+    #[serde(
+        rename = "upDataRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_data_rate: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "downDataRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub down_data_rate: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "typAppTraffic",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub typ_app_traffic: ::std::option::Option<
+        ::std::vec::Vec<crate::naf_event_exposure::types::TypicalTrafficInfo>,
+    >,
+    #[serde(rename = "timeWindow")]
+    pub time_window: crate::ts29122_common_data::types::TimeWindow,
 }
 
 /// Contains typical application traffic information.

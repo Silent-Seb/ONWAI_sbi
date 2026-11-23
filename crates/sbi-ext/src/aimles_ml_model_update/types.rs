@@ -25,8 +25,24 @@ pub struct MLMdlUpdateReq {
 
 /// Represents the ML model update response.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLMdlUpdateRsp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLMdlUpdateRsp {
+    #[serde(
+        rename = "mlModelInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_information: ::std::option::Option<crate::mlr_ml_model_management::types::MLModel>,
+    #[serde(
+        rename = "mlModelRetrievalEndpoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_retrieval_endpoint:
+        ::std::option::Option<crate::eees_eas_registration::types::EndPoint>,
+    #[serde(
+        rename = "mlModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model: ::std::option::Option<::sbi_base::ts29571_common_data::types::Bytes>,
 }

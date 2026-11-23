@@ -41,6 +41,8 @@ pub struct CreateRspData {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ExtMbsSession {
     #[serde(flatten)]
+    pub mbs_session: ::sbi_base::ts29571_common_data::types::MbsSession,
+    #[serde(flatten)]
     pub mbs_session_extension: crate::nmbsmf_mbs_session::types::MbsSessionExtension,
 }
 

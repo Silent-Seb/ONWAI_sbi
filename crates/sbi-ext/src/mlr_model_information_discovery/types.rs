@@ -4,10 +4,21 @@
 
 /// Represents the ML model discovery repsonse.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DiscoveryResp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DiscoveryResp {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub profiles: ::std::option::Option<
+        ::std::vec::Vec<crate::mlr_ml_model_management::types::MLModelProfile>,
+    >,
+    #[serde(
+        rename = "mlModels",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_models: ::std::option::Option<
+        ::std::vec::Vec<crate::mlr_model_information_discovery::types::MlModel>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub indicator: ::std::option::Option<bool>,
 }
 
 /// Represents the ML model.

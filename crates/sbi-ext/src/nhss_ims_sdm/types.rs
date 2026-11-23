@@ -4,10 +4,19 @@
 
 /// Information about mandatory and optional S-CSCF capabilities
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ScscfCapabilityList {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ScscfCapabilityList {
+    #[serde(
+        rename = "mandatoryCapabilityList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mandatory_capability_list: ::std::option::Option<crate::nhss_ims_sdm::types::Capabilities>,
+    #[serde(
+        rename = "optionalCapabilityList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub optional_capability_list: ::std::option::Option<crate::nhss_ims_sdm::types::Capabilities>,
 }
 
 /// A list of capabilities of the S-CSCF
@@ -130,10 +139,20 @@ pub struct PriorityLevels {
 
 /// List of IFCs associated to the IMS public Identity
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Ifcs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct Ifcs {
+    #[serde(
+        rename = "ifcList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ifc_list: ::std::option::Option<::std::vec::Vec<crate::nhss_ims_sdm::types::Ifc>>,
+    #[serde(
+        rename = "cscfFilterSetIdList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cscf_filter_set_id_list:
+        ::std::option::Option<::std::vec::Vec<crate::nhss_ims_sdm::types::CscfFilterSetId>>,
 }
 
 /// Data associated to an individual IFC (Initial Filter Criteria)
@@ -245,12 +264,31 @@ pub struct ImsLocationData {
 
 /// Location data in PS domain
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PsLocation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct PsLocation {
+    #[serde(
+        rename = "sgsnLocationData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sgsn_location_data: ::std::option::Option<crate::nhss_ims_sdm::types::SgsnLocationData>,
+    #[serde(
+        rename = "mmeLocationData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mme_location_data: ::std::option::Option<crate::nhss_ims_sdm::types::MmeLocationData>,
+    #[serde(
+        rename = "amfLocationData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_location_data: ::std::option::Option<crate::nhss_ims_sdm::types::AmfLocationData>,
+    #[serde(
+        rename = "twanLocationData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub twan_location_data: ::std::option::Option<crate::nhss_ims_sdm::types::TwanLocationData>,
 }
 
 /// Location information as retrieved from the SGSN serving node
@@ -605,10 +643,15 @@ pub struct ServiceLevelTraceInformation {
 
 /// IMEI(SV) information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImeiSvInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ImeiSvInformation {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub imei: ::std::option::Option<crate::nhss_ims_sdm::types::Imei>,
+    #[serde(
+        rename = "imeiSv",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imei_sv: ::std::option::Option<crate::nhss_ims_sdm::types::ImeiSv>,
 }
 
 /// T-ADS Information
@@ -664,11 +707,25 @@ pub struct UeReachabilityNotification {
 
 /// User state in PS domain
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PsUserState {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct PsUserState {
+    #[serde(
+        rename = "sgsnUserState",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sgsn_user_state: ::std::option::Option<crate::nhss_ims_sdm::types::UserStatePs>,
+    #[serde(
+        rename = "mmeUserState",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mme_user_state: ::std::option::Option<crate::nhss_ims_sdm::types::UserStatePs>,
+    #[serde(
+        rename = "amfUserState",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_user_state: ::std::option::Option<crate::nhss_ims_sdm::types::UserStatePs>,
 }
 
 /// User state in CS domain
@@ -686,11 +743,25 @@ pub struct Csrn {
 
 /// Reference Location Information for the user in fixed access networks
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReferenceLocationInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ReferenceLocationInformation {
+    #[serde(
+        rename = "accessType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_type: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "accessInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_info: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "accessValue",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_value: ::std::option::Option<::std::string::String>,
 }
 
 /// SMS Registration Information (IP-SM-GW number and SC address)
@@ -764,18 +835,53 @@ pub struct DsaiTagStatus {
 
 /// Information used by the I-CSCF to select an S-CSCF for the UE
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ScscfSelectionAssistanceInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ScscfSelectionAssistanceInformation {
+    #[serde(
+        rename = "scscfCapabilityList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scscf_capability_list:
+        ::std::option::Option<crate::nhss_ims_sdm::types::ScscfCapabilityList>,
+    #[serde(
+        rename = "scscfNames",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scscf_names: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Diameter addresses of the charging function
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ChargingInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ChargingInfo {
+    #[serde(
+        rename = "primaryEventChargingFunctionName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub primary_event_charging_function_name:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DiameterIdentity>,
+    #[serde(
+        rename = "secondaryEventChargingFunctionName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub secondary_event_charging_function_name:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DiameterIdentity>,
+    #[serde(
+        rename = "primaryChargingCollectionFunctionName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub primary_charging_collection_function_name:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DiameterIdentity>,
+    #[serde(
+        rename = "secondaryChargingCollectionFunctionName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub secondary_charging_collection_function_name:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DiameterIdentity>,
 }
 
 /// Contains a Call Reference Number and the AS-Number; it allows a later retry of the call setup in the context of MTRR

@@ -107,19 +107,114 @@ pub struct ServiceAPIDescription {
 
 /// Represents the description of an API's interface.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InterfaceDescription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct InterfaceDescription {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv6Addr>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Fqdn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub port: ::std::option::Option<::sbi_base::ts29122_common_data::types::Port>,
+    /// A string representing a sequence of path segments that starts with the slash character.
+    #[serde(
+        rename = "apiPrefix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub api_prefix: ::std::option::Option<::std::string::String>,
+    /// Security methods supported by the interface, it take precedence over the security methods provided in AefProfile, for this specific interface.
+    #[serde(
+        rename = "securityMethods",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub security_methods: ::std::option::Option<
+        ::std::vec::Vec<crate::capif_publish_service_api::types::SecurityMethod>,
+    >,
+    #[serde(
+        rename = "grantTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub grant_types:
+        ::std::option::Option<::std::vec::Vec<crate::capif_security_api::types::OAuthGrantType>>,
 }
 
 /// Represents the AEF profile data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AefProfile {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AefProfile {
+    /// Identifier of the API exposing function
+    #[serde(rename = "aefId")]
+    pub aef_id: ::std::string::String,
+    /// API version
+    pub versions: ::std::vec::Vec<crate::capif_publish_service_api::types::Version>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub protocol: ::std::option::Option<crate::capif_publish_service_api::types::Protocol>,
+    #[serde(
+        rename = "dataFormat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_format: ::std::option::Option<crate::capif_publish_service_api::types::DataFormat>,
+    /// Security methods supported by the AEF
+    #[serde(
+        rename = "securityMethods",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub security_methods: ::std::option::Option<
+        ::std::vec::Vec<crate::capif_publish_service_api::types::SecurityMethod>,
+    >,
+    #[serde(
+        rename = "grantTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub grant_types:
+        ::std::option::Option<::std::vec::Vec<crate::capif_security_api::types::OAuthGrantType>>,
+    /// Domain to which API belongs to
+    #[serde(
+        rename = "domainName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub domain_name: ::std::option::Option<::std::string::String>,
+    /// Interface details
+    #[serde(
+        rename = "interfaceDescriptions",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub interface_descriptions: ::std::option::Option<
+        ::std::vec::Vec<crate::capif_publish_service_api::types::InterfaceDescription>,
+    >,
+    #[serde(
+        rename = "aefLocation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aef_location: ::std::option::Option<crate::capif_publish_service_api::types::AefLocation>,
+    #[serde(
+        rename = "serviceKpis",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_kpis: ::std::option::Option<crate::capif_publish_service_api::types::ServiceKpis>,
+    #[serde(
+        rename = "ueIpRange",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_range: ::std::option::Option<crate::capif_publish_service_api::types::IpAddrRange>,
 }
 
 /// Represents the API resource data.
@@ -382,10 +477,25 @@ pub struct ServiceKpis {
 
 /// Represents the list of public IP ranges
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IpAddrRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct IpAddrRange {
+    /// Represents the IPv4 Address ranges of the UE(s).
+    #[serde(
+        rename = "ueIpv4AddrRanges",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv4_addr_ranges: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ipv4AddressRange>,
+    >,
+    /// Represents the Ipv6 Address ranges of the UE(s).
+    #[serde(
+        rename = "ueIpv6AddrRanges",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv6_addr_ranges: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ipv6AddressRange>,
+    >,
 }
 
 /// Represents the permission information related to the usage of the service API.

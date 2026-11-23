@@ -97,8 +97,19 @@ pub struct MLMdlRetRsp {
 
 /// Represents the ML Model information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelDetail {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelDetail {
+    #[serde(rename = "mlModelId")]
+    pub ml_model_id: ::std::string::String,
+    #[serde(
+        rename = "mlMdlEndpoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_mdl_endpoint: ::std::option::Option<crate::eees_eas_registration::types::EndPoint>,
+    #[serde(
+        rename = "mlModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bytes>,
 }

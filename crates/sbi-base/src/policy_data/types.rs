@@ -1289,10 +1289,19 @@ pub struct SlicePolicyData {
 
 /// Contains the modified network slice specific policy control information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SlicePolicyDataPatch {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SlicePolicyDataPatch {
+    #[serde(
+        rename = "remainMbrUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remain_mbr_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "remainMbrDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remain_mbr_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
 }
 
 /// Represents MBS Session Policy Control Data.
@@ -1334,18 +1343,132 @@ pub struct MbsSessPolCtrlData {
 
 /// Represents the identifier used to access the MBS Session Policy Control Data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsSessPolDataId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsSessPolDataId {
+    #[serde(
+        rename = "mbsSessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_session_id: ::std::option::Option<crate::ts29571_common_data::types::MbsSessionId>,
+    #[serde(
+        rename = "afAppId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_app_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Contains the planned data transfer data with QoS requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PdtqData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PdtqData {
+    #[serde(rename = "aspId")]
+    pub asp_id: ::std::string::String,
+    #[serde(rename = "pdtqPolicy")]
+    pub pdtq_policy: crate::npcf_pdtq_policy_control::types::PdtqPolicy,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "pdtqRefId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdtq_ref_id: ::std::option::Option<crate::npcf_pdtq_policy_control::types::PdtqReferenceId>,
+    #[serde(
+        rename = "nwAreaInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nw_area_info: ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    #[serde(
+        rename = "numOfUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub num_of_ues: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    /// Identifies the time interval(s).
+    #[serde(
+        rename = "desTimeInts",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub des_time_ints:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::TimeWindow>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    /// Contains the alternative QoS requirements as a list of individual QoS parameter sets in a prioritized order.
+    #[serde(
+        rename = "altQosParamSets",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_param_sets: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_pdtq_policy_control::types::AltQosParamSet>,
+    >,
+    /// Contains the alternative QoS requirements as the list of QoS references in a prioritized order.
+    #[serde(
+        rename = "altQosRefs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_refs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "qosParamSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_param_set:
+        ::std::option::Option<crate::npcf_pdtq_policy_control::types::QosParameterSet>,
+    /// Requested QoS requirements expressed as the QoS Reference which represents a pre-defined QoS information.
+    #[serde(
+        rename = "qosReference",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reference: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "notifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_uri: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    /// Indicates whether the PDTQ warning notification is enabled (true) or not (false). Default value is false.
+    #[serde(
+        rename = "warnNotifEnabled",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub warn_notif_enabled: ::std::option::Option<bool>,
+    /// Contains the Energy Indicator that indicates whether there is  interest in transferring data in time windows that consume lower energy. true indicates that there is interest in transferring data in time windows that consume lower energy. false (default) indicates that there is no interest in transferring data in time windows that consume lower energy.
+    #[serde(
+        rename = "energyInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "timeWinTol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_win_tol: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "resetIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reset_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Contains the modified planned data transfer data with QoS requirements.
@@ -1416,12 +1539,31 @@ pub struct GroupPolicyData {
 
 /// Contains the requested modifications to the group specific policy control data information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GroupPolicyDataPatch {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct GroupPolicyDataPatch {
+    #[serde(
+        rename = "maxGroupMbrUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_group_mbr_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxGroupMbrDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_group_mbr_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "remainGroupMbrUl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remain_group_mbr_ul: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "remainGroupMbrDl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remain_group_mbr_dl: ::std::option::Option<crate::ts29571_common_data::types::BitRate>,
 }
 
 /// Contains reason for restricted status and the time stamp of when the status was stored.

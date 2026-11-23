@@ -106,19 +106,32 @@ pub struct MultiUssPol {
         ::std::option::Option<::std::vec::Vec<crate::uae_change_uss_management::types::UssInfo>>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServArea1 {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-}
-
 /// Represents a service area.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServArea {
-    ServArea1(crate::uae_change_uss_management::types::ServArea1),
-    Json(::serde_json::Value),
+pub struct ServArea {
+    /// List of NR cell Ids
+    #[serde(
+        rename = "ncgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ncgi_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::NcgiTai>>,
+    /// List of tracking area Ids
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "geographicAreaList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographic_area_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nlmf_location::types::GeographicArea>>,
 }
 
 /// Represents the UAS route.

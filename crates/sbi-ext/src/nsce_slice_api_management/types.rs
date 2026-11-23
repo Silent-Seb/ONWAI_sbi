@@ -84,7 +84,15 @@ pub struct UpdateResp {
 }
 
 /// Represents slice API information.
-pub type SliceAPIInfo = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SliceAPIInfo {
+    #[serde(
+        rename = "apiInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub api_info: ::std::option::Option<::std::string::String>,
+}
 
 /// Represents a slice API invocation request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

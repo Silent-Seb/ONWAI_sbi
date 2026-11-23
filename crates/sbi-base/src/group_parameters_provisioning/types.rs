@@ -43,10 +43,25 @@ pub struct GrpPpDataPatch {
 
 /// Represents DNN and S-NSSAI specific Group Parameters data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnnSnssaiGrpData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnnSnssaiGrpData {
+    #[serde(rename = "extGroupId")]
+    pub ext_group_id: crate::ts29122_common_data::types::ExternalGroupId,
+    pub dnn: crate::ts29571_common_data::types::Dnn,
+    pub snssai: crate::ts29571_common_data::types::Snssai,
+    #[serde(
+        rename = "defQos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub def_qos:
+        ::std::option::Option<crate::group_parameters_provisioning::types::AfReqDefaultQoS>,
+    #[serde(
+        rename = "ladnServArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ladn_serv_area:
+        ::std::option::Option<crate::group_parameters_provisioning::types::LadnServArea>,
 }
 
 /// Represents the AF requested default QoS.
@@ -67,9 +82,21 @@ pub struct AfReqDefaultQoS {
 
 /// Represents an LADN Service Area.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LadnServArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct LadnServArea {
+    #[serde(
+        rename = "geographicAreas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographic_areas:
+        ::std::option::Option<::std::vec::Vec<crate::nlmf_location::types::GeographicArea>>,
+    #[serde(
+        rename = "civicAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub civic_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::nlmf_location::types::CivicAddress>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tais: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
 }

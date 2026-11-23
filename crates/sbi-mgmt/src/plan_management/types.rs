@@ -1294,3 +1294,17 @@ pub struct SelfLink {
         crate::plan_management::types::LinkObject,
     >,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum GetActivationDetailsExpand {
+    #[serde(rename = "all")]
+    All,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum GetValidationDetailsDetails {
+    #[serde(rename = "summary")]
+    Summary,
+    #[serde(rename = "all")]
+    All,
+}

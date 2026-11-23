@@ -33,10 +33,20 @@ pub struct MBSUserService {
 
 /// Represents a set of per language service name and/or service description.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServiceNameDescription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ServiceNameDescription {
+    #[serde(
+        rename = "servName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serv_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "servDescrip",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serv_descrip: ::std::option::Option<::std::string::String>,
+    pub language: ::std::string::String,
 }
 
 /// Represents the requested modifications to the parameters of an MBS User Service.

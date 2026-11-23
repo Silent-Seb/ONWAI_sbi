@@ -1,0 +1,522 @@
+//! Lowering of `paths` (operations) into the IR: parameters, request bodies and responses.
+//!
+//! Response model (see `docs/mapping-rules.md`): success/redirect statuses and error statuses with a
+//! dedicated body each get a typed variant; the standard `application/problem+json` error responses
+//! (4xx/5xx, shared across the corpus through `TS29571_CommonData`) are *collapsed* into one
+//! catch-all `Problem` variant, because enumerating ~25,000 repeated `$ref`s would only bloat the code.
+
+use crate::ir::{
+    Body, MediaClass, Operation, Param, ParamIn, Prim, RequestBody, ResponseVariant, Service, Ty,
+};
+use crate::loader::Value;
+use crate::lower::{Cx, description, seq};
+use crate::naming::{Registry, pascal, snake};
+
+const METHODS: [&str; 8] = [
+    "get", "put", "post", "delete", "patch", "options", "head", "trace",
+];
+
+pub(crate) fn classify(content_type: &str) -> MediaClass {
+    let e = content_type
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    if e.contains("json-patch") {
+        MediaClass::JsonPatch
+    } else if e.contains("merge-patch") {
+        MediaClass::MergePatch
+    } else if e == "application/problem+json" {
+        MediaClass::Problem
+    } else if e == "multipart/related" {
+        MediaClass::Multipart
+    } else if e == "application/json" || e.ends_with("+json") {
+        MediaClass::Json
+    } else {
+        MediaClass::Binary
+    }
+}
+
+fn class_suffix(c: MediaClass) -> &'static str {
+    match c {
+        MediaClass::Json => "Json",
+        MediaClass::JsonPatch => "JsonPatch",
+        MediaClass::MergePatch => "MergePatch",
+        MediaClass::Problem => "Problem",
+        MediaClass::Multipart => "Multipart",
+        MediaClass::Binary => "Binary",
+    }
+}
+
+fn status_name(code: u16) -> &'static str {
+    match code {
+        200 => "Ok",
+        201 => "Created",
+        202 => "Accepted",
+        203 => "NonAuthoritative",
+        204 => "NoContent",
+        205 => "ResetContent",
+        206 => "PartialContent",
+        300 => "MultipleChoices",
+        301 => "MovedPermanently",
+        302 => "Found",
+        303 => "SeeOther",
+        304 => "NotModified",
+        307 => "TemporaryRedirect",
+        308 => "PermanentRedirect",
+        400 => "BadRequest",
+        401 => "Unauthorized",
+        403 => "Forbidden",
+        404 => "NotFound",
+        405 => "MethodNotAllowed",
+        406 => "NotAcceptable",
+        409 => "Conflict",
+        410 => "Gone",
+        411 => "LengthRequired",
+        412 => "PreconditionFailed",
+        413 => "ContentTooLarge",
+        414 => "UriTooLong",
+        415 => "UnsupportedMediaType",
+        429 => "TooManyRequests",
+        500 => "InternalServerError",
+        501 => "NotImplemented",
+        502 => "BadGateway",
+        503 => "ServiceUnavailable",
+        504 => "GatewayTimeout",
+        _ => "Status",
+    }
+}
+
+/// `{apiRoot}/namf-comm/v1` → `/namf-comm/v1`; a bare `{nrfApiRoot}` → ``.
+fn base_path(doc: &Value) -> String {
+    let url = doc
+        .get("servers")
+        .and_then(Value::as_sequence)
+        .and_then(|s| s.first())
+        .and_then(|s| s.get("url"))
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    let rest = if url.starts_with('{') {
+        url.find('}').map_or("", |i| &url[i + 1..])
+    } else if let Some(i) = url.find("://") {
+        url[i + 3..].find('/').map_or("", |j| &url[i + 3 + j..])
+    } else {
+        url
+    };
+    let rest = rest.trim_end_matches('/');
+    if rest.is_empty() || rest.starts_with('/') {
+        rest.to_string()
+    } else {
+        format!("/{rest}")
+    }
+}
+
+/// First scope of the first OAuth2 requirement in `security`.
+fn scope_of(sec: Option<&Value>) -> Option<String> {
+    sec?.as_sequence()?
+        .iter()
+        .filter_map(Value::as_mapping)
+        .flat_map(|m| m.iter())
+        .filter(|(k, _)| {
+            k.as_str()
+                .is_some_and(|k| k.to_ascii_lowercase().contains("oauth"))
+        })
+        .filter_map(|(_, v)| v.as_sequence()?.first()?.as_str().map(str::to_string))
+        .next()
+}
+
+fn placeholders(path: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut rest = path;
+    while let Some(i) = rest.find('{') {
+        let Some(j) = rest[i..].find('}') else { break };
+        out.push(&rest[i + 1..i + j]);
+        rest = &rest[i + j + 1..];
+    }
+    out
+}
+
+impl<'a> Cx<'a> {
+    /// Runs `run` with `$ref`s resolving relative to `file` (synthesised types still land in `home`).
+    fn in_file<R>(&mut self, file: &'a str, run: impl FnOnce(&mut Self) -> R) -> R {
+        let saved = self.res;
+        self.res = saved.in_file(file);
+        let r = run(self);
+        self.res = saved;
+        r
+    }
+
+    pub(crate) fn lower_service(
+        &mut self,
+        doc: &'a Value,
+        module_ident: &str,
+    ) -> (Service, Vec<Operation>) {
+        let client_ident = self.creg.alloc(&format!("{}Client", pascal(module_ident)));
+        let mut service = Service {
+            base_path: base_path(doc),
+            scope: scope_of(doc.get("security")),
+            client_ident,
+        };
+        let mut ops = Vec::new();
+        let mut names = Registry::new();
+        let mut skipped = 0;
+        if let Some(paths) = doc.get("paths").and_then(Value::as_mapping) {
+            for (p, item) in paths {
+                let (Some(p), Some(map)) = (p.as_str(), item.as_mapping()) else {
+                    continue;
+                };
+                if map.contains_key("$ref") {
+                    skipped += 1;
+                    continue;
+                }
+                for (m, op) in map {
+                    let Some(m) = m.as_str().filter(|m| METHODS.contains(m)) else {
+                        continue;
+                    };
+                    let o = self.lower_op(p, m, op, item, &mut names);
+                    ops.push(o);
+                }
+            }
+        }
+        if skipped > 0 {
+            self.warnings.push(format!(
+                "{skipped} path item(s) are `$ref`s to other files and were skipped"
+            ));
+        }
+        if service.scope.is_none() {
+            // no root-level `security`: use the first operation that declares an OAuth2 scope
+            service.scope = doc
+                .get("paths")
+                .and_then(Value::as_mapping)
+                .into_iter()
+                .flat_map(|m| m.values())
+                .filter_map(Value::as_mapping)
+                .flat_map(|i| i.values())
+                .find_map(|op| scope_of(op.get("security")));
+        }
+        (service, ops)
+    }
+
+    fn lower_op(
+        &mut self,
+        path: &str,
+        method: &str,
+        op: &'a Value,
+        item: &'a Value,
+        names: &mut Registry,
+    ) -> Operation {
+        let operation_id = op
+            .get("operationId")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let base = operation_id
+            .as_deref()
+            .map(snake)
+            .unwrap_or_else(|| snake(&format!("{method}_{path}")));
+        let name = names.alloc(&base);
+        let pas = pascal(&name);
+        let response_ident = self.creg.alloc(&format!("{pas}Response"));
+        let options_ident = self.creg.alloc(&format!("{pas}Options"));
+
+        let params = self.lower_params(path, &pas, item, op);
+        let request = self.lower_request(&pas, op);
+        let (responses, problem_ty) = self.lower_responses(&pas, op);
+
+        let summary = op
+            .get("summary")
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_string());
+        Operation {
+            name,
+            operation_id,
+            method: method.to_ascii_uppercase(),
+            path: path.to_string(),
+            doc: description(op).or(summary),
+            params,
+            request,
+            responses,
+            problem_ty,
+            response_ident,
+            options_ident,
+        }
+    }
+
+    fn lower_params(
+        &mut self,
+        path: &str,
+        pas: &str,
+        item: &'a Value,
+        op: &'a Value,
+    ) -> Vec<Param> {
+        // path-item parameters first, operation parameters override by (name, in)
+        let mut raw: Vec<(&'a str, &'a Value)> = Vec::new();
+        for list in [seq(item, "parameters"), seq(op, "parameters")]
+            .into_iter()
+            .flatten()
+        {
+            for p in list {
+                let resolved = match p.get("$ref").and_then(Value::as_str) {
+                    Some(r) => self.res.component(r, "parameters"),
+                    None => Some((self.res.file, p)),
+                };
+                let Some((f, pv)) = resolved else {
+                    self.warnings
+                        .push(format!("{pas}: unresolvable parameter reference dropped"));
+                    continue;
+                };
+                let key = |v: &Value| {
+                    (
+                        v.get("name").and_then(Value::as_str).map(str::to_string),
+                        v.get("in").and_then(Value::as_str).map(str::to_string),
+                    )
+                };
+                raw.retain(|(_, e)| key(e) != key(pv));
+                raw.push((f, pv));
+            }
+        }
+
+        let mut used = Registry::new();
+        for reserved in [
+            "self", "body", "options", "path", "query", "req", "resp", "headers",
+        ] {
+            used.alloc(reserved);
+        }
+        let mut params = Vec::new();
+        for (file, pv) in raw {
+            let (Some(name), Some(loc)) = (
+                pv.get("name").and_then(Value::as_str),
+                pv.get("in").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            let location = match loc {
+                "path" => ParamIn::Path,
+                "query" => ParamIn::Query,
+                "header" => ParamIn::Header,
+                _ => continue, // cookies are not used by SBI
+            };
+            let (schema, as_json) = match (
+                pv.get("schema"),
+                pv.get("content").and_then(Value::as_mapping),
+            ) {
+                (Some(s), _) => (s, false),
+                (None, Some(c)) => match c.values().next().and_then(|m| m.get("schema")) {
+                    Some(s) => (s, true),
+                    None => (pv, true), // `content` without schema: any JSON
+                },
+                _ => continue,
+            };
+            let ty = if std::ptr::eq(schema, pv) {
+                Ty::Prim(Prim::Json)
+            } else {
+                self.in_file(file, |cx| {
+                    cx.lower_ty(&format!("{pas}{}", pascal(name)), schema)
+                })
+            };
+            let style_form = pv
+                .get("style")
+                .and_then(Value::as_str)
+                .is_none_or(|s| s == "form");
+            let explode = pv
+                .get("explode")
+                .and_then(Value::as_bool)
+                .unwrap_or(style_form);
+            params.push(Param {
+                name: name.to_string(),
+                ident: used.alloc(&snake(name)),
+                location,
+                ty,
+                required: location == ParamIn::Path
+                    || pv.get("required").and_then(Value::as_bool).unwrap_or(false),
+                explode,
+                as_json,
+                doc: description(pv),
+            });
+        }
+
+        // path params in template order, then query, then header
+        let order = placeholders(path);
+        let rank = |p: &Param| match p.location {
+            ParamIn::Path => (
+                0,
+                order
+                    .iter()
+                    .position(|n| *n == p.name)
+                    .unwrap_or(usize::MAX),
+            ),
+            ParamIn::Query => (1, 0),
+            ParamIn::Header => (2, 0),
+        };
+        params.sort_by_key(|p| rank(p));
+        for n in &order {
+            if !params
+                .iter()
+                .any(|p| p.location == ParamIn::Path && p.name == *n)
+            {
+                self.warnings.push(format!(
+                    "{pas}: path template `{path}` has no parameter `{n}`"
+                ));
+            }
+        }
+        params
+    }
+
+    fn lower_bodies(&mut self, file: &'a str, content: Option<&'a Value>, hint: &str) -> Vec<Body> {
+        let Some(content) = content.and_then(Value::as_mapping) else {
+            return Vec::new();
+        };
+        let mut out: Vec<Body> = Vec::new();
+        for (ct, media) in content {
+            let Some(ct) = ct.as_str() else { continue };
+            let class = classify(ct);
+            if out.iter().any(|b| b.class == class) {
+                continue;
+            }
+            let ty = match class {
+                MediaClass::Multipart | MediaClass::Binary => None,
+                _ => Some(match media.get("schema") {
+                    Some(s) => self.in_file(file, |cx| {
+                        cx.lower_ty(&format!("{hint}{}", class_suffix(class)), s)
+                    }),
+                    None => Ty::Prim(Prim::Json),
+                }),
+            };
+            out.push(Body {
+                class,
+                content_type: ct.to_string(),
+                ty,
+            });
+        }
+        out
+    }
+
+    fn lower_request(&mut self, pas: &str, op: &'a Value) -> Option<RequestBody> {
+        let rb = op.get("requestBody")?;
+        let (file, rbv) = match rb.get("$ref").and_then(Value::as_str) {
+            Some(r) => self.res.component(r, "requestBodies")?,
+            None => (self.res.file, rb),
+        };
+        let bodies = self.lower_bodies(file, rbv.get("content"), &format!("{pas}Request"));
+        if bodies.is_empty() {
+            return None;
+        }
+        let enum_ident = (bodies.len() > 1).then(|| self.creg.alloc(&format!("{pas}Body")));
+        Some(RequestBody {
+            required: rbv
+                .get("required")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            bodies,
+            enum_ident,
+        })
+    }
+
+    fn lower_responses(&mut self, pas: &str, op: &'a Value) -> (Vec<ResponseVariant>, Option<Ty>) {
+        let mut out: Vec<ResponseVariant> = Vec::new();
+        let mut problem_ty: Option<Ty> = None;
+        let Some(responses) = op.get("responses").and_then(Value::as_mapping) else {
+            return (out, None);
+        };
+        for (k, r) in responses {
+            let Some(code) = k
+                .as_u64()
+                .map(|c| c as u16)
+                .or_else(|| k.as_str().and_then(|s| s.parse().ok()))
+            else {
+                continue;
+            };
+            let resolved = match r.get("$ref").and_then(Value::as_str) {
+                Some(rf) => self.res.component(rf, "responses"),
+                None => Some((self.res.file, r)),
+            };
+            let Some((file, rv)) = resolved else {
+                self.warnings.push(format!(
+                    "{pas}: unresolvable response {code} reference dropped"
+                ));
+                continue;
+            };
+            let ident = format!("{}{code}", status_name(code));
+            let bodies =
+                self.lower_bodies(file, rv.get("content"), &format!("{pas}Response{code}"));
+            if let Some(Body { ty: Some(t), .. }) =
+                bodies.iter().find(|b| b.class == MediaClass::Problem)
+                && problem_ty.is_none()
+            {
+                problem_ty = Some(t.clone());
+            }
+            if code >= 400 && bodies.iter().all(|b| b.class == MediaClass::Problem) {
+                continue; // collapsed into the generic `Problem` variant
+            }
+            let enum_ident =
+                (bodies.len() > 1).then(|| self.creg.alloc(&format!("{pas}{ident}Body")));
+            let headers = rv
+                .get("headers")
+                .and_then(Value::as_mapping)
+                .map(|h| {
+                    h.keys()
+                        .filter_map(|k| k.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default();
+            out.push(ResponseVariant {
+                status: code,
+                ident,
+                bodies,
+                enum_ident,
+                headers,
+                doc: description(rv),
+            });
+        }
+        out.sort_by_key(|v| v.status);
+        (out, problem_ty)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classifies_media_types() {
+        assert_eq!(classify("application/json"), MediaClass::Json);
+        assert_eq!(classify("application/3gppHal+json"), MediaClass::Json);
+        assert_eq!(
+            classify("application/json-patch+json"),
+            MediaClass::JsonPatch
+        );
+        assert_eq!(
+            classify("application/3gpp-json-patch+json"),
+            MediaClass::JsonPatch
+        );
+        assert_eq!(
+            classify("application/merge-patch+json"),
+            MediaClass::MergePatch
+        );
+        assert_eq!(
+            classify("application/problem+json; charset=utf-8"),
+            MediaClass::Problem
+        );
+        assert_eq!(classify("multipart/related"), MediaClass::Multipart);
+        assert_eq!(classify("application/x-pem-file"), MediaClass::Binary);
+        assert_eq!(classify("*/*"), MediaClass::Binary);
+    }
+
+    #[test]
+    fn base_paths() {
+        let y = |u: &str| {
+            serde_yaml_ng::from_str::<Value>(&format!("servers: [{{url: '{u}'}}]")).unwrap()
+        };
+        assert_eq!(base_path(&y("{apiRoot}/namf-comm/v1")), "/namf-comm/v1");
+        assert_eq!(base_path(&y("{nrfApiRoot}")), "");
+        assert_eq!(base_path(&y("https://example.com/x/v2/")), "/x/v2");
+        assert_eq!(base_path(&y("{apiRoot}/")), "");
+    }
+
+    #[test]
+    fn path_placeholders() {
+        assert_eq!(placeholders("/a/{x}/b/{y}"), ["x", "y"]);
+        assert!(placeholders("/a").is_empty());
+    }
+}

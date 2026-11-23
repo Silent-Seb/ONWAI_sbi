@@ -180,18 +180,28 @@ pub struct VflTrainingSub {
 
 /// Represents the VFL sample identifier.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum VflSampleId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct VflSampleId {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
 }
 
 /// Represents VFL Training check point information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum VflCheckpointInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct VflCheckpointInfo {
+    #[serde(
+        rename = "saveCheckpoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub save_checkpoint: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "resIterNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub res_iter_num: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents VFL interoperability information.
@@ -219,9 +229,49 @@ pub struct VflIntermedTrainInfo {
 
 /// Represents a VFL Training report.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum VflTrainingReport {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct VflTrainingReport {
+    pub event: ::sbi_base::nnwdaf_events_subscription::types::NwdafEvent,
+    #[serde(
+        rename = "vflNotOnTimeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_not_on_time_ind:
+        ::std::option::Option<::sbi_base::nnwdaf_ml_model_training::types::DelayEventNotif>,
+    #[serde(rename = "vflCorrId")]
+    pub vfl_corr_id: ::std::string::String,
+    #[serde(
+        rename = "intermediateRes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub intermediate_res:
+        ::std::option::Option<crate::nnwdaf_vfl_training::types::VflIntermedTrainInfo>,
+    #[serde(
+        rename = "iterationNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub iteration_num: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    /// Contains the ML model accuracy monitoring information. The content of this attribute is not standardized in this release of the specification.
+    #[serde(
+        rename = "accuMonInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accu_mon_info: ::std::option::Option<::std::string::String>,
+    /// Represents the samples selected for the rest of the VFL Training procedure.
+    #[serde(
+        rename = "selectedSampIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub selected_samp_ids:
+        ::std::option::Option<::std::vec::Vec<crate::nnwdaf_vfl_training::types::VflSampleId>>,
+    #[serde(
+        rename = "termCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub term_cause: ::std::option::Option<::sbi_base::nnwdaf_vfl_inference::types::VflTermCause>,
 }

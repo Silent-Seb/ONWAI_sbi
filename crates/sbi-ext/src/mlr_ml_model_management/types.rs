@@ -4,10 +4,28 @@
 
 /// Represents a ML Models Storage.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelsStorage {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelsStorage {
+    #[serde(
+        rename = "mlModels",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_models: ::std::option::Option<
+        ::std::vec::Vec<crate::mlr_ml_model_management::types::MLModelProfile>,
+    >,
+    #[serde(
+        rename = "mlModelsAddresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_models_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::eees_eas_registration::types::EndPoint>>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the ML Model Profile.
@@ -43,12 +61,69 @@ pub struct MLModelProfile {
 
 /// Represents a ML Model.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModel {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct MLModel {
+    #[serde(rename = "mlModelId")]
+    pub ml_model_id: ::std::string::String,
+    #[serde(
+        rename = "adaeAnalyticsId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adae_analytics_id:
+        ::std::option::Option<crate::ss_aadrf_data_management::types::AdaeAnalyticsId>,
+    #[serde(
+        rename = "mlModelSize",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_size: ::std::option::Option<::sbi_base::ts29122_common_data::types::Volume>,
+    #[serde(
+        rename = "mlModelSrcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_src_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "valServiceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_service_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub domain: ::std::option::Option<crate::mlr_ml_model_management::types::MLModelDomain>,
+    #[serde(
+        rename = "customDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub custom_domain: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub vendors: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "interopInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub interop_info: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "phaseInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub phase_info: ::std::option::Option<crate::mlr_ml_model_management::types::MLModelPhaseInfo>,
+    #[serde(
+        rename = "storeDiscReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub store_disc_reqs:
+        ::std::option::Option<crate::mlr_ml_model_management::types::MLModelStoreDiscReqs>,
+    #[serde(
+        rename = "usageReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub usage_reqs: ::std::option::Option<crate::mlr_ml_model_management::types::MLModelUsageReqs>,
 }
 
 /// Represents the ML Model phase related information.
@@ -85,10 +160,16 @@ pub struct MLModelPhaseInfo {
 
 /// Represents the ML Model storage and discovery requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelStoreDiscReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelStoreDiscReqs {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub duration: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "accessReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_reqs:
+        ::std::option::Option<crate::mlr_ml_model_management::types::MLModelAccessReqs>,
 }
 
 /// Represents the ML Model usage requirements.
@@ -99,20 +180,44 @@ pub struct MLModelUsageReqs {
 
 /// Represents the performance information of the ML Model.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelPerf {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelPerf {
+    #[serde(
+        rename = "resourceAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub resource_addr: ::std::option::Option<i64>,
+    #[serde(
+        rename = "appSpecPerfData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_spec_perf_data: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the ML Model training information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelTrainingInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct MLModelTrainingInfo {
+    #[serde(
+        rename = "dataSources",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_sources: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "dataVolume",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_volume: ::std::option::Option<::sbi_base::ts29122_common_data::types::Volume>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub freshness: ::std::option::Option<crate::mlr_ml_model_management::types::DataFreshness>,
+    #[serde(
+        rename = "baseModelId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub base_model_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents ML Model access requirements.

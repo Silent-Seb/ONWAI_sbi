@@ -179,11 +179,25 @@ pub struct EnergyConsumptionInfo {
 
 /// Represents the range of AIML Energy Consumption values.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EnergyConsumption {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct EnergyConsumption {
+    #[serde(
+        rename = "maxConp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_conp: ::std::option::Option<::sbi_base::monitoring_event::types::EnergyInfo>,
+    #[serde(
+        rename = "aveConp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ave_conp: ::std::option::Option<::sbi_base::monitoring_event::types::EnergyInfo>,
+    #[serde(
+        rename = "minConp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_conp: ::std::option::Option<::sbi_base::monitoring_event::types::EnergyInfo>,
 }
 
 /// Represents the AIML Energy Consumption Analytics response.

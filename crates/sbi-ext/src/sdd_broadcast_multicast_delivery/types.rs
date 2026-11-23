@@ -95,21 +95,101 @@ pub struct MBSDelReqs {
 
 /// Represents the QoS requirements for MBS Data Delivery.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsDelQoSReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
-    Json9(::serde_json::Value),
-    Json10(::serde_json::Value),
-    Json11(::serde_json::Value),
-    Json12(::serde_json::Value),
-    Json13(::serde_json::Value),
-    Json14(::serde_json::Value),
-    Json15(::serde_json::Value),
+pub struct MbsDelQoSReqs {
+    #[serde(
+        rename = "minLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "maxLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "avgBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "minPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "avgPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "maxPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "minPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "avgPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "maxPackErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_err_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "minJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "avgJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "maxJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
 }

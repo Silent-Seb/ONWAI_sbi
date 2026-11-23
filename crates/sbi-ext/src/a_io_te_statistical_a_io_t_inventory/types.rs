@@ -163,10 +163,17 @@ pub struct AIoTDevInfo {
 
 /// Represents the identifier of the changed information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ChangedInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ChangedInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub location: ::std::option::Option<crate::naiotf_a_io_t::types::AIoTDeviceLoc>,
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "noChange")]
+    pub no_change: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

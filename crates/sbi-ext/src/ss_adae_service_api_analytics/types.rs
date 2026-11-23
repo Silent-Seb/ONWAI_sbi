@@ -4,10 +4,55 @@
 
 /// Represents an individual service API event subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SrvApiSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SrvApiSub {
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(rename = "analyticsType")]
+    pub analytics_type: crate::ss_adae_val_performance_analytics::types::AnalyticsType,
+    /// Criteria matching service API analytics event.
+    #[serde(rename = "eventCriteria")]
+    pub event_criteria: ::std::string::String,
+    /// Service API name.
+    #[serde(
+        rename = "serviceApiName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_api_name: ::std::option::Option<::std::string::String>,
+    /// Service API type.
+    #[serde(
+        rename = "serviceApiType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_api_type: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "timeValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "timeHorizon",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_horizon: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "repReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_req:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents notification of the service API event.

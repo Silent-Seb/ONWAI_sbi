@@ -4,10 +4,44 @@
 
 /// Contains the parameters for the creation of 5G access stratum time distribution configuration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AccessTimeDistributionData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AccessTimeDistributionData {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "exterGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(rename = "asTimeDisParam")]
+    pub as_time_dis_param: crate::ntsctsf_asti::types::AfAsTimeDistributionParam,
+    #[serde(
+        rename = "coverageArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub coverage_area:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::SpatialValidityCond>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(
+        rename = "astiNotifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub asti_notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    /// Notification correlation identifier.
+    #[serde(
+        rename = "astiNotifId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub asti_notif_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Contains the report of a change in the 5G Access Stratum Time Distribution parameters applied to the UE(s).

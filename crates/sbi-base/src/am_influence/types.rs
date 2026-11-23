@@ -4,12 +4,116 @@
 
 /// Represents an AM influence subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AmInfluSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct AmInfluSub {
+    #[serde(rename = "afTransId")]
+    pub af_trans_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<crate::ts29122_common_data::types::ExternalGroupId>,
+    /// Identifies whether the AF request applies to any UE. This attribute shall set to "true" if applicable for any UE, otherwise, set to "false".
+    #[serde(
+        rename = "anyUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue_ind: ::std::option::Option<bool>,
+    /// Indicates a list of PLMNs representing the home PLMN for the inbound roaming UEs.
+    #[serde(
+        rename = "roamUePlmnIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub roam_ue_plmn_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PlmnId>>,
+    /// Each of the element identifies a (DNN, S-NSSAI) combination.
+    #[serde(
+        rename = "dnnSnssaiInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_snssai_infos:
+        ::std::option::Option<::std::vec::Vec<crate::am_influence::types::DnnSnssaiInformation>>,
+    /// Each of the element identifies an application.
+    #[serde(
+        rename = "afAppIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_app_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "highThruInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub high_thru_ind: ::std::option::Option<bool>,
+    /// Contains the geographical area(s) constituting the AF-requested service area coverage.
+    #[serde(
+        rename = "geoAreas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geo_areas: ::std::option::Option<
+        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+    >,
+    #[serde(
+        rename = "policyDuration",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub policy_duration: ::std::option::Option<crate::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "sliceReplReqInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_repl_req_info:
+        ::std::option::Option<crate::am_policy_authorization::types::SliceReplReqInfo>,
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<crate::ts29122_common_data::types::Link>,
+    /// Indicates one or more AM influence related events.
+    #[serde(
+        rename = "subscribedEvents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub subscribed_events:
+        ::std::option::Option<::std::vec::Vec<crate::am_influence::types::AmInfluEvent>>,
+    #[serde(
+        rename = "notificationDestination",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notification_destination: ::std::option::Option<crate::ts29122_common_data::types::Link>,
+    /// Set to true by the AF to request the NEF to send a test notification as defined in clause 5.2.5.3 of 3GPP TS 29.122. Set to false or omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<crate::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents parameters to request the modification of an AM influence subscription resource.
@@ -112,10 +216,27 @@ pub struct DnnSnssaiInformation {
 
 /// Represents the same as the SliceReplReqInfo data type but with the OpenAPI nullable property set to true.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SliceReplReqInfoRm {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SliceReplReqInfoRm {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "altSnssai",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "afServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "altAfServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_af_serv_id: ::std::option::Option<::std::string::String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

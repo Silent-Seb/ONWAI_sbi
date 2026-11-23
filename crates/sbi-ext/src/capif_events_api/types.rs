@@ -231,10 +231,23 @@ pub struct ApiInvokerCount {
 
 /// Represents the count data for discovery.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DiscoveryCount {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DiscoveryCount {
+    #[serde(rename = "apiId")]
+    pub api_id: ::std::string::String,
+    #[serde(
+        rename = "discoveryReqCount",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub discovery_req_count:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "discoveryRspCount",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub discovery_rsp_count:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents the extended reporting requirements of the event subscription.

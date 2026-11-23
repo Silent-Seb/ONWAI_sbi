@@ -4,11 +4,86 @@
 
 /// Represents an Individual Location Information Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocationSubscription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct LocationSubscription {
+    /// Identifier of the EAS subscribing for location information report.
+    #[serde(rename = "easId")]
+    pub eas_id: ::std::string::String,
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "intGrpId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub int_grp_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::GroupId>,
+    #[serde(
+        rename = "extGrpId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_grp_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::ExternalGroupId>,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "locGran",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_gran: ::std::option::Option<::sbi_base::monitoring_event::types::Accuracy>,
+    #[serde(
+        rename = "locQos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_qos: ::std::option::Option<::sbi_base::nlmf_location::types::LocationQoS>,
+    #[serde(
+        rename = "eventReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_req:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    #[serde(
+        rename = "notificationDestination",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notification_destination:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    /// Set to true by the EAS to request the EES to send a test notification. Set to false or omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "revocationNotifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub revocation_notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the partial update of Individual AC Information Subscription.
@@ -67,10 +142,21 @@ pub struct LocationNotification {
 
 /// Location Information event notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocationEvent {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct LocationEvent {
+    #[serde(rename = "ueId")]
+    pub ue_id: ::sbi_base::ts29571_common_data::types::Gpsi,
+    #[serde(
+        rename = "locInf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_inf: ::std::option::Option<::sbi_base::monitoring_event::types::LocationInfo>,
+    #[serde(
+        rename = "locInfPred",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_inf_pred: ::std::option::Option<crate::analytics_exposure::types::UeMobilityExposure>,
 }
 
 /// To request location information request.
@@ -119,8 +205,19 @@ pub struct ConsentRevocNotif {
 
 /// Represents the information related to a revoked user consent.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConsentRevoked {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ConsentRevoked {
+    #[serde(rename = "ucPurpose")]
+    pub uc_purpose: ::sbi_base::nudm_sdm::types::UcPurpose,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
 }

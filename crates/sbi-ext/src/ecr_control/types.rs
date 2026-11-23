@@ -4,10 +4,54 @@
 
 /// Represents the parameters to request Enhanced Coverage Restriction control.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ECRControl {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ECRControl {
+    #[serde(rename = "supportedFeatures")]
+    pub supported_features: ::sbi_base::ts29571_common_data::types::SupportedFeatures,
+    /// Identifies the MTC Service Provider and/or MTC Application.
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id: ::std::option::Option<::std::string::String>,
+    /// Identifier of the SCS/AS.
+    #[serde(
+        rename = "scsAsId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scs_as_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    #[serde(
+        rename = "ecrDataWbs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ecr_data_wbs:
+        ::std::option::Option<::std::vec::Vec<crate::ecr_control::types::PlmnEcRestrictionDataWb>>,
+    /// Indicates a complete list (and possibly empty) of serving PLMNs where Enhanced Coverage shall be restricted. This attribute shall not be present for the query custom operation.
+    #[serde(
+        rename = "restrictedPlmnIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub restricted_plmn_ids:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::PlmnId>>,
+    /// Indicates a complete list (and possibly empty) of serving PLMNs where Enhanced Coverage shall be allowed. This attribute shall not be present for the query custom operation.
+    #[serde(
+        rename = "allowedPlmnIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_plmn_ids:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::PlmnId>>,
 }
 
 /// Represents the current visited PLMN (if any) and the current settings of enhanced coverage restriction.

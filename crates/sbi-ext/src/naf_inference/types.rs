@@ -90,19 +90,92 @@ pub struct InferEventSubscPatch {
 
 /// Represents a subscription to a single event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InferAnaSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct InferAnaSub {
+    #[serde(rename = "anaEvent")]
+    pub ana_event: ::sbi_base::nnwdaf_events_subscription::types::NwdafEvent,
+    #[serde(
+        rename = "exterGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_group_ids: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::ExternalGroupId>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "intGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub int_group_ids:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::GroupId>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "eventFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_filter: ::std::option::Option<::sbi_base::nnwdaf_analytics_info::types::EventFilter>,
+    #[serde(
+        rename = "anaMeta",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_meta: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::nnwdaf_events_subscription::types::AnalyticsMetadata>,
+    >,
+    #[serde(
+        rename = "dataStatProps",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_stat_props: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::nnwdaf_events_subscription::types::DatasetStatisticalProperty>,
+    >,
+    #[serde(
+        rename = "timeWindows",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_windows:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    #[serde(
+        rename = "resTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub res_time: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "vflCorrId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_corr_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents Inference result.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InferResult {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct InferResult {
+    #[serde(
+        rename = "inferRes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub infer_res:
+        ::std::option::Option<::sbi_base::nnwdaf_events_subscription::types::EventNotification>,
+    #[serde(
+        rename = "vflNotOnTimeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_not_on_time_ind:
+        ::std::option::Option<::sbi_base::nnwdaf_ml_model_training::types::DelayEventNotif>,
+    #[serde(
+        rename = "termCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub term_cause: ::std::option::Option<::sbi_base::nnwdaf_vfl_inference::types::VflTermCause>,
 }

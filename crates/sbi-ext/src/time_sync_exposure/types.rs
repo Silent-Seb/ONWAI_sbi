@@ -4,19 +4,130 @@
 
 /// Contains requested parameters for the subscription to the notification of time synchronization capability.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeSyncExposureSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct TimeSyncExposureSubsc {
+    #[serde(
+        rename = "exterGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    /// Contains a list of UE for which the time synchronization capabilities is requested.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Gpsi>>,
+    /// Any UE indication. This IE shall be present if the event subscription is applicable to any UE. Default value "false" is used, if not present.
+    #[serde(
+        rename = "anyUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue_ind: ::std::option::Option<bool>,
+    /// Identifies a service on behalf of which the AF is issuing the request.
+    #[serde(
+        rename = "afServiceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_service_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    /// Notification Correlation ID assigned by the AF.
+    #[serde(rename = "subsNotifId")]
+    pub subs_notif_id: ::std::string::String,
+    #[serde(rename = "subsNotifUri")]
+    pub subs_notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    /// Subscribed events
+    #[serde(
+        rename = "subscribedEvents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub subscribed_events:
+        ::std::option::Option<::std::vec::Vec<crate::time_sync_exposure::types::SubscribedEvent>>,
+    /// Contains the filter conditions to match for notifying the event(s) of time synchronization capabilities for a list of UE(s).
+    #[serde(
+        rename = "eventFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_filters:
+        ::std::option::Option<::std::vec::Vec<crate::time_sync_exposure::types::EventFilter>>,
+    #[serde(
+        rename = "notifMethod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_method:
+        ::std::option::Option<::sbi_base::nsmf_event_exposure::types::NotificationMethod>,
+    #[serde(
+        rename = "maxReportNbr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_report_nbr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub expiry: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "repPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_period: ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    /// Set to true by the SCS/AS to request the SCEF to send a test notification as defined in clause 5.2.5.3 of 3GPP TS 29.122. Set to false or omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Contains time synchronization capability.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeSyncCapability {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TimeSyncCapability {
+    #[serde(rename = "upNodeId")]
+    pub up_node_id: ::sbi_base::ts29571_common_data::types::Uint64,
+    /// Indicates whether user plane node supports acting as a gPTP and/or PTP grandmaster.
+    #[serde(
+        rename = "gmCapables",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gm_capables:
+        ::std::option::Option<::std::vec::Vec<crate::time_sync_exposure::types::GmCapable>>,
+    #[serde(
+        rename = "asTimeRes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub as_time_res: ::std::option::Option<crate::time_sync_exposure::types::AsTimeResource>,
+    /// Contains the PTP capabilities supported by each of the UE(s). The key of the map is the gpsi.
+    #[serde(
+        rename = "ptpCapForUes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ptp_cap_for_ues: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            crate::time_sync_exposure::types::PtpCapabilitiesPerUe,
+        >,
+    >,
 }
 
 /// Contains the Time Synchronization Configuration parameters.
@@ -177,10 +288,50 @@ pub struct PtpInstance {
 
 /// Contains configuration for each port.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConfigForPort {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ConfigForPort {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "n6Ind",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n6_ind: ::std::option::Option<bool>,
+    /// This is used to set the portDS.portEnable. If omitted, the default value as described in the PTP Profile is used.
+    #[serde(
+        rename = "ptpEnable",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ptp_enable: ::std::option::Option<bool>,
+    /// Specifies the mean time interval between successive Sync messages.
+    #[serde(
+        rename = "logSyncInter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_sync_inter: ::std::option::Option<i64>,
+    /// When set to "false", the value of "logSyncInter" attribute is used to set the initialLogSyncInterval as described in IEEE Std 802.1AS [46]. When set to "true", the value of "logSyncInter" attribute is used to set the mgtSettableLogSyncInterval as described in IEEE Std 802.1AS [46].
+    #[serde(
+        rename = "logSyncInterInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_sync_inter_ind: ::std::option::Option<bool>,
+    /// Specifies the mean time interval between successive Announce messages.
+    #[serde(
+        rename = "logAnnouInter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_annou_inter: ::std::option::Option<i64>,
+    /// When set to "false", the value of "logAnnouInter" attribute is used to set the initialLogAnnounceInterval as described in IEEE 802.1AS [46]. When set to "true", the value of "logAnnouInter" attribute is used to set the  mgtSettableLogAnnounceInterval as described in IEEE Std 802.1AS [46].
+    #[serde(
+        rename = "logAnnouInterInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub log_annou_inter_ind: ::std::option::Option<bool>,
 }
 
 /// Contains the state of the time synchronization configuration.

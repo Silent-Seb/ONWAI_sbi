@@ -255,10 +255,19 @@ pub struct AnyCellChange {
 
 /// A list of cell Ids which triggers location reporting when entering or exiting the cells.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SpecificCellChange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SpecificCellChange {
+    #[serde(
+        rename = "eutranCells",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eutran_cells: ::std::option::Option<crate::lms_reporting::types::EutranCells>,
+    #[serde(
+        rename = "nrCells",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nr_cells: ::std::option::Option<crate::lms_reporting::types::NrCells>,
 }
 
 /// A list of Eutran cell Ids which triggers location reporting when entering or exiting the cells.

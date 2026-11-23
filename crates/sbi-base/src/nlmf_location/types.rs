@@ -713,10 +713,17 @@ pub enum LocalArea {
 
 /// Indicates area (country, area in a country or international area) where UE is located
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeAreaIndication {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeAreaIndication {
+    /// Indicates country or area in a country where UE is located
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub country: ::std::option::Option<::std::string::String>,
+    /// Indicates international area indication if UE is located in international area
+    #[serde(
+        rename = "internationalAreaInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub international_area_ind: ::std::option::Option<bool>,
 }
 
 /// Local 2D point with uncertainty ellipse
@@ -1938,10 +1945,42 @@ pub struct RelatedUe {
 
 /// UP Config
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UpConfig {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UpConfig {
+    #[serde(rename = "upNotifyCallBackUri")]
+    pub up_notify_call_back_uri: crate::ts29571_common_data::types::Uri,
+    #[serde(rename = "notifCorrelationId")]
+    pub notif_correlation_id: crate::nlmf_location::types::CorrelationID,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "amfReallocationInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_reallocation_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "lcsUpConnectionInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lcs_up_connection_ind:
+        ::std::option::Option<crate::nlmf_location::types::LcsUpConnectionInd>,
+    #[serde(
+        rename = "targetLMFId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_lmf_id: ::std::option::Option<crate::nlmf_location::types::LMFIdentification>,
+    #[serde(
+        rename = "ueUpPosCaps",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_up_pos_caps: ::std::option::Option<
+        ::std::vec::Vec<crate::nlmf_location::types::UeUpPositioningCapabilities>,
+    >,
 }
 
 /// Represents a distance and direction from a point A to a point B.
@@ -2063,10 +2102,20 @@ pub struct AdditionalUeInfo {
 
 /// Time windows when network assisted positioning is used.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TimeWindowsNrppa {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TimeWindowsNrppa {
+    #[serde(
+        rename = "measurementList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub measurement_list:
+        ::std::option::Option<crate::nlmf_location::types::TimeWindowInfoMeasurementList>,
+    #[serde(
+        rename = "srsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub srs_list: ::std::option::Option<crate::nlmf_location::types::TimeWindowInfoSrsList>,
 }
 
 /// Relative velocity with radial velocity and transverse velocity.

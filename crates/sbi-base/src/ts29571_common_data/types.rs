@@ -566,18 +566,35 @@ pub struct RedirectResponse {
 
 /// Tunnel address
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TunnelAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct TunnelAddress {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(rename = "portNumber")]
+    pub port_number: crate::ts29571_common_data::types::Uinteger,
 }
 
 /// a matching rule for a FQDN pattern
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FqdnPatternMatchingRule {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct FqdnPatternMatchingRule {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub regex: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "stringMatchingRule",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub string_matching_rule:
+        ::std::option::Option<crate::ts29571_common_data::types::StringMatchingRule>,
 }
 
 /// A list of conditions for string matching
@@ -1925,10 +1942,21 @@ pub type RefToBinaryDataRm =
 
 /// At least one of the "routeInfo" attribute and the "routeProfId" attribute shall be included in the "RouteToLocation" data type.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RouteToLocation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RouteToLocation {
+    pub dnai: crate::ts29571_common_data::types::Dnai,
+    #[serde(
+        rename = "routeInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub route_info: ::std::option::Option<crate::ts29571_common_data::types::RouteInformation>,
+    /// Identifies the routing profile Id.
+    #[serde(
+        rename = "routeProfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub route_prof_id: ::std::option::Option<::std::string::String>,
 }
 
 /// At least one of the "ipv4Addr" attribute and the "ipv6Addr" attribute shall be included in the "RouteInformation" data type.
@@ -1952,10 +1980,15 @@ pub struct RouteInformation {
 
 /// Provides area information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Area {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct Area {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tacs: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tac>>,
+    #[serde(
+        rename = "areaCode",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_code: ::std::option::Option<crate::ts29571_common_data::types::AreaCode>,
 }
 
 /// Provides information about allowed or not allowed areas.
@@ -2121,14 +2154,47 @@ pub struct PresenceInfoRm {
 
 /// One of the six attributes n3IwfId, gNbIdm, ngeNbId, wagfId, tngfId, eNbId shall be present.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GlobalRanNodeId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct GlobalRanNodeId {
+    #[serde(rename = "plmnId")]
+    pub plmn_id: crate::ts29571_common_data::types::PlmnId,
+    #[serde(
+        rename = "n3IwfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n3_iwf_id: ::std::option::Option<crate::ts29571_common_data::types::N3IwfId>,
+    #[serde(
+        rename = "gNbId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub g_nb_id: ::std::option::Option<crate::ts29571_common_data::types::GNbId>,
+    #[serde(
+        rename = "ngeNbId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nge_nb_id: ::std::option::Option<crate::ts29571_common_data::types::NgeNbId>,
+    #[serde(
+        rename = "wagfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub wagf_id: ::std::option::Option<crate::ts29571_common_data::types::WAgfId>,
+    #[serde(
+        rename = "tngfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tngf_id: ::std::option::Option<crate::ts29571_common_data::types::TngfId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub nid: ::std::option::Option<crate::ts29571_common_data::types::Nid>,
+    #[serde(
+        rename = "eNbId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e_nb_id: ::std::option::Option<crate::ts29571_common_data::types::ENbId>,
 }
 
 /// Provides the G-NB identifier.
@@ -2500,20 +2566,105 @@ pub struct Pc5FlowBitRates {
 
 /// Exactly one of cgi, sai or lai shall be present.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UtraLocation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct UtraLocation {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub cgi: ::std::option::Option<crate::ts29571_common_data::types::CellGlobalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub sai: ::std::option::Option<crate::ts29571_common_data::types::ServiceAreaId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub lai: ::std::option::Option<crate::ts29571_common_data::types::LocationAreaId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub rai: ::std::option::Option<crate::ts29571_common_data::types::RoutingAreaId>,
+    /// The value represents the elapsed time in minutes since the last network contact of the mobile station.  Value "0" indicates that the location information was obtained after a successful paging procedure for Active Location Retrieval when the UE is in idle mode
+    /// or after a successful location reporting procedure the UE is in connected mode. Any
+    /// other value than "0" indicates that the location information is the last known one.  See 3GPP TS 29.002 clause 17.7.8.
+    #[serde(
+        rename = "ageOfLocationInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub age_of_location_information: ::std::option::Option<i64>,
+    #[serde(
+        rename = "ueLocationTimestamp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_location_timestamp: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    /// Refer to geographical Information.See 3GPP TS 23.032 clause 7.3.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
+    #[serde(
+        rename = "geographicalInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographical_information: ::std::option::Option<::std::string::String>,
+    /// Refers to Calling Geodetic Location. See ITU-T Recommendation Q.763 (1999) clause 3.88.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
+    #[serde(
+        rename = "geodeticInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geodetic_information: ::std::option::Option<::std::string::String>,
 }
 
 /// Exactly one of cgi, sai or lai shall be present.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GeraLocation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct GeraLocation {
+    /// Location number within the PLMN. See 3GPP TS 23.003, clause 4.5.
+    #[serde(
+        rename = "locationNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_number: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub cgi: ::std::option::Option<crate::ts29571_common_data::types::CellGlobalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub sai: ::std::option::Option<crate::ts29571_common_data::types::ServiceAreaId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub lai: ::std::option::Option<crate::ts29571_common_data::types::LocationAreaId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub rai: ::std::option::Option<crate::ts29571_common_data::types::RoutingAreaId>,
+    /// VLR number. See 3GPP TS 23.003 clause 5.1.
+    #[serde(
+        rename = "vlrNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vlr_number: ::std::option::Option<::std::string::String>,
+    /// MSC number. See 3GPP TS 23.003 clause 5.1.
+    #[serde(
+        rename = "mscNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub msc_number: ::std::option::Option<::std::string::String>,
+    /// The value represents the elapsed time in minutes since the last network contact of the mobile station. Value "0" indicates that the location information was obtained after a successful paging procedure for  Active Location Retrieval when the UE is in idle mode or after a successful location reporting procedure the UE is in connected mode. Any other value than "0" indicates that the location information is the last known one. See 3GPP TS 29.002 clause 17.7.8.
+    #[serde(
+        rename = "ageOfLocationInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub age_of_location_information: ::std::option::Option<i64>,
+    #[serde(
+        rename = "ueLocationTimestamp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_location_timestamp: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    /// Refer to geographical Information.See 3GPP TS 23.032 clause 7.3.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
+    #[serde(
+        rename = "geographicalInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographical_information: ::std::option::Option<::std::string::String>,
+    /// Refers to Calling Geodetic Location.See ITU-T Recommendation Q.763 (1999) clause 3.88.2.  Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
+    #[serde(
+        rename = "geodeticInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geodetic_information: ::std::option::Option<::std::string::String>,
 }
 
 /// Contains a Cell Global Identification as defined in 3GPP TS 23.003, clause 4.3.1.
@@ -2859,11 +3010,25 @@ pub type EcsServerAddrRm = ::sbi_core::Nullable<crate::ts29571_common_data::type
 
 /// Contains an IP adresse.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IpAddr {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct IpAddr {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "ipv6Prefix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_prefix: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Prefix>,
 }
 
 /// Represents threshold(s) to control the triggering of network slice reporting notifications or the information contained in the network slice reporting notification.
@@ -2945,11 +3110,27 @@ pub type SpatialValidityCondRm =
 
 /// Contains addressing information (IP addresses and/or FQDNs) of a server.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServerAddressingInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ServerAddressingInfo {
+    #[serde(
+        rename = "ipv4Addresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6Addresses",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addresses:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(
+        rename = "fqdnList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fqdn_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Fqdn>>,
 }
 
 /// Contains the PCF for the UE information necessary for the PCF for the PDU session to send  SM Policy Association Establishment and Termination events.
@@ -3205,18 +3386,39 @@ pub struct LteA2xAuth {
 
 /// The network slice usage control related information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SliceUsageControlInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SliceUsageControlInfo {
+    #[serde(rename = "sNssai")]
+    pub s_nssai: crate::ts29571_common_data::types::Snssai,
+    #[serde(
+        rename = "deregInactTimer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dereg_inact_timer: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "sessInactTimer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sess_inact_timer: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
 }
 
 /// Combination of S-NSSAIs and DNNs
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SnssaiDnnItem {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SnssaiDnnItem {
+    #[serde(
+        rename = "snssaiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub snssai_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ExtSnssai>>,
+    #[serde(
+        rename = "dnnList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Dnn>>,
 }
 
 /// Contains NR NTN TAI Information.
@@ -3911,10 +4113,27 @@ pub type SliceMbrRm = ::sbi_core::Nullable<crate::ts29571_common_data::types::Sl
 
 /// Represents the PDU Set level QoS parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PduSetQosPara {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PduSetQosPara {
+    #[serde(
+        rename = "pduSetDelayBudget",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_delay_budget:
+        ::std::option::Option<crate::ts29571_common_data::types::ExtPacketDelBudget>,
+    #[serde(
+        rename = "pduSetErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_err_rate: ::std::option::Option<crate::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "pduSetHandlingInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_handling_info:
+        ::std::option::Option<crate::ts29571_common_data::types::PduSetHandlingInfo>,
 }
 
 /// PduSetQosPara contains removable attributes
@@ -5561,10 +5780,13 @@ pub type NrRedCapUeInfo =
 
 /// MBS Session Identifier
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsSessionId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsSessionId {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tmgi: ::std::option::Option<crate::ts29571_common_data::types::Tmgi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ssm: ::std::option::Option<crate::ts29571_common_data::types::Ssm>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub nid: ::std::option::Option<crate::ts29571_common_data::types::Nid>,
 }
 
 /// Temporary Mobile Group Identity
@@ -5588,10 +5810,31 @@ pub struct Ssm {
 
 /// MBS Service Area
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsServiceArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsServiceArea {
+    /// List of NR cell Ids
+    #[serde(
+        rename = "ncgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ncgi_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NcgiTai>>,
+    /// List of tracking area Ids
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
+    /// NR NTN Intended Service Area
+    #[serde(
+        rename = "intendedServAreaList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub intended_serv_area_list: ::std::option::Option<
+        ::std::vec::Vec<crate::ts29571_common_data::types::IntendedServiceArea>,
+    >,
 }
 
 /// List of NR cell ids, with their pertaining TAIs
@@ -5605,10 +5848,151 @@ pub struct NcgiTai {
 
 /// Individual MBS session
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsSession {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsSession {
+    #[serde(
+        rename = "mbsSessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_session_id: ::std::option::Option<crate::ts29571_common_data::types::MbsSessionId>,
+    #[serde(
+        rename = "tmgiAllocReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tmgi_alloc_req: ::std::option::Option<bool>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tmgi: ::std::option::Option<crate::ts29571_common_data::types::Tmgi>,
+    #[serde(
+        rename = "expirationTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub expiration_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(rename = "serviceType")]
+    pub service_type: crate::ts29571_common_data::types::MbsServiceType,
+    #[serde(
+        rename = "locationDependent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_dependent: ::std::option::Option<bool>,
+    #[serde(
+        rename = "areaSessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_session_id: ::std::option::Option<crate::ts29571_common_data::types::AreaSessionId>,
+    #[serde(
+        rename = "ingressTunAddrReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ingress_tun_addr_req: ::std::option::Option<bool>,
+    #[serde(
+        rename = "ingressTunAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ingress_tun_addr:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::TunnelAddress>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ssm: ::std::option::Option<crate::ts29571_common_data::types::Ssm>,
+    #[serde(
+        rename = "mbsServiceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_service_area: ::std::option::Option<crate::ts29571_common_data::types::MbsServiceArea>,
+    #[serde(
+        rename = "extMbsServiceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_mbs_service_area:
+        ::std::option::Option<crate::ts29571_common_data::types::ExternalMbsServiceArea>,
+    #[serde(
+        rename = "redMbsServArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub red_mbs_serv_area: ::std::option::Option<crate::ts29571_common_data::types::MbsServiceArea>,
+    #[serde(
+        rename = "extRedMbsServArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ext_red_mbs_serv_area:
+        ::std::option::Option<crate::ts29571_common_data::types::ExternalMbsServiceArea>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "activationTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub activation_time: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "startTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub start_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "terminationTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub termination_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "mbsServInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_serv_info: ::std::option::Option<crate::ts29571_common_data::types::MbsServiceInfo>,
+    #[serde(
+        rename = "mbsSessionSubsc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_session_subsc:
+        ::std::option::Option<crate::ts29571_common_data::types::MbsSessionSubscription>,
+    #[serde(
+        rename = "activityStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub activity_status:
+        ::std::option::Option<crate::ts29571_common_data::types::MbsSessionActivityStatus>,
+    #[serde(
+        rename = "anyUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub any_ue_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "mbsFsaIdList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbs_fsa_id_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::MbsFsaId>>,
+    #[serde(
+        rename = "associatedSessionId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub associated_session_id:
+        ::std::option::Option<crate::ts29571_common_data::types::AssociatedSessionId>,
+    #[serde(
+        rename = "nrRedCapUeInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nr_red_cap_ue_info:
+        ::std::option::Option<crate::ts29571_common_data::types::NrRedCapUeInfo>,
 }
 
 /// MBS session subscription
@@ -5706,10 +6090,21 @@ pub struct MbsSessionEventReport {
 
 /// List of geographic area or list of civic address info for MBS Service Area
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ExternalMbsServiceArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ExternalMbsServiceArea {
+    #[serde(
+        rename = "geographicAreaList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geographic_area_list:
+        ::std::option::Option<::std::vec::Vec<crate::nlmf_location::types::GeographicArea>>,
+    #[serde(
+        rename = "civicAddressList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub civic_address_list:
+        ::std::option::Option<::std::vec::Vec<crate::nlmf_location::types::CivicAddress>>,
 }
 
 /// MBS security context consisting of MSK/MTK(s) and associated IDs

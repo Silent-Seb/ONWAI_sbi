@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/nausf-sorprotection/v1";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "nausf-sorprotection";
+
+#[cfg(feature = "nausf-so-r-protection")]
+pub mod client;

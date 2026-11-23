@@ -1129,10 +1129,44 @@ pub struct UeContextInSmfData {
 
 /// Contains Emergency Information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EmergencyInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EmergencyInfo {
+    #[serde(
+        rename = "pgwFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pgw_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "pgwIpAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pgw_ip_address: ::std::option::Option<crate::nudm_sdm::types::IpAddress>,
+    #[serde(
+        rename = "smfInstanceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smf_instance_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "epdgInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub epdg_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "plmnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_id: ::std::option::Option<crate::ts29571_common_data::types::PlmnId>,
+    #[serde(
+        rename = "emergencyRegistrationTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub emergency_registration_time:
+        ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
 }
 
 /// Contains PDU Session
@@ -1718,11 +1752,25 @@ pub struct NiddInformation {
 
 /// IP Address
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IpAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct IpAddress {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "ipv6Prefix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_prefix: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Prefix>,
 }
 
 /// Contains a list of PDU session types
@@ -2874,10 +2922,19 @@ pub struct LcsBroadcastAssistanceTypesData {
 
 /// Enhanced Coverage Restriction data
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EcRestrictionDataWb {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EcRestrictionDataWb {
+    #[serde(
+        rename = "ecModeARestricted",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ec_mode_a_restricted: ::std::option::Option<bool>,
+    #[serde(
+        rename = "ecModeBRestricted",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ec_mode_b_restricted: ::std::option::Option<bool>,
 }
 
 /// Contains expected UE behaviour data
@@ -3328,10 +3385,20 @@ pub struct TimeSyncSubscriptionData {
 
 /// AF Request Authorization
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AfRequestAuthorization {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AfRequestAuthorization {
+    #[serde(
+        rename = "gptpAllowedInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gptp_allowed_info_list:
+        ::std::option::Option<::std::vec::Vec<crate::nudm_sdm::types::GptpAllowedInfo>>,
+    #[serde(
+        rename = "astiAllowedInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub asti_allowed_info: ::std::option::Option<crate::nudm_sdm::types::AstiAllowedInfo>,
 }
 
 /// AF authorization information for gPTP
@@ -3498,10 +3565,45 @@ pub struct ConditionalCagInfo {
 
 /// Application specific expected UE behaviour data
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AppSpecificExpectedUeBehaviourData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AppSpecificExpectedUeBehaviourData {
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "trafficFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub traffic_filters:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    #[serde(
+        rename = "expectedInactivityTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub expected_inactivity_time:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "validityTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "confidenceLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub confidence_level: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "accuracyLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accuracy_level: ::std::option::Option<::std::string::String>,
 }
 
 /// Expected UE Behaviour Threshold
@@ -4541,3 +4643,17 @@ pub enum VlanTagTypeKnown {
 
 /// Type of a Vlan Tag.
 pub type VlanTagType = ::sbi_core::ExtEnum<crate::nudm_sdm::types::VlanTagTypeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifyResponse200Json {
+    SdmSubscription(crate::nudm_sdm::types::SdmSubscription),
+    PatchResult(crate::ts29571_common_data::types::PatchResult),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifySharedDataSubsResponse200Json {
+    SdmSubscription(crate::nudm_sdm::types::SdmSubscription),
+    PatchResult(crate::ts29571_common_data::types::PatchResult),
+}

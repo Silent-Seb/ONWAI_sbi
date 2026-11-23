@@ -45,11 +45,21 @@ pub struct SMASProfile {
 
 /// Represents the SMAS information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SMASInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct SMASInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub endpoint: ::std::option::Option<crate::eees_eas_registration::types::EndPoint>,
+    #[serde(
+        rename = "availPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avail_period: ::std::option::Option<crate::ss_events::types::TimeReqs>,
+    #[serde(
+        rename = "availLoc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avail_loc: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
 }
 
 /// Represents the the spatial map related information.

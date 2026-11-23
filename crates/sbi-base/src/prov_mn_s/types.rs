@@ -311,3 +311,10 @@ pub struct PatchItem {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub value: ::std::option::Option<::serde_json::Value>,
 }
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum GetClassNameIdDataNodeSelector {
+    JexNodeSelectionBasic(crate::com_defs::types::JexNodeSelectionBasic),
+    JexNodeSelectionAdvanced(crate::com_defs::types::JexNodeSelectionAdvanced),
+}

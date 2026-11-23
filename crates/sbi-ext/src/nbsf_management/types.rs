@@ -264,6 +264,8 @@ pub struct ExtProblemDetails {
 pub struct MbsExtProblemDetails {
     #[serde(flatten)]
     pub problem_details: ::sbi_base::ts29571_common_data::types::ProblemDetails,
+    #[serde(flatten)]
+    pub mbs_binding_resp: crate::nbsf_management::types::MbsBindingResp,
 }
 
 /// Contains the binding information for a PCF for a PDU Session.
@@ -287,10 +289,21 @@ pub struct BindingResp {
 
 /// Contains the binding information for a PCF for an MBS Session.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsBindingResp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsBindingResp {
+    #[serde(
+        rename = "pcfFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_fqdn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Fqdn>,
+    /// IP end points of the PCF handling the MBS Session.
+    #[serde(
+        rename = "pcfIpEndPoints",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_ip_end_points:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nnrf_nf_management::types::IpEndPoint>>,
 }
 
 /// Contains the event subscription data.
@@ -330,15 +343,29 @@ pub struct BsfSubscription {
     pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct BsfNotification2 {}
-
 /// Contains the event notifications.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum BsfNotification {
-    Json(::serde_json::Value),
-    BsfNotification2(crate::nbsf_management::types::BsfNotification2),
+pub struct BsfNotification {
+    #[serde(
+        rename = "notifCorreId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_corre_id: ::std::option::Option<::std::string::String>,
+    /// Notifications about Individual Events.
+    #[serde(
+        rename = "eventNotifs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_notifs:
+        ::std::option::Option<::std::vec::Vec<crate::nbsf_management::types::BsfEventNotification>>,
+    #[serde(
+        rename = "bindingIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub binding_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Contains an event notification.
@@ -476,10 +503,60 @@ pub struct PcfForPduSessionInfo {
 
 /// Identifies an Individual PCF for a UE binding.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PcfForUeBinding {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PcfForUeBinding {
+    pub supi: ::sbi_base::ts29571_common_data::types::Supi,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "pcfForUeFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_for_ue_fqdn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Fqdn>,
+    /// IP end points of the PCF hosting the Npcf_AmPolicyAuthorization service.
+    #[serde(
+        rename = "pcfForUeIpEndPoints",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_for_ue_ip_end_points:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nnrf_nf_management::types::IpEndPoint>>,
+    #[serde(
+        rename = "pcfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "recoveryTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub recovery_time: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "cleanUpCallbackUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub clean_up_callback_uri: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "pcfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_set_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "bindLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bind_level: ::std::option::Option<crate::nbsf_management::types::BindingLevel>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Identifies the updates of an Individual PCF for a UE binding.
@@ -522,10 +599,58 @@ pub struct SnssaiDnnPair {
 
 /// Represents an Individual PCF for an MBS Session binding.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PcfMbsBinding {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PcfMbsBinding {
+    #[serde(rename = "mbsSessionId")]
+    pub mbs_session_id: ::sbi_base::ts29571_common_data::types::MbsSessionId,
+    #[serde(
+        rename = "pcfFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_fqdn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "pcfIpEndPoints",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_ip_end_points:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nnrf_nf_management::types::IpEndPoint>>,
+    #[serde(
+        rename = "pcfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "pcfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_set_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "bindLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bind_level: ::std::option::Option<crate::nbsf_management::types::BindingLevel>,
+    #[serde(
+        rename = "recoveryTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub recovery_time: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "cleanUpCallbackUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub clean_up_callback_uri: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modification to an Individual PCF for an MBS Session binding.
@@ -560,11 +685,26 @@ pub struct PcfMbsBindingPatch {
 
 /// Represents the BSF notification response.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum BsfNotificationRsp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct BsfNotificationRsp {
+    #[serde(
+        rename = "invalidBindingIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub invalid_binding_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "validBindingIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub valid_binding_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Indicates the validity of all the registrations. Set to "true" to indicate that all the registrations identified by the "bindingIds" attribute included in the BsfNotification need to be maintained in BSF. Set to "false" to indicate that all the registrations identified by the "bindingIds" attribute included in the BsfNotification need to be removed from BSF. The default value doesn’t apply.
+    #[serde(
+        rename = "allRegsValid",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub all_regs_valid: ::std::option::Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

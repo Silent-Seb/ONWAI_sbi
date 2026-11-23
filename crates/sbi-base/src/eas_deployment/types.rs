@@ -77,10 +77,24 @@ pub struct EasDeployInfo {
 
 /// Represents DNAI information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnaiInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnaiInformation {
+    pub dnai: crate::ts29571_common_data::types::Dnai,
+    /// Contains the list of DNS server identifier for each DNAI.
+    #[serde(
+        rename = "dnsServIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dns_serv_ids:
+        ::std::option::Option<::std::vec::Vec<crate::eas_deployment::types::DnsServerIdentifier>>,
+    /// Contains the IP address(s) of the EASs in the local DN for each DNAI.
+    #[serde(
+        rename = "easIpAddrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_ip_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::IpAddr>>,
 }
 
 /// Represents DNS server identifier (consisting of IP address and port).
@@ -94,18 +108,30 @@ pub struct DnsServerIdentifier {
 
 /// Contains criteria to be used for deleting EAS Deployment Information entries that match them.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EdiDeleteCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EdiDeleteCriteria {
+    #[serde(
+        rename = "afId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_id: ::std::option::Option<crate::akma::types::AfId>,
+    #[serde(
+        rename = "dnnSnssai",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_snssai: ::std::option::Option<crate::am_influence::types::DnnSnssaiInformation>,
 }
 
 /// Contains N6 delay measurement assistance information per DNAI and/or EAS.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum N6DelayPerDnaiEas {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct N6DelayPerDnaiEas {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnai: ::std::option::Option<crate::ts29571_common_data::types::Dnai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub eas: ::std::option::Option<crate::ts29571_common_data::types::EasServerAddress>,
+    #[serde(rename = "n6DelayMeasureInfo")]
+    pub n6_delay_measure_info: crate::eas_deployment::types::N6DelayMeasurementInfo,
 }
 
 /// Contains N6 delay measurement assistance information.

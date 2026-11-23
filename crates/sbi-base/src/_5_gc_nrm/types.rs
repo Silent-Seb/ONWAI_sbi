@@ -944,10 +944,11 @@ pub enum SelectionConditions {
 
 /// List (array) of conditions (joined by the "and" or "or" logical relationship), under which an NF Instance with an NFStatus or NFServiceStatus value set to, "CANARY_RELEASE", or with a "canaryRelease" attribute set to true, shall be selected by an NF Service Consumer.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConditionGroup {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ConditionGroup {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub and: ::std::option::Option<::std::vec::Vec<crate::_5_gc_nrm::types::SelectionConditions>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub or: ::std::option::Option<::std::vec::Vec<crate::_5_gc_nrm::types::SelectionConditions>>,
 }
 
 /// A ConditionItem consists of a number of attributes representing individual conditions (e.g. a SUPI range, or a TAI list). If several attributes/conditions are present, the evaluation of the ConditionItem is <true> if all attributes/conditions are evaluated as <true> (i.e., it follows the AND logical relationship).
@@ -1322,12 +1323,38 @@ pub struct QosData {
     pub pdu_set_qos_ul: ::std::option::Option<crate::_5_gc_nrm::types::PduSetQosPara>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum PduSetQosParaPduSetHandlingInfoKnown {
+    #[serde(rename = "ALL_PDUS_NEEDED")]
+    AllPdusNeeded,
+    #[serde(rename = "ALL_PDUS_NOT_NEEDED")]
+    AllPdusNotNeeded,
+}
+
 /// Represents the PDU Set level QoS parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PduSetQosPara {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PduSetQosPara {
+    #[serde(
+        rename = "pduSetDelayBudget",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_delay_budget:
+        ::std::option::Option<crate::ts29571_common_data::types::ExtPacketDelBudget>,
+    #[serde(
+        rename = "pduSetErrRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_err_rate: ::std::option::Option<crate::ts29571_common_data::types::PacketErrRate>,
+    #[serde(
+        rename = "pduSetHandlingInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_handling_info: ::std::option::Option<
+        ::sbi_core::ExtEnum<crate::_5_gc_nrm::types::PduSetQosParaPduSetHandlingInfoKnown>,
+    >,
 }
 
 pub type QosDataList = ::std::vec::Vec<crate::_5_gc_nrm::types::QosData>;
@@ -3516,10 +3543,13 @@ pub struct UdmInfo {
 
 /// Range of PLMN IDs
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PlmnRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct PlmnRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 /// Specific Data for SMSF
@@ -3648,10 +3678,27 @@ pub struct ChfInfo {
 
 /// AMF N2 interface information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum N2InterfaceAmfInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct N2InterfaceAmfInfo {
+    #[serde(
+        rename = "ipv4EndpointAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_endpoint_address:
+        ::std::option::Option<::std::vec::Vec<crate::com_defs::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6EndpointAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_endpoint_address:
+        ::std::option::Option<::std::vec::Vec<crate::com_defs::types::Ipv6Addr>>,
+    #[serde(
+        rename = "amfName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_name: ::std::option::Option<crate::com_defs::types::Fqdn>,
 }
 
 /// Information of an AMF NF Instance
@@ -4927,14 +4974,49 @@ pub struct SatelliteBackhaulInfo {
 
 /// globally identification of an NG-RAN node
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NTNGlobalRanNodeID {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct NTNGlobalRanNodeID {
+    #[serde(
+        rename = "pLMNId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub p_lmn_id: ::std::option::Option<crate::com_defs::types::PlmnId>,
+    #[serde(
+        rename = "n3IwfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n3_iwf_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "gNbId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub g_nb_id: ::std::option::Option<i64>,
+    #[serde(
+        rename = "ngeNbId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nge_nb_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "wagfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub wagf_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "tngfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tngf_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "twifId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub twif_id: ::std::option::Option<::std::string::String>,
 }
 
 /// NTNPLMNRestrictionsInfoList that relates to non-terrestrial network access
@@ -5049,10 +5131,13 @@ pub struct _5GDdnmfInfo {
 
 /// A range of IMSIs (subscriber identities), either based on a numeric range, or based on regular-expression matching
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ImsiRange {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ImsiRange {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub start: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub end: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
 }
 
 /// This data type is a part of smsfDiameterAddress and it should be present whenever smsf supports Diameter protocol.
@@ -5141,10 +5226,16 @@ pub struct GmlcInfo {
 
 /// Set of parameters supported by TSCTSF for a given S-NSSAI
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SnssaiTsctsfInfoItem {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SnssaiTsctsfInfoItem {
+    #[serde(rename = "sNssai")]
+    pub s_nssai: crate::ts29571_common_data::types::ExtSnssai,
+    #[serde(
+        rename = "dnnInfoList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_info_list:
+        ::std::option::Option<::std::vec::Vec<crate::_5_gc_nrm::types::DnnTsctsfInfoItem>>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -5354,10 +5445,13 @@ pub struct MbsServiceAreaInfo {
 
 /// MBS Session Identifier
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsSessionId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsSessionId {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tmgi: ::std::option::Option<crate::_5_gc_nrm::types::Tmgi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ssm: ::std::option::Option<crate::_5_gc_nrm::types::Ssm>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub nid: ::std::option::Option<crate::_5_gc_nrm::types::Nid>,
 }
 
 /// Temporary Mobile Group Identity
@@ -5381,10 +5475,21 @@ pub struct Ssm {
 
 /// MBS Service Area
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MbsServiceArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MbsServiceArea {
+    /// List of NR cell Ids
+    #[serde(
+        rename = "ncgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ncgi_list: ::std::option::Option<::std::vec::Vec<crate::_5_gc_nrm::types::NcgiTai>>,
+    /// List of tracking area Ids
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
 }
 
 /// List of NR cell ids, with their pertaining TAIs

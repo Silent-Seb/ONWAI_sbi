@@ -112,12 +112,27 @@ pub struct EventSubscription {
 
 /// Represents the EDGE data request requirement.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EdgeReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct EdgeReq {
+    /// Identifiers the DN Access Identifier.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnais: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Dnai>>,
+    /// Identifiers the DN Access Identifier.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnns: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Dnn>>,
+    /// Identifier for the destination EAS.
+    #[serde(
+        rename = "destEasId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dest_eas_id: ::std::option::Option<::std::string::String>,
+    /// Identifier for the destination EES.
+    #[serde(
+        rename = "destEesId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dest_ees_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the API log request requirement.
@@ -387,10 +402,38 @@ pub struct UERatAnalyticsInfo {
 
 /// Represents the data storage request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataStoreReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataStoreReq {
+    #[serde(
+        rename = "subDataStore",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sub_data_store: ::std::option::Option<crate::ss_aadrf_data_management::types::DataStoreSub>,
+    #[serde(
+        rename = "dirStorage",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dir_storage: ::std::option::Option<crate::ss_aadrf_data_management::types::Data>,
+    #[serde(
+        rename = "storeHandl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub store_handl:
+        ::std::option::Option<crate::ss_aadrf_data_management::types::StorageHandlingInfo>,
+    #[serde(
+        rename = "delNotifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub del_notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requirements for subscription based data storage.
@@ -448,17 +491,30 @@ pub struct Data {
 }
 
 /// Represents the data producer profile.
-pub type DataProducerProfile = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct DataProducerProfile {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub profile: ::std::option::Option<::std::string::String>,
+}
 
 /// Represents the data source information.
-pub type DataSourceInfo = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct DataSourceInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub source: ::std::option::Option<::std::string::String>,
+}
 
 /// Represent the storage handing information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum StorageHandlingInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct StorageHandlingInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub lifetime: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(
+        rename = "delNotifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub del_notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
 }
 
 /// Represents the data storage response.

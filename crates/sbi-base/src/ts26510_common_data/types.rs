@@ -86,10 +86,52 @@ pub struct IpPacketFilterSet {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ApplicationFlowDescription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ApplicationFlowDescription {
+    #[serde(rename = "filterMethod")]
+    pub filter_method: crate::ts26510_common_data::types::SdfMethod,
+    #[serde(
+        rename = "packetFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub packet_filter: ::std::option::Option<crate::ts26510_common_data::types::IpPacketFilterSet>,
+    #[serde(
+        rename = "domainName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub domain_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mediaType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub media_type: ::std::option::Option<crate::npcf_policy_authorization::types::MediaType>,
+    #[serde(
+        rename = "mediaTransportParameters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub media_transport_parameters:
+        ::std::option::Option<crate::ts29571_common_data::types::ProtocolDescription>,
+    /// Multiplexed media identification information for the uplink IP flow.
+    #[serde(
+        rename = "uplinkMultiplexedMediaInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uplink_multiplexed_media_infos: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::MpxMediaInfo>,
+    >,
+    /// Multiplexed media identification information for the downlink IP flow.
+    #[serde(
+        rename = "downlinkMultiplexedMediaInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_multiplexed_media_infos: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::MpxMediaInfo>,
+    >,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -119,11 +161,53 @@ pub struct UnidirectionalQoSSpecification {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PolicyConstraints {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct PolicyConstraints {
+    #[serde(rename = "componentReference")]
+    pub component_reference: ::std::string::String,
+    #[serde(
+        rename = "qosReference",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reference: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "downlinkQoSSpecification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_qo_s_specification:
+        ::std::option::Option<crate::ts26510_common_data::types::UnidirectionalQosSpecification>,
+    #[serde(
+        rename = "uplinkQoSSpecification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uplink_qo_s_specification:
+        ::std::option::Option<crate::ts26510_common_data::types::UnidirectionalQosSpecification>,
+    #[serde(
+        rename = "pduSetMarking",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdu_set_marking: ::std::option::Option<bool>,
+    #[serde(
+        rename = "downlinkDataBurstSizeMarkingRequired",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_data_burst_size_marking_required: ::std::option::Option<bool>,
+    #[serde(
+        rename = "downlinkTimeToNextBurstMarkingRequired",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_time_to_next_burst_marking_required: ::std::option::Option<bool>,
+    #[serde(
+        rename = "downlinkExpeditedTransferIndicationMarkingRequired",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub downlink_expedited_transfer_indication_marking_required: ::std::option::Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -283,10 +367,20 @@ pub struct UnidirectionalQosSpecification {
 
 /// A typed entry point for downlink or uplink media streaming expressed relative to some base URL signalled elsewhere.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RelativeMediaEntryPoint {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RelativeMediaEntryPoint {
+    #[serde(rename = "relativePath")]
+    pub relative_path: crate::ts26510_common_data::types::RelativeUrl,
+    /// A MIME media content type.
+    #[serde(
+        rename = "contentType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub content_type: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub protocol: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub profiles: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Uri>>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

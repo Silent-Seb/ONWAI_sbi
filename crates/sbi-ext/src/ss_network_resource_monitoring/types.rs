@@ -4,25 +4,108 @@
 
 /// Indicates the monitoring information for VAL UEs list, VAL Group, or VAL Stream.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonitoringReport {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct MonitoringReport {
+    /// List of VAL UEs whose QoS monitoring data is requested.
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    >,
+    /// The VAL Group Id which QoS monitoring data is requested.
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    /// List of VAL streams for which QoS monitoring data is requested.
+    #[serde(
+        rename = "valStreamIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_stream_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(rename = "measData")]
+    pub meas_data: crate::ss_network_resource_monitoring::types::MeasurementData,
+    #[serde(
+        rename = "termCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub term_cause:
+        ::std::option::Option<crate::ss_network_resource_monitoring::types::TerminationMode>,
+    /// The failure report indicating the VAL UE(s) or VAL Stream ID(s) whose measurement data is not obtained successfully.
+    #[serde(
+        rename = "failureRep",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub failure_rep: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_network_resource_monitoring::types::FailureReport>,
+    >,
+    pub timestamp: ::sbi_base::ts29122_common_data::types::DateTime,
+    #[serde(
+        rename = "monProfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mon_prof_id: ::std::option::Option<crate::ss_network_resource_monitoring::types::MonProfId>,
 }
 
 /// Presents the aggregated measurement data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MeasurementData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
+pub struct MeasurementData {
+    #[serde(
+        rename = "dlDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_delay: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "ulDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_delay: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "rtDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rt_delay: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgPlr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_plr: ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "avgDataRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_data_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxDataRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_data_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "avrDlTrafficVol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avr_dl_traffic_vol: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avrUlTrafficVol",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avr_ul_traffic_vol: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 /// Indicates the measurement time period.
@@ -151,11 +234,90 @@ pub struct MeasurementRequirements {
 
 /// The unicast monitoring subscription request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonitoringSubscription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct MonitoringSubscription {
+    /// List of VAL UEs whose QoS monitoring data is requested.
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_user_profile_retrieval::types::ValTargetUe>,
+    >,
+    /// The VAL Group Id which QoS monitoring data is requested.
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    /// List of VAL streams for which QoS monitoring data is requested.
+    #[serde(
+        rename = "valStreamIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_stream_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Contains the VAL service identifier.
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "monProfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mon_prof_id: ::std::option::Option<crate::ss_network_resource_monitoring::types::MonProfId>,
+    #[serde(
+        rename = "measReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub meas_reqs: ::std::option::Option<
+        crate::ss_network_resource_monitoring::types::MeasurementRequirements,
+    >,
+    #[serde(
+        rename = "monRep",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mon_rep:
+        ::std::option::Option<crate::ss_network_resource_monitoring::types::MonitoringReport>,
+    #[serde(
+        rename = "reportReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub report_reqs:
+        ::std::option::Option<crate::ss_network_resource_monitoring::types::ReportingRequirements>,
+    #[serde(
+        rename = "notifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    #[serde(
+        rename = "reqTestNotif",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub req_test_notif: ::std::option::Option<bool>,
+    #[serde(
+        rename = "wsNotifCfg",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ws_notif_cfg:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::WebsockNotifConfig>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Indicates the requested reporting termination threshold for the measurement index(es).

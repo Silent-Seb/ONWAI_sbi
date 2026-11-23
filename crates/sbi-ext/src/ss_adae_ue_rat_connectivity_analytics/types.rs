@@ -79,18 +79,86 @@ pub struct UeRatConnectivityNotif {
 
 /// Represents the UE RAT Connectivity Analytics output information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeRatAnalyticsOutput {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeRatAnalyticsOutput {
+    #[serde(rename = "analyticsIds")]
+    pub analytics_ids:
+        ::std::vec::Vec<crate::ss_adae_ue_rat_connectivity_analytics::types::AnalyticsIdUeRat>,
+    #[serde(
+        rename = "areaApp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_app:
+        ::std::option::Option<crate::ss_adae_ue_rat_connectivity_analytics::types::AreaPrediction>,
+    #[serde(
+        rename = "timeApp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_app: ::std::option::Option<
+        crate::ss_adae_ue_rat_connectivity_analytics::types::TimeWindowPrediction,
+    >,
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valSvcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_svc_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the UE RAT Connectivity Analytics Subscription related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeRatAnalyticsSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeRatAnalyticsSub {
+    #[serde(rename = "analyticsIds")]
+    pub analytics_ids:
+        ::std::vec::Vec<crate::ss_adae_ue_rat_connectivity_analytics::types::AnalyticsIdUeRat>,
+    #[serde(rename = "analyticsType")]
+    pub analytics_type: crate::ss_adae_val_performance_analytics::types::AnalyticsType,
+    #[serde(
+        rename = "valUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_ue_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "valGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_group_id: ::std::option::Option<::std::string::String>,
+    /// Contains the mobility and route information of the target VAL UEs. The key of the map shall be set to the value of the identifier of the VAL UE  (among the ones provided within the valUeIds attribute or the members of the VAL group identified by the valGroupId attribute) to which the mobility and route information provided within the map value is related.
+    #[serde(
+        rename = "ueMobs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mobs: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::sbi_base::nnwdaf_events_subscription::types::UeMobility,
+        >,
+    >,
+    /// Identity of the VAL service
+    #[serde(
+        rename = "valSvcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_svc_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "confLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_level: ::std::option::Option<i64>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
 }
 
 /// Represents the RAT type changes for a given way point.

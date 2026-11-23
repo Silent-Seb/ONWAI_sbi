@@ -202,10 +202,23 @@ pub struct UcmfNotification {
 
 /// Manufacturer Assigned operation requested list
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ManAssOpRequestlist {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ManAssOpRequestlist {
+    #[serde(
+        rename = "plmnAssiUeRadioCapId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_assi_ue_radio_cap_id: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PlmnAssiUeRadioCapId>,
+    >,
+    #[serde(
+        rename = "typeAllocationCode",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_allocation_code: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29571_common_data::types::TypeAllocationCode>,
+    >,
 }
 
 pub type DicEntryId = i64;

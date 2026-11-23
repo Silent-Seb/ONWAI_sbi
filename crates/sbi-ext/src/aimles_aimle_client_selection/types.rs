@@ -67,10 +67,42 @@ pub struct ClientSelSubPatch {
 
 /// Represents the AIMLE Client selection request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ClientSelReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ClientSelReq {
+    #[serde(
+        rename = "valSvcId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_svc_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub clients: ::std::option::Option<
+        ::std::vec::Vec<crate::aimles_context_transfer::types::AimleClientId>,
+    >,
+    #[serde(
+        rename = "selCriteria",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sel_criteria:
+        ::std::option::Option<crate::aimles_aimle_client_discovery::types::ClientDiscCriteria>,
+    #[serde(
+        rename = "reqNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub req_num: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_num: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the AIMLE Client selection response.

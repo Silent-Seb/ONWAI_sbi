@@ -134,14 +134,31 @@ pub struct CollisionDetectionNotif {
 
 /// Represent the the collision detection analytics filtering information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum CollisionDetectionFilter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct CollisionDetectionFilter {
+    #[serde(
+        rename = "trgToOther",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub trg_to_other: ::std::option::Option<
+        crate::ss_adae_collision_detection_analytics::types::TargetOtherUesFilter,
+    >,
+    #[serde(
+        rename = "targetToAnyUeLoc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_to_any_ue_loc: ::std::option::Option<
+        crate::ss_adae_collision_detection_analytics::types::TargetToAnyUeLocFilter,
+    >,
 }
 
 /// Represents the collision detection criteria.
-pub type CollisionDetectionCriteria = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CollisionDetectionCriteria {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub distance: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+}
 
 /// Represent the analytics filter between any VAL UEs within the given location.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

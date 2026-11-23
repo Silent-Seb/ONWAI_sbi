@@ -238,8 +238,18 @@ pub struct AdditionInfoMsgForwarding {
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum N32fProtectionPolicyContainer {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct N32fProtectionPolicyContainer {
+    #[serde(
+        rename = "protectionPolicyInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub protection_policy_info:
+        ::std::option::Option<::sbi_base::n32_handshake::types::ProtectionPolicy>,
+    #[serde(
+        rename = "secProfiles",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sec_profiles: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }

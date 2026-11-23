@@ -33,19 +33,31 @@ pub struct NSInfoDelReq {
 
 /// Represents a Network Slice Information Set.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NSInfoSet {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NSInfoSet {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub sst: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "sliceCovArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slice_cov_area: ::std::option::Option<crate::nsce_ns_info_delivery::types::ServArea>,
 }
 
 /// Represents the network Slice Coverage Area.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ServArea {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub tais: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "geoAreas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub geo_areas:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::nlmf_location::types::GeographicArea>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

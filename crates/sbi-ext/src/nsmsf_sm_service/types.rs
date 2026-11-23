@@ -144,3 +144,10 @@ pub enum SmsDeliveryStatus {
     #[serde(rename = "SMS_DELIVERY_SMSF_ACCEPTED")]
     SmsDeliverySmsfAccepted,
 }
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum SmsServiceParameterUpdateResponse200Json {
+    PatchResult(::sbi_base::ts29571_common_data::types::PatchResult),
+    UeSmsContextData(crate::nsmsf_sm_service::types::UeSmsContextData),
+}

@@ -4,10 +4,56 @@
 
 /// Represents the parameters to request the retrieval of AF specific UE ID.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeIdReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeIdReq {
+    #[serde(rename = "afId")]
+    pub af_id: ::std::string::String,
+    #[serde(
+        rename = "appPortId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_port_id: ::std::option::Option<crate::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id:
+        ::std::option::Option<crate::ts29571_common_data::types::MtcProviderInformation>,
+    #[serde(
+        rename = "portNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub port_number: ::std::option::Option<crate::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents UE ID information.
@@ -25,10 +71,56 @@ pub struct UeIdInfo {
 
 /// Represents the parameters to request the retrieval of MSISDN of the UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MsisdnReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MsisdnReq {
+    #[serde(rename = "afId")]
+    pub af_id: ::std::string::String,
+    #[serde(
+        rename = "appPortId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_port_id: ::std::option::Option<crate::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id:
+        ::std::option::Option<crate::ts29571_common_data::types::MtcProviderInformation>,
+    #[serde(
+        rename = "portNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub port_number: ::std::option::Option<crate::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents MSISDN information.
@@ -45,10 +137,57 @@ pub struct MsisdnInfo {
 
 /// Represents the MSISDN verification request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MsisdnVerifReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MsisdnVerifReq {
+    #[serde(rename = "afId")]
+    pub af_id: ::std::string::String,
+    pub msisdn: crate::ts29122_common_data::types::Msisdn,
+    #[serde(
+        rename = "appPortId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_port_id: ::std::option::Option<crate::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "ipDomain",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id:
+        ::std::option::Option<crate::ts29571_common_data::types::MtcProviderInformation>,
+    #[serde(
+        rename = "portNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub port_number: ::std::option::Option<crate::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "ueIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ip_addr: ::std::option::Option<crate::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "ueMacAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_mac_addr: ::std::option::Option<crate::ts29571_common_data::types::MacAddr48>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the MSISDN verification response.

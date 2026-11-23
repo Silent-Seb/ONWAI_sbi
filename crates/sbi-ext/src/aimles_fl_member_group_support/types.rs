@@ -4,11 +4,63 @@
 
 /// Represents a new Individual FL Member Group Support for an FL process.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlMbrSuppGrp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct FlMbrSuppGrp {
+    /// Identity of the VAL Service
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    /// Identity of the ML Model
+    #[serde(
+        rename = "mlModelId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "adaeAnalyticsId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adae_analytics_id:
+        ::std::option::Option<crate::ss_aadrf_data_management::types::AdaeAnalyticsId>,
+    #[serde(
+        rename = "mlTask",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_task: ::std::option::Option<crate::aimles_fl_member_group_support::types::MlTaskInfo>,
+    #[serde(
+        rename = "mlModelProfile",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_model_profile:
+        ::std::option::Option<crate::mlr_ml_model_management::types::MLModelProfile>,
+    #[serde(
+        rename = "flMembers",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_members: ::std::option::Option<
+        ::std::vec::Vec<crate::aimles_fl_member_group_support::types::FLMember>,
+    >,
+    #[serde(
+        rename = "flMbrSuppGrp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_supp_grp: ::std::option::Option<
+        ::std::vec::Vec<crate::aimlec_fl_group_indication::types::FlGroupInfo>,
+    >,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents individual FL Member Group Support to be  partially modified.

@@ -85,11 +85,29 @@ pub enum SteeringContainer {
 
 /// Contains either a PLMN-ID, an SNPN-ID or a GIN and, for the case of PLMNs, zero or more preferred access technologies for accessing such PLMN
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SteeringInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct SteeringInfo {
+    #[serde(
+        rename = "plmnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub plmn_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::PlmnId>,
+    #[serde(
+        rename = "snpnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub snpn_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::PlmnIdNid>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gin: ::std::option::Option<::sbi_base::ts29571_common_data::types::PlmnIdNid>,
+    #[serde(
+        rename = "accessTechList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_tech_list: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::nausf_so_r_protection::types::AccessTech>,
+    >,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

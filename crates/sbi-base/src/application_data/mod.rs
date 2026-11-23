@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "nudr-dr";
+
+#[cfg(feature = "application-data")]
+pub mod client;

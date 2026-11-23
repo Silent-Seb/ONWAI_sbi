@@ -9,3 +9,10 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/3gpp-mas-configuration/v3";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "content-publishing-configuration_enumerate";
+
+pub mod client;

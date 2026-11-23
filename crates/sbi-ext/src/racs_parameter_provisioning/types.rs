@@ -50,10 +50,27 @@ pub struct RacsFailureReport {
 
 /// Represents a single UE radio capability configuration data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RacsConfiguration {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RacsConfiguration {
+    /// The UE radio capability ID provided by the SCS/AS to identify the UE radio capability data. See 3GPP TS 23.003 for the encoding.
+    #[serde(rename = "racsId")]
+    pub racs_id: ::std::string::String,
+    /// The UE radio capability data in EPS.
+    #[serde(
+        rename = "racsParamEps",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub racs_param_eps: ::std::option::Option<::std::string::String>,
+    /// The UE radio capability data in 5GS.
+    #[serde(
+        rename = "racsParam5Gs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub racs_param5_gs: ::std::option::Option<::std::string::String>,
+    /// Related UE model's IMEI-TAC values.
+    #[serde(rename = "imeiTacs")]
+    pub imei_tacs: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::TypeAllocationCode>,
 }
 
 /// Represents parameters to request the modification of a UE's radio capability data.

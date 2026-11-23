@@ -1168,12 +1168,56 @@ pub struct SliceAreaRestrictionInfo {
 
 /// A scheduled area in the trajectory
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ScheduledArea {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct ScheduledArea {
+    #[serde(
+        rename = "taiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tai_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Tai>>,
+    #[serde(
+        rename = "enterTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub enter_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "leaveTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub leave_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "altitudeLow",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub altitude_low: ::std::option::Option<crate::nlmf_location::types::Altitude>,
+    #[serde(
+        rename = "altitudeHigh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub altitude_high: ::std::option::Option<crate::nlmf_location::types::Altitude>,
+    #[serde(
+        rename = "ranNodeIdList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ran_node_id_list:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::GlobalRanNodeId>>,
+    #[serde(
+        rename = "ncgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ncgi_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ncgi>>,
+    #[serde(
+        rename = "ecgiList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ecgi_list: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ecgi>>,
 }
 
 /// Trajectory segment
@@ -1185,10 +1229,29 @@ pub struct TrajectorySegment {
 
 /// Trajectory
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum Trajectory {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct Trajectory {
+    #[serde(
+        rename = "scheduledAreaList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scheduled_area_list:
+        ::std::option::Option<::std::vec::Vec<crate::namf_event_exposure::types::ScheduledArea>>,
+    #[serde(
+        rename = "segmentList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub segment_list: ::std::option::Option<
+        ::std::vec::Vec<crate::namf_event_exposure::types::TrajectorySegment>,
+    >,
+    #[serde(
+        rename = "acceptableDeviationTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acceptable_deviation_time:
+        ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
 }
 
 /// Filter for Session Management Communication Failure
@@ -1690,3 +1753,25 @@ pub enum StateChangeTypeKnown {
 /// The state change type.
 pub type StateChangeType =
     ::sbi_core::ExtEnum<crate::namf_event_exposure::types::StateChangeTypeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifySubscriptionRequestJsonPatch {
+    AmfUpdateEventSubscriptionItemList(
+        ::std::vec::Vec<crate::namf_event_exposure::types::AmfUpdateEventSubscriptionItem>,
+    ),
+    AmfUpdateEventOptionItemList(
+        ::std::vec::Vec<crate::namf_event_exposure::types::AmfUpdateEventOptionItem>,
+    ),
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum ModifyAmfSetLevelBulkSubscriptionRequestJsonPatch {
+    AmfUpdateEventSubscriptionItemList(
+        ::std::vec::Vec<crate::namf_event_exposure::types::AmfUpdateEventSubscriptionItem>,
+    ),
+    AmfUpdateEventOptionItemList(
+        ::std::vec::Vec<crate::namf_event_exposure::types::AmfUpdateEventOptionItem>,
+    ),
+}

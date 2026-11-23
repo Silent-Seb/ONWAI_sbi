@@ -93,10 +93,20 @@ pub struct DataStoragePatch {
 
 /// Represents the data access control policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AccessCtrlPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AccessCtrlPolicy {
+    #[serde(
+        rename = "entityName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub entity_name: ::std::option::Option<crate::sdd_data_storage::types::EntityName>,
+    #[serde(
+        rename = "entityId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub entity_id: ::std::option::Option<::std::string::String>,
+    pub rights: ::std::vec::Vec<crate::sdd_data_storage::types::DataAccessRight>,
 }
 
 /// Represents the stored data management and/or status information subscription related information.
@@ -115,26 +125,68 @@ pub struct DataMngtSubsc {
 
 /// Represents a SEALDD Data Management and/or Status Information Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataMngtNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataMngtNotif {
+    #[serde(rename = "storageId")]
+    pub storage_id: ::std::string::String,
+    pub events: ::std::vec::Vec<crate::sdd_data_storage::types::DataMngtEvent>,
+    #[serde(
+        rename = "accessStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_stats: ::std::option::Option<crate::sdd_data_storage::types::DataAccessStats>,
+    #[serde(
+        rename = "mngtStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mngt_stats: ::std::option::Option<crate::sdd_data_storage::types::DataMngtStats>,
 }
 
 /// Represents data access statistics.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataAccessStats {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataAccessStats {
+    #[serde(
+        rename = "genAccessStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gen_access_stats: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    /// Represents the data access statistics of the stored data detailed per consumer SEALDD entity. It contains how many times the stored data was accessed (i.e., retrieved or updated) per SEALDD entity. The key of the map shall be the name of the SEALDD entity, encoded using the EntityName data type as specified in clause 6.2.6.3.3, to which the data access statistics provided within the map value are related.
+    #[serde(
+        rename = "detAccessStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub det_access_stats: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::sbi_base::ts29571_common_data::types::Uinteger,
+        >,
+    >,
 }
 
 /// Represents data management statistics.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataMngtStats {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataMngtStats {
+    #[serde(
+        rename = "genMngtStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gen_mngt_stats: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    /// Represents the data management statistics of the stored data detailed per consumer SEALDD entity. It contains how many times the stored data was accessed for management purposes (i.e., data update) per SEALDD entity. The key of the map shall be the name of the SEALDD entity, encoded using the EntityName data type as specified in clause 6.2.6.3.3, to which the data management statistics provided within the map value are related.
+    #[serde(
+        rename = "detMngtStats",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub det_mngt_stats: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::sbi_base::ts29571_common_data::types::Uinteger,
+        >,
+    >,
 }
 
 /// Represents a SEALDD Data Storage Delivery Subscription.
@@ -169,18 +221,44 @@ pub struct DataDelSubscPatch {
 
 /// Represents a SEALDD Data Storage Delivery Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataDelNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataDelNotif {
+    #[serde(rename = "subscriptionId")]
+    pub subscription_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub data: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bytes>,
+    #[serde(
+        rename = "storageId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub storage_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents a SEALDD Data Storage Delivery request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DataDelReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DataDelReq {
+    #[serde(rename = "targetId")]
+    pub target_id: ::std::string::String,
+    #[serde(
+        rename = "sealddServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sealdd_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "storageId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub storage_id: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub data: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bytes>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents a SEALDD Data Storage Delivery connection establishment request.

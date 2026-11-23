@@ -49,10 +49,15 @@ pub struct UAVDynInfoNotif {
 
 /// Represents the proximity range information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ProxRangInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ProxRangInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub range: ::std::option::Option<f64>,
+    #[serde(
+        rename = "rangeInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub range_info: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the UAV information related to the UAV detection in an application defined proximity range.

@@ -4,18 +4,85 @@
 
 /// Data within Create request
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnsContextCreateData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnsContextCreateData {
+    #[serde(
+        rename = "ueIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv4_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ueIpv6Prefix",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_ipv6_prefix: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv6Prefix>,
+    pub dnn: ::sbi_base::ts29571_common_data::types::Dnn,
+    #[serde(rename = "sNssai")]
+    pub s_nssai: ::sbi_base::ts29571_common_data::types::Snssai,
+    #[serde(
+        rename = "hplmnId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub hplmn_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::PlmnId>,
+    #[serde(
+        rename = "n6RoutingInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n6_routing_info: ::std::option::Option<crate::neasdf_dns_context::types::N6RoutingInfo>,
+    /// map of DNS message handling rules where a valid JSON string serves as key
+    #[serde(rename = "dnsRules")]
+    pub dns_rules: ::std::collections::HashMap<
+        ::std::string::String,
+        crate::neasdf_dns_context::types::DnsRule,
+    >,
+    #[serde(
+        rename = "notifyUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notify_uri: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uri>,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Data within Create response
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnsContextCreatedData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnsContextCreatedData {
+    #[serde(
+        rename = "easdfIpv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub easdf_ipv4_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "easdfIpv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub easdf_ipv6_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "dnsSecurityInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dns_security_info: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::nsmf_pdu_session::types::DnsServerSecurityInformation>,
+    >,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// DNS message handling rule
@@ -231,18 +298,37 @@ pub struct ForwardingParameters {
 
 /// ECS Option Information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EcsOptionInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EcsOptionInfo {
+    #[serde(
+        rename = "ecsOption",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ecs_option: ::std::option::Option<crate::neasdf_dns_context::types::EcsOption>,
+    #[serde(
+        rename = "baseDnsAitId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub base_dns_ait_id: ::std::option::Option<crate::neasdf_dns_context::types::BaselineDnsAitId>,
 }
 
 /// DNS Server Address Information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnsServerAddressInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnsServerAddressInfo {
+    #[serde(
+        rename = "dnsServerAddressList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dns_server_address_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::IpAddr>>,
+    #[serde(
+        rename = "baseDnsAitId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub base_dns_ait_id: ::std::option::Option<crate::neasdf_dns_context::types::BaselineDnsAitId>,
 }
 
 /// Baseline DNS Message Detection Template Identifier

@@ -26,19 +26,46 @@ pub struct PASRegistration {
 
 /// Represents a connection information of PAS.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConnectivityInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct ConnectivityInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<::sbi_base::ts29122_common_data::types::Ipv6Addr>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
 }
 
 /// Represents partial update request of individual PAS registration information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PASRegistrationPatch {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct PASRegistrationPatch {
+    #[serde(
+        rename = "conInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub con_info: ::std::option::Option<crate::pin_as_registration::types::ConnectivityInfo>,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29571_common_data::types::DateTimeRm>,
+    /// Identifies a PIN service provided by PAS.
+    #[serde(
+        rename = "passId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pass_id: ::std::option::Option<::std::string::String>,
 }

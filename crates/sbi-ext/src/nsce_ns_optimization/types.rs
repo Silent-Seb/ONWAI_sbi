@@ -4,24 +4,79 @@
 
 /// Represents a Network Slice Optimization subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NetSliceOptSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct NetSliceOptSubsc {
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "netSliceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_id: ::std::option::Option<crate::nsce_policy_management::types::NetSliceId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    /// Identifies the policy of the service consumer.
+    #[serde(
+        rename = "policyId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub policy_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    /// Identifies the the secondary policy for the network slice optimization.
+    #[serde(
+        rename = "secPolicId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sec_polic_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the requested modifications to a Network Slice Optimization subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NetSliceOptSubscPatch {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct NetSliceOptSubscPatch {
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    #[serde(
+        rename = "netSliceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_id: ::std::option::Option<crate::nsce_policy_management::types::NetSliceId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    /// Identifies the policy of the service consumer.
+    #[serde(
+        rename = "policyId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub policy_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTimeRm>,
+    /// Identifies the the secondary policy for the network slice optimization.
+    #[serde(
+        rename = "secPolicId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sec_polic_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents a Network Slice Optimization notification.

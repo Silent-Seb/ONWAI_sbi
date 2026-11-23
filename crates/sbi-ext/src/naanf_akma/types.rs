@@ -4,10 +4,21 @@
 
 /// Represents AKMA related key material.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AkmaKeyInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AkmaKeyInfo {
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(rename = "aKId")]
+    pub a_k_id: ::sbi_base::akma::types::AKId,
+    #[serde(rename = "kAkma")]
+    pub k_akma: ::std::string::String,
 }
 
 /// Parameters to request to delete the AKMA context for the UE, the "supi" attribute shall be  included.

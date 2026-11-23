@@ -19,6 +19,18 @@ pub fn encode_component(s: &str) -> String {
     utf8_percent_encode(s, ENCODE).to_string()
 }
 
+/// Renders a parameter value the way OpenAPI puts it into a URL or header: strings and numbers/bools as
+/// plain text, anything else (objects, arrays) as compact JSON.
+pub fn value_to_string<T: Serialize + ?Sized>(value: &T) -> Result<String> {
+    Ok(match serde_json::to_value(value).map_err(Error::Encode)? {
+        serde_json::Value::String(s) => s,
+        serde_json::Value::Null => String::new(),
+        serde_json::Value::Bool(b) => b.to_string(),
+        serde_json::Value::Number(n) => n.to_string(),
+        other => other.to_string(),
+    })
+}
+
 /// Joins `apiRoot` (e.g. `https://amf.example.com:8080`), the service base path (`/namf-comm/v1`) and a
 /// path (`/ue-contexts/imsi-001010000000001`), normalising the slashes between them.
 pub fn join_url(api_root: &str, base_path: &str, path: &str) -> String {
@@ -97,8 +109,39 @@ impl Query {
         }
         self
     }
+    /// Any serialisable value, rendered with [`value_to_string`] (enums, newtypes, `ExtEnum`, …).
+    pub fn push_value<T: Serialize + ?Sized>(
+        &mut self,
+        name: &str,
+        value: &T,
+    ) -> Result<&mut Self> {
+        let text = value_to_string(value)?;
+        Ok(self.push(name, text))
+    }
+    /// `explode: true`: one `name=value` pair per element.
+    pub fn push_values_exploded<T: Serialize>(
+        &mut self,
+        name: &str,
+        values: &[T],
+    ) -> Result<&mut Self> {
+        for v in values {
+            self.push_value(name, v)?;
+        }
+        Ok(self)
+    }
+    /// `explode: false`: `name=a,b,c`. Nothing is added for an empty slice.
+    pub fn push_values_csv<T: Serialize>(&mut self, name: &str, values: &[T]) -> Result<&mut Self> {
+        if values.is_empty() {
+            return Ok(self);
+        }
+        let parts = values
+            .iter()
+            .map(value_to_string)
+            .collect::<Result<Vec<_>>>()?;
+        Ok(self.push(name, parts.join(",")))
+    }
     /// Parameters declared with `content: application/json` carry JSON text in the query value.
-    pub fn push_json<T: Serialize>(&mut self, name: &str, value: &T) -> Result<&mut Self> {
+    pub fn push_json<T: Serialize + ?Sized>(&mut self, name: &str, value: &T) -> Result<&mut Self> {
         let text = serde_json::to_string(value).map_err(Error::Encode)?;
         Ok(self.push(name, text))
     }
@@ -151,6 +194,23 @@ mod tests {
     }
 
     #[test]
+    fn stringifies_values_like_openapi() {
+        assert_eq!(value_to_string("a b").unwrap(), "a b");
+        assert_eq!(value_to_string(&42).unwrap(), "42");
+        assert_eq!(value_to_string(&true).unwrap(), "true");
+        assert_eq!(
+            value_to_string(&serde_json::json!({"a": 1})).unwrap(),
+            r#"{"a":1}"#
+        );
+        let mut q = Query::new();
+        q.push_value("t", "AMF").unwrap();
+        q.push_values_exploded("s", &[1, 2]).unwrap();
+        q.push_values_csv("c", &["x", "y"]).unwrap();
+        q.push_values_csv("none", &[] as &[u8]).unwrap();
+        assert_eq!(q.encode(), "t=AMF&s=1&s=2&c=x%2Cy");
+    }
+
+    #[test]
     fn builds_queries() {
         let mut q = Query::new();
         q.push("target-nf-type", "AMF")
@@ -160,9 +220,11 @@ mod tests {
             .push_csv("tai", &["a", "b"])
             .push_csv("empty", &[] as &[u8]);
         q.push_json("filter", &serde_json::json!({"a": 1})).unwrap();
+        // slices (required array parameters) are unsized
+        q.push_json("specs", &[1, 2][..]).unwrap();
         assert_eq!(
             q.encode(),
-            "target-nf-type=AMF&limit=5&snssais=1&snssais=2&tai=a%2Cb&filter=%7B%22a%22%3A1%7D"
+            "target-nf-type=AMF&limit=5&snssais=1&snssais=2&tai=a%2Cb&filter=%7B%22a%22%3A1%7D&specs=%5B1%2C2%5D"
         );
         let mut url = "https://h/x".to_string();
         q.append_to(&mut url);

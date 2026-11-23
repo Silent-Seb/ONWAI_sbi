@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/npcf-smpolicycontrol/v1";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "npcf-smpolicycontrol";
+
+#[cfg(feature = "npcf-sm-policy-control")]
+pub mod client;

@@ -794,13 +794,62 @@ pub struct SmfRegistrationInfo {
 
 /// This data type contains the IP-SW-GW routing information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum IpSmGwRegistration {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct IpSmGwRegistration {
+    #[serde(
+        rename = "ipSmGwMapAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_sm_gw_map_address: ::std::option::Option<crate::nudm_uecm::types::E164Number>,
+    #[serde(
+        rename = "ipSmGwDiameterAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_sm_gw_diameter_address:
+        ::std::option::Option<crate::nudm_uecm::types::NetworkNodeDiameterAddress>,
+    #[serde(
+        rename = "ipsmgwIpv4",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipsmgw_ipv4: ::std::option::Option<crate::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipsmgwIpv6",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipsmgw_ipv6: ::std::option::Option<crate::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(
+        rename = "ipsmgwFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipsmgw_fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "nfInstanceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_instance_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "unriIndicator",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub unri_indicator: ::std::option::Option<bool>,
+    #[serde(
+        rename = "resetIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reset_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "ipSmGwSbiSupInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_sm_gw_sbi_sup_ind: ::std::option::Option<bool>,
 }
 
 /// This data type contains the reason of deregistration.
@@ -1135,11 +1184,23 @@ pub struct RoamingInfoUpdate {
 
 /// Contains the addressing information (IP addresses and/or FQDN) of the P-CSCF
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PcscfAddress {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct PcscfAddress {
+    #[serde(
+        rename = "ipv4Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv4Addr>>,
+    #[serde(
+        rename = "ipv6Addrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addrs:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Ipv6Addr>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdn: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
 }
 
 /// List of NwdafRegistration
@@ -1459,3 +1520,10 @@ pub enum UdmDataToResynchronizeKnown {
 /// data to be resynchronized
 pub type UdmDataToResynchronize =
     ::sbi_core::ExtEnum<crate::nudm_uecm::types::UdmDataToResynchronizeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(untagged)]
+pub enum UpdateNwdafRegistrationResponse200Json {
+    NwdafRegistration(crate::nudm_uecm::types::NwdafRegistration),
+    PatchResult(crate::ts29571_common_data::types::PatchResult),
+}

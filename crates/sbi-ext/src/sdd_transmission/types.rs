@@ -102,22 +102,50 @@ pub struct TransResp {
 
 /// Represents SEALDD connection information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConnInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ConnInfo {
+    #[serde(
+        rename = "ipv4Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv4_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv4Addr>,
+    #[serde(
+        rename = "ipv6Addr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ipv6_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::Ipv6Addr>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub port: ::std::option::Option<::sbi_base::ts29122_common_data::types::Port>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
 }
 
 /// Represents SEALDD related QoS requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QosInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct QosInfo {
+    #[serde(
+        rename = "qosReference",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_reference: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "altQoSReferences",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qo_s_references: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "altQosReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub alt_qos_reqs: ::std::option::Option<
+        ::std::vec::Vec<
+            ::sbi_base::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+        >,
+    >,
 }
 
 /// Represents service consumer (e.g., VAL Server) related bandwidth information.
@@ -297,10 +325,28 @@ pub struct ConnEstabData {
 
 /// Represents the protocol description information for Multi-modal application data transmission.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ProtocolDesc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ProtocolDesc {
+    #[serde(
+        rename = "dlDescInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dl_desc_info:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::ProtocolDescription>,
+    #[serde(
+        rename = "ulDescInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ul_desc_info:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::ProtocolDescription>,
+    /// Contains the packetization indication. true indicates that packetization is requested. false indicates that packetization is not requested. The default value is false when this attribute is omitted.
+    #[serde(
+        rename = "packetizationInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub packetization_ind: ::std::option::Option<bool>,
 }
 
 /// Represents a Connection Status Subscription relative to the S&F Satellite application data transmission.

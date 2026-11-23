@@ -149,11 +149,14 @@ pub struct LocDeviationCriterion {
 
 /// Represents the location-related UE group analytics deviation data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocDeviationTypeData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct LocDeviationTypeData {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub speed: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub distance: ::std::option::Option<::sbi_base::ts29571_common_data::types::Float>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub direction:
+        ::std::option::Option<crate::ss_adae_collision_detection_analytics::types::Direction>,
 }
 
 /// Represents the location-related UE group analytics deviation criteria.

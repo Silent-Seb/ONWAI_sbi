@@ -16,7 +16,15 @@ fn named<'a>(ty: &'a Ty, out: &mut Vec<&'a TypeId>) {
     }
 }
 
-/// Direct references of every item.
+/// Pseudo-item standing for "the generated client of this module" in the reference graph.
+pub fn client_node(file: &str) -> TypeId {
+    TypeId {
+        file: file.to_string(),
+        name: "@client".to_string(),
+    }
+}
+
+/// Direct references of every item (and of every module's client).
 pub fn reference_graph(modules: &[Module]) -> HashMap<TypeId, Vec<TypeId>> {
     let mut g = HashMap::new();
     for m in modules {
@@ -38,6 +46,23 @@ pub fn reference_graph(modules: &[Module]) -> HashMap<TypeId, Vec<TypeId>> {
                 },
                 refs.into_iter().cloned().collect(),
             );
+        }
+        if !m.ops.is_empty() {
+            let mut refs = Vec::new();
+            for op in &m.ops {
+                op.params.iter().for_each(|p| named(&p.ty, &mut refs));
+                let request = op.request.iter().flat_map(|r| &r.bodies);
+                let responses = op.responses.iter().flat_map(|r| &r.bodies);
+                for b in request.chain(responses) {
+                    if let Some(t) = &b.ty {
+                        named(t, &mut refs);
+                    }
+                }
+                if let Some(t) = &op.problem_ty {
+                    named(t, &mut refs);
+                }
+            }
+            g.insert(client_node(&m.file), refs.into_iter().cloned().collect());
         }
     }
     g
@@ -108,7 +133,16 @@ pub fn restrict(modules: &[Module], keep: &BTreeSet<TypeId>) -> Vec<Module> {
                 })
                 .cloned()
                 .collect();
-            (!items.is_empty()).then(|| Module { items, ..m.clone() })
+            let ops = if keep.contains(&client_node(&m.file)) {
+                m.ops.clone()
+            } else {
+                Vec::new()
+            };
+            (!items.is_empty() || !ops.is_empty()).then(|| Module {
+                items,
+                ops,
+                ..m.clone()
+            })
         })
         .collect()
 }

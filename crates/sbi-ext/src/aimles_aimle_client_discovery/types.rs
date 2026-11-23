@@ -181,20 +181,44 @@ pub struct ClientDiscResp {
 
 /// Represents the information of the Edge deployed AIMLE server.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EdgeAIMLES {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EdgeAIMLES {
+    #[serde(
+        rename = "easInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_info: ::std::option::Option<crate::aimles_aimle_client_discovery::types::EASInfo>,
+    #[serde(
+        rename = "aimleServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aimle_serv_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the EAS information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EASInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct EASInfo {
+    #[serde(
+        rename = "easID",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "easEndPoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_end_point: ::std::option::Option<crate::eees_eas_registration::types::EndPoint>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnais: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Dnai>>,
+    #[serde(
+        rename = "serviceArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_area: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

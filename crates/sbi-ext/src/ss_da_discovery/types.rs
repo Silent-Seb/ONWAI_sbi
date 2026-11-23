@@ -16,10 +16,29 @@ pub struct DaDiscResp {
 
 /// Represents the Digital Asset discovery result.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DaDiscResult {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DaDiscResult {
+    #[serde(
+        rename = "daDesc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub da_desc: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "daId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub da_id: ::std::option::Option<crate::ss_da_profile_management::types::DaId>,
+    #[serde(
+        rename = "daName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub da_name: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "daStatus")]
+    pub da_status: crate::ss_da_discovery::types::DaStatus,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

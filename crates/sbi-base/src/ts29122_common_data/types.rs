@@ -338,10 +338,20 @@ pub struct PlmnId {
 
 /// Represents one configuration processing result for a group's members.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ConfigResult {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ConfigResult {
+    /// Each element indicates an external identifier of the UE.
+    #[serde(
+        rename = "externalIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::ExternalId>>,
+    /// Each element identifies the MS internal PSTN/ISDN number allocated for the UE.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdns: ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::Msisdn>>,
+    #[serde(rename = "resultReason")]
+    pub result_reason: crate::ts29122_common_data::types::ResultReason,
 }
 
 /// integer indicating a bandwidth in bits per second.

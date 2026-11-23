@@ -32,10 +32,22 @@ pub struct AuthorizationRequest {
 
 /// Ims Registration authorization information result
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AuthorizationResponse {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AuthorizationResponse {
+    #[serde(rename = "authorizationResult")]
+    pub authorization_result: crate::nhss_ims_uecm::types::AuthorizationResult,
+    #[serde(
+        rename = "cscfServerName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cscf_server_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "scscfSelectionAssistanceInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scscf_selection_assistance_info:
+        ::std::option::Option<crate::nhss_ims_sdm::types::ScscfSelectionAssistanceInformation>,
 }
 
 /// Scscf Registration

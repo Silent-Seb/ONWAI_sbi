@@ -7,3 +7,11 @@
 //! OAS 3.0.1 definition of the Provisioning MnS © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/ProvMnS/{MnSVersion}/{URI-LDN-first-part}";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "";
+
+#[cfg(feature = "prov-mn-s")]
+pub mod client;

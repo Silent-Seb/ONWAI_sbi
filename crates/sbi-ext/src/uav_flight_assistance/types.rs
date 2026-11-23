@@ -232,11 +232,27 @@ pub struct UavFlightAssistancePatch {
 
 /// Represents the UAV's altitude reporting requirements.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AltitudeRepReqs {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct AltitudeRepReqs {
+    #[serde(
+        rename = "repThresholds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_thresholds: ::std::option::Option<crate::uav_flight_assistance::types::AltThresholds>,
+    #[serde(
+        rename = "repPeriodicity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_periodicity: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "repEvents",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_events: ::std::option::Option<
+        ::std::vec::Vec<crate::uav_flight_assistance::types::AltitudeRepEvent>,
+    >,
 }
 
 /// Represents the UAV's altitude report.
@@ -255,18 +271,39 @@ pub struct AltitudeReport {
 
 /// Represents the UAV's altitude thresholds.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AltThresholds {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AltThresholds {
+    #[serde(
+        rename = "lowerBound",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lower_bound: ::std::option::Option<::sbi_base::nlmf_location::types::Altitude>,
+    #[serde(
+        rename = "upperBound",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upper_bound: ::std::option::Option<::sbi_base::nlmf_location::types::Altitude>,
 }
 
 /// Represents the Ranging and Slidelink UAV data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RangSlUavData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RangSlUavData {
+    #[serde(rename = "uavId")]
+    pub uav_id: ::sbi_base::ts29571_common_data::types::Gpsi,
+    /// Indicates whether the Ranging/Sidelink distance to the target UAV is small than the preset distance value. - "true" indicates that the distance is smaller than the preset distance value. - "false" indicates that the distance is not smaller than the preset distance value. - The default value is "false" when this attribute is omitted.
+    #[serde(
+        rename = "presetDistInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub preset_dist_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "rangSlDistance",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rang_sl_distance: ::std::option::Option<::sbi_base::nlmf_location::types::LinearDistance>,
 }
 
 /// Represents the UAV Flight information retrieval request.

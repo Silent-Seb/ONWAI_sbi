@@ -5,11 +5,13 @@
 
 pub mod boxing;
 pub mod emit;
+pub mod emit_client;
 pub mod generate;
 pub mod graph;
 pub mod ir;
 pub mod loader;
 pub mod lower;
+pub mod lower_ops;
 pub mod naming;
 pub mod partition;
 pub mod refs;

@@ -148,10 +148,104 @@ pub struct InputDataInfo {
 
 /// Represents a subscription to a single event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLEventSubscription {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLEventSubscription {
+    #[serde(
+        rename = "mLEvent",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event: ::std::option::Option<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    #[serde(
+        rename = "mLEventFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event_filter: ::std::option::Option<crate::nnwdaf_analytics_info::types::EventFilter>,
+    /// Indicates that the NF service consumer requests ML models for positioning if provided and set to "true". The default value is "false" if omitted.
+    #[serde(
+        rename = "posModelReqInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pos_model_req_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "tgtUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::TargetUeInformation>,
+    #[serde(
+        rename = "mLTargetPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_target_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "expiryTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub expiry_time: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "timeModelNeeded",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_model_needed: ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "mlEvRepCon",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_ev_rep_con:
+        ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLRepEventCondition>,
+    /// String representing the ML Model Interoperability Information.
+    #[serde(
+        rename = "modelInterInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_inter_info: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "nfConsumerInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nf_consumer_info: ::std::option::Option<crate::nnrf_nf_management::types::VendorId>,
+    #[serde(
+        rename = "modelProvExt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_prov_ext:
+        ::std::option::Option<crate::nnwdaf_ml_model_provision::types::ModelProvisionParamsExt>,
+    /// Indicates the context of usage of the analytics. The value and format of this parameter  are not standardized.
+    #[serde(
+        rename = "useCaseCxt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub use_case_cxt: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "inferDataForModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub infer_data_for_model:
+        ::std::option::Option<crate::nnwdaf_ml_model_provision::types::InferenceDataForModelTrain>,
+    #[serde(
+        rename = "modelId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_id: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "vflInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_info: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::VflInfo>,
 }
 
 /// Represents notifications on events that occurred.
@@ -167,10 +261,115 @@ pub struct NwdafMLModelProvNotif {
 
 /// Represents a notification related to a single event that occurred.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLEventNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLEventNotif {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub event: ::std::option::Option<crate::nnwdaf_events_subscription::types::NwdafEvent>,
+    /// Contains notification correlation ID used to identify the subscription to which the notification relates. It shall be set to the same value as the "notifCorreId" attribute of NwdafMLModelProvSubsc data type.
+    #[serde(
+        rename = "notifCorreId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_corre_id: ::std::option::Option<::std::string::String>,
+    /// Contains the ML model file.
+    #[serde(
+        rename = "mlFile",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_file: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mLFileAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_file_addr: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLModelAddr>,
+    #[serde(
+        rename = "mLModelAdrf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_model_adrf: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLModelAdrf>,
+    #[serde(
+        rename = "validityPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "spatialValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spatial_validity:
+        ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    /// Contains the additional ML Model Information besides the ML Model Address
+    #[serde(
+        rename = "addModelInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub add_model_info: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_ml_model_provision::types::AdditionalMLModelInformation>,
+    >,
+    #[serde(
+        rename = "modelUniqueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_unique_id: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "modelProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_provider_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    /// String identifying the context of use of ML model. The value and format of this parameter are not standardized.
+    #[serde(
+        rename = "useCaseCxt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub use_case_cxt: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "mLEventFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_event_filter: ::std::option::Option<crate::nnwdaf_analytics_info::types::EventFilter>,
+    #[serde(
+        rename = "tgtUe",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::TargetUeInformation>,
+    /// Set to "true" to indicate that the ML model is updated. Set to "false" to indicate the ML model is not updated. Default value is "false" if omitted.
+    #[serde(
+        rename = "modelUpdateInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_update_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "vflTrainStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_train_status:
+        ::std::option::Option<crate::nnwdaf_ml_model_provision::types::VflTrainingStatus>,
+    #[serde(
+        rename = "vflNotifInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_notif_info: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::VflInfo>,
+    #[serde(
+        rename = "vflTermCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_term_cause: ::std::option::Option<crate::nnwdaf_vfl_inference::types::VflTermCause>,
 }
 
 /// Represents the event(s) that the subscription is not successful including the failure reason(s).
@@ -189,10 +388,20 @@ pub struct FailureEventInfoForMLModel {
 
 /// Addresses of ML model files.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelAddr {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelAddr {
+    #[serde(
+        rename = "mLModelUrl",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_model_url: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    /// The FQDN of the ML Model file.
+    #[serde(
+        rename = "mlFileFqdn",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_file_fqdn: ::std::option::Option<::std::string::String>,
 }
 
 /// Indicates the ML event reporting condition.
@@ -233,18 +442,112 @@ pub struct MLRepEventCondition {
 
 /// Represents the additional ML Model Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AdditionalMLModelInformation {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AdditionalMLModelInformation {
+    #[serde(
+        rename = "mLFileAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_file_addr: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLModelAddr>,
+    #[serde(
+        rename = "mLModelAdrf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub m_l_model_adrf: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLModelAdrf>,
+    #[serde(
+        rename = "validityPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub validity_period: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "spatialValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub spatial_validity:
+        ::std::option::Option<crate::npcf_bdt_policy_control::types::NetworkAreaInfo>,
+    #[serde(rename = "modelUniqueId")]
+    pub model_unique_id: crate::ts29571_common_data::types::Uinteger,
+    #[serde(
+        rename = "modelRepRatio",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_rep_ratio: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    /// Set to "true" to indicate support degradation of an ML model. Set to "false" to indicate not support degradation of an ML model. Default value is "false" if omitted.
+    #[serde(
+        rename = "mlDegradInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_degrad_ind: ::std::option::Option<bool>,
+    /// Training information that is used by NWDAF containing MTLF during training.
+    #[serde(
+        rename = "trainInpInfos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub train_inp_infos: ::std::option::Option<
+        ::std::vec::Vec<crate::nnwdaf_ml_model_provision::types::TrainInputDataInfo>,
+    >,
+    #[serde(
+        rename = "modelMetric",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_metric: ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLModelMetric>,
+    #[serde(
+        rename = "accMLModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_ml_model: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "lossMLModel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loss_ml_model:
+        ::std::option::Option<crate::nnwdaf_ml_model_provision::types::MLLossThreshold>,
+    /// Set to "true" to indicate that the ML model is updated. Set to "false" to indicate the ML model is not updated. Default value is "false" if omitted.
+    #[serde(
+        rename = "modelUpdateInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_update_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "modelProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_provider_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
 }
 
 /// ADRF (Set) information of the ML Model.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLModelAdrf {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLModelAdrf {
+    #[serde(
+        rename = "adrfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "adrfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    /// String identifying a Storage Transaction ID.
+    #[serde(
+        rename = "storTransId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub stor_trans_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Contains Training input data information that is used by NWDAF containing MTLF.
@@ -268,10 +571,31 @@ pub struct TrainInputDataInfo {
 
 /// Indicates the inference data stored in ADRF which can be used by MTLF to retrain or reprovision of the ML model.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InferenceDataForModelTrain {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct InferenceDataForModelTrain {
+    #[serde(
+        rename = "adrfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_id: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "adrfSetId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adrf_set_id: ::std::option::Option<crate::ts29571_common_data::types::NfSetId>,
+    #[serde(
+        rename = "dataSetTag",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_set_tag: ::std::option::Option<crate::nadrf_data_management::types::DataSetTag>,
+    #[serde(
+        rename = "modelId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_id: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents the VFL training information.
@@ -306,10 +630,19 @@ pub struct VflInfo {
 
 /// Represents the ML loss threshold value.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MLLossThreshold {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MLLossThreshold {
+    #[serde(
+        rename = "lossFloatValue",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loss_float_value: ::std::option::Option<crate::ts29571_common_data::types::Float>,
+    #[serde(
+        rename = "lossPercentageValue",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loss_percentage_value: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

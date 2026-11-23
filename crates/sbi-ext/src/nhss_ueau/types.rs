@@ -21,8 +21,17 @@ pub struct AvGenerationRequest {
 
 /// It represents the response body in the AV response sent by HSS to UDM, containing the 5G-AKA or EAP-AKA-prime authentication vector
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AvGenerationResponse {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AvGenerationResponse {
+    #[serde(
+        rename = "avEapAkaPrime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub av_eap_aka_prime: ::std::option::Option<::sbi_base::nudm_ueau::types::AvEapAkaPrime>,
+    #[serde(
+        rename = "av5GHeAka",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub av5_g_he_aka: ::std::option::Option<::sbi_base::nudm_ueau::types::Av5GHeAka>,
 }

@@ -11,8 +11,8 @@ can follow each 3GPP release by re-running the generator.
 > (`cargo xtask stats | crates`); the hand-written **`sbi-core` runtime**; and the **type generator**: all 7,356
 > schemas of the 495 spec files are generated as serde types into `sbi-base` / `sbi-ext` / `sbi-mgmt`
 > (9,288 Rust items including synthesised inline types), every item compile-checked, with runtime semantics tests.
-> Not done yet: operations (clients, server traits, callbacks) — the generated crates currently contain data
-> types only. Sections marked *(planned)* describe the target state.
+> Also generated: a **typed async client per service** (441 clients, 2,283 operations), compile-checked and
+> exercised end-to-end against a mock NRF. Not done yet: server traits, the axum adapter and callbacks. Sections marked *(planned)* describe the target state.
 
 ---
 
@@ -245,7 +245,10 @@ generated output.
    reproducible (`cargo xtask check`). Verified by compiling every item (`cargo xtask verify`, 24 memory-sized
    slices) and by runtime semantics tests on real 3GPP types (Nullable, ExtEnum, flatten, untagged unions, renames).
    Rules: [`docs/mapping-rules.md`](docs/mapping-rules.md); workflow: [`docs/regenerating.md`](docs/regenerating.md).
-4. Client generation, starting with `Nnrf_*`, `Namf_Communication`, `Nudm_SDM`, `Npcf_PolicyAuthorization`.
+4. ✅ Client generation for every service: 441 typed clients / 2,283 operations (`<module>::client`, feature
+   `<module>` in `sbi-base`). Typed `Ok200`/`Created201`/`TemporaryRedirect307`… variants, standard problem responses
+   collapsed into `Problem`, `Other` for undeclared statuses. Checked by `cargo xtask verify` (36 slices incl. clients)
+   and an end-to-end test of the generated `Nnrf_NFManagement` client against a mock NRF.
 5. Server traits, axum adapter, callbacks, examples.
 6. Scale-out to all crates plus a facade crate; `tests/spec_coverage.rs` asserts every YAML file is mapped.
 7. Docs, rustdoc links back to the spec files, and a release process.

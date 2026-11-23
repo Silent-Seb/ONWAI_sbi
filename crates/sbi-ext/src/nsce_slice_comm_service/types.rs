@@ -65,8 +65,9 @@ pub struct ServReq {
 
 /// Represents network slice related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NetSliceInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NetSliceInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub attributes: ::std::option::Option<::sbi_base::slice_nrm::types::ServiceProfile>,
 }

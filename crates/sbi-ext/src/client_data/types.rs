@@ -4,12 +4,33 @@
 
 /// Envelope for client data pertaining to the 5G Media Streaming System.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MediaStreamingClientData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct MediaStreamingClientData {
+    #[serde(rename = "requestUrl")]
+    pub request_url: ::sbi_base::ts26510_common_data::types::AbsoluteUrl,
+    #[serde(
+        rename = "cmcdSessionInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cmcd_session_info: ::std::option::Option<crate::client_data::types::CmcdSessionInfo>,
+    #[serde(
+        rename = "cmcdObjectInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cmcd_object_info: ::std::option::Option<crate::client_data::types::CmcdObjectInfo>,
+    #[serde(
+        rename = "cmcdRequestInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cmcd_request_info: ::std::option::Option<crate::client_data::types::CmcdRequestInfo>,
+    #[serde(
+        rename = "cmcdStatusInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cmcd_status_info: ::std::option::Option<crate::client_data::types::CmcdStatusInfo>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

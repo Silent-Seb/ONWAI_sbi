@@ -9,3 +9,11 @@
 //! All rights reserved.
 
 pub mod types;
+
+/// Path prefix of the service after `apiRoot`.
+pub const BASE_PATH: &str = "/nmfaf-3cadatamanagement/v1";
+/// OAuth2 scope requested for this service (empty when the spec names none).
+pub const SCOPE: &str = "nmfaf-3cadatamanagement";
+
+#[cfg(feature = "nmfaf-3ca-data-management")]
+pub mod client;

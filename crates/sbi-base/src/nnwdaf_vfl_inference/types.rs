@@ -82,12 +82,49 @@ pub struct VflInferSubPatch {
 
 /// Represents a subscription to a single event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum VflInferAnaSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct VflInferAnaSub {
+    #[serde(rename = "anaEvent")]
+    pub ana_event: crate::nnwdaf_events_subscription::types::NwdafEvent,
+    /// VFL correlation ID used to identify the VFL process to be executed among  the candidate VFL participants to which the VFL inference subscription procedure relates.
+    #[serde(rename = "vflCorrId")]
+    pub vfl_corr_id: ::std::string::String,
+    #[serde(
+        rename = "exterGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exter_group_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ExternalGroupId>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        rename = "intGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub int_group_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::GroupId>>,
+    #[serde(
+        rename = "reportingReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reporting_reqs:
+        ::std::option::Option<crate::npcf_event_exposure::types::ReportingInformation>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supis: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Supi>>,
+    #[serde(
+        rename = "vflInferReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_infer_req: ::std::option::Option<crate::nnwdaf_vfl_inference::types::VflInferReq>,
+    #[serde(
+        rename = "vflEventFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_event_filter: ::std::option::Option<crate::nnwdaf_analytics_info::types::EventFilter>,
 }
 
 /// Represents the requirement on conditions to be fulfilled for the VFL Inference.
@@ -126,11 +163,35 @@ pub struct VflInferReq {
 
 /// Represents intermediate VFL inference result per target UE.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum VflInferResult {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct VflInferResult {
+    #[serde(rename = "anaEvent")]
+    pub ana_event: crate::nnwdaf_events_subscription::types::NwdafEvent,
+    #[serde(
+        rename = "anaMetaInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ana_meta_info:
+        ::std::option::Option<crate::nnwdaf_events_subscription::types::AnalyticsMetadataInfo>,
+    #[serde(
+        rename = "vflNotOnTimeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_not_on_time_ind:
+        ::std::option::Option<crate::nnwdaf_ml_model_training::types::DelayEventNotif>,
+    #[serde(
+        rename = "vflInferRes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_infer_res: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "vflTermCause",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub vfl_term_cause: ::std::option::Option<crate::nnwdaf_vfl_inference::types::VflTermCause>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

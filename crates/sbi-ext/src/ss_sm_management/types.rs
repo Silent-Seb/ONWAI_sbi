@@ -31,11 +31,27 @@ pub struct SpatialMapCreateReq {
 
 /// Represents the spatial map information to create.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SpatialMapCreateInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct SpatialMapCreateInfo {
+    #[serde(
+        rename = "allwEnt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allw_ent: ::std::option::Option<crate::ss_s_an_management::types::AllowedRules>,
+    #[serde(
+        rename = "lyrInf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lyr_inf:
+        ::std::option::Option<::std::vec::Vec<crate::ss_sm_management::types::MapLayerInfo>>,
+    #[serde(
+        rename = "augLyrInf",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aug_lyr_inf:
+        ::std::option::Option<::std::vec::Vec<crate::ss_sm_management::types::AugmentLayerInfo>>,
 }
 
 /// Represents the augmented spatial map layer information.
@@ -128,10 +144,15 @@ pub struct SpatialMapLayerInfo {
 
 /// Represents the layer specific information of an spatial map layer.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MapLayerInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MapLayerInfo {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
+    #[serde(
+        rename = "mapAsc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub map_asc: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the spatial map object.
@@ -247,20 +268,37 @@ pub struct MapEventSub {
 
 /// Represents the target spatial maps for events.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum TargetSpatialMaps {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct TargetSpatialMaps {
+    #[serde(
+        rename = "mapIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub map_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ss_sm_management::types::SpatialMapId>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
+    #[serde(
+        rename = "locInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_info: ::std::option::Option<::sbi_base::monitoring_event::types::LocationInfo>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pose: ::std::option::Option<crate::ss_s_an_management::types::Pose>,
 }
 
 /// Represents the event filters for spatial map events subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EventFilter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EventFilter {
+    #[serde(
+        rename = "objList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub obj_list: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub layers: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Represents the spatial map event subscription modification.

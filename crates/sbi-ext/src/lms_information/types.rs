@@ -4,20 +4,77 @@
 
 /// Represents an location request object used to request location infromation from the LMS.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ClientOriginatingLocationRequest {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ClientOriginatingLocationRequest {
+    #[serde(
+        rename = "functionalAliasIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub functional_alias_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(rename = "locationNotificationUri")]
+    pub location_notification_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    /// Identifies the LMC of the MC UE.
+    #[serde(rename = "mclocClientID")]
+    pub mcloc_client_id: ::std::string::String,
+    #[serde(
+        rename = "mcServiceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mc_service_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "mcServiceGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mc_service_group_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// The presence of this attribute indicates that the location report shall be refreshed immediately.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub refresh: ::std::option::Option<bool>,
+    #[serde(
+        rename = "requestLocationHistory",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_location_history:
+        ::std::option::Option<crate::lms_reporting::types::RequestedLocationHistory>,
+    /// This attributes indicates that a location history status report is requested.
+    #[serde(
+        rename = "requestHistoryStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_history_status: ::std::option::Option<bool>,
 }
 
 /// Represents a location subscription request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum LocationSubscriptionRequest {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct LocationSubscriptionRequest {
+    #[serde(rename = "expTime")]
+    pub exp_time: ::sbi_base::ts29571_common_data::types::DateTime,
+    #[serde(
+        rename = "functionalAliasIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub functional_alias_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(rename = "locationNotificationUri")]
+    pub location_notification_uri: ::sbi_base::ts29571_common_data::types::Uri,
+    /// Identifies the LMC of the MC UE.
+    #[serde(rename = "mclocClientID")]
+    pub mcloc_client_id: ::std::string::String,
+    #[serde(
+        rename = "mcServiceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mc_service_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "mcServiceGroupIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mc_service_group_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 
 /// Represents one MC User's device location information.

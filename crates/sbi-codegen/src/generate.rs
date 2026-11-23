@@ -18,6 +18,8 @@ pub struct Summary {
     pub modules: usize,
     pub items: usize,
     pub boxed_edges: usize,
+    pub clients: usize,
+    pub operations: usize,
 }
 
 #[derive(Debug, Default)]
@@ -28,10 +30,20 @@ pub struct Output {
     pub summary: Summary,
 }
 
-const LIB_ALLOWS: &str = "#![allow(\n    non_camel_case_types,\n    non_snake_case,\n    clippy::all,\n    clippy::pedantic,\n    clippy::large_enum_variant,\n    clippy::enum_variant_names\n)]";
+const LIB_ALLOWS: &str = "#![allow(\n    unused_mut,\n    unused_variables,\n    non_camel_case_types,\n    non_snake_case,\n    clippy::all,\n    clippy::pedantic,\n    clippy::large_enum_variant,\n    clippy::enum_variant_names\n)]";
 
 fn kebab(ident: &str) -> String {
+    let ident = ident.trim_start_matches('_');
     ident.replace('_', "-")
+}
+
+/// Emitted text of one module.
+struct ModuleFiles {
+    crate_name: String,
+    ident: String,
+    types: String,
+    mod_rs: String,
+    client: Option<String>,
 }
 
 /// Everything after lowering: names, IR (boxed), and the alias index used when emitting.
@@ -105,9 +117,11 @@ pub fn generate(
     out.summary.boxed_edges = boxed_edges;
     out.summary.modules = modules.len();
     out.summary.items = modules.iter().map(|m| m.items.len()).sum();
+    out.summary.clients = modules.iter().filter(|m| !m.ops.is_empty()).count();
+    out.summary.operations = modules.iter().map(|m| m.ops.len()).sum();
 
     // per-module files, in parallel
-    let emitted: Vec<Result<(String, String, String, String)>> = modules
+    let emitted: Vec<Result<ModuleFiles>> = modules
         .par_iter()
         .map(|m| {
             let ctx = EmitCtx {
@@ -116,13 +130,36 @@ pub fn generate(
                 crate_name: &m.crate_name,
             };
             let types = emit::types_rs(m, &ctx, commit)?;
-            Ok((m.crate_name.clone(), m.ident.clone(), types, mod_rs(m)))
+            let client = if m.ops.is_empty() {
+                None
+            } else {
+                Some(crate::emit_client::client_rs(m, &ctx, commit)?)
+            };
+            let gate = (m.crate_name == plan.kernel_crate).then(|| kebab(&m.ident));
+            Ok(ModuleFiles {
+                crate_name: m.crate_name.clone(),
+                ident: m.ident.clone(),
+                types,
+                mod_rs: mod_rs(m, gate.as_deref()),
+                client,
+            })
         })
         .collect();
     let mut crate_text: BTreeMap<String, String> = BTreeMap::new();
     for e in emitted {
-        let (c, ident, types, modrs) = e?;
+        let ModuleFiles {
+            crate_name: c,
+            ident,
+            types,
+            mod_rs: modrs,
+            client,
+        } = e?;
         crate_text.entry(c.clone()).or_default().push_str(&types);
+        if let Some(client) = client {
+            crate_text.entry(c.clone()).or_default().push_str(&client);
+            out.files
+                .insert(format!("crates/{c}/src/{ident}/client.rs"), client);
+        }
         out.files
             .insert(format!("crates/{c}/src/{ident}/types.rs"), types);
         out.files
@@ -164,7 +201,8 @@ pub fn generate(
     Ok(out)
 }
 
-pub fn mod_rs(m: &crate::ir::Module) -> String {
+/// `gate`: feature that enables the client (kernel crate only; elsewhere the whole module is gated).
+pub fn mod_rs(m: &crate::ir::Module, gate: Option<&str>) -> String {
     fn one_line(t: &str) -> String {
         t.split_whitespace().collect::<Vec<_>>().join(" ")
     }
@@ -191,6 +229,14 @@ pub fn mod_rs(m: &crate::ir::Module) -> String {
         block(&mut s, d);
     }
     s.push_str("\npub mod types;\n");
+    if !m.ops.is_empty() {
+        s.push_str(&format!("\n/// Path prefix of the service after `apiRoot`.\npub const BASE_PATH: &str = {:?};\n", m.service.base_path));
+        s.push_str(&format!("/// OAuth2 scope requested for this service (empty when the spec names none).\npub const SCOPE: &str = {:?};\n", m.service.scope.as_deref().unwrap_or("")));
+        if let Some(g) = gate {
+            s.push_str(&format!("\n#[cfg(feature = {g:?})]"));
+        }
+        s.push_str("\npub mod client;\n");
+    }
     s
 }
 
@@ -213,7 +259,14 @@ fn lib_rs_and_features(
         for m in &sorted {
             lib.push_str(&format!("pub mod {};\n", m.ident));
         }
-        return (lib, Vec::new());
+        // the kernel's data types are always compiled (they reference each other cyclically);
+        // each module's client is behind a feature of the same name
+        let features = sorted
+            .iter()
+            .filter(|m| !m.ops.is_empty())
+            .map(|m| (kebab(&m.ident), Vec::new()))
+            .collect();
+        return (lib, features);
     }
 
     // group modules of this crate into SCC units
@@ -294,6 +347,10 @@ fn cargo_toml(
     for d in plan.deps.get(name).into_iter().flatten() {
         s.push_str(&format!("{d} = {{ path = \"../{d}\" }}\n"));
     }
+    if name == plan.kernel_crate {
+        // the kernel's integration tests run generated clients against an axum server over loopback
+        s.push_str("\n[dev-dependencies]\nsbi-core = { path = \"../sbi-core\", features = [\"reqwest\", \"axum\"] }\ntokio.workspace = true\naxum.workspace = true\n");
+    }
     s.push_str("\n[lints]\nworkspace = true\n");
     s
 }
@@ -329,14 +386,20 @@ pub fn emit_slice(
             format!("src/{}/types.rs", m.ident),
             emit::types_rs(m, &ctx, commit)?,
         );
-        files.insert(format!("src/{}/mod.rs", m.ident), mod_rs(m));
+        files.insert(format!("src/{}/mod.rs", m.ident), mod_rs(m, None));
+        if !m.ops.is_empty() {
+            files.insert(
+                format!("src/{}/client.rs", m.ident),
+                crate::emit_client::client_rs(m, &ctx, commit)?,
+            );
+        }
     }
     emit::validate(&lib)?;
     files.insert("src/lib.rs".into(), lib);
     files.insert(
         "Cargo.toml".into(),
         format!(
-            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\" }}\n\n[workspace]\n"
+            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\" }}\n\n[dev-dependencies]\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"reqwest\", \"axum\"] }}\ntokio = {{ version = \"1\", features = [\"macros\", \"rt-multi-thread\", \"net\"] }}\naxum = {{ version = \"0.8\", default-features = false, features = [\"tokio\", \"http1\", \"http2\"] }}\n\n[workspace]\n"
         ),
     );
     Ok(files)

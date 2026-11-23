@@ -4,10 +4,20 @@
 
 /// A typed entry point for downlink or uplink media streaming.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AbsoluteMediaEntryPoint {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AbsoluteMediaEntryPoint {
+    pub locator: ::sbi_base::ts26510_common_data::types::AbsoluteUrl,
+    /// A MIME media content type.
+    #[serde(
+        rename = "contentType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub content_type: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub protocol: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uri>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub profiles:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Uri>>,
 }
 
 /// A set of application endpoint addresses.
@@ -290,10 +300,29 @@ pub struct ClientEASRelocationRequirements {
 
 /// A template for discovering an EAS instance .
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EASDiscoveryTemplate {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct EASDiscoveryTemplate {
+    #[serde(
+        rename = "easId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "easType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_type: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "easProviderIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_provider_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "easFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_features: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }

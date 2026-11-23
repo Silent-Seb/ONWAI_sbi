@@ -202,12 +202,38 @@ pub struct SrUeList {
 
 /// Contains the Short-Range based positioning information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SrPosInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct SrPosInfo {
+    #[serde(rename = "refUe")]
+    pub ref_ue: ::std::string::String,
+    #[serde(rename = "tgtUe")]
+    pub tgt_ue: ::std::string::String,
+    #[serde(
+        rename = "relativeLocation2D",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub relative_location2_d:
+        ::std::option::Option<::sbi_base::nlmf_location::types::_2DRelativeLocation>,
+    #[serde(
+        rename = "relativeLocation3D",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub relative_location3_d:
+        ::std::option::Option<::sbi_base::nlmf_location::types::_3DRelativeLocation>,
+    #[serde(
+        rename = "relativeVelocity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub relative_velocity:
+        ::std::option::Option<::sbi_base::nlmf_location::types::RelativeVelocityWithUncertainty>,
+    #[serde(
+        rename = "distanceDirection",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub distance_direction: ::std::option::Option<::sbi_base::nlmf_location::types::RangeDirection>,
 }
 
 /// Represents the SL Positioning parameter.

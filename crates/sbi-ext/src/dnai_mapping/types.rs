@@ -4,10 +4,48 @@
 
 /// Represents a DNAI Mapping Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DnaiMapSub {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DnaiMapSub {
+    /// Contains the IP address(es) of the EAS(s) in the Local part of the DN or the IP address Range(s)(IPv4 subnetwork(s) and/or IPv6 prefix(es)) of the Local part of the DN where the EAS(s) is/are deployed.
+    #[serde(
+        rename = "easIpAddrs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_ip_addrs:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::IpAddr>>,
+    /// Contains the FQDN(s) of the EAS(s) in the Local part of the DN where the EAS(s) is/are deployed.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fqdns: ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Fqdn>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "eventReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub event_req:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    /// Contains the DNAI EAS mapping information.
+    #[serde(
+        rename = "immReports",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub imm_reports:
+        ::std::option::Option<::std::vec::Vec<crate::dnai_mapping::types::DnaiMapUpdateNotif>>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    /// Contains the updated notification correlation identifier.
+    #[serde(rename = "notifCorrId")]
+    pub notif_corr_id: ::std::string::String,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents a DNAI Mapping Information Update Notification.

@@ -24,6 +24,9 @@ pub mod problem;
 pub mod server;
 pub mod uri;
 
+/// Re-exported so generated code can name `http::Method` without depending on `http` itself.
+pub use http;
+
 pub use error::{Error, Result};
 pub use ext_enum::ExtEnum;
 pub use nullable::Nullable;

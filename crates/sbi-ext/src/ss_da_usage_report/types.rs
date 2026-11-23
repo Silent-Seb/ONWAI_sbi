@@ -53,14 +53,48 @@ pub struct DaUsageReportSubPatch {
 
 /// Represents the DA usage reporting filters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DaUsageReportFilters {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct DaUsageReportFilters {
+    #[serde(
+        rename = "daIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub da_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ss_da_profile_management::types::DaId>>,
+    #[serde(
+        rename = "locationData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_data: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    >,
+    #[serde(
+        rename = "appIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "daConsumerIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub da_consumer_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Indicates whether to include the list of DA(s) which are discovered but not accessed/downloaded by the consumers. "true" indicates to include the list of DA(s) which are discovered but not accessed/downloaded by the consumers. When present, this attribute shall be set to "true". The presence of this attribute set to the value "false" is forbidden.
+    #[serde(
+        rename = "unUtilDas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub un_util_das: ::std::option::Option<bool>,
+    /// Indicates whether to include the list of DA(s) which are not discovered by the consumers. "true" indicates to include the list of DA(s) which are not discovered by the consumers. When present, this attribute shall be set to "true". The presence of this attribute set to the value "false" is forbidden.
+    #[serde(
+        rename = "unDiscDas",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub un_disc_das: ::std::option::Option<bool>,
 }
 
 /// Represents the DA Consumer related reporting information.

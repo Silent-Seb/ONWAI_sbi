@@ -42,9 +42,28 @@ pub struct CltDataProcReq {
 
 /// Contains the outcome of the successful client data processing.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum CltDataProcResp {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct CltDataProcResp {
+    #[serde(
+        rename = "dataPrepOutputs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_prep_outputs:
+        ::std::option::Option<crate::aimles_data_management::types::AggregatedDataPrepOutputs>,
+    #[serde(
+        rename = "dataAnalysisOutputs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_analysis_outputs:
+        ::std::option::Option<crate::aimles_data_management::types::AggregatedDataAnaOutputs>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub timestamp: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(
+        rename = "dataDriftDetOutputs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub data_drift_det_outputs:
+        ::std::option::Option<crate::aimles_data_management::types::AggregatedDataAnaOutputs>,
 }

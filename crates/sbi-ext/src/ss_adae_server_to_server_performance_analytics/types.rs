@@ -143,20 +143,53 @@ pub struct S2SPerfNotif {
 
 /// Represent the Server to Server Performance analytics data.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum S2SPerfAnalyticsData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct S2SPerfAnalyticsData {
+    /// Indicates whether a server-to-server session performance has changed.When present, it shall be set as follows: - true: the performance has changed. - false: the performance is not changed. - Default value when omitted is "false".
+    #[serde(
+        rename = "performChgInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub perform_chg_ind: ::std::option::Option<bool>,
+    /// Indicates whether a server-to-server session performance sustainability has over a given time horizon.When present, it shall be set as follows: - true: the performance sustainability has over the given time horizon. - false: the performance sustainability has not over the given time horizon. - Default value when omitted is "false".
+    #[serde(
+        rename = "timHorizOverInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tim_horiz_over_ind: ::std::option::Option<bool>,
+    /// Indicates whether a server-to-server session performance sustainability has over a given area.When present, it shall be set as follows: - true: the performance sustainability has over the given area. - false: the performance sustainability has not over the given area. - Default value when omitted is "false".
+    #[serde(
+        rename = "areaOverInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_over_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "qosMeasureRslt",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_measure_rslt:
+        ::std::option::Option<crate::ss_adae_ue2_ue_performance_analytics::types::U2UAnalyticsData>,
 }
 
 /// Represents the Server Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServerInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ServerInfo {
+    #[serde(
+        rename = "serverId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub server_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "serverIpAddList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub server_ip_add_list:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::IpAddr>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

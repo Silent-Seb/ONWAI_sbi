@@ -18,10 +18,68 @@ pub struct CreateRspData {
 
 /// Mbs Distribution Session Information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DistSession {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DistSession {
+    #[serde(rename = "distSessionId")]
+    pub dist_session_id: ::std::string::String,
+    #[serde(rename = "distSessionState")]
+    pub dist_session_state: crate::nmbstf_dist_session::types::DistSessionState,
+    #[serde(rename = "mbUpfTunAddr")]
+    pub mb_upf_tun_addr: ::sbi_base::ts29571_common_data::types::TunnelAddress,
+    #[serde(
+        rename = "mbmsGwTunAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbms_gw_tun_addr:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::TunnelAddress>,
+    #[serde(
+        rename = "upTrafficFlowInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub up_traffic_flow_info:
+        ::std::option::Option<crate::nmbstf_dist_session::types::UpTrafficFlowInfo>,
+    pub mbr: ::sbi_base::ts29571_common_data::types::BitRate,
+    #[serde(
+        rename = "maxDelay",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_delay: ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketDelBudget>,
+    #[serde(
+        rename = "objDistributionData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub obj_distribution_data:
+        ::std::option::Option<crate::nmbstf_dist_session::types::ObjDistributionData>,
+    #[serde(
+        rename = "pktDistributionData",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pkt_distribution_data:
+        ::std::option::Option<crate::nmbstf_dist_session::types::PktDistributionData>,
+    #[serde(
+        rename = "fecInformation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fec_information:
+        ::std::option::Option<crate::nmbsf_mbs_user_data_ingest_session::types::FECConfig>,
+    #[serde(
+        rename = "dscpMarking",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dscp_marking: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "distSessionSubscription",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dist_session_subscription:
+        ::std::option::Option<crate::nmbstf_dist_session::types::DistSessionSubscription>,
 }
 
 /// Info for Object Distribution Method

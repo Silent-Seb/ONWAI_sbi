@@ -4,14 +4,53 @@
 
 /// Represents the discovery criteria for discovering suitable AIMLE servers for AI/ML operations.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ServerDiscCriteria {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct ServerDiscCriteria {
+    #[serde(
+        rename = "locInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_info: ::std::option::Option<::sbi_base::monitoring_event::types::LocationInfo>,
+    #[serde(
+        rename = "valServiceId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_service_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "taskTypes",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub task_types:
+        ::std::option::Option<::std::vec::Vec<crate::aimles_server_discovery::types::TaskType>>,
+    #[serde(
+        rename = "modelIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "availSched",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avail_sched:
+        ::std::option::Option<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    #[serde(
+        rename = "processingCapability",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub processing_capability:
+        ::std::option::Option<crate::aimles_server_discovery::types::ProcessingCapability>,
+    #[serde(
+        rename = "inferenceTaskReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub inference_task_req:
+        ::std::option::Option<crate::aimles_server_discovery::types::InferenceTaskReq>,
 }
 
 /// Represents the AIMLE Server discovery response.
@@ -118,22 +157,50 @@ pub struct FunctionalCapability {
 
 /// Represents the requirements related to the inference task type.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum InferenceTaskReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct InferenceTaskReq {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub modalities:
+        ::std::option::Option<::std::vec::Vec<crate::aimles_server_discovery::types::Modality>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub precision:
+        ::std::option::Option<::std::vec::Vec<crate::aimles_server_discovery::types::Precision>>,
+    #[serde(
+        rename = "perfReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub perf_req: ::std::option::Option<crate::aimles_server_discovery::types::PerformanceReq>,
 }
 
 /// Represents the performance requirements for the inference task.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum PerformanceReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct PerformanceReq {
+    #[serde(
+        rename = "targetLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_latency: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub throughput: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "concurrencyReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub concurrency_req: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "batchSize",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub batch_size: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "confidReporting",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub confid_reporting: ::std::option::Option<bool>,
 }
 
 /// Represents the processing capability (e.g., CPU/GPU/memory) of the AIMLE server.

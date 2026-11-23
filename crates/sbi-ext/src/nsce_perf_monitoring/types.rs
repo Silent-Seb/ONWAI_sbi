@@ -38,10 +38,30 @@ pub struct MonitoringJobPatch {
 
 /// Represents the parameters of a network slice related performance and analytics monitoring metric.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonitoringMetric {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MonitoringMetric {
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "netSliceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_ids:
+        ::std::option::Option<::std::vec::Vec<crate::nsce_policy_management::types::NetSliceId>>,
+    #[serde(rename = "perfAnalyList")]
+    pub perf_analy_list: ::std::vec::Vec<crate::nsce_perf_monitoring::types::MonPerfAnalytics>,
+    #[serde(rename = "startTime")]
+    pub start_time: ::sbi_base::ts29122_common_data::types::DateTime,
+    #[serde(
+        rename = "endTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }
 
 /// Represents a monitored performance or analytics information. metric.
@@ -108,10 +128,32 @@ pub struct MonitoringSubscPatch {
 
 /// Represents the network slice related performance and analytics monitoring reporting information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReportingInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ReportingInfo {
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "netSliceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_ids:
+        ::std::option::Option<::std::vec::Vec<crate::nsce_policy_management::types::NetSliceId>>,
+    #[serde(rename = "perfAnalyList")]
+    pub perf_analy_list: ::std::vec::Vec<crate::nsce_perf_monitoring::types::MonPerfAnalytics>,
+    #[serde(rename = "startTime")]
+    pub start_time: ::sbi_base::ts29122_common_data::types::DateTime,
+    #[serde(rename = "endTime")]
+    pub end_time: ::sbi_base::ts29122_common_data::types::DateTime,
+    #[serde(
+        rename = "repPeriodicity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_periodicity: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
 }
 
 /// Represents a Monitoring Notification.
@@ -124,10 +166,22 @@ pub struct MonitoringNotif {
 
 /// Represents a network slice related performance and analytics monitoring report.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReportingData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ReportingData {
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "netSliceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_ids:
+        ::std::option::Option<::std::vec::Vec<crate::nsce_policy_management::types::NetSliceId>>,
+    #[serde(rename = "perfResults")]
+    pub perf_results: ::std::vec::Vec<crate::nsce_perf_monitoring::types::MonPerfAnalyRes>,
 }
 
 /// Represents a monitored performance or analytics result. metric.
@@ -180,18 +234,50 @@ pub struct MonitoringResp {
 
 /// Represents the parameters of a network slice related performance and analytics monitoring metric used within a multiple slices related performance and analytics consolidated reporting request.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonReqMetrics {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MonReqMetrics {
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "netSliceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_ids:
+        ::std::option::Option<::std::vec::Vec<crate::nsce_policy_management::types::NetSliceId>>,
+    #[serde(rename = "perfAnalyList")]
+    pub perf_analy_list: ::std::vec::Vec<crate::nsce_perf_monitoring::types::MonPerfAnalytics>,
+    #[serde(rename = "startTime")]
+    pub start_time: ::sbi_base::ts29122_common_data::types::DateTime,
+    #[serde(rename = "endTime")]
+    pub end_time: ::sbi_base::ts29122_common_data::types::DateTime,
 }
 
 /// Represents a network slice related performance and analytics monitoring report instance provided as part of a multiple slices related performance and analytics consolidated reporting response.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MonRespRepData {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MonRespRepData {
+    #[serde(
+        rename = "valServId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub val_serv_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "netSliceIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub net_slice_ids:
+        ::std::option::Option<::std::vec::Vec<crate::nsce_policy_management::types::NetSliceId>>,
+    #[serde(rename = "perfResults")]
+    pub perf_results: ::std::vec::Vec<crate::nsce_perf_monitoring::types::MonPerfAnalyRes>,
+    #[serde(rename = "startTime")]
+    pub start_time: ::sbi_base::ts29122_common_data::types::DateTime,
+    #[serde(rename = "endTime")]
+    pub end_time: ::sbi_base::ts29122_common_data::types::DateTime,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

@@ -27,10 +27,57 @@ pub struct UserInformation {
 
 /// Represents information about the User or the UE, that used by EES to retrieve the UE  Identifier information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UserInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UserInfo {
+    #[serde(
+        rename = "requestorId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub requestor_id: ::std::option::Option<::std::string::String>,
+    /// The additional list of EAS Identifier for which the UE IDs are requested for by EAS or EEC given the User information (e.g. IP address).
+    #[serde(
+        rename = "easIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// Identifier of the ASP that provides the EAS.
+    #[serde(
+        rename = "easProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_provider_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "ueId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "ipAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ip_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "appPortId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_port_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::Port>,
+    #[serde(
+        rename = "portNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub port_number: ::std::option::Option<::sbi_base::ts29122_common_data::types::Port>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents UE Identifier Information, including list of UE Identifier related information.
@@ -48,8 +95,25 @@ pub struct UeIdInfo {
 
 /// Represents UE Identifier Information, including list of UE Identifier related information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeId {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeId {
+    /// Represents EDGE UE Identifier.
+    #[serde(
+        rename = "edgeUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub edge_ue_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "afSpecUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_spec_ue_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    /// The application identifier of the EAS, e.g. URI, FQDN, requesting the UE Identifier Information.
+    #[serde(
+        rename = "easId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub eas_id: ::std::option::Option<::std::string::String>,
 }

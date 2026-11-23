@@ -54,10 +54,90 @@ pub struct EnergyEeNotif {
 
 /// Represents the Energy Event Exposure Subscription set.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum EnergyEeSubscSet {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct EnergyEeSubscSet {
+    pub event: crate::neif_event_exposure::types::EnergyEeEvent,
+    #[serde(rename = "subscSetId")]
+    pub subsc_set_id: ::std::string::String,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<crate::ts29571_common_data::types::Gpsi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<crate::ts29571_common_data::types::Dnn>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub snssai: ::std::option::Option<crate::ts29571_common_data::types::Snssai>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<crate::ts29571_common_data::types::ApplicationId>,
+    #[serde(
+        rename = "flowDescs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub flow_descs: ::std::option::Option<
+        ::std::vec::Vec<crate::npcf_policy_authorization::types::FlowDescription>,
+    >,
+    #[serde(
+        rename = "repPeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_period: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "repTimeWin",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_time_win: ::std::option::Option<crate::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "enrgRepThres",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub enrg_rep_thres: ::std::option::Option<crate::monitoring_event::types::EnergyInfo>,
+    #[serde(
+        rename = "repPeriodThres",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_period_thres: ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maxReportNbr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_report_nbr: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
+    /// Indicates that the energy consumption ranking information is requested. true indicates that the energy consumption ranking information is requested. When present, this attribute shall be set to true. The presence of this attribute set to the value false is forbidden. This attribute may be present only over the N111 interface (i.e., when the NF service consumer is the NEF) and if the event attribute is set to either UE_ENERGY or PDU_SESSION_ENERGY.
+    #[serde(
+        rename = "appRankingInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ranking_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "appIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::ApplicationId>>,
+    /// Indicates that energy consumption per bit information is requested. true indicates that the energy consumption per bit information is requested. When present, this attribute shall be set to true. The presence of this attribute set to the value false is forbidden.
+    #[serde(
+        rename = "enePerBitInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ene_per_bit_ind: ::std::option::Option<bool>,
+    /// Indicates that the energy consumption category information is requested. true indicates that the energy consumption category is requested. When present, this attribute shall be set to true. The presence of this attribute set to the value false is forbidden.
+    #[serde(
+        rename = "energyCatInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_cat_ind: ::std::option::Option<bool>,
 }
 
 /// Represents the Energy Event Exposure report.

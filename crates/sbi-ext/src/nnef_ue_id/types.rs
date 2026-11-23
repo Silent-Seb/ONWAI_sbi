@@ -4,24 +4,65 @@
 
 /// Contains parameters to request to fetch the Internal UE Identifier.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeIdReq {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeIdReq {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "uePubIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_pub_ip_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Contains the UE ID Information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum UeIdInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct UeIdInfo {
+    #[serde(
+        rename = "hPlmnDnnSnssai",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub h_plmn_dnn_snssai:
+        ::std::option::Option<::sbi_base::am_influence::types::DnnSnssaiInformation>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub supi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Supi>,
+    #[serde(
+        rename = "uePvtIpAddr",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_pvt_ip_addr: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Contains the UE ID mapping information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MapUeIdInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MapUeIdInfo {
+    #[serde(
+        rename = "appLayerId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_layer_id:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::ApplicationlayerId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gpsi: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }

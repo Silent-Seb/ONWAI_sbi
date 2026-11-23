@@ -100,12 +100,28 @@ pub struct AnchorsUsageEventFilter {
 
 /// Represents the spatial anchors usage filter information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AnchorsUsageFilter {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct AnchorsUsageFilter {
+    #[serde(
+        rename = "anchIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub anch_ids:
+        ::std::option::Option<::std::vec::Vec<crate::ss_s_an_management::types::SpatialAnchorId>>,
+    #[serde(
+        rename = "anchLoc",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub anch_loc: ::std::option::Option<::sbi_base::monitoring_event::types::LocationInfo>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<crate::eecs_ees_registration::types::ServiceArea>,
+    #[serde(
+        rename = "appId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub app_id: ::std::option::Option<::std::string::String>,
 }
 
 /// Represents the spatial anchors usage information notification.

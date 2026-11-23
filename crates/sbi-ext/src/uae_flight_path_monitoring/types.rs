@@ -32,10 +32,33 @@ pub struct FlightPathMonConfigResp {
 
 /// Represents a Flight Path Monitoring Configuration.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlightPathMonConfig {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct FlightPathMonConfig {
+    #[serde(
+        rename = "uasId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub uas_id: ::std::option::Option<crate::uae_c2_operation_mode_management::types::UasId>,
+    #[serde(
+        rename = "notifUri",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub notif_uri: ::std::option::Option<::sbi_base::ts29122_common_data::types::Uri>,
+    #[serde(
+        rename = "paramsUuPc5",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub params_uu_pc5:
+        ::std::option::Option<crate::uae_flight_path_monitoring::types::FlightPathMonConfigParams>,
+    #[serde(
+        rename = "paramsPc5",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub params_pc5:
+        ::std::option::Option<crate::uae_flight_path_monitoring::types::FlightPathMonConfigParams>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -89,27 +112,81 @@ pub struct FlightPathMonConfigPatch {
 
 /// Represents the flight path monitoring configuration parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlightPathMonConfigParams {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
+pub struct FlightPathMonConfigParams {
+    #[serde(
+        rename = "qosParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_params: ::std::option::Option<crate::uae_flight_path_monitoring::types::QoSThresholds>,
+    #[serde(
+        rename = "qoeParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qoe_params: ::std::option::Option<crate::uae_flight_path_monitoring::types::QoEThresholds>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "waypointsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub waypoints_list:
+        ::std::option::Option<::std::vec::Vec<crate::uae_flight_path_monitoring::types::Waypoint>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<crate::uae_change_uss_management::types::ServArea>,
+    #[serde(
+        rename = "repReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_reqs:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    /// Indicates whether the flight path monitoring event(s) reporting shall be done only when the session with the UAE Client ends (e.g., when the flight mission of the UAS is over). true indicates that the flight path monitoring event(s) reporting shall be done only when the session with the UAE Client ends. false indicates that the flight path monitoring event(s) reporting shall not be done only when the session with the UAE Client ends. The default value is "false" when this attribute is omitted.
+    #[serde(
+        rename = "endOfSessRepInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_of_sess_rep_ind: ::std::option::Option<bool>,
 }
 
 /// When the enNB feature is supported, this data type is deprecated and the FlightPathMonConfigParamsEnhRm should be used instead. Represents the flight path monitoring configuration parameters. This data type is defined in the same way as the FlightPathMonConfigParams data type but with the OpenAPI nullable property set to true.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlightPathMonConfigParamsRm {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
+pub struct FlightPathMonConfigParamsRm {
+    #[serde(
+        rename = "qosParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_params:
+        ::std::option::Option<crate::uae_c2_operation_mode_management::types::C2LinkQualityThrlds>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "waypointsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub waypoints_list:
+        ::std::option::Option<::std::vec::Vec<crate::uae_flight_path_monitoring::types::Waypoint>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<crate::uae_change_uss_management::types::ServArea>,
+    #[serde(
+        rename = "repReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_reqs:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    /// Indicates whether the flight path monitoring event(s) reporting shall be done only when the session with the UAE Client ends (e.g., when the flight mission of the UAS is over). true indicates that the flight path monitoring event(s) reporting shall be done only when the session with the UAE Client ends. false indicates that the flight path monitoring event(s) reporting shall not be done only when the session with the UAE Client ends. The default value is "false" when this attribute is omitted.
+    #[serde(
+        rename = "endOfSessRepInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_of_sess_rep_ind: ::std::option::Option<bool>,
 }
 
 /// Represents a waypoint along a flight path.
@@ -127,10 +204,25 @@ pub struct FlightPathMonConfigNotif {
 
 /// Represents a Flight Path Monitoring Events Notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlightPathMonNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct FlightPathMonNotif {
+    #[serde(rename = "configId")]
+    pub config_id: ::std::string::String,
+    #[serde(
+        rename = "reportsUuPc5",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reports_uu_pc5: ::std::option::Option<
+        ::std::vec::Vec<crate::uae_flight_path_monitoring::types::FlightPathMonEventInfo>,
+    >,
+    #[serde(
+        rename = "reportsPc5",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reports_pc5: ::std::option::Option<
+        ::std::vec::Vec<crate::uae_flight_path_monitoring::types::FlightPathMonEventInfo>,
+    >,
 }
 
 /// Represents a Flight Path Monitoring Event report.
@@ -145,41 +237,141 @@ pub struct FlightPathMonEventInfo {
 
 /// Represents QoS thresholds for flight path monitoring.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QoSThresholds {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
-    Json8(::serde_json::Value),
-    Json9(::serde_json::Value),
-    Json10(::serde_json::Value),
-    Json11(::serde_json::Value),
-    Json12(::serde_json::Value),
+pub struct QoSThresholds {
+    #[serde(
+        rename = "minLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "avgLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "maxLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_latency: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "minBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "avgBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "maxBitRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_bit_rate: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
+    #[serde(
+        rename = "minPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "avgPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "maxPackLossRate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_pack_loss_rate:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::PacketLossRate>,
+    #[serde(
+        rename = "minJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "avgJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub avg_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
+    #[serde(
+        rename = "maxJitter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_jitter: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uint32>,
 }
 
 /// Represents QoE thresholds for flight path monitoring.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum QoEThresholds {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct QoEThresholds {
+    #[serde(
+        rename = "distDev",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dist_dev: ::std::option::Option<f64>,
+    #[serde(
+        rename = "timeDev",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_dev: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents the flight path monitoring configuration parameters. This data type is defined in the same way as the FlightPathMonConfigParams data type, but with the OpenAPI nullable property set to "true".
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlightPathMonConfigParamsEnhRm {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
-    Json6(::serde_json::Value),
-    Json7(::serde_json::Value),
+pub struct FlightPathMonConfigParamsEnhRm {
+    #[serde(
+        rename = "qosParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_params: ::std::option::Option<crate::uae_flight_path_monitoring::types::QoSThresholds>,
+    #[serde(
+        rename = "qoeParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qoe_params: ::std::option::Option<crate::uae_flight_path_monitoring::types::QoEThresholds>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "waypointsList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub waypoints_list:
+        ::std::option::Option<::std::vec::Vec<crate::uae_flight_path_monitoring::types::Waypoint>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<crate::uae_change_uss_management::types::ServArea>,
+    #[serde(
+        rename = "repReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_reqs:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
+    /// Indicates whether the flight path monitoring event(s) reporting shall be done only when the session with the UAE Client ends (e.g., when the flight mission of the UAS is over). true indicates that the flight path monitoring event(s) reporting shall be done only when the session with the UAE Client ends. false indicates that the flight path monitoring event(s) reporting shall not be done only when the session with the UAE Client ends. The default value is "false" when this attribute is omitted.
+    #[serde(
+        rename = "endOfSessRepInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_of_sess_rep_ind: ::std::option::Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

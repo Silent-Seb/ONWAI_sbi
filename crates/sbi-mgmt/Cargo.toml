@@ -26,6 +26,7 @@ streaming-data-mn-s = []
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+sbi-core = { path = "../sbi-core" }
 sbi-base = { path = "../sbi-base" }
 
 [lints]

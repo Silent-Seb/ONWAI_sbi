@@ -81,11 +81,17 @@ pub struct LocTracingConfigPatch {
 
 /// Represents the requested location history filtering information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReqLocHistory {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct ReqLocHistory {
+    #[serde(
+        rename = "locArea",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loc_area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub duration: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
 }
 
 /// Represents Location History Report(s).

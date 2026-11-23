@@ -4,10 +4,49 @@
 
 /// Represents the energy analytics for a DN.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DNEnergyAnalytics {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DNEnergyAnalytics {
+    #[serde(rename = "analyticsId")]
+    pub analytics_id: crate::ss_adae_dn_energy_analytics::types::AnalyticsEventId,
+    #[serde(rename = "analyticsType")]
+    pub analytics_type: crate::ss_adae_val_performance_analytics::types::AnalyticsType,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnai: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnai>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dnn: ::std::option::Option<::sbi_base::ts29571_common_data::types::Dnn>,
+    #[serde(
+        rename = "energyMetrics",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub energy_metrics:
+        ::std::option::Option<crate::ss_adae_dn_energy_analytics::types::EnergyMetrics>,
+    #[serde(
+        rename = "profileCriteria",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub profile_criteria: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "confLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_level: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub area: ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea5G>,
+    #[serde(
+        rename = "timeVal",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_val: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "reportReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub report_reqs:
+        ::std::option::Option<crate::ss_network_resource_monitoring::types::ReportingRequirements>,
 }
 
 /// Represents the metrics of the energy for a DN.

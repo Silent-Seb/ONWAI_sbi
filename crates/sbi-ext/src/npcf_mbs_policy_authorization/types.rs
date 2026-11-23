@@ -61,10 +61,24 @@ pub struct MbsAppSessionCtxtPatch {
 
 /// Contains the MBS Service Information that can be accepted by the PCF.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AcceptableMbsServInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AcceptableMbsServInfo {
+    #[serde(
+        rename = "accMbsServInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_mbs_serv_info: ::std::option::Option<
+        ::std::collections::HashMap<
+            ::std::string::String,
+            ::sbi_base::ts29571_common_data::types::MbsMediaComp,
+        >,
+    >,
+    #[serde(
+        rename = "accMaxMbsBw",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_max_mbs_bw: ::std::option::Option<::sbi_base::ts29571_common_data::types::BitRate>,
 }
 
 /// Identifies the MBS related extensions to the ProblemDetails data structure.
@@ -72,4 +86,7 @@ pub enum AcceptableMbsServInfo {
 pub struct MbsExtProblemDetails {
     #[serde(flatten)]
     pub problem_details: ::sbi_base::ts29571_common_data::types::ProblemDetails,
+    #[serde(flatten)]
+    pub acceptable_mbs_serv_info:
+        crate::npcf_mbs_policy_authorization::types::AcceptableMbsServInfo,
 }

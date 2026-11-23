@@ -361,10 +361,22 @@ pub struct QuotaRetrievalRequestData {
 
 /// Indicates the registration quota information for a single network slice. At least one of uesQuota and pdusQuota shall be present.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum RegQuota {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct RegQuota {
+    pub slice: ::sbi_base::ts29571_common_data::types::Snssai,
+    /// Indicates the maximum UEs quota of the S-NSSAI that the NSACF shall use.
+    #[serde(
+        rename = "uesQuota",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ues_quota: ::std::option::Option<i64>,
+    /// Indicates the maximum PDUs quota of the S-NSSAI that the serving NSACF shall use.
+    #[serde(
+        rename = "pdusQuota",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdus_quota: ::std::option::Option<i64>,
 }
 
 /// Contains the slice-specific quotas. The array may only be empty if there is no quota allocated for any of the slices; otherwise it shall contain at least one entry.

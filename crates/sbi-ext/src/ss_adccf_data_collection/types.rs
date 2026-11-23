@@ -221,14 +221,23 @@ pub struct DataCollectionReq {
 }
 
 /// Represents the data processing requirements.
-pub type ProcessingReq = ::serde_json::Value;
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ProcessingReq {
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub req: ::std::option::Option<::std::string::String>,
+}
 
 /// Represents A-DCCD data type.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AdccfDataType {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AdccfDataType {
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<crate::ss_adccf_data_collection::types::DataType>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub gran: ::std::option::Option<crate::ss_adccf_data_collection::types::GranularityType>,
 }
 
 /// Represents the A-DCCF data output.

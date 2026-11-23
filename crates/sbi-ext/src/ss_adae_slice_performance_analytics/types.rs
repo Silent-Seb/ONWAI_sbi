@@ -72,10 +72,30 @@ pub struct SliceAppPerfSub {
 
 /// Represents notification of the slice-specific application performance event.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum SliceAppPerfNotif {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct SliceAppPerfNotif {
+    #[serde(
+        rename = "analyticsOutput",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub analytics_output: ::std::option::Option<
+        ::std::vec::Vec<crate::ss_adae_slice_performance_analytics::types::SliceAppPerfAnalytics>,
+    >,
+    /// Output data.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub output: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "confLevel",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub conf_level: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "timeHorizon",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_horizon: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
 }
 
 /// Represents the analytics output for slice performance analytics.

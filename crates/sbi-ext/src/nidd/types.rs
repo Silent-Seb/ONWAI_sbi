@@ -4,28 +4,197 @@
 
 /// Represents the configuration for NIDD.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NiddConfiguration {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NiddConfiguration {
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<::sbi_base::ts29122_common_data::types::Link>,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+    /// Identifies the MTC Service Provider and/or MTC Application.
+    #[serde(
+        rename = "mtcProviderId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mtc_provider_id: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub duration: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    /// Indicates whether the reliable data service (as defined in clause 4.5.14.3 of 3GPP TS  23.682) acknowledgement is requested (true) or not (false). Default value is false.
+    #[serde(
+        rename = "reliableDataService",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reliable_data_service: ::std::option::Option<bool>,
+    /// Indicates the static port configuration that is used for reliable data transfer between specific applications using RDS (as defined in clause 5.2.4 and 5.2.5 of 3GPP TS 24.250).
+    #[serde(
+        rename = "rdsPorts",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rds_ports: ::std::option::Option<::std::vec::Vec<crate::nidd::types::RdsPort>>,
+    #[serde(
+        rename = "pdnEstablishmentOption",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdn_establishment_option:
+        ::std::option::Option<crate::nidd::types::PdnEstablishmentOptions>,
+    #[serde(rename = "notificationDestination")]
+    pub notification_destination: ::sbi_base::ts29122_common_data::types::Link,
+    /// Set to true by the SCS/AS to request the SCEF to send a test notification as defined in clause 5.2.5.3. Set to false or omitted otherwise.
+    #[serde(
+        rename = "requestTestNotification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_test_notification: ::std::option::Option<bool>,
+    #[serde(
+        rename = "websockNotifConfig",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub websock_notif_config:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::WebsockNotifConfig>,
+    /// The Maximum Packet Size is the maximum NIDD packet size that was transferred to the UE by the SCEF in the PCO, see clause 4.5.14.1 of 3GPP TS 23.682. If no maximum packet size was provided to the UE by the SCEF, the SCEF sends a default configured max packet size to SCS/AS. Unit  bit.
+    #[serde(
+        rename = "maximumPacketSize",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_packet_size: ::std::option::Option<i64>,
+    /// The downlink data deliveries that needed to be executed by the SCEF. The cardinality of the property shall be 0..1 in the request and 0..N in the response (i.e. response may
+    /// contain multiple buffered MT NIDD).
+    #[serde(
+        rename = "niddDownlinkDataTransfers",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nidd_downlink_data_transfers:
+        ::std::option::Option<::std::vec::Vec<crate::nidd::types::NiddDownlinkDataTransfer>>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub status: ::std::option::Option<crate::nidd::types::NiddStatus>,
 }
 
 /// Represents the received NIDD downlink data from the SCS/AS.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NiddDownlinkDataTransfer {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
+pub struct NiddDownlinkDataTransfer {
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(
+        rename = "externalGroupId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_group_id:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalGroupId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    #[serde(
+        rename = "self",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub self_: ::std::option::Option<::sbi_base::ts29122_common_data::types::Link>,
+    pub data: ::sbi_base::ts29122_common_data::types::Bytes,
+    /// Indicates whether the reliable data service (as defined in clause 4.5.14.3 of 3GPP TS 23.682) acknowledgement is requested (true) or not (false). Default value is false.
+    #[serde(
+        rename = "reliableDataService",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reliable_data_service: ::std::option::Option<bool>,
+    #[serde(
+        rename = "rdsPort",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rds_port: ::std::option::Option<crate::nidd::types::RdsPort>,
+    #[serde(
+        rename = "maximumLatency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub maximum_latency: ::std::option::Option<::sbi_base::ts29122_common_data::types::DurationSec>,
+    /// It is used to indicate the priority of the non-IP data packet relative to other non-IP data packets.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub priority: ::std::option::Option<i64>,
+    #[serde(
+        rename = "pdnEstablishmentOption",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pdn_establishment_option:
+        ::std::option::Option<crate::nidd::types::PdnEstablishmentOptions>,
+    #[serde(
+        rename = "deliveryStatus",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub delivery_status: ::std::option::Option<crate::nidd::types::DeliveryStatus>,
+    #[serde(
+        rename = "requestedRetransmissionTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub requested_retransmission_time:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }
 
 /// Represents NIDD uplink data to be notified to the SCS/AS.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NiddUplinkDataNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NiddUplinkDataNotification {
+    #[serde(rename = "niddConfiguration")]
+    pub nidd_configuration: ::sbi_base::ts29122_common_data::types::Link,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    pub data: ::sbi_base::ts29122_common_data::types::Bytes,
+    /// Indicates whether the reliable data service acknowledgement is requested (true) or not (false).
+    #[serde(
+        rename = "reliableDataService",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reliable_data_service: ::std::option::Option<bool>,
+    #[serde(
+        rename = "rdsPort",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rds_port: ::std::option::Option<crate::nidd::types::RdsPort>,
 }
 
 /// Represents the delivery status of a specific NIDD downlink data delivery.
@@ -46,10 +215,31 @@ pub struct NiddDownlinkDataDeliveryStatusNotification {
 
 /// Represents an NIDD configuration status notification.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum NiddConfigurationStatusNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct NiddConfigurationStatusNotification {
+    #[serde(rename = "niddConfiguration")]
+    pub nidd_configuration: ::sbi_base::ts29122_common_data::types::Link,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    pub status: crate::nidd::types::NiddStatus,
+    /// It indicates whether the network capability for the reliable data service is enabled or not.
+    #[serde(
+        rename = "rdsCapIndication",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rds_cap_indication: ::std::option::Option<bool>,
+    #[serde(
+        rename = "rdsPort",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rds_port: ::std::option::Option<crate::nidd::types::RdsPort>,
 }
 
 /// Represents the delivery status of a specific group NIDD downlink data delivery.
@@ -73,10 +263,24 @@ pub struct RdsPort {
 
 /// Represents the group message delivery result.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum GmdResult {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct GmdResult {
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    #[serde(rename = "deliveryStatus")]
+    pub delivery_status: crate::nidd::types::DeliveryStatus,
+    #[serde(
+        rename = "requestedRetransmissionTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub requested_retransmission_time:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
 }
 
 /// Represents information related to a failure delivery result.
@@ -136,10 +340,24 @@ pub struct ManagePort {
 
 /// Represents a ManagePort notification of port numbers that are reserved.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ManagePortNotification {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct ManagePortNotification {
+    #[serde(rename = "niddConfiguration")]
+    pub nidd_configuration: ::sbi_base::ts29122_common_data::types::Link,
+    #[serde(
+        rename = "externalId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_id: ::std::option::Option<::sbi_base::ts29122_common_data::types::ExternalId>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub msisdn: ::std::option::Option<::sbi_base::ts29122_common_data::types::Msisdn>,
+    /// Indicates the reserved RDS port configuration information.
+    #[serde(
+        rename = "managedPorts",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub managed_ports: ::std::option::Option<::std::vec::Vec<crate::nidd::types::ManagePort>>,
 }
 
 /// Represents the failure delivery result for RDS.

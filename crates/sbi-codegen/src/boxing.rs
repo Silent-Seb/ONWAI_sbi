@@ -149,6 +149,8 @@ mod tests {
             description: None,
             external_docs: None,
             items,
+            service: Default::default(),
+            ops: Vec::new(),
         }
     }
     fn first_ty(m: &Module, i: usize) -> &Ty {

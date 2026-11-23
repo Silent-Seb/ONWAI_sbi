@@ -49,6 +49,19 @@ impl Request {
         Ok(self)
     }
 
+    /// Sets a header whose value is rendered like an OpenAPI parameter (`3gpp-Sbi-…`, `content: json`).
+    pub fn header_value<T: Serialize + ?Sized>(self, name: HeaderName, value: &T) -> Result<Self> {
+        let text = crate::uri::value_to_string(value)?;
+        self.header(name, &text)
+    }
+
+    /// Like [`Request::header_value`] for headers known only by their spec spelling (`"3gpp-Sbi-Foo"`).
+    pub fn header_named<T: Serialize + ?Sized>(self, name: &str, value: &T) -> Result<Self> {
+        let n = HeaderName::from_bytes(name.as_bytes())
+            .map_err(|e| Error::Url(format!("invalid header name `{name}`: {e}")))?;
+        self.header_value(n, value)
+    }
+
     /// Raw body with an explicit content type.
     pub fn body(mut self, content_type: &str, body: impl Into<Bytes>) -> Result<Self> {
         self = self.header(CONTENT_TYPE, content_type)?;
@@ -114,6 +127,40 @@ impl Response {
             .content_type()
             .ok_or(Error::UnexpectedContentType(None))?;
         MultipartRelated::decode(ct, &self.body)
+    }
+}
+
+/// A response carrying a body of type `B` plus its headers (the status is implied by the enum variant
+/// that wraps it).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reply<B> {
+    pub headers: HeaderMap,
+    pub body: B,
+}
+
+/// An error status (4xx/5xx) without a dedicated variant: the `ProblemDetails` body when the server sent
+/// one the generated type could parse, and always the raw response.
+#[derive(Debug, Clone)]
+pub struct ProblemReply<P> {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    pub details: Option<P>,
+    pub body: Bytes,
+}
+
+impl Response {
+    /// Decodes the body as a `ProblemDetails`-like `P` if the response is JSON; `None` otherwise.
+    pub fn problem<P: DeserializeOwned>(self) -> ProblemReply<P> {
+        let details = self
+            .content_type()
+            .filter(|ct| headers::is_json(ct))
+            .and_then(|_| serde_json::from_slice(&self.body).ok());
+        ProblemReply {
+            status: self.status,
+            headers: self.headers,
+            details,
+            body: self.body,
+        }
     }
 }
 

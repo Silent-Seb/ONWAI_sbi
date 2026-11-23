@@ -88,12 +88,29 @@ pub struct DAAPolicyPatch {
 
 /// Represents a DAA Application Policy.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DAAAppPolicy {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
+pub struct DAAAppPolicy {
+    #[serde(
+        rename = "polContainer",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pol_container: ::std::option::Option<::sbi_base::ts29122_common_data::types::Bytes>,
+    #[serde(
+        rename = "daaTriggThresholds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub daa_trigg_thresholds:
+        ::std::option::Option<crate::uae_daa_support::types::DAATriggThresholds>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "repReqs",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rep_reqs:
+        ::std::option::Option<::sbi_base::npcf_event_exposure::types::ReportingInformation>,
 }
 
 /// Represents the parameters to report DAA related event(s).
@@ -153,10 +170,19 @@ pub struct DAAEvent {
 
 /// Represents the threshold(s) used to trigger LDGS-based DAA.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum DAATriggThresholds {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct DAATriggThresholds {
+    #[serde(
+        rename = "upperDistThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upper_dist_thresh: ::std::option::Option<crate::uae_uav_dynamic_info::types::UavDistance>,
+    #[serde(
+        rename = "lowerDistThresh",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lower_dist_thresh: ::std::option::Option<crate::uae_uav_dynamic_info::types::UavDistance>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

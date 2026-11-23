@@ -4,10 +4,147 @@
 
 /// Represents a Member UE Selection Assistance Subscription.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MemUeSelectAssistSubsc {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct MemUeSelectAssistSubsc {
+    /// Represents the identifier of the AF.
+    #[serde(
+        rename = "afId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_id: ::std::option::Option<::std::string::String>,
+    /// Contains the list of identifier(s) of the UEs for which Member UE Selection Assistance Reporting is requested.
+    #[serde(
+        rename = "tgtUeIds",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue_ids:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Gpsi>>,
+    /// Contains the IP addresses of a list of UEs for Member UE Selection Assistance Reporting.
+    #[serde(
+        rename = "tgtUeIps",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tgt_ue_ips:
+        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::IpAddr>>,
+    #[serde(rename = "notifUri")]
+    pub notif_uri: ::sbi_base::ts29122_common_data::types::Uri,
+    /// Contains the Notification Correlation ID assigned by the AF.
+    #[serde(rename = "notifId")]
+    pub notif_id: ::std::string::String,
+    #[serde(
+        rename = "expTime",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub exp_time: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
+    /// Contains the QoS filtering criteria for Member UE selection.
+    #[serde(
+        rename = "qosFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::QoSFilterCriteria>,
+    >,
+    /// Contains the Access types and Rat types filtering criteria for Member UE selection.
+    #[serde(
+        rename = "accRatTypeFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_rat_type_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::AccessRatTypeFilterCriteria>,
+    >,
+    /// Contains the End-to-end data volume transfer time filtering criteria for Member UE selection.
+    #[serde(
+        rename = "e2eTransTimeFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e2e_trans_time_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::E2ETransTimeFilterCriteria>,
+    >,
+    /// Contains the UE location filtering criteria for Member UE selection.
+    #[serde(
+        rename = "ueLocFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_loc_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::UeLocFilterCriteria>,
+    >,
+    /// Contains the UE historical location filtering criteria for Member UE selection.
+    #[serde(
+        rename = "ueHisLocFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_his_loc_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::UeHisLocFilterCriteria>,
+    >,
+    /// Contains the UE direction filtering criteria for Member UE selection.
+    #[serde(
+        rename = "ueDirFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_dir_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::UeDirectionFilterCriteria>,
+    >,
+    /// Contains the UE distance filtering criteria for Member UE selection.
+    #[serde(
+        rename = "ueDistanceFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_distance_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::UeDistanceFilterCriteria>,
+    >,
+    /// Contains the Service Experience filtering criteria for Member UE selection.
+    #[serde(
+        rename = "serviceExpFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_exp_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::ServiceExpFilterCriteria>,
+    >,
+    /// Contains the DNN filtering criteria for Member UE selection.
+    #[serde(
+        rename = "dnnFilters",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_filters: ::std::option::Option<
+        ::std::vec::Vec<crate::member_ue_selection_assistance::types::DnnFilterCriteria>,
+    >,
+    #[serde(
+        rename = "memUpdatePeriod",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mem_update_period:
+        ::std::option::Option<::sbi_base::ts29571_common_data::types::DurationSec>,
+    #[serde(
+        rename = "maxUeNum",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_ue_num: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
+    #[serde(
+        rename = "timeWin",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_win: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "suppFeat",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_feat: ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
 /// Represents the QoS filtering criteria for Member UE selection.
@@ -258,10 +395,87 @@ pub struct CandiUeListInfo {
 
 /// Represents the candidate UE information.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum CandUeInfo {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct CandUeInfo {
+    #[serde(
+        rename = "candUeId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cand_ue_id: ::std::option::Option<::sbi_base::ts29571_common_data::types::Gpsi>,
+    #[serde(
+        rename = "candUeIp",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cand_ue_ip: ::std::option::Option<::sbi_base::ts29571_common_data::types::IpAddr>,
+    #[serde(
+        rename = "qosFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub qos_filter:
+        ::std::option::Option<crate::member_ue_selection_assistance::types::QoSFilterCriteria>,
+    #[serde(
+        rename = "accRatTypeFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub acc_rat_type_filter: ::std::option::Option<
+        crate::member_ue_selection_assistance::types::AccessRatTypeFilterCriteria,
+    >,
+    #[serde(
+        rename = "e2eTransTimeFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e2e_trans_time_filter: ::std::option::Option<
+        crate::member_ue_selection_assistance::types::E2ETransTimeFilterCriteria,
+    >,
+    #[serde(
+        rename = "ueLocFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_loc_filter:
+        ::std::option::Option<crate::member_ue_selection_assistance::types::UeLocFilterCriteria>,
+    #[serde(
+        rename = "ueHisLocFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_his_loc_filter:
+        ::std::option::Option<crate::member_ue_selection_assistance::types::UeHisLocFilterCriteria>,
+    #[serde(
+        rename = "ueDirFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_dir_filter: ::std::option::Option<
+        crate::member_ue_selection_assistance::types::UeDirectionFilterCriteria,
+    >,
+    #[serde(
+        rename = "ueDistanceFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ue_distance_filter: ::std::option::Option<
+        crate::member_ue_selection_assistance::types::UeDistanceFilterCriteria,
+    >,
+    #[serde(
+        rename = "serviceExpFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub service_exp_filter: ::std::option::Option<
+        crate::member_ue_selection_assistance::types::ServiceExpFilterCriteria,
+    >,
+    #[serde(
+        rename = "dnnFilter",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dnn_filter:
+        ::std::option::Option<crate::member_ue_selection_assistance::types::DnnFilterCriteria>,
 }
 
 /// Represents the requested modifications to aMember UE Selection Assistance Subscription.

@@ -52,10 +52,41 @@ pub struct AssistMLMdlSelNotif {
 
 /// Represents the ML model selection operation.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AimlProfile {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct AimlProfile {
+    #[serde(rename = "candMLMdls")]
+    pub cand_ml_mdls: ::std::vec::Vec<crate::aimles_assisted_ml_model_selection::types::CandMLMdl>,
+    #[serde(
+        rename = "mlMdlReq",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ml_mdl_req: ::std::option::Option<crate::mlr_ml_model_management::types::MLModel>,
+    #[serde(rename = "dataSetIds")]
+    pub data_set_ids: ::std::vec::Vec<::std::string::String>,
+    #[serde(rename = "trainReq")]
+    pub train_req:
+        ::std::vec::Vec<crate::aimles_assisted_ml_model_selection::types::TrainingRequirement>,
+    #[serde(
+        rename = "clientList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub client_list: ::std::option::Option<
+        ::std::vec::Vec<crate::aimles_context_transfer::types::AimleClientId>,
+    >,
+    #[serde(
+        rename = "clientSelCriteria",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub client_sel_criteria:
+        ::std::option::Option<crate::aimles_aimle_client_discovery::types::ClientDiscCriteria>,
+    #[serde(
+        rename = "clNumber",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cl_number: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uinteger>,
 }
 
 /// Represents the training requirements for ML model selection.

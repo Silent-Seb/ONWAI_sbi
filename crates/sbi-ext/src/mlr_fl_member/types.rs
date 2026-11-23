@@ -4,21 +4,116 @@
 
 /// Registration of a new individual FL Member and update of an Individual Registered FL Member.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlMbr {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
+pub struct FlMbr {
+    /// Identity of the FL member
+    #[serde(rename = "flMbrId")]
+    pub fl_mbr_id: ::std::string::String,
+    #[serde(rename = "flMbrSuppGrp")]
+    pub fl_mbr_supp_grp: crate::aimlec_fl_group_indication::types::FlGroupInfo,
+    #[serde(rename = "suppAimlRole")]
+    pub supp_aiml_role: crate::mlr_fl_member::types::SuppAimlRoleType,
+    #[serde(
+        rename = "flMbrCapability",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_capability:
+        ::std::option::Option<crate::aimles_aimle_client_registration::types::ClientCapability>,
+    #[serde(
+        rename = "flMbrVelocity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_velocity: ::std::option::Option<::sbi_base::nlmf_location::types::VelocityEstimate>,
+    #[serde(
+        rename = "flMbrLocation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_location:
+        ::std::option::Option<::sbi_base::ts29122_common_data::types::LocationArea>,
+    #[serde(
+        rename = "flMbrAvailSch",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_avail_sch: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    >,
+    /// Identifies the one or more supported ML models by the FL member.
+    #[serde(
+        rename = "supMlModelId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sup_ml_model_id: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "areaValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_validity: ::std::option::Option<::sbi_base::nlmf_location::types::GeographicArea>,
+    #[serde(
+        rename = "timeValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "allowedMno",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_mno:
+        ::std::option::Option<::std::vec::Vec<crate::mlr_fl_member::types::AllowedMnoInfo>>,
 }
 
 /// Partial update of an Individual Registered FL Member.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum FlMbrPatch {
-    Json(::serde_json::Value),
-    Json2(::serde_json::Value),
-    Json3(::serde_json::Value),
-    Json4(::serde_json::Value),
-    Json5(::serde_json::Value),
+pub struct FlMbrPatch {
+    /// Identity of the FL member
+    #[serde(rename = "flMbrId")]
+    pub fl_mbr_id: ::std::string::String,
+    #[serde(
+        rename = "suppAimlRole",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supp_aiml_role: ::std::option::Option<crate::mlr_fl_member::types::SuppAimlRoleType>,
+    #[serde(
+        rename = "flMbrAvailSch",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub fl_mbr_avail_sch: ::std::option::Option<
+        ::std::vec::Vec<::sbi_base::cp_provisioning::types::ScheduledCommunicationTime>,
+    >,
+    /// Identifies the one or more supported ML models by the FL member.
+    #[serde(
+        rename = "supMlModelId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sup_ml_model_id: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "areaValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub area_validity: ::std::option::Option<::sbi_base::nlmf_location::types::GeographicArea>,
+    #[serde(
+        rename = "timeValidity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub time_validity: ::std::option::Option<::sbi_base::ts29122_common_data::types::TimeWindow>,
+    #[serde(
+        rename = "allowedMno",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub allowed_mno:
+        ::std::option::Option<::std::vec::Vec<crate::mlr_fl_member::types::AllowedMnoInfo>>,
 }
 
 /// Information about MNO that allows FL member for the AIMLE service.
