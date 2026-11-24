@@ -12,8 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      # the 3GPP YAML is not vendored: fetch the commit pinned in codegen/spec-source.toml
+      - name: Fetch 3GPP specs
+        run: |
+          commit=$(sed -n 's/^commit *= *"\(.*\)"/\1/p' codegen/spec-source.toml)
+          git init specs/5G_APIs
+          git -C specs/5G_APIs fetch --depth 1 https://forge.3gpp.org/rep/all/5G_APIs.git "$commit"
+          git -C specs/5G_APIs checkout FETCH_HEAD
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
@@ -22,6 +27,6 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --all-features
-      # generated code must be in sync with specs/5G_APIs (enabled once `xtask gen` exists)
+      # generated code must be in sync with the fetched specs/5G_APIs
       - run: cargo xtask check
         if: ${{ hashFiles('crates/sbi-codegen/src/emit.rs') != '' }}

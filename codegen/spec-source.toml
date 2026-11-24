@@ -1,0 +1,8 @@
+# Where the 3GPP OpenAPI YAML files come from. They are NOT vendored in this repository.
+# `cargo xtask {gen,check,...}` reads them from `specs/5G_APIs` (git-ignored) unless `--specs <dir>` is given.
+# Fetch them with:
+#   git clone --branch REL-20 https://forge.3gpp.org/rep/all/5G_APIs.git specs/5G_APIs
+#   git -C specs/5G_APIs checkout <commit>
+url = "https://forge.3gpp.org/rep/all/5G_APIs.git"
+branch = "REL-20"
+commit = "a781a631e6f0096224040e08b1dd2fd4bdd071b5"

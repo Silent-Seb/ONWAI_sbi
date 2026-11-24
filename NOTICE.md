@@ -11,7 +11,7 @@ The generated crates in this repository are derived from the OpenAPI specificati
 - Source: <https://forge.3gpp.org/rep/all/5G_APIs> (`https://forge.3gpp.org/rep/all/5G_APIs.git`)
 - Release: Rel-20 (branch `REL-20`), API version "September 2026"
 - Pinned commit: `a781a631e6f0096224040e08b1dd2fd4bdd071b5` (2026-10-03)
-- Location in this repo: `specs/5G_APIs` (git submodule, unmodified)
+- Location: not vendored; the generator reads a local, unmodified checkout (default `specs/5G_APIs`, git-ignored; see `codegen/spec-source.toml`)
 
 > © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved.
 

@@ -7,7 +7,7 @@ AUSF, UDR, NSSF, CHF, NWDAF, NEF, …).
 The library is **generated from the official 3GPP OpenAPI specifications**, not transcribed by hand, so it
 can follow each 3GPP release by re-running the generator.
 
-> **Status: pre-alpha.** Phases 0–5 are done: workspace and pinned spec submodule; spec analysis tooling
+> **Status: pre-alpha.** Phases 0–5 are done: workspace and pinned (non-vendored) spec source; spec analysis tooling
 > (`cargo xtask stats | crates`); the hand-written **`sbi-core` runtime**; and the **generator**, which turns
 > all 495 spec files into three crates:
 > 7,356 schemas as serde types, **441 typed async clients (2,283 operations)**, **provider-side service traits with
@@ -33,8 +33,10 @@ All interface definitions come from the 3GPP OpenAPI repository:
 | Scope | **495 OpenAPI 3.0.x YAML files** (~10.9 MB, 7,356 schemas, 2,214 operations, 57,462 `$ref`s) |
 | Normative text | Each file's `externalDocs` points at the defining 3GPP TS (e.g. TS 29.518 for `Namf_*`) |
 
-The YAML files are consumed as a **read-only git submodule** at `specs/5G_APIs` *(planned)*. They are the
-single source of truth, and nothing in the generated code is edited by hand.
+The YAML files are **not vendored** in this repository: the generator reads a local checkout of the upstream
+repository (default `specs/5G_APIs`, git-ignored; source and pinned commit in
+[`codegen/spec-source.toml`](codegen/spec-source.toml)). They are the single source of truth, and nothing in the
+generated code is edited by hand.
 
 © 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved. The 3GPP
 copyright notice and the provenance of the specs are kept in [`NOTICE.md`](NOTICE.md) *(planned)*. The
@@ -87,10 +89,8 @@ ONWAI_sbi/
 ├── NOTICE.md                    # 3GPP copyright + spec provenance + pinned commit
 ├── Cargo.toml                   # workspace
 ├── rust-toolchain.toml
-├── .gitmodules                  # specs/5G_APIs -> forge.3gpp.org/rep/all/5G_APIs (REL-20, pinned)
-├── specs/
-│   └── 5G_APIs/                 # git submodule: the 3GPP YAML source (read-only)
 ├── codegen/
+│   ├── spec-source.toml         # upstream URL, branch and pinned commit of the 3GPP YAML
 │   └── crates.toml              # spec file -> crate/module/feature mapping and naming overrides
 ├── crates/
 │   ├── sbi-core/                # hand-written runtime shared by all generated code
@@ -226,7 +226,8 @@ in more than one 3GPP file, so they cannot be flattened into one module.
 Generated code is **committed**, so consumers need neither the generator nor the spec checkout.
 
 ```bash
-git submodule update --init specs/5G_APIs   # fetch the 3GPP YAML
+git clone --branch REL-20 https://forge.3gpp.org/rep/all/5G_APIs.git specs/5G_APIs   # git-ignored checkout
+git -C specs/5G_APIs checkout a781a631e6f0096224040e08b1dd2fd4bdd071b5               # pinned commit
 cargo xtask gen                              # regenerate all generated crates
 cargo xtask check                            # regenerate to a temp dir and diff (CI gate)
 cargo xtask stats                            # constructs, ref graph, collisions
@@ -257,7 +258,7 @@ generated output.
 
 ## Roadmap
 
-0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, submodule pinned at `a781a631`, CI, licence/NOTICE.
+0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, spec source pinned at `a781a631` (not vendored), CI, licence/NOTICE.
 1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. Crate grouping frozen in
    `codegen/crates.toml` and validated (acyclic) by `cargo xtask crates`.
 2. ✅ `sbi-core` runtime (Nullable, ExtEnum, multipart/related, headers, URI/query, client transport, auth seam,

@@ -8,7 +8,7 @@ use clap::{Parser, Subcommand};
 #[derive(Parser)]
 #[command(name = "xtask", about = "ONWAI_sbi developer tasks")]
 struct Cli {
-    /// Directory holding the 3GPP OpenAPI YAML files (the `specs/5G_APIs` submodule).
+    /// Directory holding the 3GPP OpenAPI YAML files (default: the git-ignored checkout `specs/5G_APIs`, see `codegen/spec-source.toml`).
     #[arg(long, global = true)]
     specs: Option<PathBuf>,
     #[command(subcommand)]

@@ -1,7 +1,7 @@
 //! Every spec file of the pinned checkout is generated exactly once, into the crate the partition plan
 //! names, and the committed generated files exist.
 //!
-//! Needs the `specs/5G_APIs` submodule; skipped (with a message) when it is not checked out.
+//! Needs a checkout in `specs/5G_APIs` (not vendored); skipped (with a message) when it is not checked out.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -23,7 +23,7 @@ fn every_spec_file_is_generated_exactly_once() {
     let root = root();
     let specs = root.join("specs/5G_APIs");
     if !specs.join("TS29571_CommonData.yaml").exists() {
-        eprintln!("skipped: the specs/5G_APIs submodule is not checked out");
+        eprintln!("skipped: no spec checkout in specs/5G_APIs");
         return;
     }
     let corpus = load_dir(&specs).unwrap();
