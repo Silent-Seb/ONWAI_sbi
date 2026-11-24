@@ -7,14 +7,14 @@ AUSF, UDR, NSSF, CHF, NWDAF, NEF, …).
 The library is **generated from the official 3GPP OpenAPI specifications**, not transcribed by hand, so it
 can follow each 3GPP release by re-running the generator.
 
-> **Status: pre-alpha.** Phases 0–5 are done: workspace and pinned (non-vendored) spec source; spec analysis tooling
+> **Status: pre-alpha.** Phases 0–6 are done: workspace and pinned (non-vendored) spec source; spec analysis tooling
 > (`cargo xtask stats | crates`); the hand-written **`sbi-core` runtime**; and the **generator**, which turns
 > all 495 spec files into three crates:
 > 7,356 schemas as serde types, **441 typed async clients (2,283 operations)**, **provider-side service traits with
 > axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
 > Every generated item, client, server and callback is compile-checked (35 slices, all passing), and clients, servers and callbacks are exercised end-to-end against each
 > other (see *Verification*). Provider-side OAuth2 is a hook (`router_with` + `ScopeAuthorizer`, fed with the spec's scope sets); token validation is yours. Not done yet: richer string formats
-> (`chrono`/`uuid`), constraint validation, and a facade crate. Sections marked *(planned)* describe the target state.
+> (`chrono`/`uuid`), constraint validation, runnable `examples/`, and a first release.
 
 ---
 
@@ -39,7 +39,7 @@ repository (default `specs/5G_APIs`, git-ignored; source and pinned commit in
 generated code is edited by hand.
 
 © 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved. The 3GPP
-copyright notice and the provenance of the specs are kept in [`NOTICE.md`](NOTICE.md) *(planned)*. The
+copyright notice and the provenance of the specs are kept in [`NOTICE.md`](NOTICE.md). The
 OpenAPI files are 3GPP's work and the Rust code derived from them stays attributed to them. Where this
 README and a 3GPP specification disagree, **the specification wins**.
 
@@ -216,7 +216,7 @@ Full rules (in `docs/mapping-rules.md`):
 | `multipart/related` | struct holding the JSON part and the binary parts by content-ID |
 | `callbacks` | notification handler trait plus sender helper |
 
-Schemas and `operationId`s are **namespaced per YAML file**. 562 schema names and 116 `operationId`s occur
+Schemas and `operationId`s are **namespaced per YAML file**. 565 schema names and 116 `operationId`s occur
 in more than one 3GPP file, so they cannot be flattened into one module.
 
 ---
@@ -334,15 +334,13 @@ generated output.
 6. ✅ All 495 files in 3 crates + `onwai-sbi` facade; `spec_coverage` test asserts every file is generated exactly once.
 7. 🚧 Docs ([architecture](docs/architecture.md), [mapping rules](docs/mapping-rules.md), [regenerating](docs/regenerating.md)) done; still open: richer string formats, constraint validation, runnable examples, first release.
 
-Verification: `cargo xtask check` (no drift), `cargo clippy -D warnings`, `cargo check` per crate
-with `--all-features` and `--no-default-features`, golden tests for each mapping rule, serde round-trips of
-spec examples, and an axum-server ↔ generated-client loopback test including a callback and a `ProblemDetails`
-error path.
+What has actually been run is listed under [Verification](#verification). Not yet run: a full (non-sliced) compile
+of `sbi-base --all-features` and the GitHub Actions workflow.
 
 ---
 
 ## Licence
 
-Code in this repository: Apache-2.0 *(planned; see `LICENSE`)*. The OpenAPI definitions and the types
+Code in this repository: Apache-2.0 (see [`LICENSE`](LICENSE)). The OpenAPI definitions and the types
 derived from them are © 3GPP Organizational Partners; see [`NOTICE.md`](NOTICE.md) and the upstream
 repository, <https://forge.3gpp.org/rep/all/5G_APIs>, for their terms.

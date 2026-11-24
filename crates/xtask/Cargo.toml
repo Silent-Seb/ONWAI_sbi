@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Developer tasks: `cargo xtask stats | list`"
+description = "Developer tasks: `cargo xtask gen | check | verify | verify-tests | crates | stats | list`"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
