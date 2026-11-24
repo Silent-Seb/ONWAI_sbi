@@ -7,6 +7,7 @@ files of the upstream repository (<https://forge.3gpp.org/rep/all/5G_APIs>, pinn
 
 ```bash
 git clone --branch REL-20 https://forge.3gpp.org/rep/all/5G_APIs.git specs/5G_APIs   # once; git-ignored
+# (or keep the checkout elsewhere and export SBI_SPECS=/path/to/5G_APIs)
 git -C specs/5G_APIs checkout a781a631e6f0096224040e08b1dd2fd4bdd071b5               # pinned commit
 cargo xtask gen                              # regenerate crates/sbi-{base,ext,mgmt}
 cargo xtask check                            # regenerate in memory and diff against the committed files (CI gate)
