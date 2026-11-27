@@ -33,10 +33,10 @@ All interface definitions come from the 3GPP OpenAPI repository:
 | Scope | **495 OpenAPI 3.0.x YAML files** (~10.9 MB, 7,356 schemas, 2,214 operations, 57,462 `$ref`s) |
 | Normative text | Each file's `externalDocs` points at the defining 3GPP TS (e.g. TS 29.518 for `Namf_*`) |
 
-The YAML files are **not vendored** in this repository: the generator reads a local checkout of the upstream
-repository (default `specs/5G_APIs`, git-ignored; source and pinned commit in
-[`codegen/spec-source.toml`](codegen/spec-source.toml)). They are the single source of truth, and nothing in the
-generated code is edited by hand.
+The YAML files are included as a **read-only git submodule** at `specs/5G_APIs`, pinned to one commit (also
+recorded in [`codegen/spec-source.toml`](codegen/spec-source.toml)). The repository stores only that pointer, so
+upstream changes never enter this history until the pin is moved deliberately. They are the single source of
+truth, and nothing in the generated code is edited by hand.
 
 © 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved. The 3GPP
 copyright notice and the provenance of the specs are kept in [`NOTICE.md`](NOTICE.md). The
@@ -89,6 +89,9 @@ ONWAI_sbi/
 ├── NOTICE.md                    # 3GPP copyright + spec provenance + pinned commit
 ├── Cargo.toml                   # workspace
 ├── rust-toolchain.toml
+├── .gitmodules                  # specs/5G_APIs -> forge.3gpp.org/rep/all/5G_APIs (REL-20, pinned)
+├── specs/
+│   └── 5G_APIs/                 # git submodule: the 3GPP YAML source (read-only)
 ├── codegen/
 │   ├── spec-source.toml         # upstream URL, branch and pinned commit of the 3GPP YAML
 │   └── crates.toml              # spec file -> crate/module/feature mapping and naming overrides
@@ -226,9 +229,10 @@ in more than one 3GPP file, so they cannot be flattened into one module.
 Generated code is **committed**, so *using* the library needs neither the generator nor the specs. You only need
 the steps below to regenerate (for example after a new 3GPP release) or to check that the committed code is current.
 
-The 3GPP YAML files are **not part of this repository**: the specs are updated often, so the generator reads a
-separate checkout of the upstream repository. Its URL, branch and pinned commit are in
-[`codegen/spec-source.toml`](codegen/spec-source.toml).
+The 3GPP YAML files are a **git submodule** (`specs/5G_APIs`): the specs are updated often, so the repository pins
+one commit instead of copying the files. The URL, branch and pinned commit are in
+[`codegen/spec-source.toml`](codegen/spec-source.toml). Clone with `--recurse-submodules`, or fetch them afterwards
+(step 2).
 
 ### Tutorial: generate the code
 
@@ -239,39 +243,35 @@ separate checkout of the upstream repository. Its URL, branch and pinned commit 
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-**2. Clone this repository.**
+**2. Clone this repository together with the 3GPP YAML files** (<https://forge.3gpp.org/rep/all/5G_APIs>, the
+`specs/5G_APIs` submodule). The generator reads the checked-out commit and writes it into the header of every
+generated file, so the submodule must be a real checkout at the pinned commit (the default after cloning).
 
 ```bash
-git clone https://github.com/Silent-Seb/ONWAI_sbi.git
+git clone --recurse-submodules https://github.com/Silent-Seb/ONWAI_sbi.git
 cd ONWAI_sbi
+# already cloned without the submodule?
+git submodule update --init specs/5G_APIs
 ```
 
-**3. Get the 3GPP YAML files** from <https://forge.3gpp.org/rep/all/5G_APIs>. Use a real `git clone`: the
-generator reads the checked-out commit and writes it into the header of every generated file.
+To use a checkout kept elsewhere, set `SBI_SPECS=/path/to/5G_APIs` or pass `--specs /path/to/5G_APIs` to any
+`cargo xtask` command.
 
-```bash
-git clone --branch REL-20 https://forge.3gpp.org/rep/all/5G_APIs.git specs/5G_APIs
-git -C specs/5G_APIs checkout a781a631e6f0096224040e08b1dd2fd4bdd071b5   # the commit pinned in codegen/spec-source.toml
-```
-
-`specs/` is git-ignored, so the checkout never shows up in `git status`. To keep the specs elsewhere, set
-`SBI_SPECS=/path/to/5G_APIs` or pass `--specs /path/to/5G_APIs` to any `cargo xtask` command.
-
-**4. Look at the specs** (optional): number of files, schemas, operations, cross-file `$ref`s, cycles.
+**3. Look at the specs** (optional): number of files, schemas, operations, cross-file `$ref`s, cycles.
 
 ```bash
 cargo xtask stats
 cargo xtask crates            # which YAML file goes into which crate (codegen/crates.toml)
 ```
 
-**5. Generate.** This rewrites `crates/sbi-base`, `crates/sbi-ext` and `crates/sbi-mgmt` (about 2,300 files)
+**4. Generate.** This rewrites `crates/sbi-base`, `crates/sbi-ext` and `crates/sbi-mgmt` (about 2,300 files)
 and prints a summary plus warnings for spec constructs that cannot be represented exactly.
 
 ```bash
 cargo xtask gen
 ```
 
-**6. Check the result.**
+**5. Check the result.**
 
 ```bash
 cargo xtask check             # regenerate in memory and diff against the working tree: "generated code is up to date"
@@ -282,13 +282,14 @@ git diff --stat               # what changed compared with the committed code
 Compiling the whole kernel crate (`cargo build -p sbi-base --all-features`) needs several GB of RAM, which is
 why `verify` exists.
 
-**7. Commit** the regenerated crates together with the new commit id in `codegen/spec-source.toml`.
+**6. Commit** the regenerated crates together with the moved submodule pointer and the new commit id in `codegen/spec-source.toml`.
 
 ### Moving to a newer 3GPP release
 
 ```bash
 git -C specs/5G_APIs fetch origin
 git -C specs/5G_APIs checkout <REL-xx branch or commit>
+git add specs/5G_APIs                     # moves the submodule pin
 cargo xtask stats && cargo xtask crates   # new constructs? is the crate grouping still acyclic?
 cargo xtask gen && git diff --stat        # review what changed upstream
 ```
@@ -314,7 +315,7 @@ generated output.
 
 ## Roadmap
 
-0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, spec source pinned at `a781a631` (not vendored), CI, licence/NOTICE.
+0. ✅ Bootstrap: Rust toolchain (1.100.0), workspace, spec source pinned at `a781a631` (git submodule), CI, licence/NOTICE.
 1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. Crate grouping frozen in
    `codegen/crates.toml` and validated (acyclic) by `cargo xtask crates`.
 2. ✅ `sbi-core` runtime (Nullable, ExtEnum, multipart/related, headers, URI/query, client transport, auth seam,

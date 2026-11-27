@@ -8,8 +8,8 @@ Rust library for the 3GPP 5G Service Based Interfaces, generated from the 3GPP O
 - `crates/sbi-base`, `sbi-ext`, `sbi-mgmt` are **generated and committed**. Never edit them by hand: fix
   `crates/sbi-codegen` or `codegen/crates.toml`, run `cargo xtask gen`, and `cargo xtask check` must report
   "generated code is up to date".
-- The YAML specs are **not vendored**. Check them out into the git-ignored `specs/5G_APIs` (at the commit in
-  `codegen/spec-source.toml`), or set `SBI_SPECS=/path/to/5G_APIs`, or pass `--specs <dir>`.
+- The YAML specs are the **git submodule** `specs/5G_APIs`, pinned to the commit in `codegen/spec-source.toml`
+  (`git submodule update --init specs/5G_APIs`). Override with `SBI_SPECS=/path/to/5G_APIs` or `--specs <dir>`.
 - Hand-written crates: `sbi-core` (runtime), `sbi-codegen` (generator), `xtask`, `onwai-sbi` (facade).
 - After changing the generator: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`
   (hand-written crates), `cargo test -p sbi-core -p sbi-codegen`, `cargo xtask check`.

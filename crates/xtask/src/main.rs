@@ -8,7 +8,7 @@ use clap::{Parser, Subcommand};
 #[derive(Parser)]
 #[command(name = "xtask", about = "ONWAI_sbi developer tasks")]
 struct Cli {
-    /// Directory holding the 3GPP OpenAPI YAML files (default: `$SBI_SPECS`, else the git-ignored checkout `specs/5G_APIs`, see `codegen/spec-source.toml`).
+    /// Directory holding the 3GPP OpenAPI YAML files (default: `$SBI_SPECS`, else the `specs/5G_APIs` submodule, see `codegen/spec-source.toml`).
     #[arg(long, global = true)]
     specs: Option<PathBuf>,
     #[command(subcommand)]
@@ -161,10 +161,7 @@ fn collect(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    let specs = cli
-        .specs
-        .or_else(|| std::env::var_os("SBI_SPECS").map(PathBuf::from))
-        .unwrap_or_else(|| workspace_root().join("specs/5G_APIs"));
+    let specs = sbi_codegen::loader::spec_dir(cli.specs, &workspace_root());
     let corpus = sbi_codegen::loader::load_dir(&specs)?;
 
     match cli.command {

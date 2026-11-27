@@ -5,5 +5,3 @@
 *.swp
 # scratch output of `cargo xtask gen --out`/`check`
 /.xtask-tmp/
-# local checkout of the 3GPP OpenAPI files (not vendored; see codegen/spec-source.toml)
-/specs/

@@ -1,13 +1,15 @@
 //! Every spec file of the pinned checkout is generated exactly once, into the crate the partition plan
 //! names, and the committed generated files exist.
 //!
-//! Needs a checkout in `specs/5G_APIs` (not vendored); skipped (with a message) when it is not checked out.
+//! Needs the 3GPP YAML checkout: `$SBI_SPECS` or the `specs/5G_APIs` submodule. Without it the test is
+//! skipped with a message, **except when the `CI` environment variable is set**, where it fails: a CI run that
+//! silently skipped the coverage check would look green while checking nothing.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use sbi_codegen::graph::file_edges;
-use sbi_codegen::loader::load_dir;
+use sbi_codegen::loader::{load_dir, spec_dir};
 use sbi_codegen::lower::build_names;
 use sbi_codegen::partition::{Config, plan};
 
@@ -21,9 +23,14 @@ fn root() -> PathBuf {
 #[test]
 fn every_spec_file_is_generated_exactly_once() {
     let root = root();
-    let specs = root.join("specs/5G_APIs");
+    let specs = spec_dir(None, &root);
     if !specs.join("TS29571_CommonData.yaml").exists() {
-        eprintln!("skipped: no spec checkout in specs/5G_APIs");
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "CI is set but there is no spec checkout in {} (git submodule update --init specs/5G_APIs)",
+            specs.display()
+        );
+        eprintln!("skipped: no spec checkout in {}", specs.display());
         return;
     }
     let corpus = load_dir(&specs).unwrap();
@@ -80,4 +87,51 @@ fn every_spec_file_is_generated_exactly_once() {
             );
         }
     }
+}
+
+/// The pinned commit is written in several places; they must agree with each other and with the checkout.
+#[test]
+fn pinned_spec_commit_is_consistent() {
+    let root = root();
+    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap();
+    let source = read("codegen/spec-source.toml");
+    let commit = source
+        .lines()
+        .find_map(|l| l.strip_prefix("commit"))
+        .and_then(|l| l.split('"').nth(1))
+        .expect("codegen/spec-source.toml has a `commit = \"…\"` line")
+        .to_string();
+    assert_eq!(commit.len(), 40, "a full commit id: {commit}");
+    for file in ["NOTICE.md", "crates/sbi-core/src/lib.rs"] {
+        assert!(
+            read(file).contains(&commit),
+            "{file} does not name {commit}"
+        );
+    }
+    assert!(
+        read("README.md").contains(&commit[..8]),
+        "README.md does not name {}",
+        &commit[..8]
+    );
+
+    let specs = spec_dir(None, &root);
+    if !specs.join("TS29571_CommonData.yaml").exists() {
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "CI is set but there is no spec checkout in {}",
+            specs.display()
+        );
+        return;
+    }
+    let head = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&specs)
+        .args(["rev-parse", "HEAD"])
+        .output()
+        .expect("git is installed");
+    assert_eq!(
+        String::from_utf8_lossy(&head.stdout).trim(),
+        commit,
+        "the spec checkout is not at the commit pinned in codegen/spec-source.toml"
+    );
 }

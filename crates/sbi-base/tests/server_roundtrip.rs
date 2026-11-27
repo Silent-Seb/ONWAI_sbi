@@ -110,6 +110,8 @@ async fn register_then_read_back_through_generated_client_and_server() {
         other => panic!("expected 201, got {other:?}"),
     }
 
+    // `..Default::default()` keeps this compiling if the spec adds query parameters
+    #[allow(clippy::needless_update)]
     let options = GetNfInstanceOptions {
         requester_features: Some("abc".into()),
         ..Default::default()

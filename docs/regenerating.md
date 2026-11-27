@@ -2,13 +2,12 @@
 
 The generated crates (`sbi-base`, `sbi-ext`, `sbi-mgmt`) are committed. They are produced from the 3GPP OpenAPI
 files of the upstream repository (<https://forge.3gpp.org/rep/all/5G_APIs>, pinned commit in
-`codegen/spec-source.toml` / `NOTICE.md`), which are not vendored here: check them out into the git-ignored
-`specs/5G_APIs` (or pass `--specs <dir>`). Never edit generated files: fix `crates/sbi-codegen` or `codegen/crates.toml`.
+`codegen/spec-source.toml` / `NOTICE.md`), included as the git submodule `specs/5G_APIs` (or pass
+`--specs <dir>` / set `SBI_SPECS`). Never edit generated files: fix `crates/sbi-codegen` or `codegen/crates.toml`.
 
 ```bash
-git clone --branch REL-20 https://forge.3gpp.org/rep/all/5G_APIs.git specs/5G_APIs   # once; git-ignored
+git submodule update --init specs/5G_APIs    # once (or clone with --recurse-submodules)
 # (or keep the checkout elsewhere and export SBI_SPECS=/path/to/5G_APIs)
-git -C specs/5G_APIs checkout a781a631e6f0096224040e08b1dd2fd4bdd071b5               # pinned commit
 cargo xtask gen                              # regenerate crates/sbi-{base,ext,mgmt}
 cargo xtask check                            # regenerate in memory and diff against the committed files (CI gate)
 cargo xtask crates [--files]                 # show/validate the file → crate assignment
@@ -35,6 +34,7 @@ compiles. (`cargo xtask verify --plan` prints the slice sizes; `--only N` checks
 
 ```bash
 git -C specs/5G_APIs fetch origin && git -C specs/5G_APIs checkout <REL-xx or commit>
+git add specs/5G_APIs      # moves the submodule pin
 # update the pinned commit in codegen/spec-source.toml, NOTICE.md, README.md and sbi-core (SPEC_COMMIT / SPEC_RELEASE)
 cargo xtask stats          # look for new constructs, cycles, collisions
 cargo xtask crates         # the crate grouping must still be acyclic

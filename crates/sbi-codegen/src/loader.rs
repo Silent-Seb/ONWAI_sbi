@@ -52,6 +52,26 @@ impl Corpus {
     }
 }
 
+/// Name of the environment variable that points at the spec checkout.
+pub const SPECS_ENV: &str = "SBI_SPECS";
+
+/// Where the 3GPP YAML checkout lives, in order of precedence: `explicit` (the `--specs` flag), the
+/// value of `env` (`$SBI_SPECS`; empty counts as unset), else `<workspace_root>/specs/5G_APIs`.
+pub fn spec_dir_from(
+    explicit: Option<PathBuf>,
+    env: Option<std::ffi::OsString>,
+    workspace_root: &Path,
+) -> PathBuf {
+    explicit
+        .or_else(|| env.filter(|v| !v.is_empty()).map(PathBuf::from))
+        .unwrap_or_else(|| workspace_root.join("specs/5G_APIs"))
+}
+
+/// [`spec_dir_from`] reading `$SBI_SPECS` from the process environment.
+pub fn spec_dir(explicit: Option<PathBuf>, workspace_root: &Path) -> PathBuf {
+    spec_dir_from(explicit, std::env::var_os(SPECS_ENV), workspace_root)
+}
+
 /// Parses every `*.yaml` file directly inside `dir` (the 3GPP repo is flat). Per-file failures are
 /// collected in [`Corpus::errors`] instead of aborting the run.
 pub fn load_dir(dir: &Path) -> Result<Corpus> {
@@ -94,4 +114,40 @@ fn load_file(path: &Path) -> Result<SpecFile, LoadError> {
         bytes: text.len(),
         doc,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dir(explicit: Option<&str>, env: Option<&str>) -> PathBuf {
+        spec_dir_from(
+            explicit.map(PathBuf::from),
+            env.map(Into::into),
+            Path::new("/repo"),
+        )
+    }
+
+    #[test]
+    fn default_is_the_ignored_checkout_in_the_workspace() {
+        assert_eq!(dir(None, None), PathBuf::from("/repo/specs/5G_APIs"));
+    }
+
+    #[test]
+    fn env_overrides_the_default() {
+        assert_eq!(dir(None, Some("/data/specs")), PathBuf::from("/data/specs"));
+    }
+
+    #[test]
+    fn flag_overrides_env() {
+        assert_eq!(
+            dir(Some("/flag"), Some("/data/specs")),
+            PathBuf::from("/flag")
+        );
+    }
+
+    #[test]
+    fn empty_env_counts_as_unset() {
+        assert_eq!(dir(None, Some("")), PathBuf::from("/repo/specs/5G_APIs"));
+    }
 }
