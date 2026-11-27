@@ -15,6 +15,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # Compiling the generated crates takes up to ~7 GB of RAM in one rustc process (measured: sbi-base with
+      # all features 6.7 GB, `clippy --workspace --all-targets` 7.1 GB). A private repository gets the small
+      # 2-core / 7 GB runner, where the OS kills the step (exit code 143) without swap.
+      - name: Add swap
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 10G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
       - uses: actions/checkout@v4
         with:
           submodules: true   # the 3GPP YAML (specs/5G_APIs), pinned
