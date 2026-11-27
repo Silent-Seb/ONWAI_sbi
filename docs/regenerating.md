@@ -24,8 +24,8 @@ cargo xtask stats                            # constructs, $ref graph, cycles, c
 | `cargo xtask verify-tests [--only sbi-ext]` | every `crates/*/tests/*.rs` (JSON/multipart/query/callback/OAuth2 round trips, serde semantics) against a slice holding only the types it names (`//! slice-roots:` header) | ~1.5 GB RAM |
 
 Why slices: `sbi-base` is ~5 MB of serde-derived source (about 3,300 types in 122 mutually-referencing spec files, which
-cannot be split into several crates). rustc needs several GB to compile it in one go; on a 2 GB machine it thrashes
-the swap for hours. `cargo xtask verify` takes the transitive closure of type references from root types, packs closed
+cannot be split into several crates). rustc needs about 11 GB (peak) to compile it in one go (4 min 52 s on 14 cores); on a 2 GB machine it
+thrashes the swap for hours. `cargo xtask verify` takes the transitive closure of type references from root types, packs closed
 sets into slices of at most `--max-items` (default 700) items, emits each into a throwaway crate under `target/slices/`
 and runs `cargo check` on it. Slices overlap but together cover every item, so a green run means every generated item
 compiles. (`cargo xtask verify --plan` prints the slice sizes; `--only N` checks one slice.)

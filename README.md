@@ -12,7 +12,7 @@ can follow each 3GPP release by re-running the generator.
 > all 495 spec files into three crates:
 > 7,356 schemas as serde types, **441 typed async clients (2,283 operations)**, **provider-side service traits with
 > axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
-> Every generated item, client, server and callback is compile-checked (35 slices, all passing), and clients, servers and callbacks are exercised end-to-end against each
+> Every generated item, client, server and callback compiles (the whole workspace builds with `--all-features`, clippy `-D warnings` is clean), and clients, servers and callbacks are exercised end-to-end against each
 > other (see *Verification*). Provider-side OAuth2 is a hook (`router_with` + `ScopeAuthorizer`, fed with the spec's scope sets); token validation is yours. Not done yet: richer string formats
 > (`chrono`/`uuid`), constraint validation, runnable `examples/`, and a first release.
 
@@ -171,6 +171,7 @@ match nrf.get_nf_instance("4947a69a-…", &GetNfInstanceOptions::default()).awai
 **Provide a service** (adapted from `crates/sbi-base/tests/server_roundtrip.rs`):
 
 ```rust
+use sbi_base::nnrf_nf_management::ops::{GetNfInstanceOptions, GetNfInstanceResponse};
 use sbi_base::nnrf_nf_management::server::{NnrfNfManagementService, router};
 
 struct MyNrf { /* … */ }
@@ -279,8 +280,9 @@ cargo xtask verify            # compile every generated item in memory-sized sli
 git diff --stat               # what changed compared with the committed code
 ```
 
-Compiling the whole kernel crate (`cargo build -p sbi-base --all-features`) needs several GB of RAM, which is
-why `verify` exists.
+Compiling the whole workspace with all features (`cargo test --workspace --all-features --no-run`) took 4 min 52 s
+with an 11 GB peak on a 14-core, 30 GB machine. On a small host (a 1.85 GB machine thrashed for hours) use
+`cargo xtask verify`, which compiles memory-sized slices instead.
 
 **6. Commit** the regenerated crates together with the moved submodule pointer and the new commit id in `codegen/spec-source.toml`.
 
@@ -310,7 +312,7 @@ generated output.
 | generator rules | `cargo test -p sbi-codegen` | one fixture per mapping rule, operation lowering, callbacks, scope sets, **golden snapshots** of the emitted Rust (`UPDATE_GOLDEN=1` refreshes them), the spec-path resolution, and **every one of the 495 files generated exactly once** (needs the specs; fails instead of skipping when `CI` is set) |
 | runtime | `cargo test -p sbi-core --all-features` | `Nullable`, `ExtEnum`, multipart/related, URI/query, request parsing, client↔server loopback |
 | generated code is current | `cargo xtask check` | committed files equal generator output (CI gate) |
-| generated code compiles | `cargo xtask verify` | every generated item, client, server and callback compiles — in memory-sized slices (the kernel needs several GB of RAM to build at once) |
+| generated code compiles | `cargo xtask verify` | every generated item, client, server and callback compiles — in memory-sized slices (the whole kernel needs ~11 GB of RAM to build at once) |
 | generated code behaves | `cargo test -p sbi-base` (or `cargo xtask verify-tests` on small hosts) | real 3GPP types (`Nullable`, `ExtEnum`, flatten, unions, renames), generated client ↔ generated server, notifier ↔ receiver, OAuth2 guard, and instances built from the real schemas (NFProfile, SmContextCreateData, UeContextCreateData, …) round-tripping through the generated types |
 
 ## Roadmap
@@ -327,7 +329,7 @@ generated output.
    Rules: [`docs/mapping-rules.md`](docs/mapping-rules.md); workflow: [`docs/regenerating.md`](docs/regenerating.md).
 4. ✅ Client generation for every service: 441 typed clients / 2,283 operations (`<module>::client`, feature
    `<module>` in `sbi-base`). Typed `Ok200`/`Created201`/`TemporaryRedirect307`… variants, standard problem responses
-   collapsed into `Problem`, `Other` for undeclared statuses. Checked by `cargo xtask verify` (36 slices incl. clients)
+   collapsed into `Problem`, `Other` for undeclared statuses. Checked by a full `--all-features` compile (and, on small hosts, `cargo xtask verify` slices)
    and an end-to-end test of the generated `Nnrf_NFManagement` client against a mock NRF.
 5. ✅ Provider side: `<Module>Service` traits (default `501`), `router()` for axum, callbacks (`…Notifier`,
    `…Notifications`, `callback_router`). Verified by a generated client talking to a generated server over loopback.

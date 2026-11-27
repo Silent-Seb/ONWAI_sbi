@@ -62,6 +62,6 @@ undeclared statuses become `Other`, so a producer adding a status never breaks a
 1. Generator unit and fixture tests (`crates/sbi-codegen/tests/`): one tiny OpenAPI document per rule.
 2. `spec_coverage`: every file generated exactly once.
 3. `xtask check`: committed code equals generator output.
-4. `xtask verify`: every generated item compiles (slices, because the kernel needs several GB of RAM to compile at once).
+4. `xtask verify`: every generated item compiles (slices, because the kernel needs ~11 GB of RAM to compile at once).
 5. `crates/sbi-base/tests/`: runtime semantics on real 3GPP types, generated client ↔ generated server, notifier ↔ receiver
    (run by plain `cargo test` in CI, and by `xtask verify-tests` on small hosts).

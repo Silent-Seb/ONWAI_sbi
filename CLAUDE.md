@@ -12,7 +12,7 @@ Rust library for the 3GPP 5G Service Based Interfaces, generated from the 3GPP O
   (`git submodule update --init specs/5G_APIs`). Override with `SBI_SPECS=/path/to/5G_APIs` or `--specs <dir>`.
 - Hand-written crates: `sbi-core` (runtime), `sbi-codegen` (generator), `xtask`, `onwai-sbi` (facade).
 - After changing the generator: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`
-  (hand-written crates), `cargo test -p sbi-core -p sbi-codegen`, `cargo xtask check`.
+  (clippy over the generated crates takes ~2 min), `cargo test --workspace --all-features`, `cargo xtask check`.
 - Exact-text Python replaces silently no-op after rustfmt reformatting: assert the replacement or use an editor.
 
 ## Test and CI status (2026-11-27)

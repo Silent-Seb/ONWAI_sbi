@@ -6,6 +6,10 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # the generated crates are huge: without debug info and incremental caches a clean `cargo test
+  # --all-features` build is ~2 GB / ~4 min (measured); with the defaults `target/` grows to tens of GB
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
 
 jobs:
   check:
@@ -24,4 +28,3 @@ jobs:
       - run: cargo test --workspace --all-features
       # generated code must be in sync with the pinned specs/5G_APIs submodule
       - run: cargo xtask check
-        if: ${{ hashFiles('crates/sbi-codegen/src/emit.rs') != '' }}
