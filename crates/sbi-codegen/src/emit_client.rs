@@ -34,17 +34,7 @@ fn class_variant(c: MediaClass) -> &'static str {
     }
 }
 
-fn doc(out: &mut String, indent: &str, text: Option<&str>) {
-    let Some(text) = text else { return };
-    for line in text.lines() {
-        let line = line.trim();
-        let _ = if line.is_empty() {
-            writeln!(out, "{indent}///")
-        } else {
-            writeln!(out, "{indent}/// {line}")
-        };
-    }
-}
+use crate::emit::doc;
 
 impl EmitCtx<'_> {
     /// `String`, or an alias chain ending in it: such parameters are taken as `&str`.

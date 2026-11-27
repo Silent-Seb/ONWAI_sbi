@@ -8,7 +8,7 @@ components:
       type: string
       enum: [RED, DARK_GREEN, 3D]
     Flag:
-      description: unquoted TRUE/FALSE are YAML booleans but string members here
+      description: unquoted TRUE/FALSE are YAML booleans but string members here (see TS 28.552 [12], valid if <true>)
       type: string
       enum:
         - TRUE

@@ -172,7 +172,7 @@ pub enum DLThptPerUETargetTargetCondition {
     IsGreaterThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for DLThptPerUETarget. It describes the DL throughput target by the per UE for the  edge service supporting or radio servicde that the intent expectation is applied. For details see dlThptPerUE defined in clause 6.3.1 of TS 28.541 [5].
+/// This data type is the "ExpectationTarget" data type with specialisations for DLThptPerUETarget. It describes the DL throughput target by the per UE for the  edge service supporting or radio servicde that the intent expectation is applied. For details see dlThptPerUE defined in clause 6.3.1 of TS 28.541 \[5\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct DLThptPerUETarget {
     #[serde(
@@ -210,7 +210,7 @@ pub enum ULThptPerUETargetTargetCondition {
     IsGreaterThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for ULThptPerUETarget.It describes the UL throughput target by the per UE for the edge service supporting or radio service that the intent expectation is applied. For details see ulThptPerUE defined in clause 6.3.1 of TS 28.541 [5].
+/// This data type is the "ExpectationTarget" data type with specialisations for ULThptPerUETarget.It describes the UL throughput target by the per UE for the edge service supporting or radio service that the intent expectation is applied. For details see ulThptPerUE defined in clause 6.3.1 of TS 28.541 \[5\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ULThptPerUETarget {
     #[serde(
@@ -286,7 +286,7 @@ pub enum ULLatencyTargetTargetCondition {
     IsLessThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for ULLatencyTarget. It describes the UL latency target for the edge service supporting or radioService that the intent expectation is applied. For details see attribute ulLatency defined in clause 6.3.1 of TS 28.541 [5]
+/// This data type is the "ExpectationTarget" data type with specialisations for ULLatencyTarget. It describes the UL latency target for the edge service supporting or radioService that the intent expectation is applied. For details see attribute ulLatency defined in clause 6.3.1 of TS 28.541 \[5\]
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ULLatencyTarget {
     #[serde(
@@ -363,7 +363,7 @@ pub enum ServiceTypeContextContextCondition {
     IsEqualTo,
 }
 
-/// This data type is the "ExpectationContext" data type with specialisations for ServiceTypeContext.It describes the service type for the Radio Service that the intent expectation is applied. For details see sST in clause 6.4.1 in TS 28.541 [5]
+/// This data type is the "ExpectationContext" data type with specialisations for ServiceTypeContext.It describes the service type for the Radio Service that the intent expectation is applied. For details see sST in clause 6.4.1 in TS 28.541 \[5\]
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ServiceTypeContext {
     #[serde(

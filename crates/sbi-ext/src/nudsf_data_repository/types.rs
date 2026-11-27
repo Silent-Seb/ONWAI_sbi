@@ -45,7 +45,7 @@ pub struct RecordMeta {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub callback_reference: ::std::option::Option<::sbi_base::ts29571_common_data::types::Uri>,
-    /// A dictionary of {"tagName": [ "tagValue", ...] }. A tag name can be used to retrieve a Record. The tagValue are unique.
+    /// A dictionary of {"tagName": \[ "tagValue", ...\] }. A tag name can be used to retrieve a Record. The tagValue are unique.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub tags: ::std::option::Option<
         ::std::collections::HashMap<::std::string::String, ::std::vec::Vec<::std::string::String>>,

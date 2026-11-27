@@ -887,10 +887,10 @@ pub struct ChargingInfo {
 /// Contains a Call Reference Number and the AS-Number; it allows a later retry of the call setup in the context of MTRR
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct CallReferenceInfo {
-    /// The content is according to CallReferenceNumber type described in 3GPP TS 29.002 [30]. Base64 encoded according to IETF RFC 2045 [28]
+    /// The content is according to CallReferenceNumber type described in 3GPP TS 29.002 \[30\]. Base64 encoded according to IETF RFC 2045 \[28\]
     #[serde(rename = "callRefNumber")]
     pub call_ref_number: ::std::string::String,
-    /// The content is according to ISDN-AddressString type described in 3GPP TS 29.002 [30]. Base64 encoded according to IETF RFC 2045 [28]
+    /// The content is according to ISDN-AddressString type described in 3GPP TS 29.002 \[30\]. Base64 encoded according to IETF RFC 2045 \[28\]
     #[serde(rename = "asNumber")]
     pub as_number: ::std::string::String,
 }

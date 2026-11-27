@@ -78,7 +78,7 @@ pub struct FailedConnectionResponseType {
 /// DN of the measured object instance (see 3GPP TS 28.550)
 pub type MeasObjDnType = crate::streaming_data_mn_s::types::SystemDNType;
 
-/// an ordered list of performance metric names (see clause 4.4.1 of 3GPP TS 28.622[11]) whose values are to be reported by the Performance Data Stream Units (see Annex C of TS 28.550 [42]) via this stream. Performance metrics include measurement and KPI
+/// an ordered list of performance metric names (see clause 4.4.1 of 3GPP TS 28.622\[11\]) whose values are to be reported by the Performance Data Stream Units (see Annex C of TS 28.550 \[42\]) via this stream. Performance metrics include measurement and KPI
 pub type PerformanceMetricsType = ::std::vec::Vec<::std::string::String>;
 
 /// Information specific to performance data reporting

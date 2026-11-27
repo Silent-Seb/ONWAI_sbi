@@ -5,7 +5,7 @@
 /// Represents the description of a service API as published by the APF.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ServiceAPIDescription {
-    /// Contains the API name set to the value of the "<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 [14].
+    /// Contains the API name set to the value of the "\<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\].
     #[serde(rename = "apiName")]
     pub api_name: ::std::string::String,
     /// API identifier assigned by the CAPIF core function to the published service API. Shall not be present in the HTTP POST request from the API publishing function to the CAPIF core function. Shall be present in the HTTP POST response from the CAPIF core function to the API publishing function and in the HTTP GET response from the CAPIF core function to the API invoker (discovery API).

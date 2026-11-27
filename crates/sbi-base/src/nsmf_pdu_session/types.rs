@@ -5891,7 +5891,7 @@ pub struct TrafficInfluenceData {
     pub app_id: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub precedence: ::std::option::Option<crate::ts29571_common_data::types::Uinteger>,
-    /// A reference to the TrafficControlData policy decision type. It is the tcId described  in clause 5.6.2.10 of 3GPP TS 29.512 [30].
+    /// A reference to the TrafficControlData policy decision type. It is the tcId described  in clause 5.6.2.10 of 3GPP TS 29.512 \[30\].
     #[serde(
         rename = "refTcData",
         default,

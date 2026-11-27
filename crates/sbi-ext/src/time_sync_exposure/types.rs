@@ -311,7 +311,7 @@ pub struct ConfigForPort {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub log_sync_inter: ::std::option::Option<i64>,
-    /// When set to "false", the value of "logSyncInter" attribute is used to set the initialLogSyncInterval as described in IEEE Std 802.1AS [46]. When set to "true", the value of "logSyncInter" attribute is used to set the mgtSettableLogSyncInterval as described in IEEE Std 802.1AS [46].
+    /// When set to "false", the value of "logSyncInter" attribute is used to set the initialLogSyncInterval as described in IEEE Std 802.1AS \[46\]. When set to "true", the value of "logSyncInter" attribute is used to set the mgtSettableLogSyncInterval as described in IEEE Std 802.1AS \[46\].
     #[serde(
         rename = "logSyncInterInd",
         default,
@@ -325,7 +325,7 @@ pub struct ConfigForPort {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub log_annou_inter: ::std::option::Option<i64>,
-    /// When set to "false", the value of "logAnnouInter" attribute is used to set the initialLogAnnounceInterval as described in IEEE 802.1AS [46]. When set to "true", the value of "logAnnouInter" attribute is used to set the  mgtSettableLogAnnounceInterval as described in IEEE Std 802.1AS [46].
+    /// When set to "false", the value of "logAnnouInter" attribute is used to set the initialLogAnnounceInterval as described in IEEE 802.1AS \[46\]. When set to "true", the value of "logAnnouInter" attribute is used to set the  mgtSettableLogAnnounceInterval as described in IEEE Std 802.1AS \[46\].
     #[serde(
         rename = "logAnnouInterInd",
         default,
@@ -399,9 +399,9 @@ pub enum ProtocolKnown {
 
 /// Identifies the supported protocol.
 /// Possible values are:
-/// - ETH: Indicates Ethernet as defined in IEEE Std 1588 [45] Annex E is supported.
-/// - IPV4: Indicates IPv4 as defined in IEEE Std 1588 [45] Annex C is supported.
-/// - IPV6: Indicates IPv6 as defined in IEEE Std 1588 [45] Annex D is supported.
+/// - ETH: Indicates Ethernet as defined in IEEE Std 1588 \[45\] Annex E is supported.
+/// - IPV4: Indicates IPv4 as defined in IEEE Std 1588 \[45\] Annex C is supported.
+/// - IPV6: Indicates IPv6 as defined in IEEE Std 1588 \[45\] Annex D is supported.
 pub type Protocol = ::sbi_core::ExtEnum<crate::time_sync_exposure::types::ProtocolKnown>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

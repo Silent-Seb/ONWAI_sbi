@@ -1981,7 +1981,7 @@ pub struct Non3gppDevInfoPatch {
     >,
 }
 
-/// Represents the same as the SliceReplReqInfo data type defined in clause 5.6.2.12 of 3GPP TS 29.534 [22] but with the OpenAPI "nullable" property set to "true".
+/// Represents the same as the SliceReplReqInfo data type defined in clause 5.6.2.12 of 3GPP TS 29.534 \[22\] but with the OpenAPI "nullable" property set to "true".
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct SliceReplReqInfoRm {
     pub snssai: crate::ts29571_common_data::types::Snssai,

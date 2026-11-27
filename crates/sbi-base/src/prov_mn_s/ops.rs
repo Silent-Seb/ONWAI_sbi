@@ -84,7 +84,7 @@ pub struct GetClassNameIdOptions {
 /// Result of the `get_class_name_id` operation.
 #[derive(Debug, Clone)]
 pub enum GetClassNameIdResponse {
-    /// Success case ("200 OK"). The resources identified in the request for retrieval are returned in the response message body. In case the attributes or fields query parameters are used, only the selected attributes or sub-attributes are returned. The response message body is constructed according to the hierarchical response construction method (TS 32.158 [15]).
+    /// Success case ("200 OK"). The resources identified in the request for retrieval are returned in the response message body. In case the attributes or fields query parameters are used, only the selected attributes or sub-attributes are returned. The response message body is constructed according to the hierarchical response construction method (TS 32.158 \[15\]).
     Ok200(::sbi_core::client::Reply<crate::prov_mn_s::types::Resource>),
     /// Any other error status (4xx/5xx) with the decoded problem details, if the server sent some.
     Problem(::sbi_core::client::ProblemReply<::serde_json::Value>),
@@ -129,7 +129,7 @@ pub enum PatchClassNameIdBody {
 /// Result of the `patch_class_name_id` operation.
 #[derive(Debug, Clone)]
 pub enum PatchClassNameIdResponse {
-    /// Success case ("200 OK"). This status code is returned when the updated the resource representations shall be returned for some reason. The resource representations are returned in the response message body. The response message body is constructed according to the hierarchical response construction method (TS 32.158 [15])
+    /// Success case ("200 OK"). This status code is returned when the updated the resource representations shall be returned for some reason. The resource representations are returned in the response message body. The response message body is constructed according to the hierarchical response construction method (TS 32.158 \[15\])
     Ok200(::sbi_core::client::Reply<crate::prov_mn_s::types::Resource>),
     /// Success case ("204 No Content"). This status code is returned when there is no need to return the updated resource representations. The response message body is empty.
     NoContent204(::sbi_core::client::Reply<()>),

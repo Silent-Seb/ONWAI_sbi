@@ -934,7 +934,7 @@ pub struct RoutingAreaIdRange {
     pub end_rac: ::std::string::String,
 }
 
-/// It contains the set of conditions that shall be evaluated to determine whether a consumer shall select a given producer. The producer shall only be selected if the evaluation of the conditions is <true>. The set of conditions can be represented by a single  ConditionItem or by a ConditionGroup, where the latter contains a (recursive) list of conditions joined by the "and" or "or" logical relationships.
+/// It contains the set of conditions that shall be evaluated to determine whether a consumer shall select a given producer. The producer shall only be selected if the evaluation of the conditions is \<true>. The set of conditions can be represented by a single  ConditionItem or by a ConditionGroup, where the latter contains a (recursive) list of conditions joined by the "and" or "or" logical relationships.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum SelectionConditions {
@@ -951,7 +951,7 @@ pub struct ConditionGroup {
     pub or: ::std::option::Option<::std::vec::Vec<crate::_5_gc_nrm::types::SelectionConditions>>,
 }
 
-/// A ConditionItem consists of a number of attributes representing individual conditions (e.g. a SUPI range, or a TAI list). If several attributes/conditions are present, the evaluation of the ConditionItem is <true> if all attributes/conditions are evaluated as <true> (i.e., it follows the AND logical relationship).
+/// A ConditionItem consists of a number of attributes representing individual conditions (e.g. a SUPI range, or a TAI list). If several attributes/conditions are present, the evaluation of the ConditionItem is \<true> if all attributes/conditions are evaluated as \<true> (i.e., it follows the AND logical relationship).
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ConditionItem {
     #[serde(

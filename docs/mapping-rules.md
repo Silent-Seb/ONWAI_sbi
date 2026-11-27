@@ -135,3 +135,10 @@ unit test and will engage if a later release introduces one.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.
 - Integer enums lose their allowed-values list (6 in Rel-20).
 - Untagged unions try variants in spec order; structurally overlapping members can match the wrong variant.
+Provider side (generated axum routers):
+
+- `router()` performs **no authentication** (it uses `AllowAll`); use `router_with` and a `ScopeAuthorizer` that
+  validates the bearer token. The spec's scope sets are passed in, token validation is yours.
+- Requests are limited by axum's default body limit (2 MB). Larger bodies, unknown paths and unsupported methods
+  are answered by axum itself (plain `413`/`404`/`405`), not with `application/problem+json` as TS 29.500
+  expects. Wrap the router in your own layer if you need that.

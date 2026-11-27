@@ -28,7 +28,7 @@ pub struct Log {
     /// String identifying the API invoked.
     #[serde(rename = "apiId")]
     pub api_id: ::std::string::String,
-    /// Contains the invoked API name set to the value of the "<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 [14].
+    /// Contains the invoked API name set to the value of the "\<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\].
     #[serde(rename = "apiName")]
     pub api_name: ::std::string::String,
     /// Version of the API which was invoked

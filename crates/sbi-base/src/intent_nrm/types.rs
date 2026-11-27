@@ -484,7 +484,7 @@ pub enum ExpectationVerb {
 /// It desribes the RF reference frequency (i.e. Absolute Radio Frequency Channel Number)  and/or the frequency operating band used for a given direction (UL or DL) in FDD or  for both UL and DL directions in TDD.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct Frequency {
-    /// This attribute shall be supported, when the frequency information represent RF reference frequency. The allowed values for NR see TS 38.104 subclause 5.4.2.1; The allowed values for EUTRAN see TS 36.104 [X] subclause 5.7.3;
+    /// This attribute shall be supported, when the frequency information represent RF reference frequency. The allowed values for NR see TS 38.104 subclause 5.4.2.1; The allowed values for EUTRAN see TS 36.104 \[X\] subclause 5.7.3;
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub arfcn: ::std::option::Option<i64>,
     /// This attribute shall be supported, when the frequency information represent frequency operating band.  The allowed values for NR see TS 38.104 subclause 5.4.2.3; The allowed value for EUTRAN see TS 36.104 subclause 5.7.3

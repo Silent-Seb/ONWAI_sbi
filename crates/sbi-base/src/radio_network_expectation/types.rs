@@ -153,7 +153,7 @@ pub enum WeakRSRPContextContextCondition {
     IsLessThan,
 }
 
-/// This data type is the "TargetContext" data type with specialisations for WeakRSRPContext. It describes the threshold for downlink weak RSRP of the cells (see RSRP measurements in TS 28.552 [6]) of the RAN SubNetwork that the intent  expectation is applied.
+/// This data type is the "TargetContext" data type with specialisations for WeakRSRPContext. It describes the threshold for downlink weak RSRP of the cells (see RSRP measurements in TS 28.552 \[6\]) of the RAN SubNetwork that the intent  expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct WeakRSRPContext {
     #[serde(
@@ -238,7 +238,7 @@ pub enum LowSINRContextContextCondition {
     IsLessThan,
 }
 
-/// This data type is the "TargetContext" data type with specialisations for LowSINRContext.It describes the threshold for  low SINR of the cells (see SINR measurements in TS 28.552 [6]) of the RAN SubNetwork that the intent expectation is applied.
+/// This data type is the "TargetContext" data type with specialisations for LowSINRContext.It describes the threshold for  low SINR of the cells (see SINR measurements in TS 28.552 \[6\]) of the RAN SubNetwork that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LowSINRContext {
     #[serde(
@@ -284,7 +284,7 @@ pub enum AveULRANUEThptTargetTargetContextsItem {
     RATContext(crate::radio_network_expectation::types::RATContext),
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for AveULRANUEThptTarget.It describes the average UL RAN UE throughput target for RAN SubNetwork (see UL RAN UE throughput for a sub-network in TS 28.554[11]) that the intent expectation is applied.
+/// This data type is the "ExpectationTarget" data type with specialisations for AveULRANUEThptTarget.It describes the average UL RAN UE throughput target for RAN SubNetwork (see UL RAN UE throughput for a sub-network in TS 28.554\[11\]) that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AveULRANUEThptTarget {
     #[serde(
@@ -340,7 +340,7 @@ pub enum AveDLRANUEThptTargetTargetContextsItem {
     RATContext(crate::radio_network_expectation::types::RATContext),
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for AveDLRANUEThptTarget.It describes the average DL RAN UE throughput target for RAN SubNetwork (see DL RAN UE throughput for a sub-network in TS 28.554[11]) that the intent expectation is applied.
+/// This data type is the "ExpectationTarget" data type with specialisations for AveDLRANUEThptTarget.It describes the average DL RAN UE throughput target for RAN SubNetwork (see DL RAN UE throughput for a sub-network in TS 28.554\[11\]) that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AveDLRANUEThptTarget {
     #[serde(
@@ -435,7 +435,7 @@ pub enum LowULRANUEThptContextContextCondition {
     IsLessThan,
 }
 
-/// This data type is the "TargetContext" data type with specialisations for LowULRANUEThptContext.It describes the threshold  for the low UL RAN UE throughput cells (see average UL RAN UE throughput in gNB and distribution of UL UE throughput in gNB in TS 28.552[6]) of the RAN SubNetwork that the intent expectation is applied.
+/// This data type is the "TargetContext" data type with specialisations for LowULRANUEThptContext.It describes the threshold  for the low UL RAN UE throughput cells (see average UL RAN UE throughput in gNB and distribution of UL UE throughput in gNB in TS 28.552\[6\]) of the RAN SubNetwork that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LowULRANUEThptContext {
     #[serde(
@@ -520,7 +520,7 @@ pub enum LowDLRANUEThptContextContextCondition {
     IsLessThan,
 }
 
-/// This data type is the "TargetContext" data type with specialisations for LowDLRANUEThptContext.It describes the threshold for the low DL RAN UE throughput cells ((see average DL RAN UE throughput in gNB and distribution of DL UE throughput in gNB in TS 28.552[6]) ) of the RAN SubNetwork that the intent expectation is applied.
+/// This data type is the "TargetContext" data type with specialisations for LowDLRANUEThptContext.It describes the threshold for the low DL RAN UE throughput cells ((see average DL RAN UE throughput in gNB and distribution of DL UE throughput in gNB in TS 28.552\[6\]) ) of the RAN SubNetwork that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LowDLRANUEThptContext {
     #[serde(
@@ -605,7 +605,7 @@ pub enum HighULPrbLoadContextContextCondition {
     IsGreaterThan,
 }
 
-/// This data type is the "TargetContext" data type with specialisations for HighULPrbLoadContext.It describes the threshold for high uplink PRB load (i.e. UL Total PRB Usage in TS 28.552 [12] to represent the percentage of UL PRBs used) of the cells of the RAN SubNetwork in the specified area that the intent expectation is applied.
+/// This data type is the "TargetContext" data type with specialisations for HighULPrbLoadContext.It describes the threshold for high uplink PRB load (i.e. UL Total PRB Usage in TS 28.552 \[12\] to represent the percentage of UL PRBs used) of the cells of the RAN SubNetwork in the specified area that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct HighULPrbLoadContext {
     #[serde(
@@ -690,7 +690,7 @@ pub enum HighDLPrbLoadContextContextCondition {
     IsGreaterThan,
 }
 
-/// This data type is the "TargetContext" data type with specialisations for HighDLPrbLoadContext.It describes the threshold for high downlink PRB load (i.e. DL Total PRB Usage in TS 28.552 [12] to represent the percentage of DL PRBs used) of the cells of the RAN SubNetwork in the specified area that the intent expectation is applied.
+/// This data type is the "TargetContext" data type with specialisations for HighDLPrbLoadContext.It describes the threshold for high downlink PRB load (i.e. DL Total PRB Usage in TS 28.552 \[12\] to represent the percentage of DL PRBs used) of the cells of the RAN SubNetwork in the specified area that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct HighDLPrbLoadContext {
     #[serde(
@@ -729,7 +729,7 @@ pub enum AveULPrbLoadTargetTargetCondition {
     IsLessThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for AveULPrbLoadTarget.It describes the average uplink PRB load target (i.e. UL Total PRB Usage in TS 28.552 [12] to represent the percentage of UL PRBs used) of the cells of the RAN SubNetwork that the intent expectation is applied.
+/// This data type is the "ExpectationTarget" data type with specialisations for AveULPrbLoadTarget.It describes the average uplink PRB load target (i.e. UL Total PRB Usage in TS 28.552 \[12\] to represent the percentage of UL PRBs used) of the cells of the RAN SubNetwork that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AveULPrbLoadTarget {
     #[serde(
@@ -768,7 +768,7 @@ pub enum AveDLPrbLoadTargetTargetCondition {
     IsLessThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for AveDLPrbLoadTarget.It describes the average dowlink PRB load (i.e. DL Total PRB Usage in TS 28.552 [12] to represent the percentage of DL PRBs used) target for RAN SubNetwork that the intent expectation is applied.
+/// This data type is the "ExpectationTarget" data type with specialisations for AveDLPrbLoadTarget.It describes the average dowlink PRB load (i.e. DL Total PRB Usage in TS 28.552 \[12\] to represent the percentage of DL PRBs used) target for RAN SubNetwork that the intent expectation is applied.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AveDLPrbLoadTarget {
     #[serde(
@@ -807,7 +807,7 @@ pub enum RANEnergyConsumptionTargetTargetCondition {
     IsLessThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for RANEnergyConsumptionTarget.It describes the RAN energy consumption target for RAN SubNetwork that the intent expectation is applied. The definition for RAN energy consumption see ECNG-RAN in clause 6.7.3.4.1 in TS 28.554 [11].
+/// This data type is the "ExpectationTarget" data type with specialisations for RANEnergyConsumptionTarget.It describes the RAN energy consumption target for RAN SubNetwork that the intent expectation is applied. The definition for RAN energy consumption see ECNG-RAN in clause 6.7.3.4.1 in TS 28.554 \[11\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct RANEnergyConsumptionTarget {
     #[serde(
@@ -846,7 +846,7 @@ pub enum RANEnergyEfficiencyTargetTargetCondition {
     IsGreaterThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for RANEnergyEfficiencyTarget.It describes the RAN energy efficiency target for RAN SubNetwork that the intent expectation is applied. The unit of this target is bit/J. The definition for RAN energy efficiency target for RAN SubNetwork see EEMN,DV in clause 6.7.1.1 in TS 28.554 [11].
+/// This data type is the "ExpectationTarget" data type with specialisations for RANEnergyEfficiencyTarget.It describes the RAN energy efficiency target for RAN SubNetwork that the intent expectation is applied. The unit of this target is bit/J. The definition for RAN energy efficiency target for RAN SubNetwork see EEMN,DV in clause 6.7.1.1 in TS 28.554 \[11\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct RANEnergyEfficiencyTarget {
     #[serde(
@@ -885,7 +885,7 @@ pub enum ActiveUEsNumTargetTargetCondition {
     IsWithinRange,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for ActiveUEsNumTarget. It describes the number of Active UEs for the specified areas. This target is related to Mean number of Active UEs in the DL per cell and Mean number of Active UEs in the UL per cell defined in 3GPP TS 28.552 [6].
+/// This data type is the "ExpectationTarget" data type with specialisations for ActiveUEsNumTarget. It describes the number of Active UEs for the specified areas. This target is related to Mean number of Active UEs in the DL per cell and Mean number of Active UEs in the UL per cell defined in 3GPP TS 28.552 \[6\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ActiveUEsNumTarget {
     #[serde(
@@ -925,7 +925,7 @@ pub enum PRBsTargetTargetCondition {
     IsEqualTo,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for PRBsTarget. It describes total available number of physical resource blocks (PRBs). This target is equal to the difference between the DL total available PRB plus UL total available PRB of operator A and the DL total available PRB plus UL total available PRB of operator B. DL total available PRB and UL total available PRB defined in clause 5.1.1.2.6 and 5.1.1.2.8 of TS 28.552 [12].
+/// This data type is the "ExpectationTarget" data type with specialisations for PRBsTarget. It describes total available number of physical resource blocks (PRBs). This target is equal to the difference between the DL total available PRB plus UL total available PRB of operator A and the DL total available PRB plus UL total available PRB of operator B. DL total available PRB and UL total available PRB defined in clause 5.1.1.2.6 and 5.1.1.2.8 of TS 28.552 \[12\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct PRBsTarget {
     #[serde(
@@ -962,7 +962,7 @@ pub enum InterRAThandoverTargetTargetCondition {
     IsLessThan,
 }
 
-/// This data type is the "ExpectationTarget" data type with specialisations for PRBsTarget. it shows how often a handover from 5GS to EPS is successful. The InterRAThandover target is equal to the difference between 5GS to EPS handover success rate of operator A and 5GS to EPS handover success rate of operator B. For details see attribute 5GS to EPS handover success rate defined in clause 6.6.4 of TS 28.554 [11].
+/// This data type is the "ExpectationTarget" data type with specialisations for PRBsTarget. it shows how often a handover from 5GS to EPS is successful. The InterRAThandover target is equal to the difference between 5GS to EPS handover success rate of operator A and 5GS to EPS handover success rate of operator B. For details see attribute 5GS to EPS handover success rate defined in clause 6.6.4 of TS 28.554 \[11\].
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct InterRAThandoverTarget {
     #[serde(
@@ -1124,7 +1124,7 @@ pub enum TimeBasedAreaContextContextCondition {
     IsAllOf,
 }
 
-/// This data type is the "ObjectContext" data type with specialisations for TimeBasedAreaContext.  It describes the areas for specific times for the RAN SubNetwork that the intent expectation is  applied in the form of a <GeoArea, TimeWindow> list.
+/// This data type is the "ObjectContext" data type with specialisations for TimeBasedAreaContext.  It describes the areas for specific times for the RAN SubNetwork that the intent expectation is  applied in the form of a \<GeoArea, TimeWindow> list.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct TimeBasedAreaContext {
     #[serde(
@@ -1426,7 +1426,7 @@ pub enum UEGroupContextContextCondition {
     IsAllOf,
 }
 
-/// This data type is the "ObjectContext" data type with specialisations for UEGroup([QoSId, SNSSAI, pLMNId])
+/// This data type is the "ObjectContext" data type with specialisations for UEGroup(\[QoSId, SNSSAI, pLMNId\])
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct UEGroupContext {
     #[serde(

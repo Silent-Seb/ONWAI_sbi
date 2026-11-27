@@ -5,7 +5,7 @@
 /// Optional query and header parameters of the `get_pub_serv_ap_is` operation.
 #[derive(Debug, Clone, Default)]
 pub struct GetPubServApIsOptions {
-    /// Contains the API name set to the value of the "<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 [14].
+    /// Contains the API name set to the value of the "\<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\].
     pub api_name: ::std::option::Option<::std::string::String>,
     /// API major version the URI (e.g. v1).
     pub api_version: ::std::option::Option<::std::string::String>,

@@ -15,7 +15,7 @@ pub struct GetApiInvLogsOptions {
     pub time_range_end: ::std::option::Option<::sbi_base::ts29122_common_data::types::DateTime>,
     /// String identifying the API invoked.
     pub api_id: ::std::option::Option<::std::string::String>,
-    /// Contains the API name set to the value of the "<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 [14].
+    /// Contains the API name set to the value of the "\<apiName>" placeholder of the API URI as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\].
     pub api_name: ::std::option::Option<::std::string::String>,
     /// Version of the API which was invoked.
     pub api_version: ::std::option::Option<::std::string::String>,

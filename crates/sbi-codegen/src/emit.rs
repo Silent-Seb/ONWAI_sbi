@@ -72,14 +72,29 @@ impl EmitCtx<'_> {
     }
 }
 
-fn doc(out: &mut String, indent: &str, text: Option<&str>) {
+/// Makes spec prose safe inside a Rust doc comment (Markdown + HTML): 3GPP descriptions contain references
+/// like `TS 28.552 [12]` (would be an unresolved intra-doc link) and placeholders like `<MCC><MNC>` or
+/// `<true>` (would be swallowed as unclosed HTML tags). Brackets and `<` are backslash-escaped, so they
+/// render literally.
+pub fn escape_doc(line: &str) -> String {
+    let mut out = String::with_capacity(line.len() + 8);
+    for c in line.chars() {
+        if matches!(c, '[' | ']' | '<') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
+pub(crate) fn doc(out: &mut String, indent: &str, text: Option<&str>) {
     let Some(text) = text else { return };
     for line in text.lines() {
         let line = line.trim();
         if line.is_empty() {
             let _ = writeln!(out, "{indent}///");
         } else {
-            let _ = writeln!(out, "{indent}/// {line}");
+            let _ = writeln!(out, "{indent}/// {}", escape_doc(line));
         }
     }
 }
@@ -228,4 +243,22 @@ pub fn rustfmt(src: &str, config_dir: &std::path::Path) -> Result<String> {
         String::from_utf8_lossy(&out.stderr)
     );
     Ok(String::from_utf8(out.stdout)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spec_prose_is_escaped_for_rustdoc() {
+        // reference markers like `[12]` and placeholders like `<true>` / `<MCC>` must render literally
+        assert_eq!(
+            escape_doc("see TS 28.552 [12], valid if <true>"),
+            r"see TS 28.552 \[12\], valid if \<true>"
+        );
+        assert_eq!(escape_doc("plain text"), "plain text");
+        let mut out = String::new();
+        doc(&mut out, "    ", Some("a [1]\n\n  b <x>"));
+        assert_eq!(out, "    /// a \\[1\\]\n    ///\n    /// b \\<x>\n");
+    }
 }

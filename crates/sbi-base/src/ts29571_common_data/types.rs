@@ -142,7 +142,7 @@ pub type VarUeIdRm = ::sbi_core::Nullable<::std::string::String>;
 /// The example is for 8 hours behind UTC, +1 hour adjustment for Daylight Saving Time.
 pub type TimeZone = ::std::string::String;
 
-/// "String with format 'time-numoffset' optionally appended by '<daylightSavingTime>', where
+/// "String with format 'time-numoffset' optionally appended by '\<daylightSavingTime>', where
 /// - 'time-numoffset' shall represent the time zone adjusted for daylight saving time and be
 /// encoded as time-numoffset as defined in clause 5.6 of IETF RFC 3339;
 /// - 'daylightSavingTime' shall represent the adjustment that has been made and shall be
@@ -777,13 +777,13 @@ pub type PeiRm = ::sbi_core::Nullable<::std::string::String>;
 /// String identifying a Supi that shall contain either an IMSI, a network specific identifier,
 /// a Global Cable Identifier (GCI) or a Global Line Identifier (GLI) as specified in clause
 /// 2.2A of 3GPP TS 23.003. It shall be formatted as follows
-/// - for an IMSI "imsi-<imsi>", where <imsi> shall be formatted according to clause 2.2
+/// - for an IMSI "imsi-\<imsi>", where \<imsi> shall be formatted according to clause 2.2
 /// of 3GPP TS 23.003 that describes an IMSI.
-/// - for a network specific identifier "nai-<nai>, where <nai> shall be formatted
+/// - for a network specific identifier "nai-\<nai>, where \<nai> shall be formatted
 /// according to clause 28.7.2 of 3GPP TS 23.003 that describes an NAI.
-/// - for a GCI "gci-<gci>", where <gci> shall be formatted according to clause 28.15.2
+/// - for a GCI "gci-\<gci>", where \<gci> shall be formatted according to clause 28.15.2
 /// of 3GPP TS 23.003.
-/// - for a GLI "gli-<gli>", where <gli> shall be formatted according to clause 28.16.2 of
+/// - for a GLI "gli-\<gli>", where \<gli> shall be formatted according to clause 28.16.2 of
 /// 3GPP TS 23.003.To enable that the value is used as part of an URI, the string shall
 /// only contain characters allowed according to the "lower-with-hyphen" naming convention
 /// defined in 3GPP TS 29.501.
@@ -936,19 +936,19 @@ pub type Nid = ::std::string::String;
 /// This data type is defined in the same way as the 'Nid' data type, but with the OpenAPI 'nullable: true' property."
 pub type NidRm = ::sbi_core::Nullable<::std::string::String>;
 
-/// NF Set Identifier (see clause 28.12 of 3GPP TS 23.003), formatted as the following string "set<Set ID>.<nftype>set.5gc.mnc<MNC>.mcc<MCC>", or  "set<SetID>.<NFType>set.5gc.nid<NID>.mnc<MNC>.mcc<MCC>" with  <MCC> encoded as defined in clause 5.4.2 ("Mcc" data type definition)  <MNC> encoding the Mobile Network Code part of the PLMN, comprising 3 digits.
+/// NF Set Identifier (see clause 28.12 of 3GPP TS 23.003), formatted as the following string "set\<Set ID>.\<nftype>set.5gc.mnc\<MNC>.mcc\<MCC>", or  "set\<SetID>.\<NFType>set.5gc.nid\<NID>.mnc\<MNC>.mcc\<MCC>" with  \<MCC> encoded as defined in clause 5.4.2 ("Mcc" data type definition)  \<MNC> encoding the Mobile Network Code part of the PLMN, comprising 3 digits.
 /// If there are only 2 significant digits in the MNC, one "0" digit shall be inserted
-/// at the left side to fill the 3 digits coding of MNC.  Pattern: '^[0-9]{3}$'
-/// <NFType> encoded as a value defined in Table 6.1.6.3.3-1 of 3GPP TS 29.510 but
-/// with lower case characters <Set ID> encoded as a string of characters consisting of
+/// at the left side to fill the 3 digits coding of MNC.  Pattern: '^\[0-9\]{3}$'
+/// \<NFType> encoded as a value defined in Table 6.1.6.3.3-1 of 3GPP TS 29.510 but
+/// with lower case characters \<Set ID> encoded as a string of characters consisting of
 /// alphabetic characters (A-Z and a-z), digits (0-9) and/or the hyphen (-) and that
 /// shall end with either an alphabetic character or a digit.
 pub type NfSetId = ::std::string::String;
 
-/// NF Service Set Identifier (see clause 28.12 of 3GPP TS 23.003) formatted as the following  string "set<Set ID>.sn<Service Name>.nfi<NF Instance ID>.5gc.mnc<MNC>.mcc<MCC>", or  "set<SetID>.sn<ServiceName>.nfi<NFInstanceID>.5gc.nid<NID>.mnc<MNC>.mcc<MCC>" with  <MCC> encoded as defined in clause 5.4.2 ("Mcc" data type definition)   <MNC> encoding the Mobile Network Code part of the PLMN, comprising 3 digits.
+/// NF Service Set Identifier (see clause 28.12 of 3GPP TS 23.003) formatted as the following  string "set\<Set ID>.sn\<Service Name>.nfi\<NF Instance ID>.5gc.mnc\<MNC>.mcc\<MCC>", or  "set\<SetID>.sn\<ServiceName>.nfi\<NFInstanceID>.5gc.nid\<NID>.mnc\<MNC>.mcc\<MCC>" with  \<MCC> encoded as defined in clause 5.4.2 ("Mcc" data type definition)   \<MNC> encoding the Mobile Network Code part of the PLMN, comprising 3 digits.
 /// If there are only 2 significant digits in the MNC, one "0" digit shall be inserted
-/// at the left side to fill the 3 digits coding of MNC.  Pattern: '^[0-9]{3}$'
-/// <NID> encoded as defined in clause 5.4.2 ("Nid" data type definition)  <NFInstanceId> encoded as defined in clause 5.3.2  <ServiceName> encoded as defined in 3GPP TS 29.510  <Set ID> encoded as a string of characters consisting of alphabetic
+/// at the left side to fill the 3 digits coding of MNC.  Pattern: '^\[0-9\]{3}$'
+/// \<NID> encoded as defined in clause 5.4.2 ("Nid" data type definition)  \<NFInstanceId> encoded as defined in clause 5.3.2  \<ServiceName> encoded as defined in 3GPP TS 29.510  \<Set ID> encoded as a string of characters consisting of alphabetic
 /// characters (A-Z and a-z), digits (0-9) and/or the hyphen (-) and that shall end
 /// with either an alphabetic character or a digit.
 pub type NfServiceSetId = ::std::string::String;
@@ -966,7 +966,7 @@ pub type HfcNId = ::std::string::String;
 /// This data type is defined in the same way as the 'HfcNId' data type, but with the OpenAPI 'nullable: true' property.
 pub type HfcNIdRm = ::sbi_core::Nullable<::std::string::String>;
 
-/// This represents the identifier of the eNB ID as specified in clause 9.2.1.37 of  3GPP TS 36.413. The string shall be formatted with the following pattern  '^('MacroeNB-[A-Fa-f0-9]{5}|LMacroeNB-[A-Fa-f0-9]{6}|SMacroeNB-[A-Fa-f0-9]{5} |HomeeNB-[A-Fa-f0-9]{7})$'. The value of the eNB ID shall be encoded in hexadecimal representation. Each character in the  string shall take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits.  The padding 0 shall be added to make multiple nibbles, so the most significant character  representing the padding 0 if required together with the 4 most significant bits of the eNB ID  shall appear first in the string, and the character representing the 4 least significant bit  of the eNB ID (to form a nibble) shall appear last in the string.
+/// This represents the identifier of the eNB ID as specified in clause 9.2.1.37 of  3GPP TS 36.413. The string shall be formatted with the following pattern  '^('MacroeNB-\[A-Fa-f0-9\]{5}|LMacroeNB-\[A-Fa-f0-9\]{6}|SMacroeNB-\[A-Fa-f0-9\]{5} |HomeeNB-\[A-Fa-f0-9\]{7})$'. The value of the eNB ID shall be encoded in hexadecimal representation. Each character in the  string shall take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits.  The padding 0 shall be added to make multiple nibbles, so the most significant character  representing the padding 0 if required together with the 4 most significant bits of the eNB ID  shall appear first in the string, and the character representing the 4 least significant bit  of the eNB ID (to form a nibble) shall appear last in the string.
 pub type ENbId = ::std::string::String;
 
 pub type Gli = crate::ts29571_common_data::types::Bytes;
@@ -1749,7 +1749,7 @@ pub struct EutraLocation {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub geographical_information: ::std::option::Option<::std::string::String>,
-    /// Refers to Calling Geodetic Location. See ITU-T Recommendation Q.763 (1999) [24] clause 3.88.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
+    /// Refers to Calling Geodetic Location. See ITU-T Recommendation Q.763 (1999) \[24\] clause 3.88.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
     #[serde(
         rename = "geodeticInformation",
         default,
@@ -1804,7 +1804,7 @@ pub struct NrLocation {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub geographical_information: ::std::option::Option<::std::string::String>,
-    /// Refers to Calling Geodetic Location. See ITU-T Recommendation Q.763 (1999) [24] clause 3.88.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
+    /// Refers to Calling Geodetic Location. See ITU-T Recommendation Q.763 (1999) \[24\] clause 3.88.2. Only the description of an ellipsoid point with uncertainty circle is allowed to be used.
     #[serde(
         rename = "geodeticInformation",
         default,
@@ -2200,7 +2200,7 @@ pub struct GlobalRanNodeId {
 /// Provides the G-NB identifier.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct GNbId {
-    /// Unsigned integer representing the bit length of the gNB ID as defined in clause 9.3.1.6 of 3GPP TS 38.413 [11], within the range 22 to 32.
+    /// Unsigned integer representing the bit length of the gNB ID as defined in clause 9.3.1.6 of 3GPP TS 38.413 \[11\], within the range 22 to 32.
     #[serde(rename = "bitLength")]
     pub bit_length: i64,
     /// This represents the identifier of the gNB. The value of the gNB ID shall be encoded in hexadecimal representation. Each character in the string shall take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits. The padding 0 shall be added to make multiple nibbles,  the most significant character representing the padding 0 if required together with the 4 most significant bits of the gNB ID shall appear first in the string, and the character representing the 4 least significant bit of the gNB ID shall appear last in the string.
@@ -2459,7 +2459,7 @@ pub struct BatteryIndication {
 pub type BatteryIndicationRm =
     ::sbi_core::Nullable<crate::ts29571_common_data::types::BatteryIndication>;
 
-/// The ACS information for the 5G-RG is defined in BBF TR-069 [42] or in BBF TR-369
+/// The ACS information for the 5G-RG is defined in BBF TR-069 \[42\] or in BBF TR-369
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AcsInfo {
     #[serde(
@@ -3769,7 +3769,7 @@ pub type ExtMaxDataBurstVol = i64;
 /// This data type is defined in the same way as the 'ExtMaxDataBurstVol' data type, but with the OpenAPI 'nullable: true' property.
 pub type ExtMaxDataBurstVolRm = ::sbi_core::Nullable<i64>;
 
-/// Unsigned integer indicating Packet Delay Budget (see clauses 5.7.3.4 and 5.7.4 of 3GPP TS 23.501 [8])), expressed in 0.01 milliseconds.
+/// Unsigned integer indicating Packet Delay Budget (see clauses 5.7.3.4 and 5.7.4 of 3GPP TS 23.501 \[8\])), expressed in 0.01 milliseconds.
 pub type ExtPacketDelBudget = i64;
 
 /// This data type is defined in the same way as the 'ExtPacketDelBudget' data type, but with the OpenAPI 'nullable: true' property. "
@@ -3866,7 +3866,7 @@ pub enum AdditionalQosFlowInfoKnown {
     MoreLikely,
 }
 
-/// The enumeration AdditionalQosFlowInfo provides additional QoS flow information (see clause  9.3.1.12 3GPP TS 38.413 [11]). It shall comply with the provisions defined in table 5.5.3.12-1.
+/// The enumeration AdditionalQosFlowInfo provides additional QoS flow information (see clause  9.3.1.12 3GPP TS 38.413 \[11\]). It shall comply with the provisions defined in table 5.5.3.12-1.
 pub type AdditionalQosFlowInfo = ::sbi_core::Nullable<
     ::sbi_core::ExtEnum<crate::ts29571_common_data::types::AdditionalQosFlowInfoKnown>,
 >;
@@ -4551,7 +4551,7 @@ pub enum ReportingTriggerKnown {
     AllRrmEventTriggers,
 }
 
-/// The enumeration ReportingTrigger defines Reporting Triggers for MDT in the trace. See 3GPP TS 32.42] for further  description of the values. It shall comply with the provisions defined in table 5.6.3.8-1.
+/// The enumeration ReportingTrigger defines Reporting Triggers for MDT in the trace. See 3GPP TS 32.42\] for further  description of the values. It shall comply with the provisions defined in table 5.6.3.8-1.
 pub type ReportingTrigger =
     ::sbi_core::ExtEnum<crate::ts29571_common_data::types::ReportingTriggerKnown>;
 
@@ -4912,7 +4912,7 @@ pub type WlanRtt = ::sbi_core::ExtEnum<crate::ts29571_common_data::types::WlanRt
 /// contains Trace control and configuration parameters.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct TraceData {
-    /// Trace Reference (see 3GPP TS 32.422). It shall be encoded as the concatenation of MCC, MNC and Trace ID as follows: <MCC><MNC>-<Trace ID> The Trace ID shall be encoded as a 3 octet string in hexadecimal representation. Each character in the Trace ID string shall take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits. The most significant character representing the 4 most significant bits of the Trace ID shall appear first in the string, and the character representing the 4 least significant bit of the Trace ID shall appear last in the string.
+    /// Trace Reference (see 3GPP TS 32.422). It shall be encoded as the concatenation of MCC, MNC and Trace ID as follows: \<MCC>\<MNC>-\<Trace ID> The Trace ID shall be encoded as a 3 octet string in hexadecimal representation. Each character in the Trace ID string shall take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits. The most significant character representing the 4 most significant bits of the Trace ID shall appear first in the string, and the character representing the 4 least significant bit of the Trace ID shall appear last in the string.
     #[serde(rename = "traceRef")]
     pub trace_ref: ::std::string::String,
     #[serde(rename = "traceDepth")]
@@ -7276,7 +7276,7 @@ pub struct AccuracyVelocityEstimate {
     pub velocity_resol: ::std::option::Option<crate::nlmf_location::types::Accuracy>,
 }
 
-/// Probability value with format "float" as defined in OpenAPI Specification [3].
+/// Probability value with format "float" as defined in OpenAPI Specification \[3\].
 pub type Probability = f32;
 
 /// Represents the same as the Probability data type but with the "nullable: true" property.

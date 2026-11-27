@@ -372,7 +372,7 @@ pub struct MLKnowledge {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub knowledge_type: ::std::option::Option<crate::ai_ml_nrm::types::MLKnowledgeKnowledgeType>,
-    /// Array of pair <String, String>
+    /// Array of pair \<String, String>
     #[serde(
         rename = "predictorResponseArray",
         default,

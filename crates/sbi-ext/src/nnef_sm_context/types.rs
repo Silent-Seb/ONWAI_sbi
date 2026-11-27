@@ -182,7 +182,7 @@ pub struct SmContextConfiguration {
     )]
     pub small_data_rate_status:
         ::std::option::Option<::sbi_base::ts29571_common_data::types::SmallDataRateStatus>,
-    /// When present, this IE shall contain the maximum allowed number of Downlink NAS Data PDUs per deci hour of the serving PLMN, as specified in subclause 5.31.14.2 of 3GPP TS 23.501 [2].
+    /// When present, this IE shall contain the maximum allowed number of Downlink NAS Data PDUs per deci hour of the serving PLMN, as specified in subclause 5.31.14.2 of 3GPP TS 23.501 \[2\].
     /// Minimum  10
     #[serde(
         rename = "servPlmnDataRateCtl",

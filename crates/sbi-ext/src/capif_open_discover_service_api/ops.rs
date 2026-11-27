@@ -5,9 +5,9 @@
 /// Optional query and header parameters of the `get_serv_ap_is` operation.
 #[derive(Debug, Clone, Default)]
 pub struct GetServApIsOptions {
-    /// Contains the name(s) of the target Service API(s). Each Service API name shall be set to the value of the <apiName> placeholder of the target Service API URI structure as defined in clause 5.2.4 of 3GPP TS 29.122 [14].
+    /// Contains the name(s) of the target Service API(s). Each Service API name shall be set to the value of the \<apiName> placeholder of the target Service API URI structure as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\].
     pub api_names: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// Contains the major version(s) (e.g., v1) of the target Service API(s). Each Service API version shall be set to the value of the <apiVersion> placeholder of the target Service API URI structure as defined in clause 5.2.4 of 3GPP TS 29.122 [14]. The key of the map shall be set to the value of the Service API name (i.e., the value of the <apiName> placeholder of the Service API URI structure as defined in clause 5.2.4 of 3GPP TS 29.122 [14]) of the Service API to which the provided list of Service API version(s) provided within the map value applies.
+    /// Contains the major version(s) (e.g., v1) of the target Service API(s). Each Service API version shall be set to the value of the \<apiVersion> placeholder of the target Service API URI structure as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\]. The key of the map shall be set to the value of the Service API name (i.e., the value of the \<apiName> placeholder of the Service API URI structure as defined in clause 5.2.4 of 3GPP TS 29.122 \[14\]) of the Service API to which the provided list of Service API version(s) provided within the map value applies.
     pub api_versions: ::std::option::Option<
         ::std::collections::HashMap<::std::string::String, ::std::vec::Vec<::std::string::String>>,
     >,

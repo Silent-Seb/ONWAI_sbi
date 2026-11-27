@@ -237,7 +237,7 @@ pub enum ModGate<'a> {
 
 pub fn mod_rs(m: &crate::ir::Module, gate: ModGate) -> String {
     fn one_line(t: &str) -> String {
-        t.split_whitespace().collect::<Vec<_>>().join(" ")
+        crate::emit::escape_doc(&t.split_whitespace().collect::<Vec<_>>().join(" "))
     }
     fn block(s: &mut String, text: &str) {
         for line in text.lines() {
@@ -245,7 +245,7 @@ pub fn mod_rs(m: &crate::ir::Module, gate: ModGate) -> String {
             s.push_str(&if line.is_empty() {
                 "//!\n".to_string()
             } else {
-                format!("//! {line}\n")
+                format!("//! {}\n", crate::emit::escape_doc(line))
             });
         }
     }

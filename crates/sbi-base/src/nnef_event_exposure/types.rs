@@ -544,5 +544,5 @@ pub enum NefEventKnown {
 /// Traffic information.
 pub type NefEvent = ::sbi_core::ExtEnum<crate::nnef_event_exposure::types::NefEventKnown>;
 
-/// Represents GNSS Assistance Data encoded as specified in clause 6.5.2.1 of 3GPP TS 37.355 [31].
+/// Represents GNSS Assistance Data encoded as specified in clause 6.5.2.1 of 3GPP TS 37.355 \[31\].
 pub type GNSSAssistData = ::std::string::String;

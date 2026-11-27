@@ -1595,7 +1595,7 @@ pub struct PolicyCounterInfoRm {
     >,
 }
 
-/// This data type is defined in the same way as the PolicyCounterInfo data type defined in Clause 5.6.2.4 of 3GPP TS 29.594 [28] but with the OpenAPI "nullable" property set to "true".
+/// This data type is defined in the same way as the PolicyCounterInfo data type defined in Clause 5.6.2.4 of 3GPP TS 29.594 \[28\] but with the OpenAPI "nullable" property set to "true".
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct PolicyCounterInfoEnhRm {
     #[serde(rename = "policyCounterId")]

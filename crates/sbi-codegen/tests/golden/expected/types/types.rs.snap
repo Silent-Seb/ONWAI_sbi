@@ -15,7 +15,7 @@ pub enum Color {
     _3D,
 }
 
-/// unquoted TRUE/FALSE are YAML booleans but string members here
+/// unquoted TRUE/FALSE are YAML booleans but string members here (see TS 28.552 \[12\], valid if \<true>)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum Flag {
     #[serde(rename = "TRUE")]
