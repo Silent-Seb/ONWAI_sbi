@@ -28,8 +28,10 @@ Done on the 30 GB / 14-core machine (full `cargo test --workspace --all-features
 Also checked: `cargo check --no-default-features` passes for every crate (cargo prints an "unused dependency
 `sbi-base`" manifest warning for `sbi-ext`/`sbi-mgmt` there, because without features no module uses it), and
 `cargo xtask verify-tests --only sbi-base` runs the new `spec_instances` test on a slice (10 passed).
-Still to check: the first GitHub Actions run of `.github/workflows/ci.yml` (never seen; the `test`/`clippy`
-steps take minutes).
+CI (`.github/workflows/ci.yml`) is green as of 64fc9c0 (2026-11-27). The repo is private, so it gets the small
+2-core / 7 GB runner: rustc needs 5.7-7.1 GB for `sbi-base`/`sbi-ext`, hence the 10 GB swapfile step (without it
+clippy was killed with exit code 143) and `CARGO_INCREMENTAL=0` / `CARGO_PROFILE_DEV_DEBUG=0` (clean build ~2 GB
+instead of tens of GB). Emulated locally (2 CPUs, 7 GB, 10 GB swap): clippy 4m30s, test 6m23s, xtask check 31s.
 
 Other open items: runnable `examples/`, `CHANGELOG`/`CONTRIBUTING`, package metadata (`repository`, `readme`;
 `publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 41 generator
