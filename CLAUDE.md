@@ -25,9 +25,11 @@ Done on the 30 GB / 14-core machine (full `cargo test --workspace --all-features
    found the unquoted `TRUE`/`FALSE` string-enum bug (fixed in `lower.rs`).
 5. `spec_coverage` fails instead of skipping when `CI` is set and the specs are missing.
 
-Still to check: the first GitHub Actions run of `.github/workflows/ci.yml` (never seen; the heavy
-`test`/`clippy` steps take minutes), `--no-default-features` builds per crate, and `cargo xtask verify-tests` for
-the new `spec_instances` test (its slice manifest gained a `serde_yaml_ng` dev-dependency, untested).
+Also checked: `cargo check --no-default-features` passes for every crate (cargo prints an "unused dependency
+`sbi-base`" manifest warning for `sbi-ext`/`sbi-mgmt` there, because without features no module uses it), and
+`cargo xtask verify-tests --only sbi-base` runs the new `spec_instances` test on a slice (10 passed).
+Still to check: the first GitHub Actions run of `.github/workflows/ci.yml` (never seen; the `test`/`clippy`
+steps take minutes).
 
 Other open items: runnable `examples/`, `CHANGELOG`/`CONTRIBUTING`, package metadata (`repository`, `readme`;
 `publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 41 generator
