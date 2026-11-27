@@ -42,9 +42,9 @@ pub struct ScMgmtProfileSingle {
 /// Setting this attribute to "TRUE" cancels the self configuration process.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum ScProcessSingleCancelScProcess {
-    #[serde(rename = "true")]
+    #[serde(rename = "TRUE")]
     True,
-    #[serde(rename = "false")]
+    #[serde(rename = "FALSE")]
     False,
 }
 

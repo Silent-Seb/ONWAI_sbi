@@ -344,7 +344,11 @@ impl<'a> Resolver<'a> {
         }
         let ty = v.get("type").and_then(Value::as_str);
         if let Some(values) = seq(v, "enum") {
-            let strings: Vec<String> = values.iter().filter_map(scalar_to_string).collect();
+            let as_text = !matches!(ty, Some("boolean" | "integer" | "number"));
+            let strings: Vec<String> = values
+                .iter()
+                .filter_map(|x| scalar_to_string(x, as_text))
+                .collect();
             if strings.is_empty() {
                 return Shape::Prim(Prim::Unit);
             }
@@ -407,10 +411,14 @@ fn is_constraint_only(v: &Value) -> bool {
         })
 }
 
-fn scalar_to_string(v: &Value) -> Option<String> {
+/// An enum member as the string it stands for. With `as_text` (a `type: string` enum) a YAML boolean is an
+/// unquoted `TRUE`/`FALSE` that the parser turned into a bool: the spec means the uppercase string (5 enums
+/// in Rel-20, e.g. `WlanRtt`, all written uppercase), not `"true"`.
+fn scalar_to_string(v: &Value, as_text: bool) -> Option<String> {
     match v {
         Value::String(s) => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
+        Value::Bool(b) if as_text => Some(b.to_string().to_uppercase()),
         Value::Bool(b) => Some(b.to_string()),
         _ => None,
     }

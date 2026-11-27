@@ -4884,7 +4884,7 @@ pub type MeasurementType =
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum BluetoothRssiKnown {
-    #[serde(rename = "true")]
+    #[serde(rename = "TRUE")]
     True,
 }
 
@@ -4893,7 +4893,7 @@ pub type BluetoothRssi = ::sbi_core::ExtEnum<crate::ts29571_common_data::types::
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum WlanRssiKnown {
-    #[serde(rename = "true")]
+    #[serde(rename = "TRUE")]
     True,
 }
 
@@ -4902,7 +4902,7 @@ pub type WlanRssi = ::sbi_core::ExtEnum<crate::ts29571_common_data::types::WlanR
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum WlanRttKnown {
-    #[serde(rename = "true")]
+    #[serde(rename = "TRUE")]
     True,
 }
 

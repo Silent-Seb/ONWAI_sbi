@@ -18,6 +18,12 @@ components:
     Color:
       type: string
       enum: [RED, DARK_GREEN, 3D]
+    Flag:
+      description: unquoted TRUE/FALSE are YAML booleans but string members here
+      type: string
+      enum:
+        - TRUE
+        - FALSE
     ColorExt:
       anyOf:
         - $ref: '#/components/schemas/Color'
@@ -139,6 +145,19 @@ fn string_enums_and_variant_names() {
         got,
         [("Red", "RED"), ("DarkGreen", "DARK_GREEN"), ("_3D", "3D")]
     );
+}
+
+#[test]
+fn unquoted_true_false_in_a_string_enum_are_the_uppercase_strings() {
+    let b = built();
+    let Kind::StringEnum(vs) = kind(&b, "Flag") else {
+        panic!()
+    };
+    let got: Vec<(&str, &str)> = vs
+        .iter()
+        .map(|v| (v.ident.as_str(), v.json.as_str()))
+        .collect();
+    assert_eq!(got, [("True", "TRUE"), ("False", "FALSE")]);
 }
 
 #[test]

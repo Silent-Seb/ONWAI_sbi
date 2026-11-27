@@ -121,9 +121,9 @@ pub struct FileDownloadJobProcessMonitor {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum FileDownloadJobSingleAttributesCancelJob {
-    #[serde(rename = "true")]
+    #[serde(rename = "TRUE")]
     True,
-    #[serde(rename = "false")]
+    #[serde(rename = "FALSE")]
     False,
 }
 

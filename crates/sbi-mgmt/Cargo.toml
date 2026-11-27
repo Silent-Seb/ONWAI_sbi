@@ -35,6 +35,7 @@ sbi-base = { path = "../sbi-base" }
 sbi-core = { path = "../sbi-core", features = ["reqwest", "axum"] }
 tokio.workspace = true
 axum.workspace = true
+serde_yaml_ng.workspace = true
 
 [lints]
 workspace = true

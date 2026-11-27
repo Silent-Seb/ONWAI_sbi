@@ -1,0 +1,327 @@
+//! Instances built from the 3GPP OpenAPI schemas themselves round-trip through the generated types.
+//!
+//! The 3GPP YAML files hold almost no example JSON, so this test synthesises one from the schema: every
+//! property (not only the required ones), enums take their first value, `oneOf`/`anyOf` their first
+//! non-null branch, `allOf` is merged, arrays get one item, maps one entry. The instance must deserialise
+//! into the generated Rust type and serialise back to exactly the same JSON. That checks the generator's
+//! reading of the real schemas (renames, flatten, unions, nullable, boxing) without hand-written payloads.
+//!
+//! Needs the spec checkout: `$SBI_SPECS`, else `specs/5G_APIs` of the enclosing workspace. Without it the
+//! test is skipped, except when the `CI` environment variable is set.
+//!
+//! slice-roots: ts29571_common_data::Snssai, ts29571_common_data::PlmnId, ts29571_common_data::Tai
+//! slice-roots: ts29571_common_data::Ambr, ts29571_common_data::ProblemDetails
+//! slice-roots: nnrf_nf_management::NFProfile, nsmf_pdu_session::SmContextCreateData
+//! slice-roots: namf_communication::UeContextCreateData, nudm_sdm::AccessAndMobilitySubscriptionData
+//! slice-roots: npcf_sm_policy_control::SmPolicyDecision
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use serde::{Serialize, de::DeserializeOwned};
+use serde_json::{Map, Value, json};
+
+type Docs = BTreeMap<String, Value>;
+
+/// The spec checkout, or `None` (skip) when there is none.
+fn spec_dir() -> Option<PathBuf> {
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let from_env = std::env::var_os("SBI_SPECS").map(PathBuf::from);
+    let from_workspace = manifest.ancestors().map(|a| a.join("specs/5G_APIs"));
+    for dir in from_env.into_iter().chain(from_workspace) {
+        if dir.join("TS29571_CommonData.yaml").exists() {
+            return Some(dir);
+        }
+    }
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "CI is set but there is no spec checkout (git submodule update --init specs/5G_APIs)"
+    );
+    eprintln!("skipped: no spec checkout");
+    None
+}
+
+struct Synth {
+    dir: PathBuf,
+    docs: Docs,
+}
+
+impl Synth {
+    fn doc(&mut self, file: &str) -> &Value {
+        let dir = self.dir.clone();
+        self.docs.entry(file.to_string()).or_insert_with(|| {
+            let text =
+                std::fs::read_to_string(dir.join(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
+            // YAML -> JSON value (the specs are JSON-compatible YAML data)
+            let v: serde_yaml_ng::Value = serde_yaml_ng::from_str(&text).unwrap();
+            serde_json::to_value(v).unwrap()
+        })
+    }
+
+    /// Resolves `ref` (relative to `file`) to `(file, schema)`.
+    fn resolve(&mut self, file: &str, r: &str) -> (String, Value) {
+        let (f, ptr) = r.split_once('#').unwrap_or((r, ""));
+        let target = if f.is_empty() {
+            file.to_string()
+        } else {
+            f.to_string()
+        };
+        let ptr = decode(ptr);
+        let doc = self.doc(&target);
+        let v = doc
+            .pointer(&ptr)
+            .unwrap_or_else(|| panic!("unresolved $ref {r} in {file}"))
+            .clone();
+        (target, v)
+    }
+
+    /// An instance of the schema `s` (found in `file`); `seen` holds the `$ref`s being expanded.
+    fn make(&mut self, file: &str, s: &Value, seen: &mut Vec<String>, depth: usize) -> Value {
+        if let Some(r) = s.get("$ref").and_then(Value::as_str) {
+            let key = format!("{file}|{r}");
+            let (f, target) = self.resolve(file, r);
+            seen.push(key);
+            let v = self.make(&f, &target, seen, depth);
+            seen.pop();
+            return v;
+        }
+        if let Some(parts) = s.get("allOf").and_then(Value::as_array) {
+            let mut merged = Map::new();
+            let mut other = None;
+            for p in parts {
+                match self.make(file, p, seen, depth) {
+                    Value::Object(o) => merged.extend(o),
+                    v => other = Some(v),
+                }
+            }
+            // properties next to allOf
+            if s.get("properties").is_some() {
+                let mut sibling = s.clone();
+                sibling.as_object_mut().unwrap().remove("allOf");
+                if let Value::Object(o) = self.make(file, &sibling, seen, depth) {
+                    merged.extend(o);
+                }
+            }
+            return match (merged.is_empty(), other) {
+                (true, Some(v)) => v,
+                _ => Value::Object(merged),
+            };
+        }
+        for key in ["oneOf", "anyOf"] {
+            if let Some(branches) = s.get(key).and_then(Value::as_array) {
+                // an object with `properties` and a validation-only anyOf/oneOf is a plain object
+                if s.get("properties").is_none() {
+                    let pick = branches
+                        .iter()
+                        .find(|b| !is_null_branch(b))
+                        .unwrap_or(&branches[0]);
+                    return self.make(file, pick, seen, depth);
+                }
+            }
+        }
+        if let Some(e) = s.get("enum").and_then(Value::as_array) {
+            let first = e
+                .iter()
+                .find(|v| !v.is_null())
+                .cloned()
+                .unwrap_or(Value::Null);
+            // in a `type: string` enum, unquoted `TRUE` / `1` stand for the strings "TRUE" / "1"
+            let is_text = s.get("type").and_then(Value::as_str) == Some("string");
+            return match first {
+                Value::Bool(b) if is_text => json!(b.to_string().to_uppercase()),
+                Value::Number(n) if is_text => json!(n.to_string()),
+                v => v,
+            };
+        }
+        let ty = s.get("type").and_then(Value::as_str);
+        let is_object = ty == Some("object")
+            || (ty.is_none()
+                && (s.get("properties").is_some() || s.get("additionalProperties").is_some()));
+        if is_object {
+            {
+                let mut o = Map::new();
+                let required: Vec<&str> = s
+                    .get("required")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_str).collect())
+                    .unwrap_or_default();
+                if let Some(props) = s.get("properties").and_then(Value::as_object) {
+                    for (name, ps) in props {
+                        let recursive = ref_key(file, ps).is_some_and(|k| seen.contains(&k));
+                        if (recursive || depth > 5) && !required.contains(&name.as_str()) {
+                            continue;
+                        }
+                        if recursive {
+                            // a required recursive member cannot be finite; give up on this branch
+                            continue;
+                        }
+                        o.insert(name.clone(), self.make(file, ps, seen, depth + 1));
+                    }
+                }
+                if let Some(ap) = s.get("additionalProperties").filter(|v| v.is_object()) {
+                    let ap = ap.clone();
+                    if depth <= 5 {
+                        o.insert("k".into(), self.make(file, &ap, seen, depth + 1));
+                    }
+                }
+                return Value::Object(o);
+            }
+        }
+        match ty {
+            Some("array") => {
+                let n = s
+                    .get("minItems")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(1)
+                    .clamp(1, 2) as usize;
+                match s.get("items") {
+                    Some(items) if depth <= 5 => {
+                        let items = items.clone();
+                        Value::Array(
+                            (0..n)
+                                .map(|_| self.make(file, &items, seen, depth + 1))
+                                .collect(),
+                        )
+                    }
+                    _ => Value::Array(vec![]),
+                }
+            }
+            Some("integer") => {
+                let min = s.get("minimum").and_then(Value::as_i64).unwrap_or(1);
+                let max = s.get("maximum").and_then(Value::as_i64).unwrap_or(i64::MAX);
+                json!(min.min(max))
+            }
+            Some("number") => json!(1.5),
+            Some("boolean") => json!(true),
+            Some("string") => match s.get("format").and_then(Value::as_str) {
+                Some("date-time") => json!("2026-01-01T00:00:00Z"),
+                Some("date") => json!("2026-01-01"),
+                Some("uri") => json!("https://example.org/x"),
+                Some("byte" | "binary") => json!("AAAA"),
+                _ => json!("x"),
+            },
+            _ => json!({}),
+        }
+    }
+}
+
+fn ref_key(file: &str, s: &Value) -> Option<String> {
+    s.get("$ref")
+        .and_then(Value::as_str)
+        .map(|r| format!("{file}|{r}"))
+}
+
+fn is_null_branch(b: &Value) -> bool {
+    b.get("$ref")
+        .and_then(Value::as_str)
+        .is_some_and(|r| r.ends_with("/NullValue"))
+        || b.get("enum")
+            .and_then(Value::as_array)
+            .is_some_and(|e| e.iter().all(Value::is_null))
+}
+
+fn decode(s: &str) -> String {
+    let mut out = String::new();
+    let b = s.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%'
+            && i + 2 < b.len()
+            && let Ok(n) = u8::from_str_radix(&s[i + 1..i + 3], 16)
+        {
+            out.push(n as char);
+            i += 3;
+        } else {
+            out.push(b[i] as char);
+            i += 1;
+        }
+    }
+    out
+}
+
+/// Builds an instance of `schema` from `file`, deserialises it into `T` and serialises it back.
+fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
+    let Some(dir) = spec_dir() else { return };
+    let mut synth = Synth {
+        dir,
+        docs: Docs::new(),
+    };
+    let root = json!({ "$ref": format!("#/components/schemas/{schema}") });
+    let instance = synth.make(file, &root, &mut Vec::new(), 0);
+    let typed: T = serde_json::from_value(instance.clone()).unwrap_or_else(|e| {
+        panic!("{schema}: cannot deserialise the instance built from the spec: {e}\n{instance:#}")
+    });
+    let back = serde_json::to_value(&typed).unwrap();
+    assert_eq!(
+        back, instance,
+        "{schema}: the instance does not survive deserialise -> serialise"
+    );
+}
+
+#[test]
+fn snssai() {
+    check::<sbi_base::ts29571_common_data::types::Snssai>("TS29571_CommonData.yaml", "Snssai");
+}
+
+#[test]
+fn plmn_id() {
+    check::<sbi_base::ts29571_common_data::types::PlmnId>("TS29571_CommonData.yaml", "PlmnId");
+}
+
+#[test]
+fn tai() {
+    check::<sbi_base::ts29571_common_data::types::Tai>("TS29571_CommonData.yaml", "Tai");
+}
+
+#[test]
+fn ambr() {
+    check::<sbi_base::ts29571_common_data::types::Ambr>("TS29571_CommonData.yaml", "Ambr");
+}
+
+#[test]
+fn problem_details() {
+    check::<sbi_base::ts29571_common_data::types::ProblemDetails>(
+        "TS29571_CommonData.yaml",
+        "ProblemDetails",
+    );
+}
+
+#[test]
+fn nf_profile() {
+    check::<sbi_base::nnrf_nf_management::types::NFProfile>(
+        "TS29510_Nnrf_NFManagement.yaml",
+        "NFProfile",
+    );
+}
+
+#[test]
+fn sm_context_create_data() {
+    check::<sbi_base::nsmf_pdu_session::types::SmContextCreateData>(
+        "TS29502_Nsmf_PDUSession.yaml",
+        "SmContextCreateData",
+    );
+}
+
+#[test]
+fn ue_context_create_data() {
+    check::<sbi_base::namf_communication::types::UeContextCreateData>(
+        "TS29518_Namf_Communication.yaml",
+        "UeContextCreateData",
+    );
+}
+
+#[test]
+fn access_and_mobility_subscription_data() {
+    check::<sbi_base::nudm_sdm::types::AccessAndMobilitySubscriptionData>(
+        "TS29503_Nudm_SDM.yaml",
+        "AccessAndMobilitySubscriptionData",
+    );
+}
+
+#[test]
+fn sm_policy_decision() {
+    check::<sbi_base::npcf_sm_policy_control::types::SmPolicyDecision>(
+        "TS29512_Npcf_SMPolicyControl.yaml",
+        "SmPolicyDecision",
+    );
+}

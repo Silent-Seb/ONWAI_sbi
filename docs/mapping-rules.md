@@ -43,6 +43,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | `properties` **and** `additionalProperties` | struct + `#[serde(flatten)] additional_properties: HashMap<…>` |
 | `object` with neither, or untyped `{}` | `serde_json::Value` |
 | `enum` of strings | `enum` with `#[serde(rename)]` per variant (`Copy`, `Eq`, `Hash`) |
+| unquoted `TRUE` / `FALSE` in a `type: string` enum | YAML reads them as booleans; the variant is the uppercase string `"TRUE"` / `"FALSE"` (5 enums in Rel-20, e.g. `WlanRtt`). Numbers in a string enum become their decimal text |
 | `enum: [null]` (`NullValue`) | `()` |
 | integer/number/boolean enums | the primitive (values are only documented, not enforced) |
 | `nullable: true` property | `Option<T>` (explicit `null` reads as `None`) |

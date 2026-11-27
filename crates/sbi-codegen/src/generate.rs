@@ -404,7 +404,7 @@ fn cargo_toml(
     }
     if has_server {
         // integration tests run generated clients against generated servers over loopback
-        s.push_str("\n[dev-dependencies]\nsbi-core = { path = \"../sbi-core\", features = [\"reqwest\", \"axum\"] }\ntokio.workspace = true\naxum.workspace = true\n");
+        s.push_str("\n[dev-dependencies]\nsbi-core = { path = \"../sbi-core\", features = [\"reqwest\", \"axum\"] }\ntokio.workspace = true\naxum.workspace = true\nserde_yaml_ng.workspace = true\n");
     }
     s.push_str("\n[lints]\nworkspace = true\n");
     s
@@ -462,7 +462,7 @@ pub fn emit_slice(
     files.insert(
         "Cargo.toml".into(),
         format!(
-            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"axum\"] }}\n\n[dev-dependencies]\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"reqwest\", \"axum\"] }}\ntokio = {{ version = \"1\", features = [\"macros\", \"rt-multi-thread\", \"net\"] }}\naxum = {{ version = \"0.8\", default-features = false, features = [\"tokio\", \"http1\", \"http2\"] }}\n\n[workspace]\n"
+            "[package]\nname = \"{package}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ndoctest = false\n\n[dependencies]\nserde = {{ version = \"1\", features = [\"derive\"] }}\nserde_json = \"1\"\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"axum\"] }}\n\n[dev-dependencies]\nsbi-core = {{ path = \"{sbi_core_path}\", features = [\"reqwest\", \"axum\"] }}\ntokio = {{ version = \"1\", features = [\"macros\", \"rt-multi-thread\", \"net\"] }}\naxum = {{ version = \"0.8\", default-features = false, features = [\"tokio\", \"http1\", \"http2\"] }}\nserde_yaml_ng = \"0.10\"\n\n[workspace]\n"
         ),
     );
     Ok(files)
