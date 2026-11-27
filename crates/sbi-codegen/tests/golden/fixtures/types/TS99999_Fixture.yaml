@@ -1,0 +1,79 @@
+openapi: 3.0.0
+info: {title: Fixture API, version: 1.2.3}
+paths: {}
+components:
+  schemas:
+    NullValue: {enum: [null], description: JSON null}
+    Color:
+      type: string
+      enum: [RED, DARK_GREEN, 3D]
+    Flag:
+      description: unquoted TRUE/FALSE are YAML booleans but string members here
+      type: string
+      enum:
+        - TRUE
+        - FALSE
+    ColorExt:
+      anyOf:
+        - $ref: '#/components/schemas/Color'
+        - type: string
+    InlineExt:
+      anyOf:
+        - type: string
+          enum: [ON, OFF]
+        - type: string
+    DnnRm: {type: string, nullable: true}
+    ColorRm:
+      anyOf:
+        - $ref: '#/components/schemas/Color'
+        - $ref: '#/components/schemas/NullValue'
+    Point:
+      type: object
+      required: [x, kind2]
+      properties:
+        x: {type: integer, format: int32}
+        y: {type: number}
+        type: {type: string}
+        self: {type: string}
+        kind: {$ref: '#/components/schemas/ColorRm'}
+        kind2: {$ref: '#/components/schemas/Color'}
+        maybe: {type: string, nullable: true}
+        tags: {type: array, items: {type: string}}
+        mode: {type: string, enum: [A, B]}
+        5gGuti: {type: string}
+        weird-name: {type: string}
+        weird_name: {type: string}
+    Base:
+      type: object
+      properties:
+        id: {type: string}
+    Derived:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [n]
+          properties:
+            n: {type: integer}
+    Shape:
+      oneOf:
+        - $ref: '#/components/schemas/Point'
+        - $ref: '#/components/schemas/Base'
+        - type: array
+          items: {type: string}
+    Tree:
+      type: object
+      properties:
+        children: {type: array, items: {$ref: '#/components/schemas/Tree'}}
+        parent: {$ref: '#/components/schemas/Tree'}
+    Bag: {type: object, additionalProperties: {type: integer}}
+    Open:
+      type: object
+      properties: {a: {type: string}}
+      additionalProperties: true
+    Anything: {description: no type at all}
+    Wrapped:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+      description: single-member allOf is just the member
+    5GThing-Single: {type: object, properties: {a: {type: string}}}
+    Option: {type: object, properties: {a: {type: string}}}

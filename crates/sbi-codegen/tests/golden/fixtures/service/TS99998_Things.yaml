@@ -1,0 +1,92 @@
+openapi: 3.0.0
+info: {title: Things, version: 2.0.0}
+servers:
+  - url: '{apiRoot}/nsvc/v1'
+security:
+  - {}
+  - oAuth2ClientCredentials: [nsvc, nsvc:things]
+paths:
+  /things/{thingId}:
+    parameters:
+      - name: thingId
+        in: path
+        required: true
+        schema: {type: string}
+    get:
+      operationId: GetThing
+      summary: Read a thing
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer}
+        - name: tags
+          in: query
+          style: form
+          explode: false
+          schema: {type: array, items: {type: string}}
+        - name: ids
+          in: query
+          schema: {type: array, items: {type: string}}
+        - name: filter
+          in: query
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Filter'}}
+        - name: If-None-Match
+          in: header
+          schema: {type: string}
+        - $ref: 'TS99999_Common.yaml#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Thing'}}
+        '307': {$ref: 'TS99999_Common.yaml#/components/responses/307'}
+        '400': {$ref: 'TS99999_Common.yaml#/components/responses/400'}
+        '404':
+          description: custom error
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/ThingError'}}
+            application/problem+json: {schema: {$ref: 'TS99999_Common.yaml#/components/schemas/ProblemDetails'}}
+        default: {description: anything else}
+    put:
+      operationId: UpdateThing
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: '#/components/schemas/Thing'}}
+          application/merge-patch+json: {schema: {$ref: '#/components/schemas/Thing'}}
+      responses:
+        '204': {description: updated}
+  /things:
+    post:
+      requestBody:
+        content:
+          multipart/related:
+            schema:
+              type: object
+              properties:
+                jsonData: {$ref: '#/components/schemas/Thing'}
+                blob: {type: string, format: binary}
+      responses:
+        '201':
+          description: created
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Thing'}}
+            multipart/related: {schema: {type: object}}
+      callbacks:
+        onThingChange:
+          '{$request.body#/notifyUri}':
+            post:
+              operationId: ThingChangeNotify
+              requestBody:
+                content:
+                  application/json: {schema: {$ref: '#/components/schemas/Thing'}}
+              responses:
+                '204': {description: ok}
+  /moved:
+    $ref: 'Other.yaml#/paths/~1moved'
+components:
+  schemas:
+    Thing: {type: object, properties: {id: {type: string}}}
+    ThingError: {type: object, properties: {why: {type: string}}}
+    Filter: {type: object, properties: {a: {type: string}}}

@@ -1,0 +1,19 @@
+openapi: 3.0.0
+info: {title: Common, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    ProblemDetails: {type: object, properties: {cause: {type: string}}}
+    Redirect: {type: object, properties: {cause: {type: string}}}
+  responses:
+    '307':
+      description: Temporary Redirect
+      headers: {Location: {schema: {type: string}}}
+      content:
+        application/json: {schema: {$ref: '#/components/schemas/Redirect'}}
+    '400':
+      description: Bad request
+      content:
+        application/problem+json: {schema: {$ref: '#/components/schemas/ProblemDetails'}}
+  parameters:
+    pageSize: {name: page-size, in: query, schema: {type: integer, format: int32}}

@@ -15,24 +15,19 @@ Rust library for the 3GPP 5G Service Based Interfaces, generated from the 3GPP O
   (hand-written crates), `cargo test -p sbi-core -p sbi-codegen`, `cargo xtask check`.
 - Exact-text Python replaces silently no-op after rustfmt reformatting: assert the replacement or use an editor.
 
-## Deferred work (decided 2026-11-24: do all of it once a bigger machine is available)
-The first machine had 1.85 GB RAM and could not compile `sbi-base` whole (hours of swapping); it was verified
-in memory-sized slices (`cargo xtask verify`, `cargo xtask verify-tests`) instead. On a machine with enough RAM
-(roughly 8 GB or more), work through this list:
+## Test and CI status (2026-11-27)
+Done on the 30 GB / 14-core machine (full `cargo test --workspace --all-features` builds in ~5 min, ~11 GB peak):
+1. Full compile, tests and `clippy --all-targets --all-features -D warnings` pass locally (it found one clippy error
+   in a hand-written `sbi-base` test, now fixed).
+2. Golden snapshots of the emitted Rust: `crates/sbi-codegen/tests/golden.rs` (refresh with `UPDATE_GOLDEN=1`).
+3. Spec path resolution (`--specs` > `$SBI_SPECS` > `specs/5G_APIs`) is `loader::spec_dir`, unit-tested.
+4. `crates/sbi-base/tests/spec_instances.rs` builds instances from the real schemas and round-trips them; it
+   found the unquoted `TRUE`/`FALSE` string-enum bug (fixed in `lower.rs`).
+5. `spec_coverage` fails instead of skipping when `CI` is set and the specs are missing.
 
-1. **Full compile and tests.** `cargo test --workspace --all-features` and
-   `cargo clippy --workspace --all-targets --all-features -- -D warnings` have never run on the whole generated
-   crates (including `crates/sbi-base/tests/*.rs`, `crates/sbi-ext/tests/*.rs`). Run them locally, then check the
-   first GitHub Actions run (`.github/workflows/ci.yml`, which also fetches the pinned specs); consider splitting
-   the heavy build into its own cached job. Also try `--no-default-features` per crate.
-2. **Golden/snapshot tests for the generator.** 3–4 small fixture specs (extensible enum, `Rm` nullable, `allOf`,
-   `multipart/related`, callback) with expected output, so a generator change shows a small diff instead of
-   only `cargo xtask check` over 2,319 files.
-3. **`xtask` tests**, e.g. specs-path resolution (`--specs`, `SBI_SPECS`, default).
-4. **Deserialise example JSON from the 3GPP YAMLs** for key types (NFProfile, Snssai, PlmnId,
-   SmContextCreateData) to check real 3GPP messages parse.
-5. **`spec_coverage` must fail, not skip,** when the `CI` environment variable is set and the specs are missing
-   (`crates/sbi-codegen/tests/spec_coverage.rs`).
+Still to check: the first GitHub Actions run of `.github/workflows/ci.yml` (never seen; the heavy
+`test`/`clippy` steps take minutes), `--no-default-features` builds per crate, and `cargo xtask verify-tests` for
+the new `spec_instances` test (its slice manifest gained a `serde_yaml_ng` dev-dependency, untested).
 
 Other open items: runnable `examples/`, `CHANGELOG`/`CONTRIBUTING`, package metadata (`repository`, `readme`;
 `publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 41 generator

@@ -307,11 +307,11 @@ generated output.
 
 | Check | Command | What it proves |
 |---|---|---|
-| generator rules | `cargo test -p sbi-codegen` | one fixture per mapping rule, operation lowering, callbacks, scope sets, **every one of the 495 files generated exactly once** |
+| generator rules | `cargo test -p sbi-codegen` | one fixture per mapping rule, operation lowering, callbacks, scope sets, **golden snapshots** of the emitted Rust (`UPDATE_GOLDEN=1` refreshes them), the spec-path resolution, and **every one of the 495 files generated exactly once** (needs the specs; fails instead of skipping when `CI` is set) |
 | runtime | `cargo test -p sbi-core --all-features` | `Nullable`, `ExtEnum`, multipart/related, URI/query, request parsing, client↔server loopback |
 | generated code is current | `cargo xtask check` | committed files equal generator output (CI gate) |
 | generated code compiles | `cargo xtask verify` | every generated item, client, server and callback compiles — in memory-sized slices (the kernel needs several GB of RAM to build at once) |
-| generated code behaves | `cargo test -p sbi-base` (or `cargo xtask verify-tests` on small hosts) | real 3GPP types (`Nullable`, `ExtEnum`, flatten, unions, renames), generated client ↔ generated server, notifier ↔ receiver, OAuth2 guard |
+| generated code behaves | `cargo test -p sbi-base` (or `cargo xtask verify-tests` on small hosts) | real 3GPP types (`Nullable`, `ExtEnum`, flatten, unions, renames), generated client ↔ generated server, notifier ↔ receiver, OAuth2 guard, and instances built from the real schemas (NFProfile, SmContextCreateData, UeContextCreateData, …) round-tripping through the generated types |
 
 ## Roadmap
 
