@@ -22,12 +22,18 @@ generic_nrm::SubNetworkNcO
 generic_nrm::SubNetworkSingle
 nudsf_data_repository::ExtendedProblemDetails
 
-# Not analysed yet (instance does not survive deserialise -> serialise; probably the same-required-set union
-# ambiguity of docs/mapping-rules.md, "Known limitations", or members dropped as above).
+# TS 28.312 intent expectations (analysed for radio_network_expectation, the others have the same shape): a union
+# of `Context` specialisations. The generic `Context` has 3 required properties, the specialisations (`CellContext`,
+# `PLMNContext`, ...) none, so union_order puts `Context` first and it swallows every specialisation. The specs tell
+# them apart by the enum value of `contextAttribute`, which is not modelled. Fix: try a member that restricts a
+# property to an enum before one that does not. Management plane, deferred.
 edge_service_support_expectation::EdgeServiceSupportExpectation
-generic_nrm::NrmRoot
-generic_nrm::ResourcesGenericNrm
 radio_network_expectation::RadioNetworkExpectation
 radio_network_expectation::RadioNetworkExpectationObject
 radio_service_expectation::RadioServiceExpectation
 radio_service_expectation::RadioServiceExpectationObject
+
+# Not analysed yet (instance does not survive deserialise -> serialise; probably the same-required-set union
+# ambiguity of docs/mapping-rules.md, "Known limitations", or members dropped as above).
+generic_nrm::NrmRoot
+generic_nrm::ResourcesGenericNrm
