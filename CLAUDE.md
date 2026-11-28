@@ -25,6 +25,15 @@ Done on the 30 GB / 14-core machine (full `cargo test --workspace --all-features
    found the unquoted `TRUE`/`FALSE` string-enum bug (fixed in `lower.rs`).
 5. `spec_coverage` fails instead of skipping when `CI` is set and the specs are missing.
 
+Bugs found later by comparing the spec corpus with the generated code (all fixed, each with a regression test;
+details in `docs/mapping-rules.md`): `Uint64`/`Uint32Rm` integer widths; `allOf` members that redeclare a sibling's
+property are merged, not flattened; untagged unions try members with more required properties first (`SubscrCond`);
+`prov_mn_s` router panicked (two placeholders in one segment, `add_route` now captures whole segments; every spec path
+is registered in `sbi-core/tests/spec_routes.rs`); clients of 7 TS 28 services need `with_variable` for `{MnSVersion}`.
+Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
+one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
+form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).
+
 Also checked: `cargo check --no-default-features` passes for every crate (cargo prints an "unused dependency
 `sbi-base`" manifest warning for `sbi-ext`/`sbi-mgmt` there, because without features no module uses it), and
 `cargo xtask verify-tests --only sbi-base` runs the new `spec_instances` test on a slice (10 passed).
