@@ -70,7 +70,9 @@ called `Option` or `Serialize` cannot shadow anything.
 Each file with `paths` gets `<module>/client.rs` with a `<Module>Client<T, A>` and one `async fn` per operation.
 `<module>::BASE_PATH` (`servers[0].url` after `{apiRoot}`) and `<module>::SCOPE` (first OAuth2 scope of the root
 `security`) are module constants. Path items that are `$ref`s to other files (175, the TS 26 aggregator files and
-`Nudr_DR`) are skipped: the operations live in the referenced files' own clients.
+`Nudr_DR`) are skipped: the operations live in the referenced files' own clients. A referenced file that has no `servers`
+(TS 29.505 `subscription_data`, TS 29.519 `policy_data`, `application_data`, `exposure_data`, TS 29.506 `aiot_data`)
+takes the `BASE_PATH` of the file that lists its paths (`/nudr-dr/v2` from TS 29.504), provided those files agree.
 
 | Spec | Rust |
 |---|---|

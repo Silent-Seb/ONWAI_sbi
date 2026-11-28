@@ -1997,7 +1997,7 @@ async fn h_modify_group_pol_ctrl_data<
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
+/// Routes of the service (including its base path `/nudr-dr/v2`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: PolicyDataService>(service: ::std::sync::Arc<S>) -> ::sbi_core::server::Router {
     router_with(service, ::sbi_core::serve::AllowAll)
 }

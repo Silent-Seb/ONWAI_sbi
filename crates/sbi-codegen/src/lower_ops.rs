@@ -180,6 +180,38 @@ impl<'a> Cx<'a> {
         r
     }
 
+    /// Base path of a file that declares no `servers`: the one of the file whose `paths` point into this
+    /// file with `$ref` (TS 29.504 `Nudr_DR` lists the paths of TS 29.505 / 29.519 this way). Empty when
+    /// nothing refers to the file, or when the referring files disagree.
+    fn inherited_base_path(&self) -> String {
+        let prefix = format!("{}#", self.res.file);
+        let mut found = std::collections::BTreeSet::new();
+        for f in self.res.corpus.files.values() {
+            if f.doc.get("servers").is_none() {
+                continue;
+            }
+            let refers = f
+                .doc
+                .get("paths")
+                .and_then(Value::as_mapping)
+                .is_some_and(|paths| {
+                    paths.values().any(|item| {
+                        item.get("$ref")
+                            .and_then(Value::as_str)
+                            .is_some_and(|r| r.starts_with(&prefix))
+                    })
+                });
+            if refers {
+                found.insert(base_path(&f.doc));
+            }
+        }
+        if found.len() == 1 {
+            found.into_iter().next().unwrap_or_default()
+        } else {
+            String::new()
+        }
+    }
+
     pub(crate) fn lower_service(
         &mut self,
         doc: &'a Value,
@@ -187,7 +219,11 @@ impl<'a> Cx<'a> {
     ) -> (Service, Vec<Operation>, Vec<CallbackOp>) {
         let client_ident = self.creg.alloc(&format!("{}Client", pascal(module_ident)));
         let mut service = Service {
-            base_path: base_path(doc),
+            base_path: if doc.get("servers").is_some() {
+                base_path(doc)
+            } else {
+                self.inherited_base_path()
+            },
             scope: scope_of(doc.get("security")),
             client_ident,
         };

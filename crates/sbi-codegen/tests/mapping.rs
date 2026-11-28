@@ -435,3 +435,50 @@ fn allof_annotation_wrappers_binary_and_dropped_members() {
         Kind::Alias(Ty::Prim(Prim::Json))
     ));
 }
+
+const AGGREGATOR: &str = r##"
+openapi: 3.0.0
+info: {title: Aggregator, version: 1.0.0}
+servers: [{url: '{apiRoot}/nx-agg/v2'}]
+paths:
+  /things:
+    $ref: 'TS99991_Part.yaml#/paths/~1things'
+"##;
+
+const PART: &str = r##"
+openapi: 3.0.0
+info: {title: Part, version: '-'}
+paths:
+  /things:
+    get:
+      operationId: ListThings
+      responses: {'204': {description: ok}}
+"##;
+
+#[test]
+fn a_file_without_servers_takes_the_base_path_of_the_file_that_lists_its_paths() {
+    // TS 29.504 `Nudr_DR` points at the paths of TS 29.505 / 29.519, which carry no `servers` themselves
+    let corpus = Corpus::from_strs(&[
+        ("TS99990_Aggregator.yaml", AGGREGATOR),
+        ("TS99991_Part.yaml", PART),
+    ])
+    .unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    assert!(p.problems.is_empty(), "{:?}", p.problems);
+    let b = build(&corpus, &p);
+    let base = |file: &str| {
+        b.modules
+            .iter()
+            .find(|m| m.file == file)
+            .unwrap()
+            .service
+            .base_path
+            .clone()
+    };
+    assert_eq!(base("TS99991_Part.yaml"), "/nx-agg/v2");
+    assert_eq!(base("TS99990_Aggregator.yaml"), "/nx-agg/v2");
+}

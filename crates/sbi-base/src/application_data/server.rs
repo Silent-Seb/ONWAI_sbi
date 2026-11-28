@@ -3070,7 +3070,7 @@ async fn h_delete_individual_no3_gpp_dev_info<
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
+/// Routes of the service (including its base path `/nudr-dr/v2`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: ApplicationDataService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {

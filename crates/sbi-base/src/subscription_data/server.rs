@@ -7948,7 +7948,7 @@ async fn h_query_ranging_sl_privacy_data<
     }
 }
 
-/// Routes of the service (including its base path ``) as an axum router; OAuth2 is not enforced.
+/// Routes of the service (including its base path `/nudr-dr/v2`) as an axum router; OAuth2 is not enforced.
 pub fn router<S: SubscriptionDataService>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
