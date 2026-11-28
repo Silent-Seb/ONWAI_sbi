@@ -120,8 +120,8 @@ pub enum StreamInfoTypeStreamId {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum StreamInfoTypeAdditionalInfo {
-    TraceInfoType(crate::streaming_data_mn_s::types::TraceInfoType),
     PerformanceInfoType(crate::streaming_data_mn_s::types::PerformanceInfoType),
+    TraceInfoType(crate::streaming_data_mn_s::types::TraceInfoType),
     AnalyticsInfoType(crate::streaming_data_mn_s::types::AnalyticsInfoType),
     VsDataContainerType(crate::streaming_data_mn_s::types::VsDataContainerType),
 }

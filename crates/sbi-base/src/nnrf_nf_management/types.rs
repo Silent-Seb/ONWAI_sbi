@@ -1453,16 +1453,15 @@ pub struct SubscriptionData {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscrCond {
+    NfGroupListCond(crate::nnrf_nf_management::types::NfGroupListCond),
+    ServiceNameListCond(crate::nnrf_nf_management::types::ServiceNameListCond),
+    NfGroupCond(crate::nnrf_nf_management::types::NfGroupCond),
     NfInstanceIdCond(crate::nnrf_nf_management::types::NfInstanceIdCond),
     NfInstanceIdListCond(crate::nnrf_nf_management::types::NfInstanceIdListCond),
     NfTypeCond(crate::nnrf_nf_management::types::NfTypeCond),
     ServiceNameCond(crate::nnrf_nf_management::types::ServiceNameCond),
-    ServiceNameListCond(crate::nnrf_nf_management::types::ServiceNameListCond),
-    AmfCond(crate::nnrf_nf_management::types::AmfCond),
     GuamiListCond(crate::nnrf_nf_management::types::GuamiListCond),
     NetworkSliceCond(crate::nnrf_nf_management::types::NetworkSliceCond),
-    NfGroupCond(crate::nnrf_nf_management::types::NfGroupCond),
-    NfGroupListCond(crate::nnrf_nf_management::types::NfGroupListCond),
     NfSetCond(crate::nnrf_nf_management::types::NfSetCond),
     NfServiceSetCond(crate::nnrf_nf_management::types::NfServiceSetCond),
     UpfCond(crate::nnrf_nf_management::types::UpfCond),
@@ -1471,6 +1470,7 @@ pub enum SubscrCond {
     NefCond(crate::nnrf_nf_management::types::NefCond),
     DccfCond(crate::nnrf_nf_management::types::DccfCond),
     BsfInfoCond(crate::nnrf_nf_management::types::BsfInfoCond),
+    AmfCond(crate::nnrf_nf_management::types::AmfCond),
 }
 
 /// Subscription to a given NF Instance Id

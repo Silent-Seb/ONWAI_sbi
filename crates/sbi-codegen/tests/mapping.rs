@@ -54,6 +54,27 @@ components:
         - type: object
           properties:
             more: {type: string}
+    CondA:
+      type: object
+      required: [kind]
+      properties: {kind: {type: string}}
+    CondB:
+      type: object
+      required: [kind, group]
+      properties: {kind: {type: string}, group: {type: string}}
+    CondC:
+      type: object
+      required: [other]
+      properties: {other: {type: string}}
+    Cond:
+      oneOf:
+        - $ref: '#/components/schemas/CondA'
+        - $ref: '#/components/schemas/CondC'
+        - $ref: '#/components/schemas/CondB'
+    CondOk:
+      oneOf:
+        - $ref: '#/components/schemas/CondB'
+        - $ref: '#/components/schemas/CondC'
     Small32: {type: integer, format: int32, minimum: 0, maximum: 100}
     Wide32: {type: integer, format: int32, minimum: 0, maximum: 4294967295}
     Big64: {type: integer, minimum: 0, maximum: 18446744073709551615}
@@ -337,4 +358,25 @@ fn allof_members_with_clashing_properties_are_merged_not_flattened() {
         g[0].flatten && g.iter().filter(|x| x.flatten).count() == 1,
         "{g:?}"
     );
+}
+
+#[test]
+fn union_members_that_another_member_shadows_are_tried_after_it() {
+    let b = built();
+    let order = |n: &str| -> Vec<String> {
+        match kind(&b, n) {
+            Kind::Union(vs) => vs
+                .iter()
+                .map(|v| match v.ty.as_ref().unwrap() {
+                    Ty::Named(id) => id.name.clone(),
+                    t => panic!("{t:?}"),
+                })
+                .collect(),
+            k => panic!("{n}: {k:?}"),
+        }
+    };
+    // CondA {kind} would swallow CondB {kind, group}: CondB first, the rest keeps the spec order
+    assert_eq!(order("Cond"), ["CondB", "CondA", "CondC"]);
+    // nothing is shadowed: spec order
+    assert_eq!(order("CondOk"), ["CondB", "CondC"]);
 }

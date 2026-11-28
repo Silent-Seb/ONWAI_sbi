@@ -21,11 +21,11 @@ pub enum IntentSingleIntentExpectationsItem {
     EdgeServiceSupportExpectation(
         crate::edge_service_support_expectation::types::EdgeServiceSupportExpectation,
     ),
-    _5GCNetworkExpectation(crate::_5_gc_network_expectation::types::_5GCNetworkExpectation),
     RadioServiceExpectation(crate::radio_service_expectation::types::RadioServiceExpectation),
     NetworkMaintenanceExpectation(
         crate::network_maintenance_expectation::types::NetworkMaintenanceExpectation,
     ),
+    _5GCNetworkExpectation(crate::_5_gc_network_expectation::types::_5GCNetworkExpectation),
 }
 
 /// It describes the intent administrative state.  This attribute is used when MnS consumer-suspension mechanism is supported
@@ -966,8 +966,8 @@ pub enum ExpectedReportType {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ReportingCondition {
-    TimeCondition(crate::intent_nrm::types::TimeCondition),
     TargetFulfilmentCondition(crate::intent_nrm::types::TargetFulfilmentCondition),
+    TimeCondition(crate::intent_nrm::types::TimeCondition),
 }
 
 pub type TimeCondition = crate::generic_nrm::types::SchedulingTime;
@@ -1712,8 +1712,8 @@ pub struct SchedulingTimeContext {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ResourcesIntentNrm {
-    IntentHandlingFunctionSingle(crate::intent_nrm::types::IntentHandlingFunctionSingle),
     IntentSingle(crate::intent_nrm::types::IntentSingle),
     IntentReportSingle(crate::intent_nrm::types::IntentReportSingle),
     IntentUtilityFormulaSingle(crate::intent_nrm::types::IntentUtilityFormulaSingle),
+    IntentHandlingFunctionSingle(crate::intent_nrm::types::IntentHandlingFunctionSingle),
 }

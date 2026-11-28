@@ -2039,6 +2039,6 @@ pub type CorrelationType =
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum TrafficInfluenceDataChangeNotificationRequestJsonItem {
-    TrafficInfluData(crate::application_data::types::TrafficInfluData),
     TrafficInfluDataNotif(crate::application_data::types::TrafficInfluDataNotif),
+    TrafficInfluData(crate::application_data::types::TrafficInfluData),
 }

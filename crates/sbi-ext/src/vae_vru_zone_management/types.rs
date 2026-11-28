@@ -185,13 +185,13 @@ pub struct MobilityInfo {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum GeographicAreaRm {
-    Point(::sbi_base::nlmf_location::types::Point),
-    PointUncertaintyCircle(::sbi_base::nlmf_location::types::PointUncertaintyCircle),
-    PointUncertaintyEllipse(::sbi_base::nlmf_location::types::PointUncertaintyEllipse),
-    Polygon(::sbi_base::nlmf_location::types::Polygon),
-    PointAltitude(::sbi_base::nlmf_location::types::PointAltitude),
-    PointAltitudeUncertainty(::sbi_base::nlmf_location::types::PointAltitudeUncertainty),
     EllipsoidArc(::sbi_base::nlmf_location::types::EllipsoidArc),
+    PointAltitudeUncertainty(::sbi_base::nlmf_location::types::PointAltitudeUncertainty),
+    PointUncertaintyEllipse(::sbi_base::nlmf_location::types::PointUncertaintyEllipse),
+    PointUncertaintyCircle(::sbi_base::nlmf_location::types::PointUncertaintyCircle),
+    PointAltitude(::sbi_base::nlmf_location::types::PointAltitude),
+    Point(::sbi_base::nlmf_location::types::Point),
+    Polygon(::sbi_base::nlmf_location::types::Polygon),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

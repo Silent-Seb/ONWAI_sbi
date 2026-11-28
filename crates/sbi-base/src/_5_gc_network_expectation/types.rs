@@ -5,6 +5,7 @@
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum _5GCNetworkExpectationExpectationTargetsItem {
+    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
     MaxNumberofPDUsessionsTarget(
         crate::_5_gc_network_expectation::types::MaxNumberofPDUsessionsTarget,
     ),
@@ -14,18 +15,17 @@ pub enum _5GCNetworkExpectationExpectationTargetsItem {
     IncomingDataTarget(crate::_5_gc_network_expectation::types::IncomingDataTarget),
     OutgoingDataTarget(crate::_5_gc_network_expectation::types::OutgoingDataTarget),
     LatencyTarget(crate::_5_gc_network_expectation::types::LatencyTarget),
-    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum _5GCNetworkExpectationExpectationContextsItem {
+    Context(crate::intent_nrm::types::Context),
     StartTimeContext(crate::_5_gc_network_expectation::types::StartTimeContext),
     ResourceSharingLevelContext(
         crate::_5_gc_network_expectation::types::ResourceSharingLevelContext,
     ),
     DecompositionAssistingContext(crate::intent_nrm::types::DecompositionAssistingContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "IntentExpectation" data type with specialisations to represent MnS consumer's expectations for 5GC network delivering
@@ -78,6 +78,7 @@ pub enum _5GCNetworkExpectationObjectObjectType {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum _5GCNetworkExpectationObjectObjectContextsItem {
+    Context(crate::intent_nrm::types::Context),
     NfTypeContext(crate::_5_gc_network_expectation::types::NfTypeContext),
     NfInstanceLocationContext(crate::_5_gc_network_expectation::types::NfInstanceLocationContext),
     PLMNContext(crate::radio_network_expectation::types::PLMNContext),
@@ -85,7 +86,6 @@ pub enum _5GCNetworkExpectationObjectObjectContextsItem {
     ServingScopeContext(crate::_5_gc_network_expectation::types::ServingScopeContext),
     DnnContext(crate::_5_gc_network_expectation::types::DnnContext),
     PreferredUPFContext(crate::_5_gc_network_expectation::types::PreferredUPFContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "ExpectationObject" data type with specialisations for 5GCNetworkExpectation

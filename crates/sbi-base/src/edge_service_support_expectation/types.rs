@@ -5,6 +5,7 @@
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum EdgeServiceSupportExpectationExpectationTargetsItem {
+    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
     DLThptPerUETarget(crate::edge_service_support_expectation::types::DLThptPerUETarget),
     ULThptPerUETarget(crate::edge_service_support_expectation::types::ULThptPerUETarget),
     DLLatencyTarget(crate::edge_service_support_expectation::types::DLLatencyTarget),
@@ -12,12 +13,12 @@ pub enum EdgeServiceSupportExpectationExpectationTargetsItem {
     MaxNumberofUEsTarget(crate::edge_service_support_expectation::types::MaxNumberofUEsTarget),
     ActivityFactorTarget(crate::edge_service_support_expectation::types::ActivityFactorTarget),
     UESpeedTarget(crate::edge_service_support_expectation::types::UESpeedTarget),
-    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum EdgeServiceSupportExpectationExpectationContextsItem {
+    Context(crate::intent_nrm::types::Context),
     ServiceStartTimeContext(
         crate::edge_service_support_expectation::types::ServiceStartTimeContext,
     ),
@@ -27,7 +28,6 @@ pub enum EdgeServiceSupportExpectationExpectationContextsItem {
         crate::_5_gc_network_expectation::types::ResourceSharingLevelContext,
     ),
     DecompositionAssistingContext(crate::intent_nrm::types::DecompositionAssistingContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "IntentExpectation" data type with specialisations to represent MnS consumer's expectations for service deployment
@@ -54,6 +54,7 @@ pub enum EdgeServiceSupportExpectationObjectObjectType {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum EdgeServiceSupportExpectationObjectObjectContextsItem {
+    Context(crate::intent_nrm::types::Context),
     EdgeIdentificationIdContext(
         crate::edge_service_support_expectation::types::EdgeIdentificationIdContext,
     ),
@@ -61,7 +62,6 @@ pub enum EdgeServiceSupportExpectationObjectObjectContextsItem {
         crate::edge_service_support_expectation::types::EdgeIdentificationLocContext,
     ),
     CoverageAreaTAContext(crate::edge_service_support_expectation::types::CoverageAreaTAContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "ExpectationObject" data type with specialisations for EdgeServiceSupportExpectation

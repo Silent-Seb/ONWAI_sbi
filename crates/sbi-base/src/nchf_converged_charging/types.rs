@@ -6475,22 +6475,22 @@ pub type LocationType =
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataResponse400Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataResponse403Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataResponse404Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -6503,27 +6503,27 @@ pub enum ChargingNotificationResponse400Problem {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataChargingDataRefUpdateResponse400Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataChargingDataRefUpdateResponse403Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataChargingDataRefUpdateResponse404Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostChargingdataChargingDataRefReleaseResponse404Problem {
-    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingDataResponse(crate::nchf_converged_charging::types::ChargingDataResponse),
+    ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }

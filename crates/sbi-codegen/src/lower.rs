@@ -280,6 +280,32 @@ impl<'a> Resolver<'a> {
         Resolver { file, ..*self }
     }
 
+    /// Every `required` property name of `v`, directly or through `$ref` and `allOf` members.
+    fn required_names(&self, v: &'a Value, depth: u8) -> HashSet<String> {
+        let mut out = HashSet::new();
+        if depth > 16 {
+            return out;
+        }
+        if let Some(r) = v.get("$ref").and_then(Value::as_str) {
+            if let Some((f, n)) = self.parse_ref(r)
+                && let Some(t) = self.schema(f, &n)
+            {
+                out.extend(self.in_file(f).required_names(t, depth + 1));
+            }
+            return out;
+        }
+        out.extend(
+            seq(v, "required")
+                .into_iter()
+                .flatten()
+                .filter_map(|x| x.as_str().map(str::to_string)),
+        );
+        for m in seq(v, "allOf").into_iter().flatten() {
+            out.extend(self.required_names(m, depth + 1));
+        }
+        out
+    }
+
     /// Every property name `v` declares, directly or through `$ref` and `allOf` members.
     fn property_names(&self, v: &'a Value, depth: u8) -> HashSet<String> {
         let mut out = HashSet::new();
@@ -827,10 +853,33 @@ impl<'a> Cx<'a> {
         cx.required.extend(req);
     }
 
+    /// The order in which an untagged enum tries the members of a `oneOf`/`anyOf`.
+    ///
+    /// Spec order, except that a member whose `required` properties are a strict subset of a later
+    /// member's goes after it. serde takes the first member that parses and ignores unknown members, so
+    /// `{nfType, nfGroupId}` would otherwise be read as the earlier `NfTypeCond {nfType}` and lose
+    /// `nfGroupId`. (The specs keep such members apart with `not: required: [...]`, which is not
+    /// modelled.) Members with more required properties come first; ties keep the spec order.
+    fn union_order(&self, members: &'a [Value]) -> Vec<&'a Value> {
+        let req: Vec<HashSet<String>> = members
+            .iter()
+            .map(|m| self.res.required_names(m, 0))
+            .collect();
+        let shadowed = (0..members.len()).any(|i| {
+            (i + 1..members.len()).any(|j| req[i].len() < req[j].len() && req[i].is_subset(&req[j]))
+        });
+        let mut order: Vec<usize> = (0..members.len()).collect();
+        if shadowed {
+            order.sort_by_key(|&i| std::cmp::Reverse(req[i].len()));
+        }
+        order.into_iter().map(|i| &members[i]).collect()
+    }
+
     fn union_variants(&mut self, name: &str, members: &'a [Value]) -> Vec<Variant> {
         let mut reg = Registry::new();
-        members
-            .iter()
+        let ordered = self.union_order(members);
+        ordered
+            .into_iter()
             .enumerate()
             .map(|(i, m)| {
                 let ty = self.lower_ty(&format!("{name}{}", i + 1), m);

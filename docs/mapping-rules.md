@@ -56,7 +56,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | `XxxRm`: `anyOf: [T, NullValue]` | `sbi_core::Nullable<T>`; fields use `Option<…>` + `with = "sbi_core::nullable::field"` so *absent*, *null* and *value* stay distinguishable |
 | `XxxRm`: primitive with `nullable: true` (top-level schema) | `Nullable<primitive>` (same field treatment) |
 | Extensible enum: `anyOf: [ {enum…}, {type: string} ]` | `sbi_core::ExtEnum<E>` — `Known(E)` or `Other(String)`; unknown values never fail to parse |
-| `oneOf` / `anyOf` of schemas | `#[serde(untagged)] enum`, variants named after their types; order is the spec order |
+| `oneOf` / `anyOf` of schemas | `#[serde(untagged)] enum`, variants named after their types; spec order, except that a member whose `required` properties are a strict subset of a later member's is moved after it (serde takes the first member that parses and ignores unknown keys, so `NfTypeCond {nfType}` would otherwise swallow `NfGroupCond {nfType, nfGroupId}`; the specs separate them with `not: required`, which is not modelled; 18 files in Rel-20) |
 | `discriminator` (2 files) | still untagged (the discriminating property is part of each member struct) |
 | `allOf` | struct: `$ref` members that are objects become `#[serde(flatten)]` fields, inline members contribute their properties, `required` lists are merged |
 | `allOf` member that declares a property another member (or the schema) declares too | its properties are merged into the struct instead of flattened (11 schemas in Rel-20, e.g. `QoEMetricsCollection`, `NotificationData.nfProfile`); the later declaration wins, `required` lists are merged. Flattening would send the key to one side only and write it twice |
@@ -134,7 +134,7 @@ unit test and will engage if a later release introduces one.
 - String formats are not mapped to richer types (`chrono`, `uuid`, URI newtypes): they stay `String`.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.
 - Integer enums lose their allowed-values list (6 in Rel-20).
-- Untagged unions try variants in spec order; structurally overlapping members can match the wrong variant.
+- Untagged unions try variants most-specific-first (see above). Members with the *same* required properties (many TS 28 NRM unions, whose members are all-optional wrappers) cannot be told apart this way: the first one that parses wins and unknown keys are dropped.
 
 ### Provider side (generated axum routers)
 

@@ -578,13 +578,13 @@ pub struct LocationData {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum GeographicArea {
-    Point(crate::nlmf_location::types::Point),
-    PointUncertaintyCircle(crate::nlmf_location::types::PointUncertaintyCircle),
-    PointUncertaintyEllipse(crate::nlmf_location::types::PointUncertaintyEllipse),
-    Polygon(crate::nlmf_location::types::Polygon),
-    PointAltitude(crate::nlmf_location::types::PointAltitude),
-    PointAltitudeUncertainty(crate::nlmf_location::types::PointAltitudeUncertainty),
     EllipsoidArc(crate::nlmf_location::types::EllipsoidArc),
+    PointAltitudeUncertainty(crate::nlmf_location::types::PointAltitudeUncertainty),
+    PointUncertaintyEllipse(crate::nlmf_location::types::PointUncertaintyEllipse),
+    PointUncertaintyCircle(crate::nlmf_location::types::PointUncertaintyCircle),
+    PointAltitude(crate::nlmf_location::types::PointAltitude),
+    Point(crate::nlmf_location::types::Point),
+    Polygon(crate::nlmf_location::types::Polygon),
 }
 
 /// Common base type for GAD shapes.
@@ -1060,14 +1060,14 @@ pub struct CivicAddress {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum VelocityEstimate {
-    HorizontalVelocity(crate::nlmf_location::types::HorizontalVelocity),
+    HorizontalWithVerticalVelocityAndUncertainty(
+        crate::nlmf_location::types::HorizontalWithVerticalVelocityAndUncertainty,
+    ),
     HorizontalWithVerticalVelocity(crate::nlmf_location::types::HorizontalWithVerticalVelocity),
     HorizontalVelocityWithUncertainty(
         crate::nlmf_location::types::HorizontalVelocityWithUncertainty,
     ),
-    HorizontalWithVerticalVelocityAndUncertainty(
-        crate::nlmf_location::types::HorizontalWithVerticalVelocityAndUncertainty,
-    ),
+    HorizontalVelocity(crate::nlmf_location::types::HorizontalVelocity),
     RelativeVelocityWithUncertainty(crate::nlmf_location::types::RelativeVelocityWithUncertainty),
 }
 

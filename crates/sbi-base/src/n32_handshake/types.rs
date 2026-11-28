@@ -20,8 +20,8 @@ pub type SecurityCapability =
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ApiSignature {
-    Uri(crate::ts29571_common_data::types::Uri),
     CallbackName(crate::n32_handshake::types::CallbackName),
+    Uri(crate::ts29571_common_data::types::Uri),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

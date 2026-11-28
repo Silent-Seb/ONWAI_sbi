@@ -1632,8 +1632,8 @@ pub type Upsi = crate::ts29571_common_data::types::Bytes;
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PolicyCounterInfoUpdate {
-    PolicyCounterInfoRm(crate::policy_data::types::PolicyCounterInfoRm),
     PolicyCounterInfoEnhRm(crate::policy_data::types::PolicyCounterInfoEnhRm),
+    PolicyCounterInfoRm(crate::policy_data::types::PolicyCounterInfoRm),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]

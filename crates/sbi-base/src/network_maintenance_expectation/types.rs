@@ -5,6 +5,7 @@
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum NetworkMaintenanceExpectationExpectationTargetsItem {
+    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
     MaintenanceVersionTarget(
         crate::network_maintenance_expectation::types::MaintenanceVersionTarget,
     ),
@@ -28,15 +29,14 @@ pub enum NetworkMaintenanceExpectationExpectationTargetsItem {
     ),
     IncomingDataTarget(crate::_5_gc_network_expectation::types::IncomingDataTarget),
     OutgoingDataTarget(crate::_5_gc_network_expectation::types::OutgoingDataTarget),
-    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum NetworkMaintenanceExpectationExpectationContextsItem {
+    Context(crate::intent_nrm::types::Context),
     MaintenanceTimeContext(crate::network_maintenance_expectation::types::MaintenanceTimeContext),
     DecompositionAssistingContext(crate::intent_nrm::types::DecompositionAssistingContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "IntentExpectation" data type with specialisations to represent MnS consumer's expectations for Network Maintenance
@@ -57,6 +57,7 @@ pub struct NetworkMaintenanceExpectation {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum NetworkMaintenanceExpectationObjectObjectContextsItem {
+    Context(crate::intent_nrm::types::Context),
     MaintenanceVersionContext(
         crate::network_maintenance_expectation::types::MaintenanceVersionContext,
     ),
@@ -73,7 +74,6 @@ pub enum NetworkMaintenanceExpectationObjectObjectContextsItem {
     DlFrequencyContext(crate::radio_network_expectation::types::DlFrequencyContext),
     UlFrequencyContext(crate::radio_network_expectation::types::UlFrequencyContext),
     RATContext(crate::radio_network_expectation::types::RATContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "ExpectationObject" data type with specialisations for NetworkMaintenanceExpectation

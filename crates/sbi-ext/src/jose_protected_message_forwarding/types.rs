@@ -198,8 +198,8 @@ pub struct IndexToEncryptedValue {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum EncodedHttpHeaderValue {
-    String(::std::string::String),
     IndexToEncryptedValue(crate::jose_protected_message_forwarding::types::IndexToEncryptedValue),
+    String(::std::string::String),
 }
 
 /// N32-f message forwarding Error Detail

@@ -1621,8 +1621,6 @@ pub type ManagedElementMultiple = ::std::vec::Vec<crate::generic_nrm::types::Man
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ResourcesGenericNrm {
-    NrmRoot(crate::generic_nrm::types::NrmRoot),
-    VsDataContainerSingle(crate::generic_nrm::types::VsDataContainerSingle),
     ManagementNodeSingle(crate::generic_nrm::types::ManagementNodeSingle),
     MnsAgentSingle(crate::generic_nrm::types::MnsAgentSingle),
     MeContextSingle(crate::generic_nrm::types::MeContextSingle),
@@ -1631,4 +1629,6 @@ pub enum ResourcesGenericNrm {
     SupportedNotificationsSingle(crate::generic_nrm::types::SupportedNotificationsSingle),
     SubNetworkSingle(crate::generic_nrm::types::SubNetworkSingle),
     ManagedElementSingle(crate::generic_nrm::types::ManagedElementSingle),
+    NrmRoot(crate::generic_nrm::types::NrmRoot),
+    VsDataContainerSingle(crate::generic_nrm::types::VsDataContainerSingle),
 }

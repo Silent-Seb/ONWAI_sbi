@@ -5,16 +5,16 @@
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum PostRequestJson {
-    NotifyNewAlarm(::sbi_base::fault_nrm::types::NotifyNewAlarm),
     NotifyNewSecAlarm(::sbi_base::fault_nrm::types::NotifyNewSecAlarm),
-    NotifyClearedAlarm(::sbi_base::fault_nrm::types::NotifyClearedAlarm),
-    NotifyChangedAlarmGeneral(::sbi_base::fault_nrm::types::NotifyChangedAlarmGeneral),
     NotifyChangedSecAlarmGeneral(::sbi_base::fault_nrm::types::NotifyChangedSecAlarmGeneral),
+    NotifyAckStateChanged(::sbi_base::fault_nrm::types::NotifyAckStateChanged),
+    NotifyComments(::sbi_base::fault_nrm::types::NotifyComments),
+    NotifyNewAlarm(::sbi_base::fault_nrm::types::NotifyNewAlarm),
+    NotifyClearedAlarm(::sbi_base::fault_nrm::types::NotifyClearedAlarm),
     NotifyCorrelatedNotificationChanged(
         ::sbi_base::fault_nrm::types::NotifyCorrelatedNotificationChanged,
     ),
-    NotifyAckStateChanged(::sbi_base::fault_nrm::types::NotifyAckStateChanged),
-    NotifyComments(::sbi_base::fault_nrm::types::NotifyComments),
+    NotifyChangedAlarmGeneral(::sbi_base::fault_nrm::types::NotifyChangedAlarmGeneral),
     NotifyPotentialFaultyAlarmList(::sbi_base::fault_nrm::types::NotifyPotentialFaultyAlarmList),
     NotifyAlarmListRebuilt(::sbi_base::fault_nrm::types::NotifyAlarmListRebuilt),
 }

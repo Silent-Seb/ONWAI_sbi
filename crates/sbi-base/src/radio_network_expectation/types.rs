@@ -5,6 +5,7 @@
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum RadioNetworkExpectationExpectationTargetsItem {
+    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
     WeakRSRPRatioTarget(crate::radio_network_expectation::types::WeakRSRPRatioTarget),
     LowSINRRatioTarget(crate::radio_network_expectation::types::LowSINRRatioTarget),
     AveULRANUEThptTarget(crate::radio_network_expectation::types::AveULRANUEThptTarget),
@@ -20,17 +21,16 @@ pub enum RadioNetworkExpectationExpectationTargetsItem {
     ActiveUEsNumTarget(crate::radio_network_expectation::types::ActiveUEsNumTarget),
     PRBsTarget(crate::radio_network_expectation::types::PRBsTarget),
     InterRAThandoverTarget(crate::radio_network_expectation::types::InterRAThandoverTarget),
-    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum RadioNetworkExpectationExpectationContextsItem {
+    Context(crate::intent_nrm::types::Context),
     TargetAssuranceTimeContext(crate::radio_network_expectation::types::TargetAssuranceTimeContext),
     SchedulingTimeContext(crate::intent_nrm::types::SchedulingTimeContext),
     DecompositionAssistingContext(crate::intent_nrm::types::DecompositionAssistingContext),
     PrbHighLoadRatioContext(crate::radio_network_expectation::types::PrbHighLoadRatioContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "IntentExpectation" data type with specialisations to represent MnS consumer's expectations for radio network delivering and performance assurance
@@ -71,6 +71,7 @@ pub enum RadioNetworkExpectationObjectObjectType {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum RadioNetworkExpectationObjectObjectContextsItem {
+    Context(crate::intent_nrm::types::Context),
     CoverageAreaPolygonContext(crate::radio_network_expectation::types::CoverageAreaPolygonContext),
     CoverageTACContext(crate::radio_network_expectation::types::CoverageTACContext),
     TimeBasedAreaContext(crate::radio_network_expectation::types::TimeBasedAreaContext),
@@ -81,7 +82,6 @@ pub enum RadioNetworkExpectationObjectObjectContextsItem {
     RATContext(crate::radio_network_expectation::types::RATContext),
     UEGroupContext(crate::radio_network_expectation::types::UEGroupContext),
     CivicAreaContext(crate::radio_network_expectation::types::CivicAreaContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "ExpectationObject" data type with specialisations for RadioNetworkExpectation

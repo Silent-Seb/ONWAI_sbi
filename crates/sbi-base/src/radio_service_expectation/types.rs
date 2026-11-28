@@ -5,22 +5,22 @@
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum RadioServiceExpectationExpectationTargetsItem {
+    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
     DLLatencyTarget(crate::radio_service_expectation::types::DLLatencyTarget),
     ULLatencyTarget(crate::radio_service_expectation::types::ULLatencyTarget),
     DLThptPerUETarget(crate::radio_service_expectation::types::DLThptPerUETarget),
     ULThptPerUETarget(crate::radio_service_expectation::types::ULThptPerUETarget),
     NumberofUEsTarget(crate::radio_service_expectation::types::NumberofUEsTarget),
     ServiceAvailabilityTarget(crate::radio_service_expectation::types::ServiceAvailabilityTarget),
-    ExpectationTarget(crate::intent_nrm::types::ExpectationTarget),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum RadioServiceExpectationExpectationContextsItem {
+    Context(crate::intent_nrm::types::Context),
     SchedulingTimeContext(crate::intent_nrm::types::SchedulingTimeContext),
     AssuranceDurationContext(crate::radio_service_expectation::types::AssuranceDurationContext),
     DecompositionAssistingContext(crate::intent_nrm::types::DecompositionAssistingContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "IntentExpectation" data type with specialisations to represent MnS consumer's expectations for radio service delivering
@@ -61,6 +61,7 @@ pub enum RadioServiceExpectationObjectObjectType {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum RadioServiceExpectationObjectObjectContextsItem {
+    Context(crate::intent_nrm::types::Context),
     CoverageAreaPolygonContext(crate::radio_network_expectation::types::CoverageAreaPolygonContext),
     DlFrequencyContext(crate::radio_network_expectation::types::DlFrequencyContext),
     UlFrequencyContext(crate::radio_network_expectation::types::UlFrequencyContext),
@@ -69,7 +70,6 @@ pub enum RadioServiceExpectationObjectObjectContextsItem {
     CivicAreaContext(crate::radio_network_expectation::types::CivicAreaContext),
     ServiceTypeContext(crate::radio_service_expectation::types::ServiceTypeContext),
     UEGroupContext(crate::radio_network_expectation::types::UEGroupContext),
-    Context(crate::intent_nrm::types::Context),
 }
 
 /// This data type is the "ExpectationObject" data type with specialisations for RadioServicekExpectation

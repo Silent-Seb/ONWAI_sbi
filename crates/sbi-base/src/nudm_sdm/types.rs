@@ -3219,10 +3219,10 @@ pub struct AerialUeSubscriptionInfo {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum SmSubsData {
+    ExtendedSmSubsData(crate::nudm_sdm::types::ExtendedSmSubsData),
     SessionManagementSubscriptionDataList(
         ::std::vec::Vec<crate::nudm_sdm::types::SessionManagementSubscriptionData>,
     ),
-    ExtendedSmSubsData(crate::nudm_sdm::types::ExtendedSmSubsData),
 }
 
 /// Contains identifiers of shared Session Management Subscription Data and optionally individual Session Management Subscription Data.
