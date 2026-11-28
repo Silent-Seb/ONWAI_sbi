@@ -92,6 +92,11 @@ impl MultipartRelated {
         let delim = format!("--{boundary}");
         let mut out: Vec<u8> = Vec::new();
         for p in &self.parts {
+            // header values are written verbatim: a line break would inject headers or a part
+            let id = p.content_id.as_deref().unwrap_or_default();
+            if p.content_type.contains(['\r', '\n']) || id.contains(['\r', '\n']) {
+                return Err(bad("part header values must not contain line breaks"));
+            }
             if contains(&p.body, delim.as_bytes()) {
                 return Err(bad(
                     "boundary occurs inside a part body; choose another boundary",
@@ -306,5 +311,22 @@ mod tests {
     #[test]
     fn boundaries_differ() {
         assert_ne!(new_boundary(), new_boundary());
+    }
+
+    #[test]
+    fn line_breaks_in_part_headers_are_rejected() {
+        for (id, ct) in [
+            (Some("a\r\nX-Evil: 1"), "application/json"),
+            (None, "text/plain\r\n\r\nbody"),
+        ] {
+            let m = MultipartRelated {
+                parts: vec![Part {
+                    content_id: id.map(str::to_string),
+                    content_type: ct.to_string(),
+                    body: Bytes::from_static(b"{}"),
+                }],
+            };
+            assert!(m.encode("B0UNDARY").is_err());
+        }
     }
 }

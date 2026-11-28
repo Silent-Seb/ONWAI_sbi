@@ -118,7 +118,6 @@ access token (JWT signature, audience, scopes) the way your deployment does; the
 format. Callback receivers are not guarded.
 
 ## Recursion
-## Recursion
 
 A type that contains itself *by value* (directly, or through `Option`/`Nullable`/`ExtEnum`) has infinite
 size. `boxing.rs` builds the by-value containment graph over **all modules** (cycles cross files in the kernel),
@@ -135,10 +134,19 @@ unit test and will engage if a later release introduces one.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.
 - Integer enums lose their allowed-values list (6 in Rel-20).
 - Untagged unions try variants in spec order; structurally overlapping members can match the wrong variant.
-Provider side (generated axum routers):
+
+### Provider side (generated axum routers)
 
 - `router()` performs **no authentication** (it uses `AllowAll`); use `router_with` and a `ScopeAuthorizer` that
   validates the bearer token. The spec's scope sets are passed in, token validation is yours.
 - Requests are limited by axum's default body limit (2 MB). Larger bodies, unknown paths and unsupported methods
   are answered by axum itself (plain `413`/`404`/`405`), not with `application/problem+json` as TS 29.500
   expects. Wrap the router in your own layer if you need that.
+
+### Client side (`sbi-core`)
+
+- `ReqwestTransport::new()` sets **no timeouts** and reads the whole response body into memory. Build your own
+  `reqwest::ClientBuilder` (`timeout`, `connect_timeout`, TLS roots) and pass it to `ReqwestTransport::from_builder`.
+- A `Notifier` posts to a callback URI taken from a message body, i.e. a value the peer chose. It calls the
+  `TokenProvider` with the scope `""`, so a provider that returns a token for every scope would send that token to
+  whatever URI the peer supplied. Return `None` for the empty scope, or check the URI first.
