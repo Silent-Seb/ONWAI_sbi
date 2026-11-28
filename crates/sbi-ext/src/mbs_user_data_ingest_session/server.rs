@@ -726,8 +726,10 @@ async fn hc_mbs_user_data_ingest_session_status_notif<S: MbsUserDataIngestSessio
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: MbsUserDataIngestSessionNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {

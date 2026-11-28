@@ -115,6 +115,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `statusNotification`: the URI is taken from `{$request.body#/notifUri}/notify`.
     ///
+    /// `callback_uri` is the value of that field; `/notify` is appended to it.
+    ///
     /// `POST {$request.body#/notifUri}/notify`
     pub async fn status_notification(
         &self,
@@ -123,7 +125,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<StatusNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notify"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -131,6 +133,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `subscriptionTermination`: the URI is taken from `{$request.body#/notifUri}/terminate`.
+    ///
+    /// `callback_uri` is the value of that field; `/terminate` is appended to it.
     ///
     /// `POST {$request.body#/notifUri}/terminate`
     pub async fn subscription_termination(
@@ -140,7 +144,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<SubscriptionTerminationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/terminate"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

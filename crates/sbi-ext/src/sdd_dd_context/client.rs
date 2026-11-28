@@ -120,6 +120,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `ACREventNotif`: the URI is taken from `{$request.body#/notifUri}/inform-acr`.
     ///
+    /// `callback_uri` is the value of that field; `/inform-acr` is appended to it.
+    ///
     /// `POST {$request.body#/notifUri}/inform-acr`
     pub async fn acr_event_notif(
         &self,
@@ -128,7 +130,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<AcrEventNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/inform-acr"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

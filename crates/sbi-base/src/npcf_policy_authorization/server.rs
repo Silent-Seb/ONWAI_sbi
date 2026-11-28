@@ -411,7 +411,7 @@ pub trait NpcfPolicyAuthorizationNotifications:
 {
     /// Callback `terminationRequest` (the sender takes the URI from `{$request.body#/ascReqData/notifUri}/terminate`).
     ///
-    /// `POST /termination_request`
+    /// `POST /terminate`
     fn termination_request(
         &self,
         body: crate::npcf_policy_authorization::types::TerminationInfo,
@@ -425,7 +425,7 @@ pub trait NpcfPolicyAuthorizationNotifications:
 
     /// Callback `eventNotification` (the sender takes the URI from `{$request.body#/ascReqData/evSubsc/notifUri}/notify`).
     ///
-    /// `POST /event_notification`
+    /// `POST /notify`
     fn event_notification(
         &self,
         body: crate::npcf_policy_authorization::types::EventsNotification,
@@ -439,7 +439,7 @@ pub trait NpcfPolicyAuthorizationNotifications:
 
     /// Callback `detected5GsBridgeForPduSession` (the sender takes the URI from `{$request.body#/ascReqData/evSubsc/notifUri}/new-bridge`).
     ///
-    /// `POST /detected5_gs_bridge_for_pdu_session`
+    /// `POST /new-bridge`
     fn detected5_gs_bridge_for_pdu_session(
         &self,
         body: crate::npcf_policy_authorization::types::PduSessionTsnBridge,
@@ -454,7 +454,7 @@ pub trait NpcfPolicyAuthorizationNotifications:
 
     /// Callback `eventNotificationPduSession` (the sender takes the URI from `{$request.body#/ascReqData/evSubsc/notifUri}/pdu-session`).
     ///
-    /// `POST /event_notification_pdu_session`
+    /// `POST /pdu-session`
     fn event_notification_pdu_session(
         &self,
         body: crate::npcf_policy_authorization::types::PduSessionEventNotification,
@@ -587,15 +587,17 @@ async fn hc_event_notification3<S: NpcfPolicyAuthorizationNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: NpcfPolicyAuthorizationNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/termination_request",
+        "/terminate",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -604,7 +606,7 @@ pub fn callback_router<S: NpcfPolicyAuthorizationNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/event_notification",
+        "/notify",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -613,7 +615,7 @@ pub fn callback_router<S: NpcfPolicyAuthorizationNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/detected5_gs_bridge_for_pdu_session",
+        "/new-bridge",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -622,7 +624,7 @@ pub fn callback_router<S: NpcfPolicyAuthorizationNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/event_notification_pdu_session",
+        "/pdu-session",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

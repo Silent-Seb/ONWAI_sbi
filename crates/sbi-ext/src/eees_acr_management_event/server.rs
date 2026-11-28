@@ -389,7 +389,7 @@ pub trait EeesAcrManagementEventNotifications:
 
     /// Callback `UPPathChangeAvailabilityNotif` (the sender takes the URI from `{$request.body#/notificationDestination}/report-availability`).
     ///
-    /// `POST /up_path_change_availability_notif`
+    /// `POST /report-availability`
     fn up_path_change_availability_notif(
         &self,
         body: crate::eees_acr_management_event::types::AvailabilityNotif,
@@ -438,8 +438,10 @@ async fn hc_up_path_change_availability_notif<S: EeesAcrManagementEventNotificat
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: EeesAcrManagementEventNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
@@ -455,7 +457,7 @@ pub fn callback_router<S: EeesAcrManagementEventNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/up_path_change_availability_notif",
+        "/report-availability",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

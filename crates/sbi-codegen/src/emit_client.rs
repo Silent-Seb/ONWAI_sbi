@@ -123,7 +123,14 @@ fn param_value(p: &Param, expr: &str) -> String {
 }
 
 /// `callback`: a notification sent to a consumer-supplied URI (first argument) instead of a service path.
-fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation, callback: bool) {
+/// `suffix` is the fixed path the spec appends to that URI (`/update`), added by the generated method.
+fn operation(
+    out: &mut String,
+    ctx: &EmitCtx,
+    op: &Operation,
+    callback: bool,
+    suffix: Option<&str>,
+) {
     // ---- signature
     let required: Vec<&Param> = op.params.iter().filter(|p| p.required).collect();
     let optional: Vec<&Param> = op.params.iter().filter(|p| !p.required).collect();
@@ -202,10 +209,12 @@ fn operation(out: &mut String, ctx: &EmitCtx, op: &Operation, callback: bool) {
             }
         }
     }
-    let url = if callback {
-        "callback_uri.to_string()"
+    let url = if let (true, Some(suffix)) = (callback, suffix) {
+        format!("{CORE}::uri::callback_url(callback_uri, {suffix:?})")
+    } else if callback {
+        "callback_uri.to_string()".to_string()
     } else {
-        "self.inner.url(super::BASE_PATH, &path)"
+        "self.inner.url(super::BASE_PATH, &path)".to_string()
     };
     let _ = writeln!(
         out,
@@ -514,7 +523,7 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
         );
     }
     for op in &m.ops {
-        operation(&mut out, ctx, op, false);
+        operation(&mut out, ctx, op, false, None);
     }
     let _ = writeln!(out, "}}");
 
@@ -536,15 +545,18 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
             let mut op = cb.op.clone();
             // document where the URI comes from
             op.doc = Some(format!(
-                "Callback `{}`: the URI is taken from `{}`.{}",
+                "Callback `{}`: the URI is taken from `{}`.{}{}",
                 cb.name,
                 cb.expression,
+                cb.path_suffix().map_or_else(String::new, |s| format!(
+                    "\n\n`callback_uri` is the value of that field; `{s}` is appended to it."
+                )),
                 op.doc
                     .as_deref()
                     .map(|d| format!("\n\n{d}"))
                     .unwrap_or_default()
             ));
-            operation(&mut out, ctx, &op, true);
+            operation(&mut out, ctx, &op, true, cb.path_suffix());
         }
         let _ = writeln!(out, "}}");
     }

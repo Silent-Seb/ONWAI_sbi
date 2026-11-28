@@ -93,7 +93,7 @@ pub trait UaeC2OperationModeManagementNotifications:
 {
     /// Callback `C2OpModeMngtCompletionNotification` (the sender takes the URI from `{$request.body#/notificationUri}/c2mode-mngt-completion`).
     ///
-    /// `POST /c2_op_mode_mngt_completion_notification`
+    /// `POST /c2mode-mngt-completion`
     fn c2_op_mode_mngt_completion_notification(
         &self,
         body: crate::uae_c2_operation_mode_management::types::C2OpModeMngtCompStatus,
@@ -108,7 +108,7 @@ pub trait UaeC2OperationModeManagementNotifications:
 
     /// Callback `SelectedC2CommunicationModeNotification` (the sender takes the URI from `{$request.body#/notificationUri}/inform-selec-c2mode`).
     ///
-    /// `POST /selected_c2_communication_mode_notification`
+    /// `POST /inform-selec-c2mode`
     fn selected_c2_communication_mode_notification(
         &self,
         body: crate::uae_c2_operation_mode_management::types::SelectedC2CommModeNotif,
@@ -123,7 +123,7 @@ pub trait UaeC2OperationModeManagementNotifications:
 
     /// Callback `C2CommunicationModeSwitchingNotification` (the sender takes the URI from `{$request.body#/notificationUri}/inform-c2mode-switch`).
     ///
-    /// `POST /c2_communication_mode_switching_notification`
+    /// `POST /inform-c2mode-switch`
     fn c2_communication_mode_switching_notification(
         &self,
         body: crate::uae_c2_operation_mode_management::types::C2CommModeSwitchNotif,
@@ -197,15 +197,17 @@ async fn hc_c2_communication_mode_switching_notification<
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: UaeC2OperationModeManagementNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/c2_op_mode_mngt_completion_notification",
+        "/c2mode-mngt-completion",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -214,7 +216,7 @@ pub fn callback_router<S: UaeC2OperationModeManagementNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/selected_c2_communication_mode_notification",
+        "/inform-selec-c2mode",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -223,7 +225,7 @@ pub fn callback_router<S: UaeC2OperationModeManagementNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/c2_communication_mode_switching_notification",
+        "/inform-c2mode-switch",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

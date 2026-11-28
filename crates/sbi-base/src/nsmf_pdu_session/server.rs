@@ -581,7 +581,7 @@ pub trait NsmfPduSessionNotifications: ::std::marker::Send + ::std::marker::Sync
 
     /// Callback `update` (the sender takes the URI from `{$request.body#/vsmfPduSessionUri}/modify`).
     ///
-    /// `POST /modify_pdu_session`
+    /// `POST /modify`
     fn modify_pdu_session(
         &self,
         body: ModifyPduSessionBody,
@@ -608,7 +608,7 @@ pub trait NsmfPduSessionNotifications: ::std::marker::Send + ::std::marker::Sync
 
     /// Callback `transferMtData` (the sender takes the URI from `{$request.body#/vsmfPduSessionUri}/transfer-mt-data`).
     ///
-    /// `POST /transfer_mt_data`
+    /// `POST /transfer-mt-data`
     fn transfer_mt_data(
         &self,
         body: ::sbi_core::multipart_related::MultipartRelated,
@@ -744,8 +744,10 @@ async fn hc_transfer_mt_data_ismf<S: NsmfPduSessionNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: NsmfPduSessionNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
@@ -779,7 +781,7 @@ pub fn callback_router<S: NsmfPduSessionNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/modify_pdu_session",
+        "/modify",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -797,7 +799,7 @@ pub fn callback_router<S: NsmfPduSessionNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/transfer_mt_data",
+        "/transfer-mt-data",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

@@ -240,7 +240,7 @@ pub trait EeesEelManagedAcrNotifications:
 {
     /// Callback `ACTStatusNotification` (the sender takes the URI from `{$request.body#/notificationUri}/act-status`).
     ///
-    /// `POST /act_status_notification`
+    /// `POST /act-status`
     fn act_status_notification(
         &self,
         body: crate::eees_eel_managed_acr::types::ACTStatusNotif,
@@ -268,15 +268,17 @@ async fn hc_act_status_notification<S: EeesEelManagedAcrNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: EeesEelManagedAcrNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/act_status_notification",
+        "/act-status",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

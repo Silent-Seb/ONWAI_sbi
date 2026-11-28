@@ -182,6 +182,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `AdaptiveLocationConfig`: the URI is taken from `{$request.body#/notifUri}/configure`.
     ///
+    /// `callback_uri` is the value of that field; `/configure` is appended to it.
+    ///
     /// `POST {$request.body#/notifUri}/configure`
     pub async fn adaptive_location_config(
         &self,
@@ -190,7 +192,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<AdaptiveLocationConfigResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/configure"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

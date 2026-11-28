@@ -314,7 +314,7 @@ pub trait VaeServiceAndQoSControlInfoNotifications:
 {
     /// Callback `ServReqQoSAdaptNotif` (the sender takes the URI from `{$request.body#/notifUri}/req-qos-adapt`).
     ///
-    /// `POST /serv_req_qo_s_adapt_notif`
+    /// `POST /req-qos-adapt`
     fn serv_req_qo_s_adapt_notif(
         &self,
         body: crate::vae_service_and_qo_s_control_info::types::AdaptNotif,
@@ -329,7 +329,7 @@ pub trait VaeServiceAndQoSControlInfoNotifications:
 
     /// Callback `QoSChangeNotif` (the sender takes the URI from `{$request.body#/notifUri}/qos-change`).
     ///
-    /// `POST /qo_s_change_notif`
+    /// `POST /qos-change`
     fn qo_s_change_notif(
         &self,
         body: crate::vae_service_and_qo_s_control_info::types::QoSChangeNotif,
@@ -370,15 +370,17 @@ async fn hc_qo_s_change_notif<S: VaeServiceAndQoSControlInfoNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: VaeServiceAndQoSControlInfoNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/serv_req_qo_s_adapt_notif",
+        "/req-qos-adapt",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -387,7 +389,7 @@ pub fn callback_router<S: VaeServiceAndQoSControlInfoNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/qo_s_change_notif",
+        "/qos-change",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

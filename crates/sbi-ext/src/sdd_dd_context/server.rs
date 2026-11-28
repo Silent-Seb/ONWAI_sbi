@@ -160,7 +160,7 @@ pub fn router_with<S: SddDdContextService, A: ::sbi_core::serve::ScopeAuthorizer
 pub trait SddDdContextNotifications: ::std::marker::Send + ::std::marker::Sync + 'static {
     /// Callback `ACREventNotif` (the sender takes the URI from `{$request.body#/notifUri}/inform-acr`).
     ///
-    /// `POST /acr_event_notif`
+    /// `POST /inform-acr`
     fn acr_event_notif(
         &self,
         body: crate::sdd_dd_context::types::AcrEventNotif,
@@ -185,15 +185,17 @@ async fn hc_acr_event_notif<S: SddDdContextNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: SddDdContextNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/acr_event_notif",
+        "/inform-acr",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

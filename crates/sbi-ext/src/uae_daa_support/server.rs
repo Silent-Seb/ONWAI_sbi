@@ -356,7 +356,7 @@ pub fn router_with<S: UaeDaaSupportService, A: ::sbi_core::serve::ScopeAuthorize
 pub trait UaeDaaSupportNotifications: ::std::marker::Send + ::std::marker::Sync + 'static {
     /// Callback `DAAPolCompStatusNotif` (the sender takes the URI from `{$request.body#/daaPol/notifUri}/daa-policy`).
     ///
-    /// `POST /daa_pol_comp_status_notif`
+    /// `POST /daa-policy`
     fn daa_pol_comp_status_notif(
         &self,
         body: crate::uae_daa_support::types::DAAPolConfigNotif,
@@ -371,7 +371,7 @@ pub trait UaeDaaSupportNotifications: ::std::marker::Send + ::std::marker::Sync 
 
     /// Callback `DAAEventsNotif` (the sender takes the URI from `{$request.body#/daaPol/notifUri}/daa-events`).
     ///
-    /// `POST /daa_events_notif`
+    /// `POST /daa-events`
     fn daa_events_notif(
         &self,
         body: crate::uae_daa_support::types::DAAEventsInfo,
@@ -412,15 +412,17 @@ async fn hc_daa_events_notif<S: UaeDaaSupportNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: UaeDaaSupportNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/daa_pol_comp_status_notif",
+        "/daa-policy",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -429,7 +431,7 @@ pub fn callback_router<S: UaeDaaSupportNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/daa_events_notif",
+        "/daa-events",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

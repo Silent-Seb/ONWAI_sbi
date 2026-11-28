@@ -79,6 +79,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `C2OpModeMngtCompletionNotification`: the URI is taken from `{$request.body#/notificationUri}/c2mode-mngt-completion`.
     ///
+    /// `callback_uri` is the value of that field; `/c2mode-mngt-completion` is appended to it.
+    ///
     /// `POST {$request.body#/notificationUri}/c2mode-mngt-completion`
     pub async fn c2_op_mode_mngt_completion_notification(
         &self,
@@ -87,7 +89,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<C2OpModeMngtCompletionNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/c2mode-mngt-completion"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -95,6 +97,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `SelectedC2CommunicationModeNotification`: the URI is taken from `{$request.body#/notificationUri}/inform-selec-c2mode`.
+    ///
+    /// `callback_uri` is the value of that field; `/inform-selec-c2mode` is appended to it.
     ///
     /// `POST {$request.body#/notificationUri}/inform-selec-c2mode`
     pub async fn selected_c2_communication_mode_notification(
@@ -104,7 +108,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<SelectedC2CommunicationModeNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/inform-selec-c2mode"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -112,6 +116,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `C2CommunicationModeSwitchingNotification`: the URI is taken from `{$request.body#/notificationUri}/inform-c2mode-switch`.
+    ///
+    /// `callback_uri` is the value of that field; `/inform-c2mode-switch` is appended to it.
     ///
     /// `POST {$request.body#/notificationUri}/inform-c2mode-switch`
     pub async fn c2_communication_mode_switching_notification(
@@ -121,7 +127,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<C2CommunicationModeSwitchingNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/inform-c2mode-switch"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

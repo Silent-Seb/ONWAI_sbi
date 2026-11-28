@@ -163,6 +163,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `ServReqQoSAdaptNotif`: the URI is taken from `{$request.body#/notifUri}/req-qos-adapt`.
     ///
+    /// `callback_uri` is the value of that field; `/req-qos-adapt` is appended to it.
+    ///
     /// `POST {$request.body#/notifUri}/req-qos-adapt`
     pub async fn serv_req_qo_s_adapt_notif(
         &self,
@@ -171,7 +173,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<ServReqQoSAdaptNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/req-qos-adapt"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -179,6 +181,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `QoSChangeNotif`: the URI is taken from `{$request.body#/notifUri}/qos-change`.
+    ///
+    /// `callback_uri` is the value of that field; `/qos-change` is appended to it.
     ///
     /// `POST {$request.body#/notifUri}/qos-change`
     pub async fn qo_s_change_notif(
@@ -188,7 +192,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<QoSChangeNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/qos-change"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

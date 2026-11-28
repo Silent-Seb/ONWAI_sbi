@@ -324,7 +324,7 @@ pub trait UaeNtzManagementNotifications:
 {
     /// Callback `NTZConfigCompNotif` (the sender takes the URI from `{$request.body#/monConfig/notifUri}/notify-comp`).
     ///
-    /// `POST /ntz_config_comp_notif`
+    /// `POST /notify-comp`
     fn ntz_config_comp_notif(
         &self,
         body: crate::uae_ntz_management::types::NTZConfigNotif,
@@ -338,7 +338,7 @@ pub trait UaeNtzManagementNotifications:
 
     /// Callback `NTZEventsNotif` (the sender takes the URI from `{$request.body#/monConfig/notifUri}/notify-events`).
     ///
-    /// `POST /ntz_events_notif`
+    /// `POST /notify-events`
     fn ntz_events_notif(
         &self,
         body: crate::uae_ntz_management::types::NTZNotif,
@@ -377,15 +377,17 @@ async fn hc_ntz_events_notif<S: UaeNtzManagementNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: UaeNtzManagementNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/ntz_config_comp_notif",
+        "/notify-comp",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -394,7 +396,7 @@ pub fn callback_router<S: UaeNtzManagementNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/ntz_events_notif",
+        "/notify-events",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

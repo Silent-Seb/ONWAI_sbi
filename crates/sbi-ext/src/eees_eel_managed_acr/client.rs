@@ -131,6 +131,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `ACTStatusNotification`: the URI is taken from `{$request.body#/notificationUri}/act-status`.
     ///
+    /// `callback_uri` is the value of that field; `/act-status` is appended to it.
+    ///
     /// `POST {$request.body#/notificationUri}/act-status`
     pub async fn act_status_notification(
         &self,
@@ -139,7 +141,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<ActStatusNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/act-status"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

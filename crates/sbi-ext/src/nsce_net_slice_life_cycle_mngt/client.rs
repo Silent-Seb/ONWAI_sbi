@@ -202,6 +202,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `QoEMetricsSubsNotif`: the URI is taken from `{$request.body#/notifUri}/subscribe-qoe`.
     ///
+    /// `callback_uri` is the value of that field; `/subscribe-qoe` is appended to it.
+    ///
     /// `POST {$request.body#/notifUri}/subscribe-qoe`
     pub async fn qo_e_metrics_subs_notif(
         &self,
@@ -210,7 +212,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<QoEMetricsSubsNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/subscribe-qoe"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -218,6 +220,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `NetSliceLCMRecomNotif`: the URI is taken from `{$request.body#/notifUri}/recommend`.
+    ///
+    /// `callback_uri` is the value of that field; `/recommend` is appended to it.
     ///
     /// `POST {$request.body#/notifUri}/recommend`
     pub async fn net_slice_lcm_recom_notif(
@@ -227,7 +231,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<NetSliceLcmRecomNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/recommend"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

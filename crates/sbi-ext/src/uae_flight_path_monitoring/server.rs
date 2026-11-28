@@ -361,7 +361,7 @@ pub trait UaeFlightPathMonitoringNotifications:
 {
     /// Callback `FlightPathMonConfigCompNotif` (the sender takes the URI from `{$request.body#/monConfig/notifUri}/notify-comp`).
     ///
-    /// `POST /flight_path_mon_config_comp_notif`
+    /// `POST /notify-comp`
     fn flight_path_mon_config_comp_notif(
         &self,
         body: crate::uae_flight_path_monitoring::types::FlightPathMonConfigNotif,
@@ -376,7 +376,7 @@ pub trait UaeFlightPathMonitoringNotifications:
 
     /// Callback `FlightPathMonEventsNotif` (the sender takes the URI from `{$request.body#/monConfig/notifUri}/notify-events`).
     ///
-    /// `POST /flight_path_mon_events_notif`
+    /// `POST /notify-events`
     fn flight_path_mon_events_notif(
         &self,
         body: crate::uae_flight_path_monitoring::types::FlightPathMonNotif,
@@ -424,15 +424,17 @@ async fn hc_flight_path_mon_events_notif<S: UaeFlightPathMonitoringNotifications
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: UaeFlightPathMonitoringNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/flight_path_mon_config_comp_notif",
+        "/notify-comp",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -441,7 +443,7 @@ pub fn callback_router<S: UaeFlightPathMonitoringNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/flight_path_mon_events_notif",
+        "/notify-events",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

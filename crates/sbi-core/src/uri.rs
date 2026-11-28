@@ -45,6 +45,12 @@ pub fn join_url(api_root: &str, base_path: &str, path: &str) -> String {
     url
 }
 
+/// URL of a callback whose spec expression fixes a path after the URI taken from the request
+/// (`{$request.body#/notificationUri}/update`): `base` without a trailing `/`, then `suffix`.
+pub fn callback_url(base: &str, suffix: &str) -> String {
+    format!("{}{suffix}", base.trim_end_matches('/'))
+}
+
 /// Expands a path template (`/ue-contexts/{ueContextId}`) with encoded values.
 ///
 /// Returns an error if a placeholder has no value or a value is unused.
@@ -208,6 +214,18 @@ mod tests {
         q.push_values_csv("c", &["x", "y"]).unwrap();
         q.push_values_csv("none", &[] as &[u8]).unwrap();
         assert_eq!(q.encode(), "t=AMF&s=1&s=2&c=x%2Cy");
+    }
+
+    #[test]
+    fn callback_url_appends_the_fixed_path_once() {
+        assert_eq!(
+            callback_url("http://amf/notif", "/update"),
+            "http://amf/notif/update"
+        );
+        assert_eq!(
+            callback_url("http://amf/notif/", "/update"),
+            "http://amf/notif/update"
+        );
     }
 
     #[test]

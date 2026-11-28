@@ -482,3 +482,50 @@ fn a_file_without_servers_takes_the_base_path_of_the_file_that_lists_its_paths()
     assert_eq!(base("TS99991_Part.yaml"), "/nx-agg/v2");
     assert_eq!(base("TS99990_Aggregator.yaml"), "/nx-agg/v2");
 }
+
+#[test]
+fn callbacks_with_a_fixed_path_are_mounted_there_and_routes_never_repeat() {
+    use sbi_codegen::emit_server::callback_routes;
+    use sbi_codegen::ir::{CallbackOp, Operation};
+
+    let cb = |name: &str, expression: &str, method: &str| CallbackOp {
+        name: name.into(),
+        expression: expression.into(),
+        op: Operation {
+            name: name.into(),
+            method: method.into(),
+            ..Operation::default()
+        },
+    };
+    let plain = cb("on_event", "{$request.body#/notifUri}", "POST");
+    let update = cb("update", "{$request.body#/notificationUri}/update", "POST");
+    let again = cb("update_ismf", "{$request.body#/ismfUri}/update", "POST");
+    // the plain callback is named like another callback's fixed path
+    let clash = cb("update", "{$request.body#/other}", "POST");
+    assert_eq!(plain.path_suffix(), None);
+    assert_eq!(update.path_suffix(), Some("/update"));
+    assert_eq!(
+        cb("x", "{$request.body#/u}/{id}", "POST").path_suffix(),
+        None
+    );
+    assert_eq!(cb("x", "{$request.body#/u", "POST").path_suffix(), None);
+
+    let routes = callback_routes(&[plain, update, again, clash]);
+    assert_eq!(routes[0], "/on_event");
+    assert_eq!(
+        routes[1], "/update",
+        "the first callback with that path gets it"
+    );
+    assert_eq!(
+        routes[2], "/update_ismf",
+        "a second one with the same path falls back"
+    );
+    assert_eq!(
+        routes[3], "/update_",
+        "a name that is taken gets a distinct route"
+    );
+    let mut unique = routes.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(unique.len(), routes.len());
+}

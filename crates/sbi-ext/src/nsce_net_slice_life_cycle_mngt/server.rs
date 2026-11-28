@@ -378,7 +378,7 @@ pub trait NsceNetSliceLifeCycleMngtNotifications:
 
     /// Callback `QoEMetricsSubsNotif` (the sender takes the URI from `{$request.body#/notifUri}/subscribe-qoe`).
     ///
-    /// `POST /qo_e_metrics_subs_notif`
+    /// `POST /subscribe-qoe`
     fn qo_e_metrics_subs_notif(
         &self,
         body: crate::nsce_net_slice_life_cycle_mngt::types::QoEMetricsSubsc,
@@ -393,7 +393,7 @@ pub trait NsceNetSliceLifeCycleMngtNotifications:
 
     /// Callback `NetSliceLCMRecomNotif` (the sender takes the URI from `{$request.body#/notifUri}/recommend`).
     ///
-    /// `POST /net_slice_lcm_recom_notif`
+    /// `POST /recommend`
     fn net_slice_lcm_recom_notif(
         &self,
         body: crate::nsce_net_slice_life_cycle_mngt::types::NSLCMRecom,
@@ -454,8 +454,10 @@ async fn hc_net_slice_lcm_recom_notif<S: NsceNetSliceLifeCycleMngtNotifications>
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: NsceNetSliceLifeCycleMngtNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
@@ -471,7 +473,7 @@ pub fn callback_router<S: NsceNetSliceLifeCycleMngtNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/qo_e_metrics_subs_notif",
+        "/subscribe-qoe",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -480,7 +482,7 @@ pub fn callback_router<S: NsceNetSliceLifeCycleMngtNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/net_slice_lcm_recom_notif",
+        "/recommend",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

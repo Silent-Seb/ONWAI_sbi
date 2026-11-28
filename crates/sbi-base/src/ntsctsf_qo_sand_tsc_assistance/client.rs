@@ -189,6 +189,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `terminationRequest`: the URI is taken from `{$request.body#/notifUri}/terminate`.
     ///
+    /// `callback_uri` is the value of that field; `/terminate` is appended to it.
+    ///
     /// `POST {$request.body#/notifUri}/terminate`
     pub async fn termination_request(
         &self,
@@ -197,7 +199,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<TerminationRequestResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/terminate"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -205,6 +207,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `eventNotification`: the URI is taken from `{$request.body#/evSubsc/notifUri}/notify`.
+    ///
+    /// `callback_uri` is the value of that field; `/notify` is appended to it.
     ///
     /// `POST {$request.body#/evSubsc/notifUri}/notify`
     pub async fn event_notification(
@@ -214,7 +218,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<EventNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notify"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -222,6 +226,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `eventNotification`: the URI is taken from `{$request.body#/evSubsc/notifUri}/notify`.
+    ///
+    /// `callback_uri` is the value of that field; `/notify` is appended to it.
     ///
     /// `POST {$request.body#/evSubsc/notifUri}/notify`
     pub async fn event_notification2(
@@ -231,7 +237,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<EventNotification2Response> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notify"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -239,6 +245,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `eventNotification`: the URI is taken from `{$request.body#/notifUri}/notify`.
+    ///
+    /// `callback_uri` is the value of that field; `/notify` is appended to it.
     ///
     /// `POST {$request.body#/notifUri}/notify`
     pub async fn event_notification3(
@@ -248,7 +256,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<EventNotification3Response> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notify"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

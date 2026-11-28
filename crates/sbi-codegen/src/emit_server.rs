@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 use anyhow::{Context, Result};
 
 use crate::emit::{self, EmitCtx};
-use crate::ir::{MediaClass, Module, Operation, Param, ParamIn, Ty};
+use crate::ir::{CallbackOp, MediaClass, Module, Operation, Param, ParamIn, Ty};
 
 const CORE: &str = "::sbi_core";
 
@@ -34,6 +34,33 @@ fn class_variant(c: MediaClass) -> &'static str {
 /// `Json` / `Binary` / … as the `MediaKind` variant to match on.
 fn kind_variant(c: MediaClass) -> &'static str {
     class_variant(c)
+}
+
+/// The route each callback is mounted at, in the order of `callbacks`. A callback whose expression fixes a
+/// path (`{$request.body#/notificationUri}/update`) is mounted at that path, because that is where a
+/// standard producer posts; the others, and a second callback with the same path and method, at
+/// `/<operation name>`. Routes never repeat (axum panics on a duplicate).
+pub fn callback_routes(callbacks: &[CallbackOp]) -> Vec<String> {
+    let mut used: std::collections::HashSet<(String, String)> = std::collections::HashSet::new();
+    let mut routes = vec![String::new(); callbacks.len()];
+    for fixed_path_first in [true, false] {
+        for (i, cb) in callbacks.iter().enumerate() {
+            let suffix = cb.path_suffix();
+            if suffix.is_some() != fixed_path_first {
+                continue;
+            }
+            let mut route = suffix.map_or_else(|| format!("/{}", cb.op.name), str::to_string);
+            if used.contains(&(route.clone(), cb.op.method.clone())) {
+                route = format!("/{}", cb.op.name);
+            }
+            while used.contains(&(route.clone(), cb.op.method.clone())) {
+                route.push('_');
+            }
+            used.insert((route.clone(), cb.op.method.clone()));
+            routes[i] = route;
+        }
+    }
+    routes
 }
 
 pub fn notifier_ident(client_ident: &str) -> String {
@@ -325,13 +352,14 @@ pub fn server_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
             out,
             "\n/// Receives the notifications (callbacks) this service's producers send. Operations you do not\n/// override answer `501 Not Implemented`.\npub trait {recv}: ::std::marker::Send + ::std::marker::Sync + 'static {{"
         );
-        for cb in &m.callbacks {
+        let routes = callback_routes(&m.callbacks);
+        for (cb, route) in m.callbacks.iter().zip(&routes) {
             let mut op = cb.op.clone();
             op.doc = Some(format!(
                 "Callback `{}` (the sender takes the URI from `{}`).",
                 cb.name, cb.expression
             ));
-            op.path = format!("/{}", op.name);
+            op.path = route.clone();
             trait_method(&mut out, ctx, &op);
         }
         let _ = writeln!(out, "}}\n");
@@ -340,13 +368,13 @@ pub fn server_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
         }
         let _ = writeln!(
             out,
-            "/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish\n/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.\npub fn callback_router<S: {recv}>(service: ::std::sync::Arc<S>) -> {CORE}::server::Router {{\n    let mut router = {CORE}::server::Router::new();"
+            "/// Routes for receiving notifications. A callback whose spec expression fixes a path\n/// (`{{$request.body#/notificationUri}}/update`) is mounted at that path, the others at `/<operation name>`.\n/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI\n/// for the first kind, and the full URL of the route for the second.\npub fn callback_router<S: {recv}>(service: ::std::sync::Arc<S>) -> {CORE}::server::Router {{\n    let mut router = {CORE}::server::Router::new();"
         );
-        for cb in &m.callbacks {
+        for (cb, route) in m.callbacks.iter().zip(&routes) {
             let _ = writeln!(
                 out,
-                "    router = {CORE}::server::add_route(router, \"/{}\", {CORE}::http::Method::{}, service.clone(), |s: ::std::sync::Arc<S>, req: {CORE}::serve::Incoming| async move {{ hc_{}(&*s, req).await }});",
-                cb.op.name, cb.op.method, cb.op.name
+                "    router = {CORE}::server::add_route(router, {route:?}, {CORE}::http::Method::{}, service.clone(), |s: ::std::sync::Arc<S>, req: {CORE}::serve::Incoming| async move {{ hc_{}(&*s, req).await }});",
+                cb.op.method, cb.op.name
             );
         }
         let _ = writeln!(out, "    router\n}}");

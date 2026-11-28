@@ -176,6 +176,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `NTZConfigCompNotif`: the URI is taken from `{$request.body#/monConfig/notifUri}/notify-comp`.
     ///
+    /// `callback_uri` is the value of that field; `/notify-comp` is appended to it.
+    ///
     /// `POST {$request.body#/monConfig/notifUri}/notify-comp`
     pub async fn ntz_config_comp_notif(
         &self,
@@ -184,7 +186,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<NtzConfigCompNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notify-comp"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -192,6 +194,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `NTZEventsNotif`: the URI is taken from `{$request.body#/monConfig/notifUri}/notify-events`.
+    ///
+    /// `callback_uri` is the value of that field; `/notify-events` is appended to it.
     ///
     /// `POST {$request.body#/monConfig/notifUri}/notify-events`
     pub async fn ntz_events_notif(
@@ -201,7 +205,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<NtzEventsNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notify-events"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

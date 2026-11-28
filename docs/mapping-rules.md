@@ -113,7 +113,7 @@ put in a request body:
 |---|---|
 | `<Module>Notifier<T, A>` (in `client.rs`) | one method per callback, `async fn <name>(&self, callback_uri: &str, body, options)`; the method is named after the `operationId`, else after the callback key (`onNFStatusEvent` → `on_nf_status_event`) |
 | `trait <Module>Notifications` (in `server.rs`) | receiver side, same shape as the service trait, default `501` |
-| `fn callback_router(Arc<S>) -> axum::Router` | mounts each callback at `/<method name>`; publish the full URL of that route as the callback URI |
+| `fn callback_router(Arc<S>) -> axum::Router` | mounts each callback at `/<method name>`; publish the full URL of that route as the callback URI. A callback whose expression fixes a path after the URI (39 in Rel-20, e.g. `{$request.body#/notificationUri}/update`) is mounted at that path instead, and the generated notifier appends it to the `callback_uri` it is given, so a standard peer interoperates. Two callbacks with the same fixed path and method: the first gets it, the other falls back to `/<method name>` |
 
 **OAuth2 on the provider side.** `router(service)` does not enforce OAuth2. `router_with(service, authorizer)` calls
 `authorizer.authorize(&headers, SCOPES_<OP>)` before every operation, where `SCOPES_<OP>` is the list of scope sets the spec

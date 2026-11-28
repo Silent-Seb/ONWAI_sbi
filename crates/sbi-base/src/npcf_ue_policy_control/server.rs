@@ -258,7 +258,7 @@ pub trait NpcfUePolicyControlNotifications:
 {
     /// Callback `policyUpdateNotification` (the sender takes the URI from `{$request.body#/notificationUri}/update`).
     ///
-    /// `POST /policy_update_notification`
+    /// `POST /update`
     fn policy_update_notification(
         &self,
         body: crate::npcf_ue_policy_control::types::PolicyUpdate,
@@ -273,7 +273,7 @@ pub trait NpcfUePolicyControlNotifications:
 
     /// Callback `policyAssociationTerminationRequestNotification` (the sender takes the URI from `{$request.body#/notificationUri}/terminate`).
     ///
-    /// `POST /policy_association_termination_request_notification`
+    /// `POST /terminate`
     fn policy_association_termination_request_notification(
         &self,
         body: crate::npcf_ue_policy_control::types::TerminationNotification,
@@ -324,15 +324,17 @@ async fn hc_policy_association_termination_request_notification<
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: NpcfUePolicyControlNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
     let mut router = ::sbi_core::server::Router::new();
     router = ::sbi_core::server::add_route(
         router,
-        "/policy_update_notification",
+        "/update",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {
@@ -341,7 +343,7 @@ pub fn callback_router<S: NpcfUePolicyControlNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/policy_association_termination_request_notification",
+        "/terminate",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

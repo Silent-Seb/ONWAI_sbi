@@ -204,6 +204,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `NotificationPush`: the URI is taken from `{$request.body#/notifyUri}/notifypush`.
     ///
+    /// `callback_uri` is the value of that field; `/notifypush` is appended to it.
+    ///
     /// Notification Push.
     ///
     /// `POST {$request.body#/notifyUri}/notifypush` (operationId `Nnef_PFDmanagement_PushNotify`)
@@ -214,7 +216,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<NnefPfDmanagementPushNotifyResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/notifypush"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

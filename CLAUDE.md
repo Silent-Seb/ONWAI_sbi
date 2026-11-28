@@ -39,6 +39,8 @@ plain-text `413`; they now read 16 MiB (`server::BodyLimit` to change) and answe
 `new()`/`h2c()` had no timeout at all; they now use 10 s connect / 60 s total.
 The five UDR data modules (`subscription_data`, `policy_data`, ...) had `BASE_PATH = ""` because the base path lives only in the
 aggregator `TS29504_Nudr_DR.yaml`; they now inherit `/nudr-dr/v2` (`lower_ops::inherited_base_path`, mapping test).
+Callbacks whose expression fixes a path (`{$request.body#/notificationUri}/update`, 39) used to be mounted at `/<operation name>`
+and sent to the bare URI, so a standard peer got 404; now mounted at the suffix, notifier appends it (`emit_server::callback_routes`).
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
 one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).

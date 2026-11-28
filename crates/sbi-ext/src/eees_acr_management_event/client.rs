@@ -207,6 +207,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `UPPathChangeAvailabilityNotif`: the URI is taken from `{$request.body#/notificationDestination}/report-availability`.
     ///
+    /// `callback_uri` is the value of that field; `/report-availability` is appended to it.
+    ///
     /// `POST {$request.body#/notificationDestination}/report-availability`
     pub async fn up_path_change_availability_notif(
         &self,
@@ -215,7 +217,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<UpPathChangeAvailabilityNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/report-availability"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

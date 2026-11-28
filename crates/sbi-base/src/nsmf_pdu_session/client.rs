@@ -368,6 +368,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `update`: the URI is taken from `{$request.body#/vsmfPduSessionUri}/modify`.
     ///
+    /// `callback_uri` is the value of that field; `/modify` is appended to it.
+    ///
     /// Update (initiated by H-SMF)
     ///
     /// `POST {$request.body#/vsmfPduSessionUri}/modify` (operationId `ModifyPduSession`)
@@ -378,7 +380,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<ModifyPduSessionResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/modify"),
         );
         match body {
             ModifyPduSessionBody::Json(v) => {
@@ -394,6 +396,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `update-ismf`: the URI is taken from `{$request.body#/ismfPduSessionUri}/modify`.
     ///
+    /// `callback_uri` is the value of that field; `/modify` is appended to it.
+    ///
     /// Update (initiated by SMF)
     ///
     /// `POST {$request.body#/ismfPduSessionUri}/modify` (operationId `ModifyPduSession-ismf`)
@@ -404,7 +408,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<ModifyPduSessionIsmfResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/modify"),
         );
         match body {
             ModifyPduSessionIsmfBody::Json(v) => {
@@ -420,6 +424,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `transferMtData`: the URI is taken from `{$request.body#/vsmfPduSessionUri}/transfer-mt-data`.
     ///
+    /// `callback_uri` is the value of that field; `/transfer-mt-data` is appended to it.
+    ///
     /// Transfer MT Data (by H-SMF)
     ///
     /// `POST {$request.body#/vsmfPduSessionUri}/transfer-mt-data` (operationId `TransferMtData`)
@@ -430,7 +436,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<TransferMtDataResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/transfer-mt-data"),
         );
         req = req.multipart_related(body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -438,6 +444,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `transferMtData-ismf`: the URI is taken from `{$request.body#/ismfPduSessionUri}/transfer-mt-data`.
+    ///
+    /// `callback_uri` is the value of that field; `/transfer-mt-data` is appended to it.
     ///
     /// Transfer MT Data (by SMF)
     ///
@@ -449,7 +457,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<TransferMtDataIsmfResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/transfer-mt-data"),
         );
         req = req.multipart_related(body)?;
         let resp = self.inner.execute(req, "").await?;

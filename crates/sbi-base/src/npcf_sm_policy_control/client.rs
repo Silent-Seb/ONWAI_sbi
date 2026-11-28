@@ -143,6 +143,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `SmPolicyUpdateNotification`: the URI is taken from `{$request.body#/notificationUri}/update`.
     ///
+    /// `callback_uri` is the value of that field; `/update` is appended to it.
+    ///
     /// `POST {$request.body#/notificationUri}/update`
     pub async fn sm_policy_update_notification(
         &self,
@@ -151,7 +153,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<SmPolicyUpdateNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/update"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -159,6 +161,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `SmPolicyControlTerminationRequestNotification`: the URI is taken from `{$request.body#/notificationUri}/terminate`.
+    ///
+    /// `callback_uri` is the value of that field; `/terminate` is appended to it.
     ///
     /// `POST {$request.body#/notificationUri}/terminate`
     pub async fn sm_policy_control_termination_request_notification(
@@ -168,7 +172,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<SmPolicyControlTerminationRequestNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/terminate"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

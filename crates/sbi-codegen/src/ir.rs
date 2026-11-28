@@ -148,7 +148,7 @@ pub struct ResponseVariant {
     pub doc: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Operation {
     /// Method name on the client (`snake_case` of `operationId`).
     pub name: String,
@@ -191,6 +191,18 @@ pub struct CallbackOp {
     /// Runtime expression naming where the URI comes from, e.g. `{$request.body#/nfStatusNotificationUri}`.
     pub expression: String,
     pub op: Operation,
+}
+
+impl CallbackOp {
+    /// The fixed path the spec appends to the URI taken from the request: `/update` for
+    /// `{$request.body#/notificationUri}/update`. `None` when the expression is the URI itself, or when
+    /// anything after the expression is not a plain path.
+    pub fn path_suffix(&self) -> Option<&str> {
+        let rest = self.expression.strip_prefix('{')?;
+        let suffix = &rest[rest.find('}')? + 1..];
+        (suffix.starts_with('/') && suffix.len() > 1 && !suffix.contains(['{', '}', '?', '#']))
+            .then_some(suffix)
+    }
 }
 
 /// All generated items of one spec file.

@@ -324,7 +324,7 @@ pub trait SsLocationReportingNotifications:
 
     /// Callback `AdaptiveLocationConfig` (the sender takes the URI from `{$request.body#/notifUri}/configure`).
     ///
-    /// `POST /adaptive_location_config`
+    /// `POST /configure`
     fn adaptive_location_config(
         &self,
         body: crate::ss_location_reporting::types::AdaptConfigNotif,
@@ -369,8 +369,10 @@ async fn hc_adaptive_location_config<S: SsLocationReportingNotifications>(
     }
 }
 
-/// Routes for receiving notifications. Each callback is mounted at `/<operation name>`; publish
-/// the full URL of that route (behind whatever prefix you nest this router under) as the callback URI.
+/// Routes for receiving notifications. A callback whose spec expression fixes a path
+/// (`{$request.body#/notificationUri}/update`) is mounted at that path, the others at `/<operation name>`.
+/// Publish the URL of the router's root (behind whatever prefix you nest it under) as the callback URI
+/// for the first kind, and the full URL of the route for the second.
 pub fn callback_router<S: SsLocationReportingNotifications>(
     service: ::std::sync::Arc<S>,
 ) -> ::sbi_core::server::Router {
@@ -386,7 +388,7 @@ pub fn callback_router<S: SsLocationReportingNotifications>(
     );
     router = ::sbi_core::server::add_route(
         router,
-        "/adaptive_location_config",
+        "/configure",
         ::sbi_core::http::Method::POST,
         service.clone(),
         |s: ::std::sync::Arc<S>, req: ::sbi_core::serve::Incoming| async move {

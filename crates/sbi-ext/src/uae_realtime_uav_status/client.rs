@@ -156,6 +156,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `RTUavStatusNotification`: the URI is taken from `{$request.body#/notificationUri}/uav-status`.
     ///
+    /// `callback_uri` is the value of that field; `/uav-status` is appended to it.
+    ///
     /// `POST {$request.body#/notificationUri}/uav-status`
     pub async fn rt_uav_status_notification(
         &self,
@@ -164,7 +166,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<RtUavStatusNotificationResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/uav-status"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;

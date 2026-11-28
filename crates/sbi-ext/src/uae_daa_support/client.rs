@@ -193,6 +193,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
 
     /// Callback `DAAPolCompStatusNotif`: the URI is taken from `{$request.body#/daaPol/notifUri}/daa-policy`.
     ///
+    /// `callback_uri` is the value of that field; `/daa-policy` is appended to it.
+    ///
     /// `POST {$request.body#/daaPol/notifUri}/daa-policy`
     pub async fn daa_pol_comp_status_notif(
         &self,
@@ -201,7 +203,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<DaaPolCompStatusNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/daa-policy"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
@@ -209,6 +211,8 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     }
 
     /// Callback `DAAEventsNotif`: the URI is taken from `{$request.body#/daaPol/notifUri}/daa-events`.
+    ///
+    /// `callback_uri` is the value of that field; `/daa-events` is appended to it.
     ///
     /// `POST {$request.body#/daaPol/notifUri}/daa-events`
     pub async fn daa_events_notif(
@@ -218,7 +222,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<DaaEventsNotifResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
-            callback_uri.to_string(),
+            ::sbi_core::uri::callback_url(callback_uri, "/daa-events"),
         );
         req = req.json_as("application/json", body)?;
         let resp = self.inner.execute(req, "").await?;
