@@ -59,5 +59,5 @@ Future work, deprioritised by the user (management plane is minor in their use):
 (11 known round-trip failures in `plan_management`; do not start without being asked).
 
 Other open items: runnable `examples/`, `CHANGELOG`/`CONTRIBUTING`, package metadata (`repository`, `readme`;
-`publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 41 generator
+`publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 28 generator
 warnings (5 TS 28.572 `properties` + `oneOf` schemas, `AreaScope`, `allOf` members that are not objects).
