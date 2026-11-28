@@ -244,8 +244,10 @@ impl<T: Transport, A: TokenProvider> SbiClient<T, A> {
             )));
         }
         if let Some(token) = self.auth.token(scope).await? {
-            let v = HeaderValue::from_str(&format!("Bearer {token}"))
+            let mut v = HeaderValue::from_str(&format!("Bearer {token}"))
                 .map_err(|e| Error::Auth(Box::new(e)))?;
+            // `{:?}` of the request (a logging transport, an error report) then prints `Sensitive`
+            v.set_sensitive(true);
             request.headers.insert(AUTHORIZATION, v);
         }
         self.transport.send(request).await
@@ -357,6 +359,20 @@ mod tests {
                 body: Bytes::from_static(body),
             },
         }
+    }
+
+    #[tokio::test]
+    async fn the_bearer_token_does_not_show_in_debug_output_of_the_request() {
+        let m = mock(204, "application/json", b"");
+        let client = SbiClient::new(&m, "https://amf.example.com")
+            .with_auth(StaticToken("s3cret-token".into()));
+        let req = Request::new(Method::GET, client.url("/x", "/y"));
+        client.execute(req, "x").await.unwrap();
+        let seen = m.seen.lock().unwrap().take().unwrap();
+        // the header still carries the token on the wire ...
+        assert_eq!(seen.headers[AUTHORIZATION], "Bearer s3cret-token");
+        // ... but not in a debug print
+        assert!(!format!("{seen:?}").contains("s3cret-token"), "{seen:?}");
     }
 
     #[tokio::test]
