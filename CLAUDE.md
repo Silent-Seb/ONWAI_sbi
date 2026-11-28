@@ -34,6 +34,9 @@ is registered in `sbi-core/tests/spec_routes.rs`); clients of 7 TS 28 services n
 (`Binary`) is `String`, not `Vec<u8>`; `allOf: [{$ref: T}, {readOnly, description}]` is `T` (17 properties were empty
 structs); an `allOf` whose members were all dropped is `Value` (AreaScope). 21 schemas are still known failures
 (`codegen/roundtrip-known.txt`, grouped with their cause).
+Runtime limits found by probing (fixed, tested): generated routers answered a body over axum's silent 2 MiB default with a
+plain-text `413`; they now read 16 MiB (`server::BodyLimit` to change) and answer with `problem+json`. `ReqwestTransport`
+`new()`/`h2c()` had no timeout at all; they now use 10 s connect / 60 s total.
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
 one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).

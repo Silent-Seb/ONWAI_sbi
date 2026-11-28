@@ -267,16 +267,30 @@ pub struct ReqwestTransport {
 
 #[cfg(feature = "reqwest")]
 impl ReqwestTransport {
-    /// HTTP/2 over TLS (negotiated via ALPN).
+    /// Connect timeout of [`ReqwestTransport::new`] and [`ReqwestTransport::h2c`].
+    pub const DEFAULT_CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+    /// Timeout for a whole request (connect, send, receive the body) of `new` and `h2c`. reqwest has
+    /// none by default, so a peer that stops answering would block the caller for ever.
+    pub const DEFAULT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+
+    fn default_builder() -> reqwest::ClientBuilder {
+        reqwest::Client::builder()
+            .connect_timeout(Self::DEFAULT_CONNECT_TIMEOUT)
+            .timeout(Self::DEFAULT_TIMEOUT)
+    }
+
+    /// HTTP/2 over TLS (negotiated via ALPN), with [`Self::DEFAULT_TIMEOUT`].
     pub fn new() -> Result<Self> {
-        Self::from_builder(reqwest::Client::builder())
+        Self::from_builder(Self::default_builder())
     }
 
-    /// HTTP/2 over cleartext TCP ("prior knowledge", h2c), common in lab and service-mesh setups.
+    /// HTTP/2 over cleartext TCP ("prior knowledge", h2c), common in lab and service-mesh setups, with
+    /// [`Self::DEFAULT_TIMEOUT`].
     pub fn h2c() -> Result<Self> {
-        Self::from_builder(reqwest::Client::builder().http2_prior_knowledge())
+        Self::from_builder(Self::default_builder().http2_prior_knowledge())
     }
 
+    /// Uses `builder` as given (only redirects are switched off): no timeout unless it sets one.
     pub fn from_builder(builder: reqwest::ClientBuilder) -> Result<Self> {
         let client = builder
             .redirect(reqwest::redirect::Policy::none())

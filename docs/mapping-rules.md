@@ -135,6 +135,8 @@ unit test and will engage if a later release introduces one.
   (management plane, low priority): model it as a struct plus a `#[serde(flatten)]` union. 11 schemas are affected
   once embedding schemas are counted (`codegen/roundtrip-known.txt`).
 
+- `ReqwestTransport::new()`/`h2c()` time out after 10 s (connect) and 60 s (whole request); use `from_builder` for other values (a builder passed there is used as given, so it has no timeout unless it sets one).
+- Generated routers read at most 16 MiB of request body (`sbi_core::server::DEFAULT_BODY_LIMIT`) and answer a larger one with a `413` problem; raise it with `router.layer(axum::Extension(sbi_core::server::BodyLimit(n)))`.
 - String formats are not mapped to richer types (`chrono`, `uuid`, URI newtypes): they stay `String`.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.
 - Integer enums lose their allowed-values list (6 in Rel-20).

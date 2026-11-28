@@ -202,6 +202,15 @@ fn bind_segment(pieces: &[Piece], text: &str) -> Option<Vec<(String, String)>> {
     rest.is_empty().then_some(out)
 }
 
+/// Largest request body a generated router reads unless a [`BodyLimit`] says otherwise (16 MiB).
+pub const DEFAULT_BODY_LIMIT: usize = 16 << 20;
+
+/// Request-body limit in bytes. Add it as a request extension to change [`DEFAULT_BODY_LIMIT`]:
+/// `router.layer(axum::Extension(BodyLimit(64 << 20)))`. A larger body is answered with a `413`
+/// `application/problem+json` and never reaches the service.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BodyLimit(pub usize);
+
 /// Mounts `handler` at `path` (OpenAPI `{param}` syntax, which axum shares) for one HTTP method. The
 /// handler receives the parsed [`crate::serve::Incoming`] and returns the reply to send.
 ///
@@ -226,7 +235,7 @@ where
     let template = std::sync::Arc::new(parse_template(path));
     let route = axum_path(&template);
     let on_request =
-        move |params: RawPathParams, RawQuery(query): RawQuery, headers: HeaderMap, body: Bytes| {
+        move |params: RawPathParams, RawQuery(query): RawQuery, request: axum::extract::Request| {
             let (service, handler, template) = (service.clone(), handler.clone(), template.clone());
             // parameters of an enclosing `nest` keep their names; captured segments are split by the template
             let mut path_params = std::collections::HashMap::new();
@@ -249,18 +258,31 @@ where
                     None => mismatch = true,
                 }
             }
-            let incoming = crate::serve::Incoming {
-                path_params,
-                query,
-                headers,
-                body,
-            };
             async move {
                 if mismatch {
                     let p = GenericProblem::new(404, "Not Found")
                         .detail("the path does not match the resource template");
                     return into_axum(crate::serve::problem_reply(p));
                 }
+                let limit = request
+                    .extensions()
+                    .get::<BodyLimit>()
+                    .map_or(DEFAULT_BODY_LIMIT, |l| l.0);
+                let (parts, body) = request.into_parts();
+                let body = match axum::body::to_bytes(body, limit).await {
+                    Ok(b) => b,
+                    Err(e) => {
+                        let p = GenericProblem::new(413, "Payload Too Large")
+                            .detail(format!("the request body is over {limit} bytes: {e}"));
+                        return into_axum(crate::serve::problem_reply(p));
+                    }
+                };
+                let incoming = crate::serve::Incoming {
+                    path_params,
+                    query,
+                    headers: parts.headers,
+                    body,
+                };
                 into_axum(handler(service, incoming).await)
             }
         };
@@ -398,5 +420,47 @@ mod tests {
         let (st, v) = call("GET", "/no-equals").await;
         assert_eq!(st, 404);
         assert_eq!(v["status"], 404);
+    }
+    #[tokio::test]
+    async fn an_oversized_body_is_refused_with_a_problem() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, req: crate::serve::Incoming| async move {
+            crate::serve::json_reply(200, HeaderMap::new(), "application/json", &req.body.len())
+        };
+        let r = add_route(
+            Router::new(),
+            "/x",
+            http::Method::POST,
+            std::sync::Arc::new(()),
+            h,
+        );
+        let req = http::Request::builder()
+            .method("POST")
+            .uri("/x")
+            .body(Body::from(vec![b'a'; 3 << 20]))
+            .unwrap();
+        let resp = r.clone().oneshot(req).await.unwrap();
+        // over axum's own 2 MiB default, under ours: the service sees it
+        assert_eq!(resp.status(), 200);
+        let body = axum::body::to_bytes(resp.into_body(), 1 << 20)
+            .await
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&body), (3usize << 20).to_string());
+
+        // over the configured limit: a problem, and the service is not called
+        let r = r.layer(axum::Extension(BodyLimit(1 << 10)));
+        let req = http::Request::builder()
+            .method("POST")
+            .uri("/x")
+            .body(Body::from(vec![b'a'; 2 << 10]))
+            .unwrap();
+        let resp = r.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), 413);
+        assert_eq!(resp.headers()[CONTENT_TYPE], APPLICATION_PROBLEM_JSON);
+        let body = axum::body::to_bytes(resp.into_body(), 1 << 20)
+            .await
+            .unwrap();
+        let p: GenericProblem = serde_json::from_slice(&body).unwrap();
+        assert_eq!(p.status, Some(413));
     }
 }

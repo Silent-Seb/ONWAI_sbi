@@ -154,3 +154,31 @@ async fn multipart_related_round_trip() {
     assert_eq!(back.parts[..2], msg.parts[..]);
     assert_eq!(&back.part("added").unwrap().body[..], b"\x00server\r\n");
 }
+
+#[tokio::test]
+async fn a_peer_that_never_answers_ends_in_a_transport_error() {
+    // accepts the connection and then says nothing
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        let mut held = Vec::new();
+        while let Ok((s, _)) = listener.accept().await {
+            held.push(s);
+        }
+    });
+    let transport = ReqwestTransport::from_builder(
+        reqwest::Client::builder().timeout(std::time::Duration::from_millis(300)),
+    )
+    .unwrap();
+    let started = std::time::Instant::now();
+    let err = sbi_core::client::Transport::send(
+        &transport,
+        Request::new(Method::GET, format!("http://{addr}/")),
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(err, sbi_core::Error::Transport(_)), "{err}");
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    // the defaults exist and are finite
+    assert!(ReqwestTransport::DEFAULT_TIMEOUT.as_secs() > 0);
+}
