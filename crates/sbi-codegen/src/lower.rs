@@ -424,13 +424,31 @@ fn scalar_to_string(v: &Value, as_text: bool) -> Option<String> {
     }
 }
 
+/// The Rust integer type for an `integer` schema. `format: int32` selects `i32`, other integers `i64`, but a
+/// declared range that does not fit wins over the format: Rel-20 has `Uint32Rm` (`format: int32`, maximum
+/// 2^32-1, which `i32` cannot hold) and `Uint64` (maximum 2^64-1, which `i64` cannot hold).
+fn integer_prim(v: &Value, format: Option<&str>) -> Prim {
+    let min = v.get("minimum").and_then(Value::as_i64);
+    let max = v.get("maximum").and_then(Value::as_i64);
+    let max_u = v.get("maximum").and_then(Value::as_u64);
+    if max_u.is_some_and(|m| m > i64::MAX as u64) && min.is_some_and(|m| m >= 0) {
+        return Prim::U64;
+    }
+    let fits_i32 = max.is_none_or(|m| m <= i64::from(i32::MAX))
+        && min.is_none_or(|m| m >= i64::from(i32::MIN));
+    if format == Some("int32") && fits_i32 {
+        Prim::I32
+    } else {
+        Prim::I64
+    }
+}
+
 fn prim_of(v: &Value) -> Prim {
     let format = v.get("format").and_then(Value::as_str);
     match (v.get("type").and_then(Value::as_str), format) {
         (Some("string"), Some("binary")) => Prim::Binary,
         (Some("string"), _) => Prim::String,
-        (Some("integer"), Some("int32")) => Prim::I32,
-        (Some("integer"), _) => Prim::I64,
+        (Some("integer"), fmt) => integer_prim(v, fmt),
         (Some("number"), Some("float")) => Prim::F32,
         (Some("number"), _) => Prim::F64,
         (Some("boolean"), _) => Prim::Bool,
@@ -731,7 +749,7 @@ fn variant_ident(ty: &Ty) -> String {
         Ty::Named(id) => id.name.trim_start_matches('_').to_string(),
         Ty::Prim(p) => match p {
             Prim::String => "String",
-            Prim::I32 | Prim::I64 => "Integer",
+            Prim::I32 | Prim::I64 | Prim::U64 => "Integer",
             Prim::F32 | Prim::F64 => "Number",
             Prim::Bool => "Boolean",
             Prim::Json => "Json",

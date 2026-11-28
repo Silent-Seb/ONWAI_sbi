@@ -36,6 +36,7 @@ impl EmitCtx<'_> {
                 Prim::String => "::std::string::String",
                 Prim::I32 => "i32",
                 Prim::I64 => "i64",
+                Prim::U64 => "u64",
                 Prim::F32 => "f32",
                 Prim::F64 => "f64",
                 Prim::Bool => "bool",

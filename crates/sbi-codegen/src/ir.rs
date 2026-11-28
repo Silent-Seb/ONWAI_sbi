@@ -12,6 +12,8 @@ pub enum Prim {
     String,
     I32,
     I64,
+    /// An unsigned 64-bit range (`maximum` above `i64::MAX`, e.g. `Uint64`).
+    U64,
     F32,
     F64,
     Bool,

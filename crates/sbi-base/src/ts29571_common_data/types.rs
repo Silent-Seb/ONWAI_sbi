@@ -113,13 +113,13 @@ pub type Uint16Rm = ::sbi_core::Nullable<i64>;
 pub type Uint32 = i64;
 
 /// Integer where the allowed values correspond to the value range of an unsigned 32-bit integer with the OpenAPI 'nullable: true' property.
-pub type Uint32Rm = ::sbi_core::Nullable<i32>;
+pub type Uint32Rm = ::sbi_core::Nullable<i64>;
 
 /// Integer where the allowed values correspond to the value range of an unsigned 64-bit integer.
-pub type Uint64 = i64;
+pub type Uint64 = u64;
 
 /// Integer where the allowed values correspond to the value range of an unsigned 16-bit integer with the OpenAPI 'nullable: true' property.
-pub type Uint64Rm = ::sbi_core::Nullable<i64>;
+pub type Uint64Rm = ::sbi_core::Nullable<u64>;
 
 /// String providing an URI formatted according to RFC 3986.
 pub type Uri = ::std::string::String;

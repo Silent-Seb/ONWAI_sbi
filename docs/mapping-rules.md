@@ -33,7 +33,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | OpenAPI | Rust |
 |---|---|
 | `type: string` | `String` (all string formats, including `date-time`, `byte`, `uri`, stay `String`) |
-| `type: integer` | `i64`; `format: int32` → `i32` |
+| `type: integer` | `i64`; `format: int32` → `i32`; a declared range that does not fit wins: `maximum` above `i32::MAX` → `i64` (`Uint32Rm` has `format: int32` with maximum 2^32-1), `minimum: 0` with `maximum` above `i64::MAX` → `u64` (`Uint64`) |
 | `type: number` | `f64`; `format: float` → `f32` |
 | `type: boolean` | `bool` |
 | `type: string, format: binary` | `Vec<u8>` (only meaningful in multipart parts) |
