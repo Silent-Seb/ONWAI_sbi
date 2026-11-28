@@ -34,6 +34,26 @@ components:
           enum: [ON, OFF]
         - type: string
     DnnRm: {type: string, nullable: true}
+    ClashBase:
+      type: object
+      required: [id, items]
+      properties:
+        id: {type: string}
+        items: {type: array, items: {type: object}}
+    Narrowed:
+      allOf:
+        - $ref: '#/components/schemas/ClashBase'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {type: integer}}
+            extra: {type: string}
+    Extended:
+      allOf:
+        - $ref: '#/components/schemas/ClashBase'
+        - type: object
+          properties:
+            more: {type: string}
     Small32: {type: integer, format: int32, minimum: 0, maximum: 100}
     Wide32: {type: integer, format: int32, minimum: 0, maximum: 4294967295}
     Big64: {type: integer, minimum: 0, maximum: 18446744073709551615}
@@ -294,4 +314,27 @@ fn integer_width_follows_the_declared_range() {
     // 2^64-1 (Uint64): i64 would reject values above i64::MAX
     assert_eq!(prim("Big64"), Prim::U64);
     assert_eq!(prim("Signed64"), Prim::I64);
+}
+
+#[test]
+fn allof_members_with_clashing_properties_are_merged_not_flattened() {
+    let b = built();
+    // `Narrowed` redeclares `items`: flatten would make serde route the key to one side only
+    let f = fields(&b, "Narrowed");
+    assert!(f.iter().all(|x| !x.flatten), "{f:?}");
+    let names: Vec<&str> = f.iter().map(|x| x.json.as_str()).collect();
+    assert_eq!(names, ["id", "items", "extra"]);
+    let items = f.iter().find(|x| x.json == "items").unwrap();
+    assert_eq!(
+        items.ty,
+        Ty::Vec(Box::new(Ty::Prim(Prim::I64))),
+        "later member wins"
+    );
+    assert!(items.required && f[0].required, "required lists are merged");
+    // without a clash the base stays a flattened field
+    let g = fields(&b, "Extended");
+    assert!(
+        g[0].flatten && g.iter().filter(|x| x.flatten).count() == 1,
+        "{g:?}"
+    );
 }

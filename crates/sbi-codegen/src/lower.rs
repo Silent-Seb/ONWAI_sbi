@@ -280,6 +280,29 @@ impl<'a> Resolver<'a> {
         Resolver { file, ..*self }
     }
 
+    /// Every property name `v` declares, directly or through `$ref` and `allOf` members.
+    fn property_names(&self, v: &'a Value, depth: u8) -> HashSet<String> {
+        let mut out = HashSet::new();
+        if depth > 16 {
+            return out;
+        }
+        if let Some(r) = v.get("$ref").and_then(Value::as_str) {
+            if let Some((f, n)) = self.parse_ref(r)
+                && let Some(t) = self.schema(f, &n)
+            {
+                out.extend(self.in_file(f).property_names(t, depth + 1));
+            }
+            return out;
+        }
+        if let Some(props) = v.get("properties").and_then(Value::as_mapping) {
+            out.extend(props.keys().filter_map(|k| k.as_str().map(str::to_string)));
+        }
+        for m in seq(v, "allOf").into_iter().flatten() {
+            out.extend(self.property_names(m, depth + 1));
+        }
+        out
+    }
+
     fn is_null_value_ref(&self, v: &Value) -> bool {
         v.get("$ref")
             .and_then(Value::as_str)
@@ -393,6 +416,19 @@ impl<'a> Resolver<'a> {
             _ => false,
         }
     }
+}
+
+/// What walking an `allOf` collects: properties and `required` names of the members that are merged into the
+/// struct, and the `$ref` members that stay `#[serde(flatten)]` fields.
+#[derive(Default)]
+struct AllOfParts {
+    /// `$ref` members to merge instead of flatten (they clash with a sibling's properties).
+    inline: HashSet<String>,
+    /// Merge every `$ref` member met from here on (set while inside a merged member).
+    inline_all: bool,
+    raws: Vec<RawField>,
+    required: HashSet<String>,
+    flattened: Vec<(String, Ty)>,
 }
 
 /// A `oneOf`/`anyOf` member that only restricts (`required`, `not`, possibly nested in `allOf`/`anyOf`/
@@ -652,10 +688,17 @@ impl<'a> Cx<'a> {
     }
 
     fn allof_fields(&mut self, name: &str, v: &'a Value, members: &'a [Value]) -> Vec<Field> {
-        let mut raws = Vec::new();
-        let mut required = HashSet::new();
-        let mut flattened: Vec<(String, Ty)> = Vec::new();
-        self.collect_allof(name, v, members, &mut raws, &mut required, &mut flattened);
+        let mut cx = AllOfParts {
+            inline: self.overlapping_refs(v, members),
+            ..AllOfParts::default()
+        };
+        self.collect_allof(name, v, members, &mut cx);
+        let AllOfParts {
+            raws,
+            required,
+            flattened,
+            ..
+        } = cx;
 
         let mut fields = Vec::new();
         let mut reg = Registry::new();
@@ -670,12 +713,52 @@ impl<'a> Cx<'a> {
                 doc: None,
             });
         }
-        // duplicate property names across members: keep the first definition
-        let mut seen = HashSet::new();
-        raws.retain(|r: &RawField| seen.insert(r.json.clone()));
+        // duplicate property names across members: the later definition refines the earlier one, so it
+        // replaces it (keeping the earlier position)
+        let mut merged: Vec<RawField> = Vec::new();
+        for r in raws {
+            match merged.iter().position(|m| m.json == r.json) {
+                Some(i) => merged[i] = r,
+                None => merged.push(r),
+            }
+        }
+        let raws = merged;
         self.push_raws(&mut fields, &mut reg, raws, &required);
         self.additional_properties_field(name, v, &mut fields, &mut reg);
         fields
+    }
+
+    /// The `$ref` members of an `allOf` that declare a property another member (or the schema itself)
+    /// declares too. Those cannot be flattened and are merged instead.
+    fn overlapping_refs(&self, v: &'a Value, members: &'a [Value]) -> HashSet<String> {
+        let mut sets: Vec<HashSet<String>> = members
+            .iter()
+            .map(|m| self.res.property_names(m, 0))
+            .collect();
+        sets.push(
+            v.get("properties")
+                .and_then(Value::as_mapping)
+                .map(|p| {
+                    p.keys()
+                        .filter_map(|k| k.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default(),
+        );
+        let mut out = HashSet::new();
+        for (i, m) in members.iter().enumerate() {
+            let Some(r) = m.get("$ref").and_then(Value::as_str) else {
+                continue;
+            };
+            let clash = sets
+                .iter()
+                .enumerate()
+                .any(|(j, other)| j != i && !other.is_disjoint(&sets[i]));
+            if clash {
+                out.insert(r.to_string());
+            }
+        }
+        out
     }
 
     fn collect_allof(
@@ -683,9 +766,7 @@ impl<'a> Cx<'a> {
         name: &str,
         v: &'a Value,
         members: &'a [Value],
-        raws: &mut Vec<RawField>,
-        required: &mut HashSet<String>,
-        flattened: &mut Vec<(String, Ty)>,
+        cx: &mut AllOfParts,
     ) {
         for m in members {
             if let Some(r) = m.get("$ref").and_then(Value::as_str) {
@@ -694,16 +775,36 @@ impl<'a> Cx<'a> {
                     .parse_ref(r)
                     .and_then(|(f, n)| self.res.schema(f, &n).map(|s| (f, n, s)));
                 match target {
+                    // The member and a sibling declare the same property. `#[serde(flatten)]` cannot
+                    // express that (the key goes to one side only, and is written twice), so the member's
+                    // properties are merged into this struct instead.
+                    Some((f, _, s))
+                        if (cx.inline_all || cx.inline.contains(r))
+                            && self.res.in_file(f).struct_like(s, 0) =>
+                    {
+                        let saved = (self.res, cx.inline_all);
+                        self.res = saved.0.in_file(f);
+                        cx.inline_all = true;
+                        match seq(s, "allOf") {
+                            Some(inner) => self.collect_allof(name, s, inner, cx),
+                            None => {
+                                let (r, req) = self.properties(name, s);
+                                cx.raws.extend(r);
+                                cx.required.extend(req);
+                            }
+                        }
+                        (self.res, cx.inline_all) = saved;
+                    }
                     Some((f, n, s)) if self.res.in_file(f).struct_like(s, 0) => {
                         let ty = self.ty_for_ref(r);
-                        flattened.push((n, ty));
+                        cx.flattened.push((n, ty));
                     }
                     _ => self.warnings.push(format!(
                         "{name}: allOf member `{r}` is not an object schema and was dropped"
                     )),
                 }
             } else if let Some(inner) = seq(m, "allOf") {
-                self.collect_allof(name, m, inner, raws, required, flattened);
+                self.collect_allof(name, m, inner, cx);
             } else {
                 // `required`-only alternatives are validation, not shape: dropping them is lossless and
                 // silent; real alternatives would be lost, so say so
@@ -717,13 +818,13 @@ impl<'a> Cx<'a> {
                     ));
                 }
                 let (r, req) = self.properties(name, m);
-                raws.extend(r);
-                required.extend(req);
+                cx.raws.extend(r);
+                cx.required.extend(req);
             }
         }
         let (r, req) = self.properties(name, v);
-        raws.extend(r);
-        required.extend(req);
+        cx.raws.extend(r);
+        cx.required.extend(req);
     }
 
     fn union_variants(&mut self, name: &str, members: &'a [Value]) -> Vec<Variant> {

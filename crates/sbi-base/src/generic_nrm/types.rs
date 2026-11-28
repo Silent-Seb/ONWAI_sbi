@@ -1002,28 +1002,219 @@ pub struct SubNetworkSingle {
     #[serde(flatten)]
     pub sub_network_nc_o_slice_nrm: crate::slice_nrm::types::SubNetworkNcOSliceNrm,
     #[serde(flatten)]
-    pub sub_network_nc_o_nr_nrm: crate::nr_nrm::types::SubNetworkNcONrNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_5_gc_nrm: crate::_5_gc_nrm::types::SubNetworkNcO5GcNrm,
-    #[serde(flatten)]
     pub sub_network_nc_o_dso_nrm: crate::dso_nrm::types::SubNetworkNcODsoNrm,
     #[serde(flatten)]
     pub sub_network_nc_o_energy_information_nrm:
         crate::energy_information_nrm::types::SubNetworkNcOEnergyInformationNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_external_data_mgmt_nrm:
-        crate::external_data_mgmt_nrm::types::SubNetworkNcOExternalDataMgmtNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_ndt_nrm: crate::ndt_nrm::types::SubNetworkNcONDTNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_ccl_nrm: crate::ccl_nrm::types::SubNetworkNcOCCLNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_external_data_mgmt_nrm2:
-        crate::external_data_mgmt_nrm::types::SubNetworkNcOExternalDataMgmtNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_ndt_nrm2: crate::ndt_nrm::types::SubNetworkNcONDTNrm,
-    #[serde(flatten)]
-    pub sub_network_nc_o_ccl_nrm2: crate::ccl_nrm::types::SubNetworkNcOCCLNrm,
+    #[serde(
+        rename = "NRFrequency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nr_frequency: ::std::option::Option<crate::nr_nrm::types::NRFrequencyMultiple>,
+    #[serde(
+        rename = "ExternalGNBCUCPFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_gnbcucp_function:
+        ::std::option::Option<crate::nr_nrm::types::GNBCUCPFunctionMultiple>,
+    #[serde(
+        rename = "ExternalGNBCUUPFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_gnbcuup_function:
+        ::std::option::Option<crate::nr_nrm::types::ExternalGNBCUUPFunctionMultiple>,
+    #[serde(
+        rename = "ExternalGNBDUFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_gnbdu_function:
+        ::std::option::Option<crate::nr_nrm::types::ExternalGNBDUFunctionMultiple>,
+    #[serde(
+        rename = "ExternalENBFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_enb_function:
+        ::std::option::Option<crate::nr_nrm::types::ExternalENBFunctionMultiple>,
+    #[serde(
+        rename = "EUtranFrequency",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub e_utran_frequency: ::std::option::Option<crate::nr_nrm::types::EUtranFrequencyMultiple>,
+    #[serde(
+        rename = "DESManagementFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub des_management_function:
+        ::std::option::Option<crate::nr_nrm::types::DESManagementFunctionSingle>,
+    #[serde(
+        rename = "DRACHOptimizationFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub drach_optimization_function:
+        ::std::option::Option<crate::nr_nrm::types::DRACHOptimizationFunctionSingle>,
+    #[serde(
+        rename = "DMROFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dmro_function: ::std::option::Option<crate::nr_nrm::types::DMROFunctionSingle>,
+    #[serde(
+        rename = "DLBOFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dlbo_function: ::std::option::Option<crate::nr_nrm::types::DLBOFunctionSingle>,
+    #[serde(
+        rename = "DPCIConfigurationFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dpci_configuration_function:
+        ::std::option::Option<crate::nr_nrm::types::DPCIConfigurationFunctionSingle>,
+    #[serde(
+        rename = "CPCIConfigurationFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cpci_configuration_function:
+        ::std::option::Option<crate::nr_nrm::types::CPCIConfigurationFunctionSingle>,
+    #[serde(
+        rename = "CESManagementFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ces_management_function:
+        ::std::option::Option<crate::nr_nrm::types::CESManagementFunctionSingle>,
+    #[serde(
+        rename = "RedCapAccessCriteria",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub red_cap_access_criteria:
+        ::std::option::Option<crate::nr_nrm::types::RedCapAccessCriteriaMultiple>,
+    #[serde(
+        rename = "Configurable5QISet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub configurable5_qi_set:
+        ::std::option::Option<crate::_5_gc_nrm::types::Configurable5QISetMultiple>,
+    #[serde(
+        rename = "RimRSGlobal",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub rim_rs_global: ::std::option::Option<crate::nr_nrm::types::RimRSGlobalSingle>,
+    #[serde(
+        rename = "Dynamic5QISet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dynamic5_qi_set: ::std::option::Option<crate::_5_gc_nrm::types::Dynamic5QISetMultiple>,
+    #[serde(
+        rename = "CCOFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cco_function: ::std::option::Option<crate::nr_nrm::types::CCOFunctionSingle>,
+    #[serde(
+        rename = "NTNFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ntn_function: ::std::option::Option<crate::nr_nrm::types::NTNFunctionSingle>,
+    #[serde(
+        rename = "NRECMappingRule",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nrec_mapping_rule: ::std::option::Option<crate::nr_nrm::types::NRECMappingRuleMultiple>,
+    #[serde(
+        rename = "MWAB",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mwab: ::std::option::Option<crate::nr_nrm::types::MWABMultiple>,
+    #[serde(
+        rename = "IAB",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub iab: ::std::option::Option<crate::nr_nrm::types::IABMultiple>,
+    #[serde(
+        rename = "NRFemtoGW",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nr_femto_gw: ::std::option::Option<crate::nr_nrm::types::NRFemtoGWSingle>,
+    #[serde(
+        rename = "ExternalAmfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_amf_function:
+        ::std::option::Option<crate::_5_gc_nrm::types::ExternalAmfFunctionMultiple>,
+    #[serde(
+        rename = "ExternalNrfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_nrf_function:
+        ::std::option::Option<crate::_5_gc_nrm::types::ExternalNrfFunctionMultiple>,
+    #[serde(
+        rename = "ExternalNssfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_nssf_function:
+        ::std::option::Option<crate::_5_gc_nrm::types::ExternalNssfFunctionMultiple>,
+    #[serde(
+        rename = "AmfSet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_set: ::std::option::Option<crate::_5_gc_nrm::types::AmfSetMultiple>,
+    #[serde(
+        rename = "AmfRegion",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_region: ::std::option::Option<crate::_5_gc_nrm::types::AmfRegionMultiple>,
+    #[serde(
+        rename = "EcmConnectionInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ecm_connection_info:
+        ::std::option::Option<crate::_5_gc_nrm::types::EcmConnectionInfoMultiple>,
+    #[serde(
+        rename = "ExternalDataType",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub external_data_type:
+        ::std::option::Option<crate::external_data_mgmt_nrm::types::ExternalDataTypeMultiple>,
+    #[serde(
+        rename = "NDTFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ndt_function: ::std::option::Option<crate::ndt_nrm::types::NDTFunctionMultiple>,
+    #[serde(
+        rename = "ClosedControlLoop",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub closed_control_loop:
+        ::std::option::Option<crate::ccl_nrm::types::ClosedControlLoopMultiple>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1058,12 +1249,328 @@ pub struct ManagedElementSingle {
     #[serde(flatten)]
     pub managed_element_nc_o_cosla_nrm: crate::cosla_nrm::types::ManagedElementNcOCoslaNrm,
     #[serde(flatten)]
-    pub managed_element_nc_o_nr_nrm: crate::nr_nrm::types::ManagedElementNcONrNrm,
-    #[serde(flatten)]
-    pub managed_element_nc_o_5_gc_nrm: crate::_5_gc_nrm::types::ManagedElementNcO5GcNrm,
-    #[serde(flatten)]
     pub managed_element_nc_o_generic_ran_nrm:
         crate::generic_ran_nrm::types::ManagedElementNcOGenericRanNrm,
+    #[serde(
+        rename = "GNBDUFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gnbdu_function: ::std::option::Option<crate::nr_nrm::types::GNBDUFunctionMultiple>,
+    #[serde(
+        rename = "GNBCUUPFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gnbcuup_function: ::std::option::Option<crate::nr_nrm::types::GNBCUUPFunctionMultiple>,
+    #[serde(
+        rename = "GNBCUCPFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gnbcucp_function: ::std::option::Option<crate::nr_nrm::types::GNBCUCPFunctionMultiple>,
+    #[serde(
+        rename = "DESManagementFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub des_management_function:
+        ::std::option::Option<crate::nr_nrm::types::DESManagementFunctionSingle>,
+    #[serde(
+        rename = "DRACHOptimizationFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub drach_optimization_function:
+        ::std::option::Option<crate::nr_nrm::types::DRACHOptimizationFunctionSingle>,
+    #[serde(
+        rename = "DMROFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dmro_function: ::std::option::Option<crate::nr_nrm::types::DMROFunctionSingle>,
+    #[serde(
+        rename = "DLBOFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dlbo_function: ::std::option::Option<crate::nr_nrm::types::DLBOFunctionSingle>,
+    #[serde(
+        rename = "DPCIConfigurationFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dpci_configuration_function:
+        ::std::option::Option<crate::nr_nrm::types::DPCIConfigurationFunctionSingle>,
+    #[serde(
+        rename = "CPCIConfigurationFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cpci_configuration_function:
+        ::std::option::Option<crate::nr_nrm::types::CPCIConfigurationFunctionSingle>,
+    #[serde(
+        rename = "CESManagementFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ces_management_function:
+        ::std::option::Option<crate::nr_nrm::types::CESManagementFunctionSingle>,
+    #[serde(
+        rename = "RedCapAccessCriteria",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub red_cap_access_criteria:
+        ::std::option::Option<crate::nr_nrm::types::RedCapAccessCriteriaMultiple>,
+    #[serde(
+        rename = "Configurable5QISet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub configurable5_qi_set:
+        ::std::option::Option<crate::_5_gc_nrm::types::Configurable5QISetMultiple>,
+    #[serde(
+        rename = "Dynamic5QISet",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dynamic5_qi_set: ::std::option::Option<crate::_5_gc_nrm::types::Dynamic5QISetMultiple>,
+    #[serde(
+        rename = "NTNFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ntn_function: ::std::option::Option<crate::nr_nrm::types::NTNFunctionSingle>,
+    #[serde(
+        rename = "NRECMappingRule",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nrec_mapping_rule: ::std::option::Option<crate::nr_nrm::types::NRECMappingRuleMultiple>,
+    #[serde(
+        rename = "MWAB",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mwab: ::std::option::Option<crate::nr_nrm::types::MWABMultiple>,
+    #[serde(
+        rename = "IAB",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub iab: ::std::option::Option<crate::nr_nrm::types::IABMultiple>,
+    #[serde(
+        rename = "NRFemtoGW",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nr_femto_gw: ::std::option::Option<crate::nr_nrm::types::NRFemtoGWSingle>,
+    #[serde(
+        rename = "AmfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub amf_function: ::std::option::Option<crate::_5_gc_nrm::types::AmfFunctionMultiple>,
+    #[serde(
+        rename = "SmfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smf_function: ::std::option::Option<crate::_5_gc_nrm::types::SmfFunctionMultiple>,
+    #[serde(
+        rename = "UpfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub upf_function: ::std::option::Option<crate::_5_gc_nrm::types::UpfFunctionMultiple>,
+    #[serde(
+        rename = "N3iwfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub n3iwf_function: ::std::option::Option<crate::_5_gc_nrm::types::N3iwfFunctionMultiple>,
+    #[serde(
+        rename = "PcfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pcf_function: ::std::option::Option<crate::_5_gc_nrm::types::PcfFunctionMultiple>,
+    #[serde(
+        rename = "AusfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ausf_function: ::std::option::Option<crate::_5_gc_nrm::types::AusfFunctionMultiple>,
+    #[serde(
+        rename = "UdmFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udm_function: ::std::option::Option<crate::_5_gc_nrm::types::UdmFunctionMultiple>,
+    #[serde(
+        rename = "UdrFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udr_function: ::std::option::Option<crate::_5_gc_nrm::types::UdrFunctionMultiple>,
+    #[serde(
+        rename = "UdsfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub udsf_function: ::std::option::Option<crate::_5_gc_nrm::types::UdsfFunctionMultiple>,
+    #[serde(
+        rename = "NrfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nrf_function: ::std::option::Option<crate::_5_gc_nrm::types::NrfFunctionMultiple>,
+    #[serde(
+        rename = "NssfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nssf_function: ::std::option::Option<crate::_5_gc_nrm::types::NssfFunctionMultiple>,
+    #[serde(
+        rename = "SmsfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub smsf_function: ::std::option::Option<crate::_5_gc_nrm::types::SmsfFunctionMultiple>,
+    #[serde(
+        rename = "LmfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lmf_function: ::std::option::Option<crate::_5_gc_nrm::types::LmfFunctionMultiple>,
+    #[serde(
+        rename = "NgeirFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ngeir_function: ::std::option::Option<crate::_5_gc_nrm::types::NgeirFunctionMultiple>,
+    #[serde(
+        rename = "SeppFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sepp_function: ::std::option::Option<crate::_5_gc_nrm::types::SeppFunctionMultiple>,
+    #[serde(
+        rename = "NwdafFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nwdaf_function: ::std::option::Option<crate::_5_gc_nrm::types::NwdafFunctionMultiple>,
+    #[serde(
+        rename = "ScpFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub scp_function: ::std::option::Option<crate::_5_gc_nrm::types::ScpFunctionMultiple>,
+    #[serde(
+        rename = "NefFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nef_function: ::std::option::Option<crate::_5_gc_nrm::types::NefFunctionMultiple>,
+    #[serde(
+        rename = "EcmConnectionInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ecm_connection_info:
+        ::std::option::Option<crate::_5_gc_nrm::types::EcmConnectionInfoMultiple>,
+    #[serde(
+        rename = "EASDFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub easdf_function: ::std::option::Option<crate::_5_gc_nrm::types::EASDFFunctionMultiple>,
+    #[serde(
+        rename = "NSSAAFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nssaaf_function: ::std::option::Option<crate::_5_gc_nrm::types::NssaafFunctionMultiple>,
+    #[serde(
+        rename = "AFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub af_function: ::std::option::Option<crate::_5_gc_nrm::types::AfFunctionMultiple>,
+    #[serde(
+        rename = "DCCFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub dccf_function: ::std::option::Option<crate::_5_gc_nrm::types::DccfFunctionMultiple>,
+    #[serde(
+        rename = "ChfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub chf_function: ::std::option::Option<crate::_5_gc_nrm::types::ChfFunctionMultiple>,
+    #[serde(
+        rename = "MFAFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mfaf_function: ::std::option::Option<crate::_5_gc_nrm::types::MfafFunctionMultiple>,
+    #[serde(
+        rename = "GMLCFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gmlc_function: ::std::option::Option<crate::_5_gc_nrm::types::GmlcFunctionMultiple>,
+    #[serde(
+        rename = "TSCTSFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tsctsf_function: ::std::option::Option<crate::_5_gc_nrm::types::TsctsfFunctionMultiple>,
+    #[serde(
+        rename = "AANFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aanf_function: ::std::option::Option<crate::_5_gc_nrm::types::AanfFunctionMultiple>,
+    #[serde(
+        rename = "BSFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bsf_function: ::std::option::Option<crate::_5_gc_nrm::types::BsfFunctionMultiple>,
+    #[serde(
+        rename = "MBSMFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbsmf_function: ::std::option::Option<crate::_5_gc_nrm::types::MbSmfFunctionMultiple>,
+    #[serde(
+        rename = "MBUPFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mbupf_function: ::std::option::Option<crate::_5_gc_nrm::types::MbUpfFunctionMultiple>,
+    #[serde(
+        rename = "MNPFFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub mnpf_function: ::std::option::Option<crate::_5_gc_nrm::types::MnpfFunctionMultiple>,
+    #[serde(
+        rename = "AiotfFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub aiotf_function: ::std::option::Option<crate::_5_gc_nrm::types::AiotfFunctionMultiple>,
+    #[serde(
+        rename = "AdmFunction",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adm_function: ::std::option::Option<crate::_5_gc_nrm::types::AdmFunctionMultiple>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

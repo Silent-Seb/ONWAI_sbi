@@ -818,10 +818,265 @@ pub struct CancelPosInfo {
 /// Handover from 5GS to EPS Error Details.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ProblemDetailsProvidePosInfo {
-    #[serde(flatten)]
-    pub problem_details: crate::ts29571_common_data::types::ProblemDetails,
-    #[serde(flatten)]
-    pub provide_pos_info: crate::namf_location::types::ProvidePosInfo,
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub title: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub status: ::std::option::Option<i64>,
+    /// A human-readable explanation specific to this occurrence of the problem.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub detail: ::std::option::Option<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub instance: ::std::option::Option<crate::ts29571_common_data::types::Uri>,
+    /// A machine-readable application error cause specific to this occurrence of the problem.  This IE should be present and provide application-related error information, if available.
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub cause: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "invalidParams",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub invalid_params:
+        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::InvalidParam>>,
+    #[serde(
+        rename = "supportedFeatures",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_features:
+        ::std::option::Option<crate::ts29571_common_data::types::SupportedFeatures>,
+    #[serde(
+        rename = "accessTokenError",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_token_error: ::std::option::Option<crate::nnrf_access_token::types::AccessTokenErr>,
+    #[serde(
+        rename = "accessTokenRequest",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub access_token_request:
+        ::std::option::Option<crate::nnrf_access_token::types::AccessTokenReq>,
+    #[serde(
+        rename = "nrfId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub nrf_id: ::std::option::Option<crate::ts29571_common_data::types::Fqdn>,
+    #[serde(
+        rename = "supportedApiVersions",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub supported_api_versions: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    #[serde(
+        rename = "noProfileMatchInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub no_profile_match_info:
+        ::std::option::Option<crate::nnrf_nf_discovery::types::NoProfileMatchInfo>,
+    #[serde(
+        rename = "locationEstimate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_estimate: ::std::option::Option<crate::nlmf_location::types::GeographicArea>,
+    #[serde(
+        rename = "localLocationEstimate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub local_location_estimate: ::std::option::Option<crate::nlmf_location::types::LocalArea>,
+    #[serde(
+        rename = "accuracyFulfilmentIndicator",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accuracy_fulfilment_indicator:
+        ::std::option::Option<crate::nlmf_location::types::AccuracyFulfilmentIndicator>,
+    #[serde(
+        rename = "ageOfLocationEstimate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub age_of_location_estimate:
+        ::std::option::Option<crate::nlmf_location::types::AgeOfLocationEstimate>,
+    #[serde(
+        rename = "timestampOfLocationEstimate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub timestamp_of_location_estimate:
+        ::std::option::Option<crate::ts29571_common_data::types::DateTime>,
+    #[serde(
+        rename = "velocityEstimate",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub velocity_estimate: ::std::option::Option<crate::nlmf_location::types::VelocityEstimate>,
+    #[serde(
+        rename = "positioningDataList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub positioning_data_list: ::std::option::Option<
+        ::std::vec::Vec<crate::nlmf_location::types::PositioningMethodAndUsage>,
+    >,
+    #[serde(
+        rename = "gnssPositioningDataList",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gnss_positioning_data_list: ::std::option::Option<
+        ::std::vec::Vec<crate::nlmf_location::types::GnssPositioningMethodAndUsage>,
+    >,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ecgi: ::std::option::Option<crate::ts29571_common_data::types::Ecgi>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ncgi: ::std::option::Option<crate::ts29571_common_data::types::Ncgi>,
+    #[serde(
+        rename = "remoteUeInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub remote_ue_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "targetServingNode",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_serving_node: ::std::option::Option<crate::ts29571_common_data::types::NfInstanceId>,
+    #[serde(
+        rename = "targetMmeName",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_mme_name: ::std::option::Option<crate::ts29571_common_data::types::DiameterIdentity>,
+    #[serde(
+        rename = "targetMmeRealm",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub target_mme_realm:
+        ::std::option::Option<crate::ts29571_common_data::types::DiameterIdentity>,
+    #[serde(
+        rename = "utranSrvccInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub utran_srvcc_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "civicAddress",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub civic_address: ::std::option::Option<crate::nlmf_location::types::CivicAddress>,
+    #[serde(
+        rename = "barometricPressure",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub barometric_pressure: ::std::option::Option<crate::nlmf_location::types::BarometricPressure>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub altitude: ::std::option::Option<crate::nlmf_location::types::Altitude>,
+    #[serde(
+        rename = "servingLMFIdentification",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub serving_lmf_identification:
+        ::std::option::Option<crate::nlmf_location::types::LMFIdentification>,
+    #[serde(
+        rename = "locationPrivacyVerResult",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub location_privacy_ver_result:
+        ::std::option::Option<crate::namf_location::types::LocationPrivacyVerResult>,
+    #[serde(
+        rename = "achievedQos",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub achieved_qos: ::std::option::Option<crate::nlmf_location::types::MinorLocationQoS>,
+    #[serde(
+        rename = "directReportInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub direct_report_ind: ::std::option::Option<bool>,
+    #[serde(
+        rename = "acceptedPeriodicEventInfo",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accepted_periodic_event_info:
+        ::std::option::Option<crate::nlmf_location::types::PeriodicEventInfo>,
+    #[serde(
+        rename = "haGnssMetrics",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub ha_gnss_metrics:
+        ::std::option::Option<crate::nlmf_location::types::HighAccuracyGnssMetrics>,
+    #[serde(
+        rename = "indoorOutdoorInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub indoor_outdoor_ind: ::std::option::Option<crate::nlmf_location::types::IndoorOutdoorInd>,
+    #[serde(
+        rename = "losNlosMeasureInd",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub los_nlos_measure_ind: ::std::option::Option<crate::nlmf_location::types::LosNlosMeasureInd>,
+    #[serde(
+        rename = "relatedApplicationlayerId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub related_applicationlayer_id:
+        ::std::option::Option<crate::ts29571_common_data::types::ApplicationlayerId>,
+    #[serde(
+        rename = "distanceDirection",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub distance_direction: ::std::option::Option<crate::nlmf_location::types::RangeDirection>,
+    #[serde(
+        rename = "2dRelativeLocation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub _2d_relative_location:
+        ::std::option::Option<crate::nlmf_location::types::_2DRelativeLocation>,
+    #[serde(
+        rename = "3dRelativeLocation",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub _3d_relative_location:
+        ::std::option::Option<crate::nlmf_location::types::_3DRelativeLocation>,
+    #[serde(
+        rename = "relativeVelocity",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub relative_velocity: ::std::option::Option<crate::nlmf_location::types::VelocityEstimate>,
+    #[serde(
+        rename = "integrityResult",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub integrity_result: ::std::option::Option<crate::ngmlc_location::types::IntegrityResult>,
 }
 
 /// Additional LCS event notify with more than one corresponding UEs.

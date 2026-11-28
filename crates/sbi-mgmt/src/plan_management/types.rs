@@ -682,6 +682,21 @@ pub struct ConfigChange {
         ::std::collections::HashMap<::std::string::String, ::serde_json::Value>,
 }
 
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ActivationJobLinksSelfMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum ActivationJobLinksSelfTitle {
     #[serde(rename = "Link to the plan activation job")]
@@ -689,21 +704,43 @@ pub enum ActivationJobLinksSelfTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ActivationJobLinksSelfMethod {
+pub enum ActivationJobLinksSelfMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ActivationJobLinksSelf {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<crate::plan_management::types::ActivationJobLinksSelfTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub method: ::std::option::Option<crate::plan_management::types::ActivationJobLinksSelfMethod>,
+    pub method: ::std::option::Option<crate::plan_management::types::ActivationJobLinksSelfMethod2>,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ActivationJobLinksDescriptorMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -713,7 +750,7 @@ pub enum ActivationJobLinksDescriptorTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ActivationJobLinksDescriptorMethod {
+pub enum ActivationJobLinksDescriptorMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
@@ -721,16 +758,38 @@ pub enum ActivationJobLinksDescriptorMethod {
 /// A URI reference to the plan or plan group configuration descriptor
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ActivationJobLinksDescriptor {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title:
         ::std::option::Option<crate::plan_management::types::ActivationJobLinksDescriptorTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method:
-        ::std::option::Option<crate::plan_management::types::ActivationJobLinksDescriptorMethod>,
+        ::std::option::Option<crate::plan_management::types::ActivationJobLinksDescriptorMethod2>,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ActivationJobLinksStatusMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -740,7 +799,7 @@ pub enum ActivationJobLinksStatusTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ActivationJobLinksStatusMethod {
+pub enum ActivationJobLinksStatusMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
@@ -748,15 +807,37 @@ pub enum ActivationJobLinksStatusMethod {
 /// A URI reference to the status information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ActivationJobLinksStatus {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<crate::plan_management::types::ActivationJobLinksStatusTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method:
-        ::std::option::Option<crate::plan_management::types::ActivationJobLinksStatusMethod>,
+        ::std::option::Option<crate::plan_management::types::ActivationJobLinksStatusMethod2>,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ActivationJobLinksValidationDetailsMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -766,7 +847,7 @@ pub enum ActivationJobLinksValidationDetailsTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ActivationJobLinksValidationDetailsMethod {
+pub enum ActivationJobLinksValidationDetailsMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
@@ -774,18 +855,40 @@ pub enum ActivationJobLinksValidationDetailsMethod {
 /// A URI reference to the status information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ActivationJobLinksValidationDetails {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<
         crate::plan_management::types::ActivationJobLinksValidationDetailsTitle,
     >,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method: ::std::option::Option<
-        crate::plan_management::types::ActivationJobLinksValidationDetailsMethod,
+        crate::plan_management::types::ActivationJobLinksValidationDetailsMethod2,
     >,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ActivationJobLinksCancelMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -795,7 +898,7 @@ pub enum ActivationJobLinksCancelTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ActivationJobLinksCancelMethod {
+pub enum ActivationJobLinksCancelMethod2 {
     #[serde(rename = "PATCH")]
     Patch,
 }
@@ -803,15 +906,22 @@ pub enum ActivationJobLinksCancelMethod {
 /// A URI reference to cancel the job
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ActivationJobLinksCancel {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<crate::plan_management::types::ActivationJobLinksCancelTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method:
-        ::std::option::Option<crate::plan_management::types::ActivationJobLinksCancelMethod>,
+        ::std::option::Option<crate::plan_management::types::ActivationJobLinksCancelMethod2>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -838,6 +948,21 @@ pub struct ActivationJobLinks {
     >,
 }
 
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ValidationJobLinksSelfMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum ValidationJobLinksSelfTitle {
     #[serde(rename = "Link to the plan validation job")]
@@ -845,21 +970,43 @@ pub enum ValidationJobLinksSelfTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ValidationJobLinksSelfMethod {
+pub enum ValidationJobLinksSelfMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ValidationJobLinksSelf {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<crate::plan_management::types::ValidationJobLinksSelfTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub method: ::std::option::Option<crate::plan_management::types::ValidationJobLinksSelfMethod>,
+    pub method: ::std::option::Option<crate::plan_management::types::ValidationJobLinksSelfMethod2>,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ValidationJobLinksDescriptorMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -869,7 +1016,7 @@ pub enum ValidationJobLinksDescriptorTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ValidationJobLinksDescriptorMethod {
+pub enum ValidationJobLinksDescriptorMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
@@ -877,16 +1024,38 @@ pub enum ValidationJobLinksDescriptorMethod {
 /// A URI reference to the plan (or plan group) configuration descriptor
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ValidationJobLinksDescriptor {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title:
         ::std::option::Option<crate::plan_management::types::ValidationJobLinksDescriptorTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method:
-        ::std::option::Option<crate::plan_management::types::ValidationJobLinksDescriptorMethod>,
+        ::std::option::Option<crate::plan_management::types::ValidationJobLinksDescriptorMethod2>,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ValidationJobLinksStatusMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -896,7 +1065,7 @@ pub enum ValidationJobLinksStatusTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ValidationJobLinksStatusMethod {
+pub enum ValidationJobLinksStatusMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
@@ -904,15 +1073,37 @@ pub enum ValidationJobLinksStatusMethod {
 /// A URI reference to the status information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ValidationJobLinksStatus {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<crate::plan_management::types::ValidationJobLinksStatusTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method:
-        ::std::option::Option<crate::plan_management::types::ValidationJobLinksStatusMethod>,
+        ::std::option::Option<crate::plan_management::types::ValidationJobLinksStatusMethod2>,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ValidationJobLinksValidationDetailsMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -922,7 +1113,7 @@ pub enum ValidationJobLinksValidationDetailsTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ValidationJobLinksValidationDetailsMethod {
+pub enum ValidationJobLinksValidationDetailsMethod2 {
     #[serde(rename = "GET")]
     Get,
 }
@@ -930,18 +1121,40 @@ pub enum ValidationJobLinksValidationDetailsMethod {
 /// A URI reference to the status information
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ValidationJobLinksValidationDetails {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<
         crate::plan_management::types::ValidationJobLinksValidationDetailsTitle,
     >,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method: ::std::option::Option<
-        crate::plan_management::types::ValidationJobLinksValidationDetailsMethod,
+        crate::plan_management::types::ValidationJobLinksValidationDetailsMethod2,
     >,
+}
+
+/// The HTTP method to use for this action link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
+pub enum ValidationJobLinksCancelMethod {
+    #[serde(rename = "GET")]
+    Get,
+    #[serde(rename = "POST")]
+    Post,
+    #[serde(rename = "PUT")]
+    Put,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PATCH")]
+    Patch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -951,7 +1164,7 @@ pub enum ValidationJobLinksCancelTitle {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ValidationJobLinksCancelMethod {
+pub enum ValidationJobLinksCancelMethod2 {
     #[serde(rename = "PATCH")]
     Patch,
 }
@@ -959,15 +1172,22 @@ pub enum ValidationJobLinksCancelMethod {
 /// A URI reference to cancel the job
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ValidationJobLinksCancel {
-    #[serde(flatten)]
-    pub link_object: crate::plan_management::types::LinkObject,
+    pub href: ::std::string::String,
+    /// Indicates if the href is a URI Template (RFC 6570).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub href: ::std::option::Option<::std::string::String>,
+    pub templated: ::std::option::Option<bool>,
+    /// The content type expected when following this link (MIME type).
+    #[serde(
+        rename = "type",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<crate::plan_management::types::ValidationJobLinksCancelTitle>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub method:
-        ::std::option::Option<crate::plan_management::types::ValidationJobLinksCancelMethod>,
+        ::std::option::Option<crate::plan_management::types::ValidationJobLinksCancelMethod2>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

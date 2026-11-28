@@ -96,8 +96,21 @@ pub type EventRecordType = ::sbi_core::ExtEnum<crate::event_exposure::types::Eve
 /// A collection of QoE Metrics Event records.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct QoEMetricsCollection {
-    #[serde(flatten)]
-    pub base_event_collection: crate::event_exposure::types::BaseEventCollection,
+    #[serde(rename = "collectionTimestamp")]
+    pub collection_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "startTimestamp")]
+    pub start_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "endTimestamp")]
+    pub end_timestamp: crate::ts29571_common_data::types::DateTime,
+    /// The number of data samples included in or summarised by this collection.
+    #[serde(rename = "sampleCount")]
+    pub sample_count: i64,
+    #[serde(rename = "streamingDirection")]
+    pub streaming_direction: crate::ts26510_common_data::types::ProvisioningSessionType,
+    /// One or more data aggregation functions that have been applied to the UE data to produce summary records present in this collection.
+    pub summarisations: ::std::vec::Vec<
+        crate::ndcaf_data_reporting_provisioning::types::DataAggregationFunctionType,
+    >,
     /// A set of QoE Metrics Event records, each one describing a QoE metrics report or summarising a set of QoE metrics reports.
     pub records: ::std::vec::Vec<crate::event_exposure::types::QoEMetricsEvent>,
 }
@@ -152,8 +165,21 @@ pub struct QoEMetricsEvent {
 /// A collection of Consumption Reporting Event records.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ConsumptionReportingUnitsCollection {
-    #[serde(flatten)]
-    pub base_event_collection: crate::event_exposure::types::BaseEventCollection,
+    #[serde(rename = "collectionTimestamp")]
+    pub collection_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "startTimestamp")]
+    pub start_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "endTimestamp")]
+    pub end_timestamp: crate::ts29571_common_data::types::DateTime,
+    /// The number of data samples included in or summarised by this collection.
+    #[serde(rename = "sampleCount")]
+    pub sample_count: i64,
+    #[serde(rename = "streamingDirection")]
+    pub streaming_direction: crate::ts26510_common_data::types::ProvisioningSessionType,
+    /// One or more data aggregation functions that have been applied to the UE data to produce summary records present in this collection.
+    pub summarisations: ::std::vec::Vec<
+        crate::ndcaf_data_reporting_provisioning::types::DataAggregationFunctionType,
+    >,
     /// A set of records, each one describing a Consumption Reporting Unit.
     pub records: ::std::vec::Vec<crate::event_exposure::types::ConsumptionReportingEvent>,
 }
@@ -189,8 +215,21 @@ pub struct ConsumptionReportingEvent {
 /// A collection of Network Assistance Invocation Event records.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct NetworkAssistanceInvocationsCollection {
-    #[serde(flatten)]
-    pub base_event_collection: crate::event_exposure::types::BaseEventCollection,
+    #[serde(rename = "collectionTimestamp")]
+    pub collection_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "startTimestamp")]
+    pub start_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "endTimestamp")]
+    pub end_timestamp: crate::ts29571_common_data::types::DateTime,
+    /// The number of data samples included in or summarised by this collection.
+    #[serde(rename = "sampleCount")]
+    pub sample_count: i64,
+    #[serde(rename = "streamingDirection")]
+    pub streaming_direction: crate::ts26510_common_data::types::ProvisioningSessionType,
+    /// One or more data aggregation functions that have been applied to the UE data to produce summary records present in this collection.
+    pub summarisations: ::std::vec::Vec<
+        crate::ndcaf_data_reporting_provisioning::types::DataAggregationFunctionType,
+    >,
     /// A set of records, each one describing a Network Assistance invocation or summarising a set of Network Assistance invocations.
     pub records: ::std::vec::Vec<crate::event_exposure::types::NetworkAssistanceInvocationEvent>,
 }
@@ -226,8 +265,21 @@ pub type NetworkAssistanceType =
 /// A collection of Dynamic Policy Invocation Event records.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct DynamicPolicyInvocationsCollection {
-    #[serde(flatten)]
-    pub base_event_collection: crate::event_exposure::types::BaseEventCollection,
+    #[serde(rename = "collectionTimestamp")]
+    pub collection_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "startTimestamp")]
+    pub start_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "endTimestamp")]
+    pub end_timestamp: crate::ts29571_common_data::types::DateTime,
+    /// The number of data samples included in or summarised by this collection.
+    #[serde(rename = "sampleCount")]
+    pub sample_count: i64,
+    #[serde(rename = "streamingDirection")]
+    pub streaming_direction: crate::ts26510_common_data::types::ProvisioningSessionType,
+    /// One or more data aggregation functions that have been applied to the UE data to produce summary records present in this collection.
+    pub summarisations: ::std::vec::Vec<
+        crate::ndcaf_data_reporting_provisioning::types::DataAggregationFunctionType,
+    >,
     /// A set of records, each one describing a dynamic policy invocation.
     pub records: ::std::vec::Vec<crate::event_exposure::types::DynamicPolicyInvocationEvent>,
 }
@@ -273,8 +325,21 @@ pub struct DynamicPolicyInvocationEvent {
 /// A collection of Media Streaming Access Event records.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct MediaStreamingAccessesCollection {
-    #[serde(flatten)]
-    pub base_event_collection: crate::event_exposure::types::BaseEventCollection,
+    #[serde(rename = "collectionTimestamp")]
+    pub collection_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "startTimestamp")]
+    pub start_timestamp: crate::ts29571_common_data::types::DateTime,
+    #[serde(rename = "endTimestamp")]
+    pub end_timestamp: crate::ts29571_common_data::types::DateTime,
+    /// The number of data samples included in or summarised by this collection.
+    #[serde(rename = "sampleCount")]
+    pub sample_count: i64,
+    #[serde(rename = "streamingDirection")]
+    pub streaming_direction: crate::ts26510_common_data::types::ProvisioningSessionType,
+    /// One or more data aggregation functions that have been applied to the UE data to produce summary records present in this collection.
+    pub summarisations: ::std::vec::Vec<
+        crate::ndcaf_data_reporting_provisioning::types::DataAggregationFunctionType,
+    >,
     /// A set of records, each one describing one media streaming access.
     pub records: ::std::vec::Vec<crate::event_exposure::types::MediaStreamingAccessEvent>,
 }

@@ -14,6 +14,8 @@
 //! slice-roots: nnrf_nf_management::NFProfile, nsmf_pdu_session::SmContextCreateData
 //! slice-roots: namf_communication::UeContextCreateData, nudm_sdm::AccessAndMobilitySubscriptionData
 //! slice-roots: npcf_sm_policy_control::SmPolicyDecision
+//! slice-roots: event_exposure::QoEMetricsCollection, namf_location::ProblemDetailsProvidePosInfo
+//! slice-roots: nnrf_nf_management::NotificationData
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -323,5 +325,32 @@ fn sm_policy_decision() {
     check::<sbi_base::npcf_sm_policy_control::types::SmPolicyDecision>(
         "TS29512_Npcf_SMPolicyControl.yaml",
         "SmPolicyDecision",
+    );
+}
+
+// `allOf` members that declare the same property as a sibling are merged, not flattened (a flattened base
+// would lose the key to the sibling field and then miss its required member, or write it twice)
+
+#[test]
+fn qoe_metrics_collection() {
+    check::<sbi_base::event_exposure::types::QoEMetricsCollection>(
+        "TS26512_EventExposure.yaml",
+        "QoEMetricsCollection",
+    );
+}
+
+#[test]
+fn problem_details_provide_pos_info() {
+    check::<sbi_base::namf_location::types::ProblemDetailsProvidePosInfo>(
+        "TS29518_Namf_Location.yaml",
+        "ProblemDetailsProvidePosInfo",
+    );
+}
+
+#[test]
+fn notification_data() {
+    check::<sbi_base::nnrf_nf_management::types::NotificationData>(
+        "TS29510_Nnrf_NFManagement.yaml",
+        "NotificationData",
     );
 }
