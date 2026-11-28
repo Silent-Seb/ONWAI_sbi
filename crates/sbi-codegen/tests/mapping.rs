@@ -75,6 +75,28 @@ components:
       oneOf:
         - $ref: '#/components/schemas/CondB'
         - $ref: '#/components/schemas/CondC'
+    Annotated:
+      allOf:
+        - $ref: '#/components/schemas/Color'
+        - readOnly: true
+          description: a described reference
+    AnnotatedObject:
+      type: object
+      properties:
+        id:
+          allOf:
+            - $ref: '#/components/schemas/Color'
+            - readOnly: true
+    Octets: {type: string, format: binary}
+    AllDropped:
+      allOf:
+        - type: array
+          items: {type: string}
+        - oneOf:
+            - type: array
+              items: {type: integer}
+            - type: object
+              properties: {a: {type: string}}
     Small32: {type: integer, format: int32, minimum: 0, maximum: 100}
     Wide32: {type: integer, format: int32, minimum: 0, maximum: 4294967295}
     Big64: {type: integer, minimum: 0, maximum: 18446744073709551615}
@@ -379,4 +401,37 @@ fn union_members_that_another_member_shadows_are_tried_after_it() {
     assert_eq!(order("Cond"), ["CondB", "CondA", "CondC"]);
     // nothing is shadowed: spec order
     assert_eq!(order("CondOk"), ["CondB", "CondC"]);
+}
+
+#[test]
+fn allof_annotation_wrappers_binary_and_dropped_members() {
+    let b = built();
+    // `allOf: [{$ref: Color}, {readOnly, description}]` is Color, not an empty struct
+    assert!(matches!(kind(&b, "Annotated"), Kind::Alias(Ty::Named(id)) if id.name == "Color"));
+    let id = &fields(&b, "AnnotatedObject")[0];
+    assert!(
+        matches!(&id.ty, Ty::Named(n) if n.name == "Color"),
+        "{:?}",
+        id.ty
+    );
+    // `format: binary` in a JSON schema is text on the wire
+    assert!(matches!(
+        kind(&b, "Octets"),
+        Kind::Alias(Ty::Prim(Prim::Binary))
+    ));
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: "k",
+    };
+    let src = emit::types_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    assert!(
+        src.contains("pub type Octets = ::std::string::String;"),
+        "{src}"
+    );
+    // every member dropped: keep the JSON instead of an empty struct that accepts only `{}`
+    assert!(matches!(
+        kind(&b, "AllDropped"),
+        Kind::Alias(Ty::Prim(Prim::Json))
+    ));
 }

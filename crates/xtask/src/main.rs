@@ -1,5 +1,7 @@
 //! `cargo xtask <command>` — developer tasks for this workspace.
 
+mod roundtrip;
+
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -46,6 +48,23 @@ enum Command {
         /// Only the tests of this generated crate (e.g. `sbi-ext`).
         #[arg(long)]
         only: Option<String>,
+    },
+    /// Build an instance from every `components/schemas` entry, push it through the generated type and
+    /// compare the JSON (in memory-sized slices; heavy: minutes per slice). Known, explained failures are
+    /// listed in `codegen/roundtrip-known.txt`; anything else fails the run.
+    VerifyRoundtrip {
+        /// Only print the plan (slices and number of schemas), do not compile.
+        #[arg(long)]
+        plan: bool,
+        /// Run only slice number N (0-based).
+        #[arg(long)]
+        slice: Option<usize>,
+        /// Upper bound of items per slice when packing small slices together.
+        #[arg(long, default_value_t = 700)]
+        max_items: usize,
+        /// Known failures (default: `codegen/roundtrip-known.txt`).
+        #[arg(long)]
+        known: Option<PathBuf>,
     },
     /// Regenerate in memory and fail if the committed generated code differs (CI gate).
     Check,
@@ -369,6 +388,134 @@ fn main() -> Result<()> {
                 if !status.success() {
                     std::process::exit(1);
                 }
+            }
+        }
+        Command::VerifyRoundtrip {
+            plan: plan_only,
+            slice,
+            max_items,
+            known,
+        } => {
+            let root = workspace_root();
+            let cfg = sbi_codegen::partition::Config::parse(&std::fs::read_to_string(
+                root.join("codegen/crates.toml"),
+            )?)?;
+            let names: Vec<String> = corpus.files.keys().cloned().collect();
+            let plan = sbi_codegen::partition::plan(
+                &names,
+                &sbi_codegen::graph::file_edges(&corpus),
+                &cfg,
+            );
+            let built = sbi_codegen::generate::build(&corpus, &plan);
+            let mut graph = sbi_codegen::slice::reference_graph(&built.modules);
+            graph.retain(|k, _| k.name != "@client");
+            let bins = sbi_codegen::slice::pack(sbi_codegen::slice::cover(&graph), max_items);
+            // each schema is checked in the first slice that holds it
+            let mut claimed = std::collections::BTreeSet::new();
+            let mut work: Vec<Vec<roundtrip::Case>> = Vec::new();
+            for keep in &bins {
+                let mut cases = Vec::new();
+                for m in &built.modules {
+                    for it in &m.items {
+                        let id = sbi_codegen::ir::TypeId {
+                            file: m.file.clone(),
+                            name: it.name.clone(),
+                        };
+                        let Some(schema) = &it.schema else { continue };
+                        if keep.contains(&id) && claimed.insert(id) {
+                            cases.push(roundtrip::Case {
+                                label: format!("{}::{}", m.ident, it.name),
+                                rust_path: format!("slice::{}::types::{}", m.ident, it.name),
+                                file: m.file.clone(),
+                                schema: schema.clone(),
+                            });
+                        }
+                    }
+                }
+                work.push(cases);
+            }
+            println!(
+                "{} schemas in {} slices; items per slice: {:?}; schemas per slice: {:?}",
+                work.iter().map(Vec::len).sum::<usize>(),
+                bins.len(),
+                bins.iter().map(|b| b.len()).collect::<Vec<_>>(),
+                work.iter().map(Vec::len).collect::<Vec<_>>()
+            );
+            if plan_only {
+                return Ok(());
+            }
+            let known = known.unwrap_or_else(|| root.join("codegen/roundtrip-known.txt"));
+            let spec_instances = include_str!("../../sbi-base/tests/spec_instances.rs");
+            let prefix = spec_instances
+                .split("\n#[test]")
+                .next()
+                .expect("synthesiser prefix");
+            let commit = spec_commit(&specs);
+            let mut failed = 0;
+            for (i, (keep, cases)) in bins.iter().zip(&work).enumerate() {
+                if slice.is_some_and(|s| s != i) {
+                    continue;
+                }
+                let dir = root.join("target/roundtrip").join(i.to_string());
+                let _ = std::fs::remove_dir_all(&dir);
+                let files = sbi_codegen::generate::emit_slice(
+                    &built,
+                    keep,
+                    &commit,
+                    &root.join("crates/sbi-core").to_string_lossy(),
+                    "slice",
+                )?;
+                for (rel, text) in &files {
+                    let p = dir.join(rel);
+                    std::fs::create_dir_all(p.parent().expect("parent"))?;
+                    std::fs::write(p, text)?;
+                }
+                std::fs::create_dir_all(dir.join("tests"))?;
+                std::fs::write(
+                    dir.join("tests/roundtrip.rs"),
+                    roundtrip::test_source(prefix, cases),
+                )?;
+                std::fs::copy(root.join("Cargo.lock"), dir.join("Cargo.lock"))?;
+                let started = std::time::Instant::now();
+                let out = std::process::Command::new("cargo")
+                    .args(["test", "--offline", "--manifest-path"])
+                    .arg(dir.join("Cargo.toml"))
+                    .args(["--", "--nocapture"])
+                    .env("CARGO_TARGET_DIR", root.join("target/slices-target"))
+                    .env("CARGO_INCREMENTAL", "0")
+                    .env("CARGO_PROFILE_DEV_DEBUG", "0")
+                    .env("ROUNDTRIP_KNOWN", &known)
+                    .env("SBI_SPECS", &specs)
+                    .output()?;
+                let text = format!(
+                    "{}\n{}",
+                    String::from_utf8_lossy(&out.stdout),
+                    String::from_utf8_lossy(&out.stderr)
+                );
+                std::fs::write(dir.join("run.log"), &text)?;
+                let interesting: Vec<&str> = text
+                    .lines()
+                    .filter(|l| {
+                        l.starts_with("FAIL ")
+                            || l.starts_with("NOW-PASSES ")
+                            || l.starts_with("ROUNDTRIP ")
+                            || l.starts_with("error")
+                    })
+                    .collect();
+                println!(
+                    "slice {i}: {} schemas, {:.0}s: {}",
+                    cases.len(),
+                    started.elapsed().as_secs_f32(),
+                    if out.status.success() { "ok" } else { "FAILED" }
+                );
+                interesting.iter().for_each(|l| println!("    {l}"));
+                if !out.status.success() {
+                    failed += 1;
+                }
+            }
+            if failed > 0 {
+                println!("{failed} slice(s) failed (logs: target/roundtrip/<n>/run.log)");
+                std::process::exit(1);
             }
         }
         Command::Gen | Command::Check => {

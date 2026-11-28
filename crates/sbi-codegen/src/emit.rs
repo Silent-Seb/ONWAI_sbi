@@ -42,7 +42,7 @@ impl EmitCtx<'_> {
                 Prim::Bool => "bool",
                 Prim::Json => "::serde_json::Value",
                 Prim::Unit => "()",
-                Prim::Binary => "::std::vec::Vec<u8>",
+                Prim::Binary => "::std::string::String",
             }
             .to_string(),
             Ty::Named(id) => self.path(id),

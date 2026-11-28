@@ -21,7 +21,7 @@ pub enum Prim {
     Json,
     /// JSON `null` (the 3GPP `NullValue`).
     Unit,
-    /// `format: binary` (only meaningful in multipart parts); raw bytes.
+    /// `format: binary` inside a JSON schema: kept as text (octets cannot appear in JSON as such).
     Binary,
 }
 

@@ -363,10 +363,13 @@ impl<'a> Resolver<'a> {
             return Shape::Ref(r);
         }
         if let Some(a) = seq(v, "allOf") {
-            return if a.len() == 1 && !has_properties(v) {
-                Shape::Single(&a[0])
-            } else {
-                Shape::AllOf(a)
+            return match (has_properties(v), a.len()) {
+                (false, 1) => Shape::Single(&a[0]),
+                (false, _) => match annotated_ref(a) {
+                    Some(m) => Shape::Single(m),
+                    None => Shape::AllOf(a),
+                },
+                _ => Shape::AllOf(a),
             };
         }
         for key in ["oneOf", "anyOf"] {
@@ -455,6 +458,37 @@ struct AllOfParts {
     raws: Vec<RawField>,
     required: HashSet<String>,
     flattened: Vec<(String, Ty)>,
+}
+
+/// `allOf: [ {$ref: T}, {readOnly: true, description: …} ]`: a reference with annotations added to it (the
+/// 3GPP way to give a property its own description). The schema is `T`; reading the members as a struct
+/// would make an empty object of a string or a number.
+fn annotated_ref(members: &[Value]) -> Option<&Value> {
+    const ANNOTATIONS: [&str; 8] = [
+        "description",
+        "title",
+        "readOnly",
+        "writeOnly",
+        "nullable",
+        "example",
+        "deprecated",
+        "default",
+    ];
+    let mut refs = members.iter().filter(|m| m.get("$ref").is_some());
+    let target = refs.next()?;
+    if refs.next().is_some() {
+        return None;
+    }
+    members
+        .iter()
+        .filter(|m| m.get("$ref").is_none())
+        .all(|m| {
+            m.as_mapping().is_some_and(|map| {
+                map.keys()
+                    .all(|k| k.as_str().is_some_and(|k| ANNOTATIONS.contains(&k)))
+            })
+        })
+        .then_some(target)
 }
 
 /// A `oneOf`/`anyOf` member that only restricts (`required`, `not`, possibly nested in `allOf`/`anyOf`/
@@ -585,7 +619,17 @@ impl<'a> Cx<'a> {
                 self.additional_properties_field(name, v, &mut fields, &mut reg);
                 Kind::Struct(fields)
             }
-            Shape::AllOf(members) => Kind::Struct(self.allof_fields(name, v, members)),
+            Shape::AllOf(members) => {
+                let warned = self.warnings.len();
+                let fields = self.allof_fields(name, v, members);
+                // every member was dropped (not an object, e.g. an array next to a oneOf of objects): an empty
+                // struct would accept only `{}` and lose the content, so keep the JSON as it is
+                if fields.is_empty() && self.warnings.len() > warned {
+                    Kind::Alias(Ty::Prim(Prim::Json))
+                } else {
+                    Kind::Struct(fields)
+                }
+            }
             Shape::Union(members) => {
                 if has_properties(v) {
                     self.warnings.push(format!(

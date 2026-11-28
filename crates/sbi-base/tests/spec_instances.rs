@@ -96,10 +96,22 @@ impl Synth {
                     v => other = Some(v),
                 }
             }
-            // properties next to allOf
+            // properties next to allOf; `required` lists inside the members (`allOf: [{required: [a]}, …]`)
+            // apply to them too
             if s.get("properties").is_some() {
                 let mut sibling = s.clone();
                 sibling.as_object_mut().unwrap().remove("allOf");
+                let mut required: Vec<Value> = s
+                    .get("required")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                for p in parts {
+                    if let Some(r) = p.get("required").and_then(Value::as_array) {
+                        required.extend(r.iter().cloned());
+                    }
+                }
+                sibling["required"] = Value::Array(required);
                 if let Value::Object(o) = self.make(file, &sibling, seen, depth) {
                     merged.extend(o);
                 }
@@ -242,12 +254,7 @@ fn decode(s: &str) -> String {
 }
 
 /// Builds an instance of `schema` from `file`, deserialises it into `T` and serialises it back.
-fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
-    let Some(dir) = spec_dir() else { return };
-    let mut synth = Synth {
-        dir,
-        docs: Docs::new(),
-    };
+fn check_with<T: Serialize + DeserializeOwned>(synth: &mut Synth, file: &str, schema: &str) {
     let root = json!({ "$ref": format!("#/components/schemas/{schema}") });
     let instance = synth.make(file, &root, &mut Vec::new(), 0);
     let typed: T = serde_json::from_value(instance.clone()).unwrap_or_else(|e| {
@@ -258,6 +265,15 @@ fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
         back, instance,
         "{schema}: the instance does not survive deserialise -> serialise"
     );
+}
+
+fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
+    let Some(dir) = spec_dir() else { return };
+    let mut synth = Synth {
+        dir,
+        docs: Docs::new(),
+    };
+    check_with::<T>(&mut synth, file, schema);
 }
 
 #[test]

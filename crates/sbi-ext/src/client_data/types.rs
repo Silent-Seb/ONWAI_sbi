@@ -33,12 +33,6 @@ pub struct MediaStreamingClientData {
     pub cmcd_status_info: ::std::option::Option<crate::client_data::types::CmcdStatusInfo>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct CmcdSessionInfoSt {}
-
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct CmcdSessionInfoSf {}
-
 /// An object containing session-scope CMCD keys
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct CmcdSessionInfo {
@@ -51,22 +45,19 @@ pub struct CmcdSessionInfo {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub cid: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub st: ::std::option::Option<crate::client_data::types::CmcdSessionInfoSt>,
+    pub st: ::std::option::Option<crate::client_data::types::CmcdStreamType>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub sf: ::std::option::Option<crate::client_data::types::CmcdSessionInfoSf>,
+    pub sf: ::std::option::Option<crate::client_data::types::CmcdStreamingFormat>,
     /// Playback rate
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub pr: ::std::option::Option<f64>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct CmcdObjectInfoOt {}
-
 /// An object containing object-scope CMCD keys
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct CmcdObjectInfo {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub ot: ::std::option::Option<crate::client_data::types::CmcdObjectInfoOt>,
+    pub ot: ::std::option::Option<crate::client_data::types::CmcdObjectType>,
     /// Object duration (milliseconds)
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub d: ::std::option::Option<i64>,
@@ -77,9 +68,6 @@ pub struct CmcdObjectInfo {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub tb: ::std::option::Option<i64>,
 }
-
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct CmcdRequestInfoNor {}
 
 /// An object containing request-scope CMCD keys
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -97,7 +85,7 @@ pub struct CmcdRequestInfo {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub bl: ::std::option::Option<i64>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub nor: ::std::option::Option<crate::client_data::types::CmcdRequestInfoNor>,
+    pub nor: ::std::option::Option<::sbi_base::ts26510_common_data::types::RelativeUrl>,
     /// Next range request
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub nrr: ::std::option::Option<::std::string::String>,

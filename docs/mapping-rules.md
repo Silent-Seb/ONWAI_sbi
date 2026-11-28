@@ -36,7 +36,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | `type: integer` | `i64`; `format: int32` → `i32`; a declared range that does not fit wins: `maximum` above `i32::MAX` → `i64` (`Uint32Rm` has `format: int32` with maximum 2^32-1), `minimum: 0` with `maximum` above `i64::MAX` → `u64` (`Uint64`) |
 | `type: number` | `f64`; `format: float` → `f32` |
 | `type: boolean` | `bool` |
-| `type: string, format: binary` | `Vec<u8>` (only meaningful in multipart parts) |
+| `type: string, format: binary` | `String`: in a JSON body octets can only appear as text and the spec does not name the encoding, so the value is kept as it is (`Binary`, `BinaryRm` of TS 29.571). Raw bodies and multipart parts are `&[u8]` / `MultipartRelated`, not fields |
 | `type: array` | `Vec<T>` (no `items` → `Vec<serde_json::Value>`) |
 | `type: object` with `properties` | `struct`; non-`required` → `Option<T>` + `default` + `skip_serializing_if` |
 | `additionalProperties: <schema>` without `properties` | `HashMap<String, T>`; `true` → `HashMap<String, Value>` |
@@ -61,6 +61,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | `allOf` | struct: `$ref` members that are objects become `#[serde(flatten)]` fields, inline members contribute their properties, `required` lists are merged |
 | `allOf` member that declares a property another member (or the schema) declares too | its properties are merged into the struct instead of flattened (11 schemas in Rel-20, e.g. `QoEMetricsCollection`, `NotificationData.nfProfile`); the later declaration wins, `required` lists are merged. Flattening would send the key to one side only and write it twice |
 | `allOf` with one member | the member itself |
+| `allOf: [ {$ref: T}, {readOnly: true, description: …} ]` (one `$ref`, the rest only annotations) | `T` itself (3GPP's way to describe a property; 17 in Rel-20: `ResourceId`, `Url`, `Altitude`, `CmcdStreamType`, …). Reading it as a struct made an empty object of a string or a number |
 | `oneOf`/`anyOf` *inside* `allOf` | dropped: in 43 of 44 cases it only expresses "at least one of these properties is required" (silent); the one with real alternatives (`AreaScope` in TS 28.623) is dropped with a warning |
 | `allOf` member that is not an object | dropped with a warning (8 cases in Rel-20) |
 

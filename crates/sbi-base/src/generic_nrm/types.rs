@@ -283,8 +283,7 @@ pub struct ProcessMonitor {
     pub timer: ::std::option::Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct AreaScope {}
+pub type AreaScope = ::serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct Tai {

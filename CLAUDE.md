@@ -30,6 +30,10 @@ details in `docs/mapping-rules.md`): `Uint64`/`Uint32Rm` integer widths; `allOf`
 property are merged, not flattened; untagged unions try members with more required properties first (`SubscrCond`);
 `prov_mn_s` router panicked (two placeholders in one segment, `add_route` now captures whole segments; every spec path
 is registered in `sbi-core/tests/spec_routes.rs`); clients of 7 TS 28 services need `with_variable` for `{MnSVersion}`.
+`cargo xtask verify-roundtrip` (all 7,356 schemas) found three more generator bugs, fixed: `format: binary` in JSON
+(`Binary`) is `String`, not `Vec<u8>`; `allOf: [{$ref: T}, {readOnly, description}]` is `T` (17 properties were empty
+structs); an `allOf` whose members were all dropped is `Value` (AreaScope). 21 schemas are still known failures
+(`codegen/roundtrip-known.txt`, grouped with their cause).
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
 one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).

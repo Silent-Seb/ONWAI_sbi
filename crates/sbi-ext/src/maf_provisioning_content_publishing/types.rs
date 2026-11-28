@@ -30,9 +30,6 @@ pub struct EgestConfiguration {
     >,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct BaseContributionConfigurationCertificateId {}
-
 /// A configuration for content contribution.
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct BaseContributionConfiguration {
@@ -42,21 +39,48 @@ pub struct BaseContributionConfiguration {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub mode: ::std::option::Option<::sbi_base::ts26510_common_data::types::ContentTransferMode>,
     /// A label used to indicate how physical endpoint(s) of  the M4 service location exposed by this and other  contribution configurations are deployed across  resilience zones.
-    #[serde(rename = "affinityGroup", default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "affinityGroup",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub affinity_group: ::std::option::Option<::std::string::String>,
-    #[serde(rename = "edgeResourcesConfigurationId", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub edge_resources_configuration_id: ::std::option::Option<::sbi_base::ts26510_common_data::types::ResourceId>,
-    #[serde(rename = "contentPreparationTemplateId", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub content_preparation_template_id: ::std::option::Option<::sbi_base::ts26510_common_data::types::ResourceId>,
-    #[serde(rename = "certificateId", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub certificate_id: ::std::option::Option<crate::maf_provisioning_content_publishing::types::BaseContributionConfigurationCertificateId>,
+    #[serde(
+        rename = "edgeResourcesConfigurationId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub edge_resources_configuration_id:
+        ::std::option::Option<::sbi_base::ts26510_common_data::types::ResourceId>,
+    #[serde(
+        rename = "contentPreparationTemplateId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub content_preparation_template_id:
+        ::std::option::Option<::sbi_base::ts26510_common_data::types::ResourceId>,
+    #[serde(
+        rename = "certificateId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub certificate_id: ::std::option::Option<::sbi_base::ts26510_common_data::types::ResourceId>,
     /// Additional domain name nominated by the Media Application Provider and used by the Media AS to set appropriate CORS HTTP response headers at reference point M4.
-    #[serde(rename = "domainNameAlias", default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        rename = "domainNameAlias",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub domain_name_alias: ::std::option::Option<::std::string::String>,
     #[serde(rename = "baseURL")]
     pub base_url: ::sbi_base::ts26510_common_data::types::AbsoluteUrl,
-    #[serde(rename = "entryPoint", default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub entry_point: ::std::option::Option<::sbi_base::ts26510_common_data::types::RelativeMediaEntryPoint>,
+    #[serde(
+        rename = "entryPoint",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub entry_point:
+        ::std::option::Option<::sbi_base::ts26510_common_data::types::RelativeMediaEntryPoint>,
 }
 
 /// A content contribution configuration.

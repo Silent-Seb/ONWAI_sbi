@@ -1,0 +1,33 @@
+# Schemas that `cargo xtask verify-roundtrip` knows do not round-trip yet. One `module::Type` per line, `#` starts a
+# comment. A new failure that is not listed here fails the run; an entry that now passes is reported ("NOW-PASSES")
+# so it can be deleted. Fixing the cause of a group means deleting its lines.
+
+# TS 28.572: `properties` next to a `oneOf`/`anyOf` whose members are real schemas; the generator keeps only the
+# alternatives or only the properties (docs/mapping-rules.md, "Known limitations"), and schemas that embed them inherit it.
+plan_management::ActivationJobWritableProperties
+plan_management::FallbackConfigurationDescriptor
+plan_management::MemberOp
+plan_management::Result
+plan_management::ValidationJobBaseProperties
+plan_management::ActivationJob
+plan_management::ExecutionDetails
+plan_management::FallbackConfigurationDescriptorResponse
+plan_management::MemberConflict
+plan_management::ValidationJob
+plan_management::ValidationJobRequest
+
+# `allOf` members that are not objects are dropped with a generator warning (TS 28.623 SubNetwork-Multiple /
+# ManagedElement-Multiple, TS 29.598 ProblemDetailsExtension); the schemas lose those members.
+generic_nrm::SubNetworkNcO
+generic_nrm::SubNetworkSingle
+nudsf_data_repository::ExtendedProblemDetails
+
+# Not analysed yet (instance does not survive deserialise -> serialise; probably the same-required-set union
+# ambiguity of docs/mapping-rules.md, "Known limitations", or members dropped as above).
+edge_service_support_expectation::EdgeServiceSupportExpectation
+generic_nrm::NrmRoot
+generic_nrm::ResourcesGenericNrm
+radio_network_expectation::RadioNetworkExpectation
+radio_network_expectation::RadioNetworkExpectationObject
+radio_service_expectation::RadioServiceExpectation
+radio_service_expectation::RadioServiceExpectationObject

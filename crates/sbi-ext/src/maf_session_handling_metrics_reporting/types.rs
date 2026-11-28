@@ -38,12 +38,6 @@ pub struct MetricsSession {
     >,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-pub struct MetricsSampleMediaStreamingClientData {
-    #[serde(flatten)]
-    pub media_streaming_client_data: crate::client_data::types::MediaStreamingClientData,
-}
-
 /// An abstract timestamped sample of one or more metrics
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct MetricsSample {
@@ -66,7 +60,6 @@ pub struct MetricsSample {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub media_streaming_client_data: ::std::option::Option<
-        crate::maf_session_handling_metrics_reporting::types::MetricsSampleMediaStreamingClientData,
-    >,
+    pub media_streaming_client_data:
+        ::std::option::Option<crate::client_data::types::MediaStreamingClientData>,
 }
