@@ -32,6 +32,18 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         }
     }
 
+    /// Sets a server variable of the base path (`{MnSVersion}` in [`BASE_PATH`](super::BASE_PATH)): the
+    /// spec gives no usable default, and a request is refused while one is missing.
+    #[must_use]
+    pub fn with_variable(
+        mut self,
+        name: &str,
+        value: impl ::std::convert::Into<::std::string::String>,
+    ) -> Self {
+        self.inner = self.inner.with_variable(name, value);
+        self
+    }
+
     /// Creates a new configuration plan descriptor that can be later activated.
     ///
     /// `POST /plan-descriptors` (operationId `createPlanDescriptor`)

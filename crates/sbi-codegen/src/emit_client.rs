@@ -507,6 +507,12 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
         out,
         "impl<T: {CORE}::client::Transport, A: {CORE}::auth::TokenProvider> {c}<T, A> {{\n    /// Adds an OAuth2 token provider (called with the service's scope before every request).\n    pub fn with_auth<B: {CORE}::auth::TokenProvider>(self, auth: B) -> {c}<T, B> {{\n        {c} {{ inner: self.inner.with_auth(auth) }}\n    }}\n"
     );
+    if m.service.base_path.contains('{') {
+        let _ = writeln!(
+            out,
+            "    /// Sets a server variable of the base path (`{{MnSVersion}}` in [`BASE_PATH`](super::BASE_PATH)): the\n    /// spec gives no usable default, and a request is refused while one is missing.\n    #[must_use]\n    pub fn with_variable(mut self, name: &str, value: impl ::std::convert::Into<::std::string::String>) -> Self {{\n        self.inner = self.inner.with_variable(name, value);\n        self\n    }}\n"
+        );
+    }
     for op in &m.ops {
         operation(&mut out, ctx, op, false);
     }

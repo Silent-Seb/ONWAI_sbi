@@ -32,6 +32,18 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         }
     }
 
+    /// Sets a server variable of the base path (`{MnSVersion}` in [`BASE_PATH`](super::BASE_PATH)): the
+    /// spec gives no usable default, and a request is refused while one is missing.
+    #[must_use]
+    pub fn with_variable(
+        mut self,
+        name: &str,
+        value: impl ::std::convert::Into<::std::string::String>,
+    ) -> Self {
+        self.inner = self.inner.with_variable(name, value);
+        self
+    }
+
     /// Exchange of meta-data (producer informs consumer about its own identity and the nature of the data to be reported via streaming) phase of the connection establishement by streaming data reporting producer to the streaming data reporting consumer (i.e. streaming target).
     ///
     /// `POST /connections`

@@ -32,6 +32,18 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         }
     }
 
+    /// Sets a server variable of the base path (`{MnSVersion}` in [`BASE_PATH`](super::BASE_PATH)): the
+    /// spec gives no usable default, and a request is refused while one is missing.
+    #[must_use]
+    pub fn with_variable(
+        mut self,
+        name: &str,
+        value: impl ::std::convert::Into<::std::string::String>,
+    ) -> Self {
+        self.inner = self.inner.with_variable(name, value);
+        self
+    }
+
     /// Information about available files is read with HTTP GET. The files for which information shall be returned are identified with the path component (base resource) and the query component (fileDataType, beginTime, endTime) of the URI.
     ///
     /// `GET /files`

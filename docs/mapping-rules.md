@@ -147,6 +147,11 @@ unit test and will engage if a later release introduces one.
 
 ### Client side (`sbi-core`)
 
+- **Server variables in the base path.** Seven TS 28 services (e.g. `ProvMnS`: `/ProvMnS/{MnSVersion}/{URI-LDN-first-part}`)
+  have placeholders in `BASE_PATH`, and the specs give no usable default. Their generated clients have
+  `with_variable("MnSVersion", "v1")`; a request is refused with an error naming the missing variable instead of
+  being sent to a URL containing `{MnSVersion}`.
+
 - `ReqwestTransport::new()` sets **no timeouts** and reads the whole response body into memory. Build your own
   `reqwest::ClientBuilder` (`timeout`, `connect_timeout`, TLS roots) and pass it to `ReqwestTransport::from_builder`.
 - A `Notifier` posts to a callback URI taken from a message body, i.e. a value the peer chose. It calls the

@@ -27,6 +27,18 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> ProvM
         }
     }
 
+    /// Sets a server variable of the base path (`{MnSVersion}` in [`BASE_PATH`](super::BASE_PATH)): the
+    /// spec gives no usable default, and a request is refused while one is missing.
+    #[must_use]
+    pub fn with_variable(
+        mut self,
+        name: &str,
+        value: impl ::std::convert::Into<::std::string::String>,
+    ) -> Self {
+        self.inner = self.inner.with_variable(name, value);
+        self
+    }
+
     /// With HTTP PUT a complete resource is replaced or created if it does not exist. The target resource is identified by the target URI.
     ///
     /// `PUT /{className}={id}`

@@ -176,6 +176,8 @@ pub struct SbiClient<T, A = NoAuth> {
     transport: T,
     auth: A,
     api_root: String,
+    /// Values for `{placeholders}` in the service base path (OpenAPI server variables).
+    variables: Vec<(String, String)>,
 }
 
 impl<T: Transport> SbiClient<T, NoAuth> {
@@ -184,6 +186,7 @@ impl<T: Transport> SbiClient<T, NoAuth> {
             transport,
             auth: NoAuth,
             api_root: api_root.into(),
+            variables: Vec::new(),
         }
     }
 }
@@ -194,7 +197,20 @@ impl<T: Transport, A: TokenProvider> SbiClient<T, A> {
             transport: self.transport,
             auth,
             api_root: self.api_root,
+            variables: self.variables,
         }
+    }
+
+    /// Sets a server variable: the value that replaces `{name}` in the service base path. Only a few
+    /// services have one (the TS 28 management services: `{MnSVersion}`, `{URI-LDN-first-part}`).
+    #[must_use]
+    pub fn with_variable(mut self, name: &str, value: impl Into<String>) -> Self {
+        let value = value.into();
+        match self.variables.iter_mut().find(|(n, _)| n == name) {
+            Some(slot) => slot.1 = value,
+            None => self.variables.push((name.to_string(), value)),
+        }
+        self
     }
 
     pub fn api_root(&self) -> &str {
@@ -202,12 +218,31 @@ impl<T: Transport, A: TokenProvider> SbiClient<T, A> {
     }
 
     /// `apiRoot` + service base path + operation path.
+    ///
+    /// `{placeholders}` in `base_path` are replaced by the values set with [`SbiClient::with_variable`]
+    /// (percent-encoded); one that was never set stays as it is, and [`SbiClient::execute`] refuses to
+    /// send such a URL.
     pub fn url(&self, base_path: &str, path: &str) -> String {
-        join_url(&self.api_root, base_path, path)
+        let mut base = base_path.to_string();
+        for (name, value) in &self.variables {
+            base = base.replace(&format!("{{{name}}}"), &crate::uri::encode_component(value));
+        }
+        join_url(&self.api_root, &base, path)
     }
 
     /// Adds `Authorization: Bearer …` when the provider yields a token for `scope`, then sends.
     pub async fn execute(&self, mut request: Request, scope: &str) -> Result<Response> {
+        // path parameters and query values are percent-encoded, so a `{` can only be a server variable
+        // of the base path that nobody set
+        if let Some(start) = request.url.find('{') {
+            let name: String = request.url[start + 1..]
+                .chars()
+                .take_while(|c| *c != '}')
+                .collect();
+            return Err(Error::Url(format!(
+                "server variable `{name}` of the base path is not set (SbiClient::with_variable)"
+            )));
+        }
         if let Some(token) = self.auth.token(scope).await? {
             let v = HeaderValue::from_str(&format!("Bearer {token}"))
                 .map_err(|e| Error::Auth(Box::new(e)))?;
@@ -385,5 +420,41 @@ mod tests {
             bad.multipart_related(),
             Err(Error::UnexpectedContentType(None))
         ));
+    }
+
+    #[tokio::test]
+    async fn server_variables_fill_the_base_path_or_stop_the_request() {
+        let m = Mock {
+            seen: Mutex::new(None),
+            reply: Response {
+                status: StatusCode::OK,
+                headers: HeaderMap::new(),
+                body: Bytes::new(),
+            },
+        };
+        let client = SbiClient::new(&m, "http://h");
+        let base = "/ProvMnS/{MnSVersion}/{URI-LDN-first-part}";
+        // unset: the URL still has the placeholders and the request is refused
+        let url = client.url(base, "/ManagedElement=1");
+        let err = client
+            .execute(Request::new(Method::GET, url), "")
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("MnSVersion"), "{err}");
+        assert!(m.seen.lock().unwrap().is_none(), "nothing may be sent");
+        // set: replaced, values encoded
+        let client = client
+            .with_variable("MnSVersion", "v1")
+            .with_variable("URI-LDN-first-part", "a b");
+        assert_eq!(
+            client.url(base, "/ManagedElement=1"),
+            "http://h/ProvMnS/v1/a%20b/ManagedElement=1"
+        );
+        let url = client.url(base, "/x");
+        client
+            .execute(Request::new(Method::GET, url), "")
+            .await
+            .unwrap();
+        assert!(m.seen.lock().unwrap().is_some());
     }
 }
