@@ -70,7 +70,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_retrieve")
+            .await?;
         RetrieveContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -92,7 +95,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_replace")
+            .await?;
         ReplaceContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -121,7 +127,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_patch")
+            .await?;
         PatchContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -141,7 +150,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_destroy")
+            .await?;
         DestroyContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -163,7 +175,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.body("application/x-www-form-urlencoded", (body).to_vec())?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_purge-cache")
+            .await?;
         PurgeContentPublishingCacheResponse::from_response(resp)
     }
 }

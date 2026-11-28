@@ -59,7 +59,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "avatar_retrieve").await?;
         GetAvatarResponse::from_response(resp)
     }
 
@@ -81,7 +81,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.body("multipart/form-data", (body).to_vec())?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "avatar_update").await?;
         UpdateAvatarResponse::from_response(resp)
     }
 
@@ -110,7 +110,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "avatar_update").await?;
         PatchAvatarResponse::from_response(resp)
     }
 
@@ -127,7 +127,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "avatar_delete").await?;
         DeleteAvatarResponse::from_response(resp)
     }
 }

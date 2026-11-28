@@ -48,7 +48,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "nrouter_smservice").await?;
         RoutingInfoResponse::from_response(resp)
     }
 
@@ -70,7 +70,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.multipart_related(body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "nrouter_smservice").await?;
         SendSmsResponse::from_response(resp)
     }
 }

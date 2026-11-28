@@ -132,7 +132,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> AiotD
             self.inner.url(super::BASE_PATH, &path),
         )
         .query(&query);
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "nudr-dr:aiot-data:af-authorization-data")
+            .await?;
         GetAfAuthorizationDataResponse::from_response(resp)
     }
 

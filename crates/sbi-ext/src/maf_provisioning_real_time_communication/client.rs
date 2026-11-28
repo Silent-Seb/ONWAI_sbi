@@ -70,7 +70,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "rtc-configuration_retrieve")
+            .await?;
         RetrieveRtcConfigurationResponse::from_response(resp)
     }
 
@@ -92,7 +95,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "rtc-configuration_replace").await?;
         ReplaceRtcConfigurationResponse::from_response(resp)
     }
 
@@ -121,7 +124,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "rtc-configuration_patch").await?;
         PatchRtcConfigurationResponse::from_response(resp)
     }
 
@@ -141,7 +144,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "rtc-configuration_destroy").await?;
         DestroyRtcConfigurationResponse::from_response(resp)
     }
 }

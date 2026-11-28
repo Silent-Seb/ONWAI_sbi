@@ -79,7 +79,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "edge-resources-configuration_retrieve")
+            .await?;
         RetrieveEdgeResourcesConfigurationResponse::from_response(resp)
     }
 
@@ -110,7 +113,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "edge-resources-configuration_replace")
+            .await?;
         ReplaceEdgeResourcesConfigurationResponse::from_response(resp)
     }
 
@@ -148,7 +154,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "edge-resources-configuration_patch")
+            .await?;
         PatchEdgeResourcesConfigurationResponse::from_response(resp)
     }
 
@@ -177,7 +186,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "edge-resources-configuration_destroy")
+            .await?;
         DestroyEdgeResourcesConfigurationResponse::from_response(resp)
     }
 }

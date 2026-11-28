@@ -65,7 +65,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.body("application/x-pem-file", (body).to_vec())?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "server-certificate_create").await?;
         CreateServerCertificateResponse::from_response(resp)
     }
 
@@ -87,7 +87,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.body("application/x-pem-file", (body).to_vec())?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "server-certificate_replace")
+            .await?;
         ReplaceServerCertificateResponse::from_response(resp)
     }
 
@@ -107,7 +110,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "server-certificate_destroy")
+            .await?;
         DestroyServerCertificateResponse::from_response(resp)
     }
 }

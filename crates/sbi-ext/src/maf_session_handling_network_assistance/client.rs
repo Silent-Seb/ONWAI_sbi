@@ -79,7 +79,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "network-assistance-session_retrieve")
+            .await?;
         RetrieveNetworkAssistanceSessionResponse::from_response(resp)
     }
 
@@ -106,7 +109,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "network-assistance-session_replace")
+            .await?;
         ReplaceNetworkAssistanceSessionResponse::from_response(resp)
     }
 
@@ -140,7 +146,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "network-assistance-session_patch")
+            .await?;
         PatchNetworkAssistanceSessionResponse::from_response(resp)
     }
 
@@ -165,7 +174,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "network-assistance-session_destroy")
+            .await?;
         DestroyNetworkAssistanceSessionResponse::from_response(resp)
     }
 
@@ -190,7 +202,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "network-assistance-session_bit-rate-recommendation")
+            .await?;
         RequestBitRateRecommendationResponse::from_response(resp)
     }
 
@@ -215,7 +230,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::POST,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "network-assistance-session_delivery-boost")
+            .await?;
         RequestDeliveryBoostResponse::from_response(resp)
     }
 }

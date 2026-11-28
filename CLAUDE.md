@@ -41,6 +41,8 @@ The five UDR data modules (`subscription_data`, `policy_data`, ...) had `BASE_PA
 aggregator `TS29504_Nudr_DR.yaml`; they now inherit `/nudr-dr/v2` (`lower_ops::inherited_base_path`, mapping test).
 Callbacks whose expression fixes a path (`{$request.body#/notificationUri}/update`, 39) used to be mounted at `/<operation name>`
 and sent to the bare URI, so a standard peer got 404; now mounted at the suffix, notifier appends it (`emit_server::callback_routes`).
+Client scopes: 101 operations (TS 26 mostly) list only per-operation OAuth2 scopes, but every client call asked for the module's
+`SCOPE` (= the first operation's); `emit_client::scope_expr` now passes the operation's own scope when the module scope is not accepted.
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
 one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).

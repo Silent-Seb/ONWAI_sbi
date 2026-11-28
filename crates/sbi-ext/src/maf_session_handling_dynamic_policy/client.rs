@@ -79,7 +79,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "dynamic-policy_retrieve").await?;
         RetrieveDynamicPolicyResponse::from_response(resp)
     }
 
@@ -106,7 +106,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "dynamic-policy_replace").await?;
         ReplaceDynamicPolicyResponse::from_response(resp)
     }
 
@@ -140,7 +140,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "dynamic-policy_patch").await?;
         PatchDynamicPolicyResponse::from_response(resp)
     }
 
@@ -165,7 +165,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self.inner.execute(req, "dynamic-policy_destroy").await?;
         DestroyDynamicPolicyResponse::from_response(resp)
     }
 }

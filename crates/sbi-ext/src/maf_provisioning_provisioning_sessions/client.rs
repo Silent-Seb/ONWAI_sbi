@@ -80,7 +80,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "provisioning-session_retrieve")
+            .await?;
         GetProvisioningSessionByIdResponse::from_response(resp)
     }
 
@@ -100,7 +103,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "provisioning-session_destroy")
+            .await?;
         DestroyProvisioningSessionResponse::from_response(resp)
     }
 }

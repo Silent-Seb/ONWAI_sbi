@@ -70,7 +70,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "consumption-reporting-configuration_retrieve")
+            .await?;
         RetrieveConsumptionReportingConfigurationResponse::from_response(resp)
     }
 
@@ -92,7 +95,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "consumption-reporting-configuration_replace")
+            .await?;
         ReplaceConsumptionReportingConfigurationResponse::from_response(resp)
     }
 
@@ -121,7 +127,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "consumption-reporting-configuration_patch")
+            .await?;
         PatchConsumptionReportingConfigurationResponse::from_response(resp)
     }
 
@@ -141,7 +150,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "consumption-reporting-configuration_destroy")
+            .await?;
         DestroyConsumptionReportingConfigurationResponse::from_response(resp)
     }
 }

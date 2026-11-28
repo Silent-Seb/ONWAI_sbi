@@ -79,7 +79,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-preparation-template_retrieve")
+            .await?;
         RetrieveContentPreparationTemplateResponse::from_response(resp)
     }
 
@@ -110,7 +113,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.body("*/*", (body).to_vec())?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-preparation-template_replace")
+            .await?;
         ReplaceContentPreparationTemplateResponse::from_response(resp)
     }
 
@@ -148,7 +154,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
                 req = req.json_as("application/json-patch+json", v)?;
             }
         }
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-preparation-template_patch")
+            .await?;
         PatchContentPreparationTemplateResponse::from_response(resp)
     }
 
@@ -177,7 +186,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-preparation-template_destroy")
+            .await?;
         DestroyContentPreparationTemplateResponse::from_response(resp)
     }
 }

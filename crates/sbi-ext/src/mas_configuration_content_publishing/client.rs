@@ -65,7 +65,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_create")
+            .await?;
         CreateContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -87,7 +90,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_replace")
+            .await?;
         ReplaceContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -107,7 +113,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::DELETE,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_destroy")
+            .await?;
         DestroyContentPublishingConfigurationResponse::from_response(resp)
     }
 
@@ -129,7 +138,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.json_as("application/json", body)?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_modify-state")
+            .await?;
         ModifyContentPublishingConfigurationStateResponse::from_response(resp)
     }
 
@@ -149,7 +161,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
         );
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_interrogate-state")
+            .await?;
         InterrogateContentPublishingConfigurationStateResponse::from_response(resp)
     }
 
@@ -171,7 +186,10 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             self.inner.url(super::BASE_PATH, &path),
         );
         req = req.body("application/x-www-form-urlencoded", (body).to_vec())?;
-        let resp = self.inner.execute(req, super::SCOPE).await?;
+        let resp = self
+            .inner
+            .execute(req, "content-publishing-configuration_purge-cache")
+            .await?;
         PurgeContentPublishingCacheResponse::from_response(resp)
     }
 }

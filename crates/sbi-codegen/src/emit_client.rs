@@ -122,6 +122,21 @@ fn param_value(p: &Param, expr: &str) -> String {
     }
 }
 
+/// The scope a client asks its `TokenProvider` for: the module's `SCOPE`, unless the operation's own
+/// `security` does not accept it (TS 26 services list only per-operation scopes such as
+/// `content-hosting-configuration_create`), in which case the first scope of its first alternative.
+fn scope_expr(op: &Operation, module_scope: &str) -> String {
+    let accepted = op.security.is_empty()
+        || op
+            .security
+            .iter()
+            .any(|set| set.iter().any(|s| s == module_scope));
+    match op.security.first().and_then(|set| set.first()) {
+        Some(own) if !accepted => format!("{own:?}"),
+        _ => "super::SCOPE".to_string(),
+    }
+}
+
 /// `callback`: a notification sent to a consumer-supplied URI (first argument) instead of a service path.
 /// `suffix` is the fixed path the spec appends to that URI (`/update`), added by the generated method.
 fn operation(
@@ -130,6 +145,7 @@ fn operation(
     op: &Operation,
     callback: bool,
     suffix: Option<&str>,
+    module_scope: &str,
 ) {
     // ---- signature
     let required: Vec<&Param> = op.params.iter().filter(|p| p.required).collect();
@@ -279,7 +295,11 @@ fn operation(
     let _ = writeln!(
         out,
         "        let resp = self.inner.execute(req, {}).await?;",
-        if callback { "\"\"" } else { "super::SCOPE" }
+        if callback {
+            "\"\"".to_string()
+        } else {
+            scope_expr(op, module_scope)
+        }
     );
     let _ = writeln!(
         out,
@@ -485,6 +505,7 @@ fn options(out: &mut String, ctx: &EmitCtx, op: &Operation) {
 /// Source of `<module>/client.rs` (syntax-checked; formatting is done on the final files).
 pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
     let c = &m.service.client_ident;
+    let scope = m.service.scope.as_deref().unwrap_or("");
     let mut out = String::new();
     let _ = writeln!(
         out,
@@ -523,7 +544,7 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
         );
     }
     for op in &m.ops {
-        operation(&mut out, ctx, op, false, None);
+        operation(&mut out, ctx, op, false, None, scope);
     }
     let _ = writeln!(out, "}}");
 
@@ -556,7 +577,7 @@ pub fn client_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
                     .map(|d| format!("\n\n{d}"))
                     .unwrap_or_default()
             ));
-            operation(&mut out, ctx, &op, true, cb.path_suffix());
+            operation(&mut out, ctx, &op, true, cb.path_suffix(), scope);
         }
         let _ = writeln!(out, "}}");
     }
@@ -592,4 +613,38 @@ pub fn ops_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
     }
     emit::validate(&out).with_context(|| format!("emitting operation types for {}", m.file))?;
     Ok(out)
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::*;
+
+    fn op(security: &[&[&str]]) -> Operation {
+        Operation {
+            security: security
+                .iter()
+                .map(|set| set.iter().map(|s| s.to_string()).collect())
+                .collect(),
+            ..Operation::default()
+        }
+    }
+
+    #[test]
+    fn an_operation_asks_for_the_module_scope_unless_its_own_security_excludes_it() {
+        // TS 29.503: the service-wide scope is one of the accepted alternatives
+        let sdm = op(&[&["nudm-sdm"], &["nudm-sdm", "nudm-sdm:nssai:read"]]);
+        assert_eq!(scope_expr(&sdm, "nudm-sdm"), "super::SCOPE");
+        // no security of its own, or no module scope to compare with
+        assert_eq!(scope_expr(&op(&[]), "x"), "super::SCOPE");
+        // TS 26.510: every operation lists only its own scope; the module constant is the first operation's
+        let create = op(&[&["content-hosting-configuration_create"]]);
+        assert_eq!(
+            scope_expr(&create, "content-hosting-configuration_enumerate"),
+            "\"content-hosting-configuration_create\""
+        );
+        assert_eq!(
+            scope_expr(&create, ""),
+            "\"content-hosting-configuration_create\""
+        );
+    }
 }
