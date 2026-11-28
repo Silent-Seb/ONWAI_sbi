@@ -43,6 +43,9 @@ Callbacks whose expression fixes a path (`{$request.body#/notificationUri}/updat
 and sent to the bare URI, so a standard peer got 404; now mounted at the suffix, notifier appends it (`emit_server::callback_routes`).
 Client scopes: 101 operations (TS 26 mostly) list only per-operation OAuth2 scopes, but every client call asked for the module's
 `SCOPE` (= the first operation's); `emit_client::scope_expr` now passes the operation's own scope when the module scope is not accepted.
+`Debug` of generated structs would print tokens and keys; structs with a property in `emit::SENSITIVE_PROPERTIES` print `<redacted>`
+(test `sbi-base/tests/debug_redaction.rs`). Extend the list when a new release adds such a property.
+
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
 one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).

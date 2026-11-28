@@ -29,7 +29,7 @@ pub struct CipheringKeyResponse {
 }
 
 /// Represents a Ciphering Data Set.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct CipheringDataSet {
     #[serde(rename = "cipheringSetID")]
     pub ciphering_set_id: crate::nlmf_broadcast::types::CipheringSetID,
@@ -58,6 +58,21 @@ pub struct CipheringDataSet {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub tai_list: ::std::option::Option<::sbi_base::ts29571_common_data::types::Bytes>,
+}
+
+impl ::std::fmt::Debug for CipheringDataSet {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("CipheringDataSet")
+            .field("ciphering_set_id", &self.ciphering_set_id)
+            .field("ciphering_key", &::sbi_core::redact::Redacted)
+            .field("c0", &self.c0)
+            .field("lte_pos_sib_types", &self.lte_pos_sib_types)
+            .field("nr_pos_sib_types", &self.nr_pos_sib_types)
+            .field("validity_start_time", &self.validity_start_time)
+            .field("validity_duration", &self.validity_duration)
+            .field("tai_list", &self.tai_list)
+            .finish()
+    }
 }
 
 /// Represents a report of Ciphering Data Set storage.

@@ -121,7 +121,7 @@ pub struct Av5gAka {
 }
 
 /// Contains the result of the authentication.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ConfirmationData {
     #[serde(rename = "resStar")]
     pub res_star: crate::nausf_ue_authentication::types::ResStar,
@@ -134,8 +134,17 @@ pub struct ConfirmationData {
         ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
 }
 
+impl ::std::fmt::Debug for ConfirmationData {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("ConfirmationData")
+            .field("res_star", &::sbi_core::redact::Redacted)
+            .field("supported_features", &self.supported_features)
+            .finish()
+    }
+}
+
 /// Contains the result of the authentication
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ConfirmationDataResponse {
     #[serde(rename = "authResult")]
     pub auth_result: crate::nausf_ue_authentication::types::AuthResult,
@@ -153,8 +162,22 @@ pub struct ConfirmationDataResponse {
     >,
 }
 
+impl ::std::fmt::Debug for ConfirmationDataResponse {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("ConfirmationDataResponse")
+            .field("auth_result", &self.auth_result)
+            .field("supi", &self.supi)
+            .field(
+                "kseaf",
+                &self.kseaf.as_ref().map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("pvs_info", &self.pvs_info)
+            .finish()
+    }
+}
+
 /// Contains information related to the EAP session.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct EapSession {
     #[serde(rename = "eapPayload")]
     pub eap_payload: crate::nausf_ue_authentication::types::EapPayload,
@@ -201,6 +224,24 @@ pub struct EapSession {
     >,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub msk: ::std::option::Option<crate::nausf_ue_authentication::types::Msk>,
+}
+
+impl ::std::fmt::Debug for EapSession {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("EapSession")
+            .field("eap_payload", &self.eap_payload)
+            .field(
+                "k_seaf",
+                &self.k_seaf.as_ref().map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("links", &self.links)
+            .field("auth_result", &self.auth_result)
+            .field("supi", &self.supi)
+            .field("supported_features", &self.supported_features)
+            .field("pvs_info", &self.pvs_info)
+            .field("msk", &self.msk)
+            .finish()
+    }
 }
 
 /// Contains the UE id (i.e. SUPI).

@@ -91,7 +91,7 @@ pub struct SecurityInformation {
 }
 
 /// Represents the revoked authorization notification details.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct SecurityNotification {
     /// String identifying the API invoker assigned by the CAPIF core function.
     #[serde(rename = "apiInvokerId")]
@@ -116,6 +116,24 @@ pub struct SecurityNotification {
     pub cause: crate::capif_security_api::types::Cause,
 }
 
+impl ::std::fmt::Debug for SecurityNotification {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SecurityNotification")
+            .field("api_invoker_id", &self.api_invoker_id)
+            .field("aef_id", &self.aef_id)
+            .field("api_ids", &self.api_ids)
+            .field(
+                "access_token",
+                &self
+                    .access_token
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("cause", &self.cause)
+            .finish()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum AccessTokenReqGrantType {
     #[serde(rename = "client_credentials")]
@@ -125,7 +143,7 @@ pub enum AccessTokenReqGrantType {
 }
 
 /// Represents the access token request information.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AccessTokenReq {
     pub grant_type: crate::capif_security_api::types::AccessTokenReqGrantType,
     pub client_id: ::std::string::String,
@@ -149,6 +167,26 @@ pub struct AccessTokenReq {
     pub redirect_uri: ::std::option::Option<::std::string::String>,
 }
 
+impl ::std::fmt::Debug for AccessTokenReq {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AccessTokenReq")
+            .field("grant_type", &self.grant_type)
+            .field("client_id", &self.client_id)
+            .field("res_owner_id", &self.res_owner_id)
+            .field(
+                "client_secret",
+                &self
+                    .client_secret
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("scope", &self.scope)
+            .field("auth_code", &self.auth_code)
+            .field("redirect_uri", &self.redirect_uri)
+            .finish()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum AccessTokenRspTokenType {
     #[serde(rename = "Bearer")]
@@ -156,7 +194,7 @@ pub enum AccessTokenRspTokenType {
 }
 
 /// Represents the access token response information.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AccessTokenRsp {
     /// JWS Compact Serialized representation of JWS signed JSON object (AccessTokenClaims)
     pub access_token: ::std::string::String,
@@ -164,6 +202,17 @@ pub struct AccessTokenRsp {
     pub expires_in: ::sbi_base::ts29122_common_data::types::DurationSec,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub scope: ::std::option::Option<::std::string::String>,
+}
+
+impl ::std::fmt::Debug for AccessTokenRsp {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AccessTokenRsp")
+            .field("access_token", &::sbi_core::redact::Redacted)
+            .field("token_type", &self.token_type)
+            .field("expires_in", &self.expires_in)
+            .field("scope", &self.scope)
+            .finish()
+    }
 }
 
 /// Represents the claims data structure for the access token.

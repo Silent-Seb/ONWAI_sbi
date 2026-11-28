@@ -115,7 +115,7 @@ pub enum AuthenticationVector {
     Av5GHeAka(crate::nudm_ueau::types::Av5GHeAka),
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AvEapAkaPrime {
     #[serde(rename = "avType")]
     pub av_type: crate::nudm_ueau::types::AvType,
@@ -128,7 +128,20 @@ pub struct AvEapAkaPrime {
     pub ik_prime: crate::nudm_ueau::types::IkPrime,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+impl ::std::fmt::Debug for AvEapAkaPrime {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AvEapAkaPrime")
+            .field("av_type", &self.av_type)
+            .field("rand", &self.rand)
+            .field("xres", &self.xres)
+            .field("autn", &self.autn)
+            .field("ck_prime", &::sbi_core::redact::Redacted)
+            .field("ik_prime", &::sbi_core::redact::Redacted)
+            .finish()
+    }
+}
+
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct Av5GHeAka {
     #[serde(rename = "avType")]
     pub av_type: crate::nudm_ueau::types::AvType,
@@ -137,6 +150,18 @@ pub struct Av5GHeAka {
     pub xres_star: crate::nudm_ueau::types::XresStar,
     pub autn: crate::nudm_ueau::types::Autn,
     pub kausf: crate::nudm_ueau::types::Kausf,
+}
+
+impl ::std::fmt::Debug for Av5GHeAka {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("Av5GHeAka")
+            .field("av_type", &self.av_type)
+            .field("rand", &self.rand)
+            .field("xres_star", &::sbi_core::redact::Redacted)
+            .field("autn", &self.autn)
+            .field("kausf", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -288,7 +313,7 @@ pub struct AvEpsAka {
     pub kasme: crate::nudm_ueau::types::Kasme,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AvImsGbaEapAka {
     #[serde(rename = "avType")]
     pub av_type: crate::nudm_ueau::types::HssAvType,
@@ -297,6 +322,19 @@ pub struct AvImsGbaEapAka {
     pub autn: crate::nudm_ueau::types::Autn,
     pub ck: crate::nudm_ueau::types::ConfidentialityKey,
     pub ik: crate::nudm_ueau::types::IntegrityKey,
+}
+
+impl ::std::fmt::Debug for AvImsGbaEapAka {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AvImsGbaEapAka")
+            .field("av_type", &self.av_type)
+            .field("rand", &self.rand)
+            .field("xres", &self.xres)
+            .field("autn", &self.autn)
+            .field("ck", &::sbi_core::redact::Redacted)
+            .field("ik", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

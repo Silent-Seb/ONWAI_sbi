@@ -159,7 +159,7 @@ pub struct SoftwareImageInfo {
     pub sw_image_ref: ::std::option::Option<::std::string::String>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct RegistrationInfo {
     #[serde(
         rename = "registrationExpiry",
@@ -179,6 +179,22 @@ pub struct RegistrationInfo {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub sec_credential: ::std::option::Option<::std::string::String>,
+}
+
+impl ::std::fmt::Debug for RegistrationInfo {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("RegistrationInfo")
+            .field("registration_expiry", &self.registration_expiry)
+            .field("registration_id", &self.registration_id)
+            .field(
+                "sec_credential",
+                &self
+                    .sec_credential
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
+            .finish()
+    }
 }
 
 /// any of enumerated value

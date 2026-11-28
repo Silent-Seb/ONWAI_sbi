@@ -2811,7 +2811,7 @@ pub struct ExtAmfEventSubscription {
 }
 
 /// Additional information received for an AMF event subscription, e.g. binding indications, statistical information for UE access behavior trends report or UE location trends report.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AmfEventSubscriptionAddInfo {
     #[serde(
         rename = "bindingInfo",
@@ -2878,6 +2878,28 @@ pub struct AmfEventSubscriptionAddInfo {
     pub ue_location_trends: ::std::option::Option<
         ::std::vec::Vec<crate::namf_event_exposure::types::UeLocationTrendsReportItem>,
     >,
+}
+
+impl ::std::fmt::Debug for AmfEventSubscriptionAddInfo {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AmfEventSubscriptionAddInfo")
+            .field("binding_info", &self.binding_info)
+            .field("subscribing_nf_type", &self.subscribing_nf_type)
+            .field("event_sync_ind", &self.event_sync_ind)
+            .field("nf_consumer_info", &self.nf_consumer_info)
+            .field("aoi_state_list", &self.aoi_state_list)
+            .field(
+                "access_token",
+                &self
+                    .access_token
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("amf_set_level_bulk_subs", &self.amf_set_level_bulk_subs)
+            .field("ue_access_behavior_trends", &self.ue_access_behavior_trends)
+            .field("ue_location_trends", &self.ue_location_trends)
+            .finish()
+    }
 }
 
 /// Represents the UE Differentiation Information and its validity time

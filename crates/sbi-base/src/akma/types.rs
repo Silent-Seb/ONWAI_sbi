@@ -31,7 +31,7 @@ pub struct AkmaAfKeyRequest {
 }
 
 /// Represents AKMA Application Key information data.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AkmaAfKeyData {
     #[serde(
         rename = "suppFeat",
@@ -45,6 +45,18 @@ pub struct AkmaAfKeyData {
     pub kaf: ::std::string::String,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub supi: ::std::option::Option<crate::ts29571_common_data::types::Supi>,
+}
+
+impl ::std::fmt::Debug for AkmaAfKeyData {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AkmaAfKeyData")
+            .field("supp_feat", &self.supp_feat)
+            .field("gpsi", &self.gpsi)
+            .field("expiry", &self.expiry)
+            .field("kaf", &::sbi_core::redact::Redacted)
+            .field("supi", &self.supi)
+            .finish()
+    }
 }
 
 /// Represents the AKMA Service Disable Notification.

@@ -3263,7 +3263,7 @@ pub struct DirectNotificationReport {
 }
 
 /// Contains the shared key with the media subcomponent that shares the subscription to  round trip time measurements in the complementary direction.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct RttFlowReference {
     #[serde(
         rename = "flowDir",
@@ -3275,8 +3275,17 @@ pub struct RttFlowReference {
     pub shared_key: crate::ts29571_common_data::types::Uint32,
 }
 
+impl ::std::fmt::Debug for RttFlowReference {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("RttFlowReference")
+            .field("flow_dir", &self.flow_dir)
+            .field("shared_key", &::sbi_core::redact::Redacted)
+            .finish()
+    }
+}
+
 /// It is defined as the RttFlowRerence data type but with the OpenAPI nullable true property.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct RttFlowReferenceRm {
     #[serde(
         rename = "flowDir",
@@ -3286,6 +3295,15 @@ pub struct RttFlowReferenceRm {
     pub flow_dir: ::std::option::Option<crate::npcf_sm_policy_control::types::FlowDirection>,
     #[serde(rename = "sharedKey")]
     pub shared_key: crate::ts29571_common_data::types::Uint32,
+}
+
+impl ::std::fmt::Debug for RttFlowReferenceRm {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("RttFlowReferenceRm")
+            .field("flow_dir", &self.flow_dir)
+            .field("shared_key", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 /// Contains capability support information.

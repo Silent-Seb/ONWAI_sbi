@@ -9,6 +9,7 @@
 //! | [`uri`] | `apiRoot` + base path + path templates, query-string building |
 //! | [`client`] | `Request`/`Response`, `Transport` seam, `SbiClient`, `ReqwestTransport` (feature `reqwest`) |
 //! | [`auth`] | `TokenProvider` seam for OAuth2 client-credentials |
+//! | [`redact`] | `Redacted`: how generated types print key material and tokens in `Debug` |
 //! | [`problem`] | minimal `application/problem+json` body for framework-generated errors |
 //! | [`serve`] | provider side, framework-agnostic: `Incoming` request parsing, reply builders |
 //! | `server` | axum glue for generated routers (feature `axum`) |
@@ -21,6 +22,7 @@ pub mod headers;
 pub mod multipart_related;
 pub mod nullable;
 pub mod problem;
+pub mod redact;
 pub mod serve;
 #[cfg(feature = "axum")]
 pub mod server;

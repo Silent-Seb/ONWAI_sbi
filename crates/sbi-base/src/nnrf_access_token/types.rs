@@ -160,7 +160,7 @@ pub enum AccessTokenRspTokenType {
 }
 
 /// Contains information related to the access token response
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AccessTokenRsp {
     /// JWS Compact Serialized representation of JWS signed JSON object (AccessTokenClaims)
     pub access_token: ::std::string::String,
@@ -169,6 +169,17 @@ pub struct AccessTokenRsp {
     pub expires_in: ::std::option::Option<i64>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub scope: ::std::option::Option<::std::string::String>,
+}
+
+impl ::std::fmt::Debug for AccessTokenRsp {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AccessTokenRsp")
+            .field("access_token", &::sbi_core::redact::Redacted)
+            .field("token_type", &self.token_type)
+            .field("expires_in", &self.expires_in)
+            .field("scope", &self.scope)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

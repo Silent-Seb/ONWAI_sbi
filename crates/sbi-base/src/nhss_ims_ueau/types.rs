@@ -64,13 +64,25 @@ pub struct SipAuthenticationInfoResult {
 }
 
 /// Contains RAND, XRES, AUTN, CK, and IK
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct _3GAkaAv {
     pub rand: crate::nudm_ueau::types::Rand,
     pub xres: crate::nudm_ueau::types::Xres,
     pub autn: crate::nudm_ueau::types::Autn,
     pub ck: crate::nudm_ueau::types::ConfidentialityKey,
     pub ik: crate::nudm_ueau::types::IntegrityKey,
+}
+
+impl ::std::fmt::Debug for _3GAkaAv {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("_3GAkaAv")
+            .field("rand", &self.rand)
+            .field("xres", &self.xres)
+            .field("autn", &self.autn)
+            .field("ck", &::sbi_core::redact::Redacted)
+            .field("ik", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 /// Parameters used for the Digest authentication scheme

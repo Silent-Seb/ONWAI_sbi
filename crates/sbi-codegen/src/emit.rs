@@ -132,19 +132,93 @@ fn field(out: &mut String, f: &Field, ctx: &EmitCtx) {
     let _ = writeln!(out, "    pub {}: {ty},", f.ident);
 }
 
+/// JSON property names that carry key material or a bearer token. A struct with one of them gets a
+/// hand-written `Debug` that prints the value as `<redacted>` (the types derive `Debug` otherwise, and
+/// logging a message with `{:?}` would put the secret in the log). Found by scanning every property name
+/// of the Rel-20 specs for keys, tokens and secrets; extend the list when a release adds one.
+pub const SENSITIVE_PROPERTIES: &[&str] = &[
+    "access_token",
+    "accessToken",
+    "token",
+    "client_secret",
+    "onboardingSecret",
+    "secCredential",
+    "sharedKey",
+    "encPermanentKey",
+    "encOpcKey",
+    "kausf",
+    "kseaf",
+    "kSeaf",
+    "kaf",
+    "kAkma",
+    "xresStar",
+    "resStar",
+    "ck",
+    "ik",
+    "ckPrime",
+    "ikPrime",
+    "cipheringKey",
+];
+
+fn is_sensitive(f: &Field) -> bool {
+    !f.flatten && SENSITIVE_PROPERTIES.contains(&f.json.as_str())
+}
+
+/// `impl Debug` for a struct that has sensitive fields.
+fn redacting_debug(out: &mut String, name: &str, fields: &[Field], ctx: &EmitCtx) {
+    let _ = writeln!(
+        out,
+        "impl ::std::fmt::Debug for {name} {{\n    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {{\n        f.debug_struct({name:?})"
+    );
+    for fl in fields {
+        if is_sensitive(fl) {
+            let optional = if fl.required {
+                fl.nullable && !ctx.is_nullable(&fl.ty)
+            } else {
+                true
+            };
+            if optional {
+                let _ = writeln!(
+                    out,
+                    "            .field({:?}, &self.{}.as_ref().map(|_| ::sbi_core::redact::Redacted))",
+                    fl.ident, fl.ident
+                );
+            } else {
+                let _ = writeln!(
+                    out,
+                    "            .field({:?}, &::sbi_core::redact::Redacted)",
+                    fl.ident
+                );
+            }
+        } else {
+            let _ = writeln!(
+                out,
+                "            .field({:?}, &self.{})",
+                fl.ident, fl.ident
+            );
+        }
+    }
+    let _ = writeln!(out, "            .finish()\n    }}\n}}\n");
+}
+
 fn item(out: &mut String, it: &Item, ctx: &EmitCtx) {
     doc(out, "", it.doc.as_deref());
     match &it.kind {
         Kind::Struct(fields) => {
+            let redact = fields.iter().any(is_sensitive);
             let _ = writeln!(
                 out,
-                "#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]"
+                "#[derive({}Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]",
+                if redact { "" } else { "Debug, " }
             );
             let _ = writeln!(out, "pub struct {} {{", it.name);
             for f in fields {
                 field(out, f, ctx);
             }
             let _ = writeln!(out, "}}\n");
+            if redact {
+                redacting_debug(out, &it.name, fields, ctx);
+            }
         }
         Kind::StringEnum(vs) => {
             let _ = writeln!(
