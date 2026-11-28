@@ -338,6 +338,11 @@ generated output.
 6. ✅ All 495 files in 3 crates + `onwai-sbi` facade; `spec_coverage` test asserts every file is generated exactly once.
 7. 🚧 Docs ([architecture](docs/architecture.md), [mapping rules](docs/mapping-rules.md), [regenerating](docs/regenerating.md)) done; still open: richer string formats, constraint validation, runnable examples, first release.
 
+**Future work (deliberately deferred, management plane is a minor use case):** TS 28.572 (`plan_management`) schemas
+that combine `properties` with a `oneOf`/`anyOf` of real alternatives. The generator keeps only one of the two, so
+11 schemas do not round-trip (listed in `codegen/roundtrip-known.txt`). The fix is a struct for the properties with a
+`#[serde(flatten)]` union for the alternatives. The core-network interfaces (TS 29.xxx) are not affected.
+
 What has actually been run is listed under [Verification](#verification). Not yet run: a full (non-sliced) compile
 of `sbi-base --all-features` and the GitHub Actions workflow.
 

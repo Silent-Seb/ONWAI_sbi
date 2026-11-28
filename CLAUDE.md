@@ -46,6 +46,9 @@ CI (`.github/workflows/ci.yml`) is green as of 64fc9c0 (2026-11-27). The repo is
 clippy was killed with exit code 143) and `CARGO_INCREMENTAL=0` / `CARGO_PROFILE_DEV_DEBUG=0` (clean build ~2 GB
 instead of tens of GB). Emulated locally (2 CPUs, 7 GB, 10 GB swap): clippy 4m30s, test 6m23s, xtask check 31s.
 
+Future work, deprioritised by the user (management plane is minor in their use): TS 28.572 `properties` + `oneOf`
+(11 known round-trip failures in `plan_management`; do not start without being asked).
+
 Other open items: runnable `examples/`, `CHANGELOG`/`CONTRIBUTING`, package metadata (`repository`, `readme`;
 `publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 41 generator
 warnings (5 TS 28.572 `properties` + `oneOf` schemas, `AreaScope`, `allOf` members that are not objects).

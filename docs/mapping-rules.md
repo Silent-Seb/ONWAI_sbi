@@ -131,7 +131,9 @@ unit test and will engage if a later release introduces one.
 ## Known limitations
 
 - A schema with `properties` next to a `oneOf`/`anyOf` whose members are real schemas (5 in TS 28.572) loses its
-  properties; `required`-only alternatives (506 schemas) are recognised as validation and ignored.
+  properties; `required`-only alternatives (506 schemas) are recognised as validation and ignored. **Future work**
+  (management plane, low priority): model it as a struct plus a `#[serde(flatten)]` union. 11 schemas are affected
+  once embedding schemas are counted (`codegen/roundtrip-known.txt`).
 
 - String formats are not mapped to richer types (`chrono`, `uuid`, URI newtypes): they stay `String`.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.
