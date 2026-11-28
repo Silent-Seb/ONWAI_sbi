@@ -101,6 +101,7 @@ Each module with operations has four files: `ops.rs` (options structs, body enum
 | return value | the *same* `<Op>Response` enum a client receives; `into_outgoing()` encodes it (status from the variant, headers from `Reply`, body by media type; `Problem` serialises the typed `ProblemDetails`) |
 | request parsing | `sbi_core::serve::Incoming`: path/query/header values parse as a string first, then as JSON text (numbers, bools); arrays follow `explode`/CSV; `content: application/json` parameters use the `*_json` accessors; malformed input → `400` problem, wrong media type → `415` |
 | `fn router(Arc<S>) -> axum::Router` | all routes, nested under the service's `BASE_PATH` |
+| path templates | each segment with a placeholder is captured whole (`{sbi_segN}`) and split by the template inside the handler, so `/{className}={id}` (TS 28.532: two placeholders in one segment, which axum rejects) works, and templates that differ only in a placeholder name share one route |
 
 Callbacks (`callbacks:` of an operation; 359 in Rel-20) are notifications the *producer* sends to a URI the *consumer*
 put in a request body:

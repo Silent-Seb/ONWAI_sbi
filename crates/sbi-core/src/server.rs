@@ -109,6 +109,99 @@ fn method_filter(m: &http::Method) -> Option<axum::routing::MethodFilter> {
     })
 }
 
+/// One piece of a path segment: literal text or a `{placeholder}`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Piece {
+    Lit(String),
+    Param(String),
+}
+
+/// Splits an OpenAPI path template into segments of pieces (`/{className}={id}` is one segment with
+/// the pieces `{className}`, `=`, `{id}`).
+fn parse_template(path: &str) -> Vec<Vec<Piece>> {
+    path.trim_start_matches('/')
+        .split('/')
+        .map(|seg| {
+            let mut pieces = Vec::new();
+            let mut rest = seg;
+            while !rest.is_empty() {
+                match rest.find('{') {
+                    Some(0) => {
+                        let end = rest.find('}').unwrap_or(rest.len() - 1);
+                        pieces.push(Piece::Param(rest[1..end].to_string()));
+                        rest = &rest[end + 1..];
+                    }
+                    Some(i) => {
+                        pieces.push(Piece::Lit(rest[..i].to_string()));
+                        rest = &rest[i..];
+                    }
+                    None => {
+                        pieces.push(Piece::Lit(rest.to_string()));
+                        rest = "";
+                    }
+                }
+            }
+            pieces
+        })
+        .collect()
+}
+
+/// Prefix of the axum parameter that captures a whole segment of a template.
+const SEGMENT_PARAM: &str = "sbi_seg";
+
+/// The axum route for a template: every segment with a placeholder becomes one capture `{sbi_segN}`.
+///
+/// axum allows one parameter per segment (`/{className}={id}` panics) and rejects two routes whose paths
+/// differ only in a parameter name (`/{a}` and `/{b}`), both of which occur in the specs (TS 28.532).
+/// Capturing whole segments under positional names makes equal shapes one route; the handler then splits
+/// the captured text into the template's named placeholders ([`bind_segment`]).
+fn axum_path(template: &[Vec<Piece>]) -> String {
+    let mut out = String::new();
+    for (i, seg) in template.iter().enumerate() {
+        out.push('/');
+        if seg.iter().any(|p| matches!(p, Piece::Param(_))) {
+            out.push_str(&format!("{{{SEGMENT_PARAM}{i}}}"));
+        } else {
+            for p in seg {
+                if let Piece::Lit(l) = p {
+                    out.push_str(l);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Splits `text` (one captured path segment) into the placeholders of `pieces`; `None` when the literals
+/// of the template do not occur in it.
+fn bind_segment(pieces: &[Piece], text: &str) -> Option<Vec<(String, String)>> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    let mut i = 0;
+    while i < pieces.len() {
+        match &pieces[i] {
+            Piece::Lit(l) => {
+                rest = rest.strip_prefix(l.as_str())?;
+                i += 1;
+            }
+            Piece::Param(name) => {
+                let value = match pieces.get(i + 1) {
+                    Some(Piece::Lit(l)) => {
+                        let at = rest.find(l.as_str())?;
+                        let v = &rest[..at];
+                        rest = &rest[at..];
+                        v
+                    }
+                    _ => std::mem::take(&mut rest),
+                };
+                out.push((name.clone(), value.to_string()));
+                i += 1;
+            }
+        }
+    }
+    rest.is_empty().then_some(out)
+}
+
 /// Mounts `handler` at `path` (OpenAPI `{param}` syntax, which axum shares) for one HTTP method. The
 /// handler receives the parsed [`crate::serve::Incoming`] and returns the reply to send.
 ///
@@ -130,21 +223,48 @@ where
     use axum::extract::{RawPathParams, RawQuery};
     let filter =
         method_filter(&method).unwrap_or_else(|| panic!("unsupported HTTP method {method}"));
+    let template = std::sync::Arc::new(parse_template(path));
+    let route = axum_path(&template);
     let on_request =
         move |params: RawPathParams, RawQuery(query): RawQuery, headers: HeaderMap, body: Bytes| {
-            let (service, handler) = (service.clone(), handler.clone());
+            let (service, handler, template) = (service.clone(), handler.clone(), template.clone());
+            // parameters of an enclosing `nest` keep their names; captured segments are split by the template
+            let mut path_params = std::collections::HashMap::new();
+            let mut segments = Vec::new();
+            for (k, v) in params.iter() {
+                match k
+                    .strip_prefix(SEGMENT_PARAM)
+                    .and_then(|i| i.parse::<usize>().ok())
+                {
+                    Some(i) => segments.push((i, v.to_string())),
+                    None => {
+                        path_params.insert(k.to_string(), v.to_string());
+                    }
+                }
+            }
+            let mut mismatch = false;
+            for (i, text) in segments {
+                match template.get(i).and_then(|seg| bind_segment(seg, &text)) {
+                    Some(bound) => path_params.extend(bound),
+                    None => mismatch = true,
+                }
+            }
             let incoming = crate::serve::Incoming {
-                path_params: params
-                    .iter()
-                    .map(|(k, v)| (k.to_string(), v.to_string()))
-                    .collect(),
+                path_params,
                 query,
                 headers,
                 body,
             };
-            async move { into_axum(handler(service, incoming).await) }
+            async move {
+                if mismatch {
+                    let p = GenericProblem::new(404, "Not Found")
+                        .detail("the path does not match the resource template");
+                    return into_axum(crate::serve::problem_reply(p));
+                }
+                into_axum(handler(service, incoming).await)
+            }
         };
-    router.route(path, axum::routing::on(filter, on_request))
+    router.route(&route, axum::routing::on(filter, on_request))
 }
 
 /// Nests `router` under the service's base path (`/namf-comm/v1`); an empty base path leaves it as is.
@@ -191,5 +311,92 @@ mod tests {
             Some(400)
         );
         assert!(decode_json::<serde_json::Value>(&h, &Bytes::from_static(b"{}")).is_ok());
+    }
+
+    #[test]
+    fn templates_become_one_capture_per_segment() {
+        let t = parse_template("/{className}={id}");
+        assert_eq!(axum_path(&t), "/{sbi_seg0}");
+        assert_eq!(
+            axum_path(&parse_template("/{URI-LDN-first-part}")),
+            "/{sbi_seg0}"
+        );
+        assert_eq!(
+            axum_path(&parse_template("/ue-contexts/{ueContextId}/assign-ebi")),
+            "/ue-contexts/{sbi_seg1}/assign-ebi"
+        );
+        assert_eq!(axum_path(&parse_template("/")), "/");
+    }
+
+    #[test]
+    fn captured_segments_are_split_by_the_template() {
+        let t = parse_template("/{className}={id}");
+        let got = bind_segment(&t[0], "ManagedElement=1,Foo=a=b").unwrap();
+        assert_eq!(
+            got,
+            vec![
+                ("className".to_string(), "ManagedElement".to_string()),
+                ("id".to_string(), "1,Foo=a=b".to_string())
+            ]
+        );
+        assert!(bind_segment(&t[0], "no-equals-sign").is_none());
+        let t = parse_template("/{a}");
+        assert_eq!(
+            bind_segment(&t[0], "x y").unwrap(),
+            vec![("a".into(), "x y".into())]
+        );
+    }
+
+    #[tokio::test]
+    async fn same_shaped_templates_share_a_route_and_bind_their_own_names() {
+        use tower::ServiceExt;
+        let h = |name: &'static str| {
+            move |_s: std::sync::Arc<()>, req: crate::serve::Incoming| async move {
+                let mut got: Vec<_> = req.path_params.into_iter().collect();
+                got.sort();
+                crate::serve::json_reply(200, HeaderMap::new(), "application/json", &(name, got))
+            }
+        };
+        let svc = std::sync::Arc::new(());
+        let r = Router::new();
+        let r = add_route(
+            r,
+            "/{className}={id}",
+            http::Method::GET,
+            svc.clone(),
+            h("mixed"),
+        );
+        let r = add_route(r, "/{first}", http::Method::POST, svc, h("plain"));
+        let call = |m: &str, uri: &str| {
+            let r = r.clone();
+            let req = http::Request::builder()
+                .method(m)
+                .uri(uri)
+                .body(Body::empty())
+                .unwrap();
+            async move {
+                let resp = r.oneshot(req).await.unwrap();
+                let status = resp.status().as_u16();
+                let body = axum::body::to_bytes(resp.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                (
+                    status,
+                    serde_json::from_slice::<serde_json::Value>(&body).unwrap(),
+                )
+            }
+        };
+        let (st, v) = call("GET", "/ManagedElement=1").await;
+        assert_eq!(st, 200);
+        assert_eq!(
+            v,
+            serde_json::json!(["mixed", [["className", "ManagedElement"], ["id", "1"]]])
+        );
+        let (st, v) = call("POST", "/anything").await;
+        assert_eq!(st, 200);
+        assert_eq!(v, serde_json::json!(["plain", [["first", "anything"]]]));
+        let (st, v) = call("GET", "/no-equals").await;
+        assert_eq!(st, 404);
+        assert_eq!(v["status"], 404);
     }
 }
