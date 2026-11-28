@@ -139,8 +139,11 @@ pub struct QueryParams(Vec<(String, String)>);
 
 impl QueryParams {
     pub fn parse(query: Option<&str>) -> Self {
+        // `+` is a space in the query strings most HTTP stacks produce (Go `url.Values`, Python `requests`,
+        // HTML forms) and in what most servers read; a plus that means a plus arrives as `%2B`, as our own
+        // client sends it
         let decode = |s: &str| {
-            percent_encoding::percent_decode_str(s)
+            percent_encoding::percent_decode_str(&s.replace('+', " "))
                 .decode_utf8_lossy()
                 .into_owned()
         };
@@ -380,6 +383,16 @@ mod tests {
                 .is_string()
         );
         assert!(parse_scalar::<i64>("x").is_err());
+    }
+
+    #[test]
+    fn a_plus_in_a_query_is_a_space_and_an_escaped_plus_is_a_plus() {
+        let r = incoming("a=b+c&p=%2B49&j=%7B%22mcc%22%3A+%22001%22%7D", &[], "");
+        let q = r.query();
+        assert_eq!(q.get::<String>("a").unwrap().unwrap(), "b c");
+        assert_eq!(q.get::<String>("p").unwrap().unwrap(), "+49");
+        let j: serde_json::Value = q.get_json("j").unwrap().unwrap();
+        assert_eq!(j["mcc"], "001");
     }
 
     #[test]

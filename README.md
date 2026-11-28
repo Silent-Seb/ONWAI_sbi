@@ -186,6 +186,8 @@ axum::serve(listener, app).await?;
 **Notifications** (callbacks; `crates/sbi-base/tests/callbacks_roundtrip.rs`): the producer sends with
 `NnrfNfManagementNotifier::on_nf_status_event(callback_uri, body, options)`; the consumer implements
 `NnrfNfManagementNotifications` and mounts `callback_router(...)`.
+Where the spec fixes a path after the registered URI (`{$request.body#/notificationUri}/update`, 39 callbacks), the router mounts
+the callback at that path and the notifier appends it, so `callback_uri` is the registered value itself.
 
 Handlers return the same `<Op>Response` enum a client receives, so a producer and a consumer written with this library
 agree on encoding by construction.
