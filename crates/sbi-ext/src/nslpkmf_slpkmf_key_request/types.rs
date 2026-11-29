@@ -14,11 +14,20 @@ pub struct UnicastKeyReqData {
 }
 
 /// Representation of the successfully requested keying material.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct UnicastKeyRspData {
     pub kslp: crate::nslpkmf_slpkmf_key_request::types::Kslp,
     #[serde(rename = "kslpFreshness2")]
     pub kslp_freshness2: crate::nslpkmf_slpkmf_key_request::types::KslpFreshnessParameter2,
+}
+
+impl ::std::fmt::Debug for UnicastKeyRspData {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("UnicastKeyRspData")
+            .field("kslp", &::sbi_core::redact::Redacted)
+            .field("kslp_freshness2", &self.kslp_freshness2)
+            .finish()
+    }
 }
 
 /// Ranging User Key ID

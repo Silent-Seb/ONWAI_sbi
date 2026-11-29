@@ -239,7 +239,10 @@ impl ::std::fmt::Debug for EapSession {
             .field("supi", &self.supi)
             .field("supported_features", &self.supported_features)
             .field("pvs_info", &self.pvs_info)
-            .field("msk", &self.msk)
+            .field(
+                "msk",
+                &self.msk.as_ref().map(|_| ::sbi_core::redact::Redacted),
+            )
             .finish()
     }
 }

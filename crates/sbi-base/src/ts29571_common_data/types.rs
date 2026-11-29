@@ -6119,7 +6119,7 @@ pub struct MbsSecurityContext {
 }
 
 /// MBS Security Key Data Structure
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct MbsKeyInfo {
     #[serde(rename = "keyDomainId")]
     pub key_domain_id: crate::ts29571_common_data::types::Bytes,
@@ -6141,6 +6141,25 @@ pub struct MbsKeyInfo {
     pub mtk_id: ::std::option::Option<crate::ts29571_common_data::types::Bytes>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub mtk: ::std::option::Option<crate::ts29571_common_data::types::Bytes>,
+}
+
+impl ::std::fmt::Debug for MbsKeyInfo {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("MbsKeyInfo")
+            .field("key_domain_id", &self.key_domain_id)
+            .field("msk_id", &self.msk_id)
+            .field(
+                "msk",
+                &self.msk.as_ref().map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("msk_lifetime", &self.msk_lifetime)
+            .field("mtk_id", &self.mtk_id)
+            .field(
+                "mtk",
+                &self.mtk.as_ref().map(|_| ::sbi_core::redact::Redacted),
+            )
+            .finish()
+    }
 }
 
 /// Ingress Tunnel Address Information

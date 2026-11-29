@@ -33,7 +33,7 @@ pub struct GetAuthenticationRequest {
 }
 
 /// Contains the calculated XRES and optionally the AIoT device permanent identifier used to calculate it.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AuthData {
     pub xres: ::sbi_base::nudm_ueau::types::Xres,
     #[serde(
@@ -43,6 +43,15 @@ pub struct AuthData {
     )]
     pub aiot_dev_perm_id:
         ::std::option::Option<::sbi_base::ts29571_common_data::types::AiotDevPermId>,
+}
+
+impl ::std::fmt::Debug for AuthData {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AuthData")
+            .field("xres", &::sbi_core::redact::Redacted)
+            .field("aiot_dev_perm_id", &self.aiot_dev_perm_id)
+            .finish()
+    }
 }
 
 /// Contains a RANDAIOT_d value and a list of associated AuthData entries.
@@ -73,10 +82,18 @@ pub struct GetSessionKeyRequest {
 }
 
 /// Contains the Kaiotf.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct GetSessionKeyResponse {
     #[serde(rename = "kAiotf")]
     pub k_aiotf: crate::nadm_sec::types::Kaiotf,
+}
+
+impl ::std::fmt::Debug for GetSessionKeyResponse {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("GetSessionKeyResponse")
+            .field("k_aiotf", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 /// Contains a AIoT Device Permanent Identifier and Resynchronization Indicator.

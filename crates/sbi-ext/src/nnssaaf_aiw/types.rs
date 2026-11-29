@@ -74,7 +74,7 @@ pub struct AuthConfirmationData {
 }
 
 /// This data type contains the authentication and authorization result from  the NSSAAF to the UE.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AuthConfirmationResponse {
     pub supi: ::sbi_base::ts29571_common_data::types::Supi,
     #[serde(rename = "eapMessage")]
@@ -102,6 +102,22 @@ pub struct AuthConfirmationResponse {
     )]
     pub supported_features:
         ::std::option::Option<::sbi_base::ts29571_common_data::types::SupportedFeatures>,
+}
+
+impl ::std::fmt::Debug for AuthConfirmationResponse {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AuthConfirmationResponse")
+            .field("supi", &self.supi)
+            .field("eap_message", &self.eap_message)
+            .field("auth_result", &self.auth_result)
+            .field("pvs_info", &self.pvs_info)
+            .field(
+                "msk",
+                &self.msk.as_ref().map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("supported_features", &self.supported_features)
+            .finish()
+    }
 }
 
 /// contains the resource ID of authentication context

@@ -24,7 +24,7 @@ pub struct BootstrappingInfoRequest {
 }
 
 /// Response body of the HTTP POST operation for resource /bootstrapping-info-request
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct BootstrappingInfoResponse {
     #[serde(rename = "meKeyMaterial")]
     pub me_key_material: crate::nbsp_gba::types::MeKeyMaterial,
@@ -61,6 +61,29 @@ pub struct BootstrappingInfoResponse {
     pub gba_type: ::std::option::Option<crate::nbsp_gba::types::GbaType>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub impi: ::std::option::Option<crate::nbsp_gba::types::Impi>,
+}
+
+impl ::std::fmt::Debug for BootstrappingInfoResponse {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("BootstrappingInfoResponse")
+            .field("me_key_material", &::sbi_core::redact::Redacted)
+            .field(
+                "uicc_key_material",
+                &self
+                    .uicc_key_material
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("key_expiry_time", &self.key_expiry_time)
+            .field(
+                "bootstrapping_info_creation_time",
+                &self.bootstrapping_info_creation_time,
+            )
+            .field("uss_list", &self.uss_list)
+            .field("gba_type", &self.gba_type)
+            .field("impi", &self.impi)
+            .finish()
+    }
 }
 
 /// Request body of the HTTP POST operation for resource /push-info-request
@@ -112,7 +135,7 @@ pub struct PushInfoRequest {
 }
 
 /// Response body of the HTTP POST operation for resource /push-info-request
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct PushInfoResponse {
     #[serde(rename = "meKeyMaterial")]
     pub me_key_material: crate::nbsp_gba::types::MeKeyMaterial,
@@ -158,6 +181,34 @@ pub struct PushInfoResponse {
     )]
     pub security_features_response:
         ::std::option::Option<::std::vec::Vec<crate::nbsp_gba::types::SecFeature>>,
+}
+
+impl ::std::fmt::Debug for PushInfoResponse {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("PushInfoResponse")
+            .field("me_key_material", &::sbi_core::redact::Redacted)
+            .field("gba_push_info", &self.gba_push_info)
+            .field(
+                "uicc_key_material",
+                &self
+                    .uicc_key_material
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
+            .field("key_expiry_time", &self.key_expiry_time)
+            .field(
+                "bootstrapping_info_creation_time",
+                &self.bootstrapping_info_creation_time,
+            )
+            .field("uss_list", &self.uss_list)
+            .field("gba_type", &self.gba_type)
+            .field("impi", &self.impi)
+            .field(
+                "security_features_response",
+                &self.security_features_response,
+            )
+            .finish()
+    }
 }
 
 /// NAF ID, containing the NAF FQDN and the Ua Security Protocol Identifier

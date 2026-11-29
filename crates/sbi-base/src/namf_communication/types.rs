@@ -2492,12 +2492,21 @@ pub struct NgKsi {
 }
 
 /// Represents the Kamf or K'amf
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct KeyAmf {
     #[serde(rename = "keyType")]
     pub key_type: crate::namf_communication::types::KeyAmfType,
     #[serde(rename = "keyVal")]
     pub key_val: ::std::string::String,
+}
+
+impl ::std::fmt::Debug for KeyAmf {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("KeyAmf")
+            .field("key_type", &self.key_type)
+            .field("key_val", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 /// Represents the expected UE behavior (e.g. UE moving trajectory) and its validity period

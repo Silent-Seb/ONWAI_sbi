@@ -126,7 +126,13 @@ impl ::std::fmt::Debug for AuthenticationSubscription {
                     .as_ref()
                     .map(|_| ::sbi_core::redact::Redacted),
             )
-            .field("enc_topc_key", &self.enc_topc_key)
+            .field(
+                "enc_topc_key",
+                &self
+                    .enc_topc_key
+                    .as_ref()
+                    .map(|_| ::sbi_core::redact::Redacted),
+            )
             .field("vector_generation_in_hss", &self.vector_generation_in_hss)
             .field("hss_group_id", &self.hss_group_id)
             .field("n5gc_auth_method", &self.n5gc_auth_method)

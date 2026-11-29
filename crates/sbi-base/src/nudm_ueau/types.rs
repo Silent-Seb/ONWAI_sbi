@@ -133,7 +133,7 @@ impl ::std::fmt::Debug for AvEapAkaPrime {
         f.debug_struct("AvEapAkaPrime")
             .field("av_type", &self.av_type)
             .field("rand", &self.rand)
-            .field("xres", &self.xres)
+            .field("xres", &::sbi_core::redact::Redacted)
             .field("autn", &self.autn)
             .field("ck_prime", &::sbi_core::redact::Redacted)
             .field("ik_prime", &::sbi_core::redact::Redacted)
@@ -303,7 +303,7 @@ pub enum HssAuthenticationVectors {
     AvEapAkaPrimeList(::std::vec::Vec<crate::nudm_ueau::types::AvEapAkaPrime>),
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct AvEpsAka {
     #[serde(rename = "avType")]
     pub av_type: crate::nudm_ueau::types::HssAvType,
@@ -311,6 +311,18 @@ pub struct AvEpsAka {
     pub xres: crate::nudm_ueau::types::Xres,
     pub autn: crate::nudm_ueau::types::Autn,
     pub kasme: crate::nudm_ueau::types::Kasme,
+}
+
+impl ::std::fmt::Debug for AvEpsAka {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AvEpsAka")
+            .field("av_type", &self.av_type)
+            .field("rand", &self.rand)
+            .field("xres", &::sbi_core::redact::Redacted)
+            .field("autn", &self.autn)
+            .field("kasme", &::sbi_core::redact::Redacted)
+            .finish()
+    }
 }
 
 #[derive(Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -329,7 +341,7 @@ impl ::std::fmt::Debug for AvImsGbaEapAka {
         f.debug_struct("AvImsGbaEapAka")
             .field("av_type", &self.av_type)
             .field("rand", &self.rand)
-            .field("xres", &self.xres)
+            .field("xres", &::sbi_core::redact::Redacted)
             .field("autn", &self.autn)
             .field("ck", &::sbi_core::redact::Redacted)
             .field("ik", &::sbi_core::redact::Redacted)

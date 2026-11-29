@@ -2,6 +2,7 @@
 //! logs). The generated structs with such properties have a hand-written `Debug`.
 //!
 //! slice-roots: nnrf_access_token::AccessTokenRsp, nudm_ueau::Av5GHeAka, subscription_data::AuthenticationSubscription
+//! slice-roots: namf_communication::KeyAmf, ts29571_common_data::MbsKeyInfo, nudm_ueau::AvEapAkaPrime
 
 use sbi_base::nnrf_access_token::types::AccessTokenRsp;
 use sbi_base::nudm_ueau::types::Av5GHeAka;
@@ -61,4 +62,33 @@ fn an_optional_secret_keeps_its_shape() {
         serde_json::from_value(json!({"authenticationMethod": "5G_AKA"})).unwrap();
     let text = format!("{without:?}");
     assert!(text.contains("enc_permanent_key: None"), "{text}");
+}
+
+#[test]
+fn k_amf_mbs_keys_and_the_eap_msk_are_redacted() {
+    let k: sbi_base::namf_communication::types::KeyAmf =
+        serde_json::from_value(json!({"keyType": "KAMF", "keyVal": "KAMF-SECRET-VALUE"})).unwrap();
+    let text = format!("{k:?}");
+    assert!(!text.contains("SECRET") && text.contains("Kamf"), "{text}");
+
+    let m: sbi_base::ts29571_common_data::types::MbsKeyInfo = serde_json::from_value(json!({
+        "keyDomainId": "AAAA", "mskId": "MSKIDSECRET", "msk": "MSKSECRET", "mtkId": "MTKIDVALUE", "mtk": "MTKSECRET"
+    }))
+    .unwrap();
+    let text = format!("{m:?}");
+    assert!(
+        !text.contains("MSKSECRET") && !text.contains("MTKSECRET"),
+        "{text}"
+    );
+
+    let av: sbi_base::nudm_ueau::types::AvEapAkaPrime = serde_json::from_value(json!({
+        "avType": "EAP_AKA_PRIME",
+        "rand": "0123456789abcdef0123456789abcdef",
+        "xres": "XRESSECRET0123",
+        "autn": "0123456789abcdef0123456789abcdef",
+        "ckPrime": "0123456789abcdef0123456789abcdef",
+        "ikPrime": "0123456789abcdef0123456789abcdef"
+    }))
+    .unwrap();
+    assert!(!format!("{av:?}").contains("XRESSECRET"));
 }

@@ -77,7 +77,7 @@ impl ::std::fmt::Debug for _3GAkaAv {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.debug_struct("_3GAkaAv")
             .field("rand", &self.rand)
-            .field("xres", &self.xres)
+            .field("xres", &::sbi_core::redact::Redacted)
             .field("autn", &self.autn)
             .field("ck", &::sbi_core::redact::Redacted)
             .field("ik", &::sbi_core::redact::Redacted)

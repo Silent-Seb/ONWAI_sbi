@@ -158,6 +158,17 @@ pub const SENSITIVE_PROPERTIES: &[&str] = &[
     "ckPrime",
     "ikPrime",
     "cipheringKey",
+    // K_AMF, EAP MSK, MBS keys, K_ASME, AIoT / SLP / GBA keys, encrypted TOPc, XRES (added 2026-11-29)
+    "keyVal",
+    "msk",
+    "mtk",
+    "kasme",
+    "kAiotf",
+    "kslp",
+    "meKeyMaterial",
+    "uiccKeyMaterial",
+    "encTopcKey",
+    "xres",
 ];
 
 fn is_sensitive(f: &Field) -> bool {
