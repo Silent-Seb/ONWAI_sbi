@@ -33,7 +33,10 @@ radio_network_expectation::RadioNetworkExpectationObject
 radio_service_expectation::RadioServiceExpectation
 radio_service_expectation::RadioServiceExpectationObject
 
-# Not analysed yet (instance does not survive deserialise -> serialise; probably the same-required-set union
-# ambiguity of docs/mapping-rules.md, "Known limitations", or members dropped as above).
+# Same-required-set unions (docs/mapping-rules.md, "Known limitations"): the members share their (empty) required
+# set, so the first member that parses wins and the other members' keys are dropped. NrmRoot is a oneOf of
+# {SubNetwork} and {ManagedElement}, so a ManagedElement-only instance reads as the first member and loses its
+# data; ResourcesGenericNrm is a union of ten `*Single` types with the same shape. Only TS 28 NRM files have
+# these (15 unions; the TS 29 schemas whose anyOf lists only `required` sets are validation-only and handled).
 generic_nrm::NrmRoot
 generic_nrm::ResourcesGenericNrm
