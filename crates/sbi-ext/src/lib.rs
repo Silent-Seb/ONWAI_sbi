@@ -119,6 +119,7 @@ pub mod capif_open_discover_service_api;
 pub mod capif_publish_service_api;
 #[cfg(feature = "capif-routing-info-api")]
 pub mod capif_routing_info_api;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `capif-publish-service-api` with them.
 #[cfg(feature = "capif-publish-service-api")]
 pub mod capif_security_api;
 #[cfg(feature = "chargeable-party")]
@@ -153,6 +154,7 @@ pub mod eecs_ecs_service_provisioning;
 pub mod eecs_ees_registration;
 #[cfg(feature = "eecs-service-provisioning")]
 pub mod eecs_service_provisioning;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `eecs-service-provisioning` with them.
 #[cfg(feature = "eecs-service-provisioning")]
 pub mod eecs_target_ees_discovery;
 #[cfg(feature = "eees-acr-events")]
@@ -169,14 +171,18 @@ pub mod eees_app_client_information;
 pub mod eees_app_context_relocation;
 #[cfg(feature = "eees-common-eas-announcement")]
 pub mod eees_common_eas_announcement;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `eecs-service-provisioning` with them.
 #[cfg(feature = "eecs-service-provisioning")]
 pub mod eees_eas_discovery;
 #[cfg(feature = "eees-eas-information-provisioning")]
 pub mod eees_eas_information_provisioning;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `eecs-ees-registration` with them.
 #[cfg(feature = "eecs-ees-registration")]
 pub mod eees_eas_registration;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `eecs-service-provisioning` with them.
 #[cfg(feature = "eecs-service-provisioning")]
 pub mod eees_eec_context_relocation;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `eecs-service-provisioning` with them.
 #[cfg(feature = "eecs-service-provisioning")]
 pub mod eees_eec_registration;
 #[cfg(feature = "eees-eel-managed-acr")]
@@ -309,6 +315,7 @@ pub mod msgg_l3_g_delivery;
 pub mod msgg_n3_g_delivery;
 #[cfg(feature = "msgs-as-registration")]
 pub mod msgs_as_registration;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `msgg-l3-g-delivery` with them.
 #[cfg(feature = "msgg-l3-g-delivery")]
 pub mod msgs_msg_delivery;
 #[cfg(feature = "msgs-topiclist-event")]
@@ -337,6 +344,7 @@ pub mod naf_training;
 pub mod naf_vfl_inference;
 #[cfg(feature = "naf-vfl-training")]
 pub mod naf_vfl_training;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `a-io-t` with them.
 #[cfg(feature = "a-io-t")]
 pub mod naiotf_a_io_t;
 #[cfg(feature = "namf-a-io-t")]
@@ -395,8 +403,10 @@ pub mod nimsas_ims_ee;
 pub mod nimsas_ims_parameter_provision;
 #[cfg(feature = "nimsas-ims-session-management")]
 pub mod nimsas_ims_session_management;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `nimsas-ims-session-management` with them.
 #[cfg(feature = "nimsas-ims-session-management")]
 pub mod nimsas_media_control;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `nimsas-ims-session-management` with them.
 #[cfg(feature = "nimsas-ims-session-management")]
 pub mod nimsas_session_event_control;
 #[cfg(feature = "nipsmgw-sm-service")]
@@ -413,8 +423,10 @@ pub mod nmbsf_mbs_user_service;
 pub mod nmbsmf_mbs_session;
 #[cfg(feature = "nmbsmf-tmgi")]
 pub mod nmbsmf_tmgi;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `nmbsf-mbs-user-data-ingest-session` with them.
 #[cfg(feature = "nmbsf-mbs-user-data-ingest-session")]
 pub mod nmbstf_dist_session;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `nimsas-ims-session-management` with them.
 #[cfg(feature = "nimsas-ims-session-management")]
 pub mod nmf_mrm;
 #[cfg(feature = "nmfaf-3da-data-management")]
@@ -577,8 +589,10 @@ pub mod sdd_data_storage;
 pub mod sdd_dd_context;
 #[cfg(feature = "sdd-policy-configuration")]
 pub mod sdd_policy_configuration;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `sdd-policy-configuration` with them.
 #[cfg(feature = "sdd-policy-configuration")]
 pub mod sdd_transmission;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `sdd-policy-configuration` with them.
 #[cfg(feature = "sdd-policy-configuration")]
 pub mod sdd_transmission_quality_measurement;
 #[cfg(feature = "sensing-service")]
@@ -633,6 +647,7 @@ pub mod ss_da_media_management;
 pub mod ss_da_profile_management;
 #[cfg(feature = "ss-da-usage-report")]
 pub mod ss_da_usage_report;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `sdd-policy-configuration` with them.
 #[cfg(feature = "sdd-policy-configuration")]
 pub mod ss_events;
 #[cfg(feature = "ss-group-management")]
@@ -651,6 +666,7 @@ pub mod ss_location_history_info_event;
 pub mod ss_location_reporting;
 #[cfg(feature = "ss-m-meta-connectivity-requirement")]
 pub mod ss_m_meta_connectivity_requirement;
+/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `sdd-policy-configuration` with them.
 #[cfg(feature = "sdd-policy-configuration")]
 pub mod ss_network_resource_adaptation;
 #[cfg(feature = "ss-network-resource-monitoring")]

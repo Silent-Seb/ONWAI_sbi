@@ -351,9 +351,16 @@ fn lib_rs_and_features(
         }
     }
     for m in &sorted {
+        let feature = &feature_of[&m.file];
+        if *feature != kebab(&m.ident) {
+            // modules whose files reference each other in a cycle cannot be switched on one by one
+            lib.push_str(&format!(
+                "/// Has no feature of its own: it is in a dependency cycle with other modules and shares the feature `{feature}` with them.\n"
+            ));
+        }
         lib.push_str(&format!(
-            "#[cfg(feature = \"{}\")]\npub mod {};\n",
-            feature_of[&m.file], m.ident
+            "#[cfg(feature = \"{feature}\")]\npub mod {};\n",
+            m.ident
         ));
     }
     let features = deps

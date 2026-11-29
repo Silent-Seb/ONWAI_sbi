@@ -195,7 +195,9 @@ agree on encoding by construction.
 ### Cargo features
 
 - One feature per API, in kebab-case (e.g. `namf-communication`), enabling that API's client, server
-  and callback code. In `sbi-ext` and `sbi-mgmt` it also gates the API's data types; in `sbi-base` the data types
+  and callback code. Modules whose spec files reference each other in a cycle share one feature, named after the
+  alphabetically first of them (16 of 367 modules in `sbi-ext`: `capif_security_api` is enabled by `capif-publish-service-api`;
+  the generated `lib.rs` says so on each such module). In `sbi-ext` and `sbi-mgmt` it also gates the API's data types; in `sbi-base` the data types
   are always compiled (see above). Cross-file dependencies enable the required features automatically.
   `default` enables none.
 - `server`: provider-side traits and axum routers (enables `sbi-core/axum`). Clients need no extra feature.
