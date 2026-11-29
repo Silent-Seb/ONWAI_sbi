@@ -19,6 +19,9 @@ env:
   # --all-features` build is ~2 GB / ~4 min (measured); with the defaults `target/` grows to tens of GB
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: "0"
+  # every integration test links the whole generated crate: without symbol tables the test binaries are
+  # a fraction of the size (the runner's disk filled up with them: "No space left on device")
+  CARGO_PROFILE_DEV_STRIP: "symbols"
 
 jobs:
   check:
@@ -36,6 +39,12 @@ jobs:
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
           free -h
+      # the runner has ~14 GB free; ~40 test binaries that each link a multi-hundred-MB crate need more
+      - name: Free disk space
+        run: |
+          df -h / /mnt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
       # third-party actions are pinned to a commit (tag in the comment); update them deliberately
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
@@ -55,3 +64,6 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       # generated code must be in sync with the pinned specs/5G_APIs submodule
       - run: cargo xtask check
+      - name: Disk usage
+        if: always()
+        run: df -h / /mnt && du -sh target 2>/dev/null || true
