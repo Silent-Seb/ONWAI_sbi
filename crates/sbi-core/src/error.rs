@@ -29,6 +29,9 @@ pub enum Error {
     /// A `multipart/related` message was malformed.
     #[error("malformed multipart/related message: {0}")]
     Multipart(String),
+    /// A form body (`application/x-www-form-urlencoded`) could not be built.
+    #[error("invalid form body: {0}")]
+    Form(String),
     /// The token provider failed to obtain an access token.
     #[error("authorization error: {0}")]
     Auth(#[source] Box<dyn std::error::Error + Send + Sync>),

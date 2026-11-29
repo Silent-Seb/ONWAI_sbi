@@ -149,3 +149,10 @@ pub enum DistributionModeKnown {
 /// Mode of content distribution.
 pub type DistributionMode =
     ::sbi_core::ExtEnum<crate::maf_provisioning_content_hosting::types::DistributionModeKnown>;
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PurgeContentHostingCacheRequestForm {
+    /// The regular expression
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
+}

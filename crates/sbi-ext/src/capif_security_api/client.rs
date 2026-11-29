@@ -153,7 +153,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     pub async fn get_o_auth_ind_api_inv(
         &self,
         security_id: &str,
-        body: &[u8],
+        body: &crate::capif_security_api::types::AccessTokenReq,
     ) -> ::sbi_core::Result<GetOAuthIndApiInvResponse> {
         let p_security_id = ::sbi_core::uri::value_to_string(security_id)?;
         let path = ::sbi_core::uri::expand_path(
@@ -164,7 +164,18 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::POST,
             self.inner.url(super::BASE_PATH, &path),
         );
-        req = req.body("application/x-www-form-urlencoded", (body).to_vec())?;
+        req = req.form(
+            body,
+            &[
+                ("authCode", ::sbi_core::form::Kind::Text),
+                ("client_id", ::sbi_core::form::Kind::Text),
+                ("client_secret", ::sbi_core::form::Kind::Text),
+                ("grant_type", ::sbi_core::form::Kind::Text),
+                ("redirect_uri", ::sbi_core::form::Kind::Text),
+                ("resOwnerId", ::sbi_core::form::Kind::Json),
+                ("scope", ::sbi_core::form::Kind::Text),
+            ],
+        )?;
         let resp = self.inner.execute(req, super::SCOPE).await?;
         GetOAuthIndApiInvResponse::from_response(resp)
     }

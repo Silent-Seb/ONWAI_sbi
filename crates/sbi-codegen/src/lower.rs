@@ -346,6 +346,96 @@ impl<'a> Resolver<'a> {
         out
     }
 
+    /// `v` with its `$ref` chain followed, and the file that finally defines it.
+    fn deref(&self, v: &'a Value) -> (&'a str, &'a Value) {
+        let (mut file, mut cur) = (self.file, v);
+        for _ in 0..16 {
+            let Some((f, n)) = cur
+                .get("$ref")
+                .and_then(Value::as_str)
+                .and_then(|r| self.in_file(file).parse_ref(r))
+            else {
+                break;
+            };
+            let Some(t) = self.schema(f, &n) else { break };
+            file = f;
+            cur = t;
+        }
+        (file, cur)
+    }
+
+    /// Every property `v` declares with the file that defines it, through `$ref` and `allOf` members.
+    fn properties_with_files(
+        &self,
+        v: &'a Value,
+        depth: u8,
+        out: &mut Vec<(String, &'a str, &'a Value)>,
+    ) {
+        if depth > 16 {
+            return;
+        }
+        let (file, v) = self.deref(v);
+        if let Some(props) = v.get("properties").and_then(Value::as_mapping) {
+            for (k, pv) in props {
+                if let Some(k) = k.as_str() {
+                    out.push((k.to_string(), file, pv));
+                }
+            }
+        }
+        for m in seq(v, "allOf").into_iter().flatten() {
+            self.in_file(file).properties_with_files(m, depth + 1, out);
+        }
+    }
+
+    /// How each property of the schema of an `application/x-www-form-urlencoded` body is written (the
+    /// `Kind` variants of `sbi_core::form`): the property's own `encoding` with `contentType: application/json`
+    /// is JSON text, an array is repeated pairs, an object (no rule in the specs) is JSON text, every other
+    /// property is its text.
+    pub(crate) fn form_fields(
+        &self,
+        schema: &'a Value,
+        encoding: Option<&'a Value>,
+    ) -> Vec<(String, &'static str)> {
+        let mut props = Vec::new();
+        self.properties_with_files(schema, 0, &mut props);
+        props.sort_by(|a, b| a.0.cmp(&b.0));
+        props.dedup_by(|a, b| a.0 == b.0);
+        props
+            .into_iter()
+            .map(|(name, file, pv)| {
+                let json_encoded = encoding
+                    .and_then(|e| e.get(name.as_str()))
+                    .and_then(|e| e.get("contentType"))
+                    .and_then(Value::as_str)
+                    .is_some_and(|ct| ct.contains("json"));
+                let r = self.in_file(file);
+                let (dfile, dv) = r.deref(pv);
+                let kind = if json_encoded {
+                    "Json"
+                } else {
+                    match r.json_type(pv, 0) {
+                        Some("integer") => "Int",
+                        Some("number") => "Num",
+                        Some("boolean") => "Bool",
+                        Some("object") => "Json",
+                        Some("array") => {
+                            let items = dv.get("items");
+                            match items.and_then(|i| self.in_file(dfile).json_type(i, 0)) {
+                                Some("integer") => "IntList",
+                                Some("number") => "NumList",
+                                Some("boolean") => "BoolList",
+                                Some("object" | "array") => "Json",
+                                _ => "TextList",
+                            }
+                        }
+                        _ => "Text",
+                    }
+                };
+                (name, kind)
+            })
+            .collect()
+    }
+
     /// `v` is a `$ref` to a schema that is removable (`...Rm`, `nullable: true`) already.
     fn ref_is_removable(&self, v: &Value) -> bool {
         v.get("$ref")

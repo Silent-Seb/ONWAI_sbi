@@ -749,3 +749,78 @@ fn an_optional_property_that_may_be_null_keeps_absent_null_and_value_apart() {
     assert!(!matches!(f("must").ty, Ty::Nullable(_)));
     assert!(!matches!(f("plain").ty, Ty::Nullable(_)));
 }
+
+const FORM: &str = r##"
+openapi: 3.0.0
+info: {title: Form, version: 1.0.0}
+servers: [{url: '{apiRoot}/nx-form/v1'}]
+paths:
+  /token:
+    post:
+      operationId: Token
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {$ref: '#/components/schemas/TokenReq'}
+            encoding:
+              plmn: {contentType: application/json}
+      responses: {'204': {description: ok}}
+  /raw:
+    post:
+      operationId: Raw
+      requestBody:
+        content:
+          application/x-www-form-urlencoded: {}
+      responses: {'204': {description: ok}}
+components:
+  schemas:
+    Plmn:
+      type: object
+      properties: {mcc: {type: string}}
+    Nf:
+      anyOf:
+        - {type: string, enum: [AMF, SMF]}
+        - {type: string}
+    Count: {type: integer}
+    TokenReq:
+      type: object
+      required: [grant_type]
+      properties:
+        grant_type: {type: string}
+        nf: {$ref: '#/components/schemas/Nf'}
+        count: {$ref: '#/components/schemas/Count'}
+        on: {type: boolean}
+        plmn: {$ref: '#/components/schemas/Plmn'}
+        ids: {type: array, items: {type: integer}}
+        names: {type: array, items: {$ref: '#/components/schemas/Nf'}}
+        any: {$ref: '#/components/schemas/Plmn'}
+"##;
+
+#[test]
+fn a_form_body_is_typed_and_each_property_says_how_it_is_written() {
+    use sbi_codegen::ir::MediaClass;
+    let corpus = Corpus::from_strs(&[("TS99996_Form.yaml", FORM)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let op = |n: &str| b.modules[0].ops.iter().find(|o| o.name == n).unwrap();
+    let body = &op("token").request.as_ref().unwrap().bodies[0];
+    assert_eq!(body.class, MediaClass::Form);
+    assert!(body.ty.is_some());
+    let kinds: BTreeMap<&str, &str> = body.form.iter().map(|(n, k)| (n.as_str(), *k)).collect();
+    assert_eq!(kinds["grant_type"], "Text");
+    assert_eq!(kinds["nf"], "Text"); // an extensible enum is text
+    assert_eq!(kinds["count"], "Int"); // through a `$ref`
+    assert_eq!(kinds["on"], "Bool");
+    assert_eq!(kinds["plmn"], "Json"); // `encoding` says JSON
+    assert_eq!(kinds["any"], "Json"); // an object has no other rule
+    assert_eq!(kinds["ids"], "IntList");
+    assert_eq!(kinds["names"], "TextList");
+    // a form without a schema has nothing to map the pairs to: raw bytes
+    let raw = &op("raw").request.as_ref().unwrap().bodies[0];
+    assert_eq!(raw.class, MediaClass::Binary);
+}

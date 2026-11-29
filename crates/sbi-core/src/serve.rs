@@ -116,6 +116,19 @@ impl Incoming {
             .map_err(|e| GenericProblem::bad_request(format!("invalid JSON body: {e}")))
     }
 
+    /// The body as an `application/x-www-form-urlencoded` form; `fields` says how each property is written.
+    pub fn form<T: DeserializeOwned>(&self, fields: &[crate::form::Field]) -> Parsed<T> {
+        match self.media_kind() {
+            Some(MediaKind::Form) => {}
+            other => {
+                return Err(GenericProblem::unsupported_media_type(format!(
+                    "expected a form body, got {other:?}"
+                )));
+            }
+        }
+        crate::form::decode(&self.body, fields).map_err(GenericProblem::bad_request)
+    }
+
     /// The body as `multipart/related`.
     pub fn multipart(&self) -> Parsed<MultipartRelated> {
         let ct = self
@@ -158,6 +171,11 @@ impl QueryParams {
                 })
                 .collect(),
         )
+    }
+
+    /// Every `(name, value)` pair, decoded, in the order received.
+    pub fn pairs(&self) -> &[(String, String)] {
+        &self.0
     }
 
     fn all<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a str> {

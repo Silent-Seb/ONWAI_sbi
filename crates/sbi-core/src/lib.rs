@@ -5,6 +5,7 @@
 //! | [`nullable`] | `Nullable<T>` — 3GPP "removable attribute" (`…Rm`): absent / `null` / value |
 //! | [`ext_enum`] | `ExtEnum<E>` — extensible enums that tolerate values from later releases |
 //! | [`multipart_related`] | `multipart/related` codec for JSON + binary (N1/N2/SMS) payloads |
+//! | [`form`] | `application/x-www-form-urlencoded` bodies (access token requests) |
 //! | [`headers`] | media types and the `3gpp-Sbi-*` custom header names |
 //! | [`uri`] | `apiRoot` + base path + path templates, query-string building |
 //! | [`client`] | `Request`/`Response`, `Transport` seam, `SbiClient`, `ReqwestTransport` (feature `reqwest`) |
@@ -18,6 +19,7 @@ pub mod auth;
 pub mod client;
 pub mod error;
 pub mod ext_enum;
+pub mod form;
 pub mod headers;
 pub mod multipart_related;
 pub mod nullable;

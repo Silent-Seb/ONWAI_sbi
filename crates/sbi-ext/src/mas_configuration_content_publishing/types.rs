@@ -29,3 +29,13 @@ pub struct ApplicationServerContentPublishingConfiguration {
     #[serde(rename = "egestConfiguration")]
     pub egest_configuration: crate::maf_provisioning_content_publishing::types::EgestConfiguration,
 }
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PurgeContentPublishingCacheRequestForm {
+    /// Keyword
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
+    /// The regular expression
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub value: ::std::option::Option<::std::string::String>,
+}

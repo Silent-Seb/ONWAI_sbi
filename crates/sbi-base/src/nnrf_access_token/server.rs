@@ -11,7 +11,7 @@ pub trait NnrfAccessTokenService: ::std::marker::Send + ::std::marker::Sync + 's
     /// `POST /oauth2/token`
     fn access_token_request(
         &self,
-        body: ::std::vec::Vec<u8>,
+        body: crate::nnrf_access_token::types::AccessTokenReq,
         options: AccessTokenRequestOptions,
     ) -> impl ::std::future::Future<Output = AccessTokenRequestResponse> + ::std::marker::Send {
         async move {
@@ -53,7 +53,32 @@ async fn h_access_token_request<
     }
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: crate::nnrf_access_token::types::AccessTokenReq = req.form(&[
+            ("afId", ::sbi_core::form::Kind::Text),
+            ("analyticsIds", ::sbi_core::form::Kind::TextList),
+            ("grant_type", ::sbi_core::form::Kind::Text),
+            ("hnrfAccessTokenUri", ::sbi_core::form::Kind::Text),
+            ("nfInstanceId", ::sbi_core::form::Kind::Text),
+            ("nfType", ::sbi_core::form::Kind::Text),
+            ("requesterFqdn", ::sbi_core::form::Kind::Text),
+            ("requesterInterIndList", ::sbi_core::form::Kind::Json),
+            ("requesterPlmn", ::sbi_core::form::Kind::Json),
+            ("requesterPlmnList", ::sbi_core::form::Kind::Json),
+            ("requesterSnpnList", ::sbi_core::form::Kind::Json),
+            ("requesterSnssaiList", ::sbi_core::form::Kind::Json),
+            ("scope", ::sbi_core::form::Kind::Text),
+            ("sourceNfInstanceId", ::sbi_core::form::Kind::Text),
+            ("sourceVendorId", ::sbi_core::form::Kind::Text),
+            ("targetNfInstanceId", ::sbi_core::form::Kind::Text),
+            ("targetNfServiceSetId", ::sbi_core::form::Kind::Text),
+            ("targetNfSetId", ::sbi_core::form::Kind::Text),
+            ("targetNfType", ::sbi_core::form::Kind::Text),
+            ("targetNsiList", ::sbi_core::form::Kind::TextList),
+            ("targetPlmn", ::sbi_core::form::Kind::Json),
+            ("targetSnpn", ::sbi_core::form::Kind::Json),
+            ("targetSnssaiList", ::sbi_core::form::Kind::Json),
+            ("vendorId", ::sbi_core::form::Kind::Text),
+        ])?;
         let options = AccessTokenRequestOptions {
             content_encoding: req.header("Content-Encoding")?,
             accept_encoding: req.header("Accept-Encoding")?,

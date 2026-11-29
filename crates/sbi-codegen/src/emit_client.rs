@@ -30,6 +30,7 @@ fn class_variant(c: MediaClass) -> &'static str {
         MediaClass::MergePatch => "MergePatch",
         MediaClass::Problem => "Problem",
         MediaClass::Multipart => "Multipart",
+        MediaClass::Form => "Form",
         MediaClass::Binary => "Binary",
     }
 }
@@ -82,12 +83,25 @@ fn body_enum(out: &mut String, ctx: &EmitCtx, name: &str, bodies: &[Body]) {
 }
 
 /// Statements that attach `expr` (a reference to the body value) to `req`.
-fn apply_body(class: MediaClass, content_type: &str, expr: &str) -> String {
-    match class {
+fn apply_body(b: &Body, expr: &str) -> String {
+    match b.class {
         MediaClass::Multipart => format!("req = req.multipart_related({expr})?;"),
-        MediaClass::Binary => format!("req = req.body({content_type:?}, ({expr}).to_vec())?;"),
-        _ => format!("req = req.json_as({content_type:?}, {expr})?;"),
+        MediaClass::Binary => {
+            format!("req = req.body({:?}, ({expr}).to_vec())?;", b.content_type)
+        }
+        MediaClass::Form => format!("req = req.form({expr}, {})?;", form_fields(b)),
+        _ => format!("req = req.json_as({:?}, {expr})?;", b.content_type),
     }
+}
+
+/// The `&[sbi_core::form::Field]` expression describing how the properties of a form are written.
+pub(crate) fn form_fields(b: &Body) -> String {
+    let items: Vec<String> = b
+        .form
+        .iter()
+        .map(|(name, kind)| format!("({name:?}, {CORE}::form::Kind::{kind})"))
+        .collect();
+    format!("&[{}]", items.join(", "))
 }
 
 fn request_param(ctx: &EmitCtx, op: &Operation) -> Option<String> {
@@ -271,7 +285,7 @@ fn operation(
                         format!(
                             "{e}::{}(v) => {{ {} }}",
                             class_variant(b.class),
-                            apply_body(b.class, &b.content_type, "v")
+                            apply_body(b, "v")
                         )
                     })
                     .collect();
@@ -282,11 +296,7 @@ fn operation(
                 );
             }
             (None, Some(b)) => {
-                let _ = writeln!(
-                    out,
-                    "        {}",
-                    wrap(apply_body(b.class, &b.content_type, "body"))
-                );
+                let _ = writeln!(out, "        {}", wrap(apply_body(b, "body")));
             }
             (None, None) => {}
         }

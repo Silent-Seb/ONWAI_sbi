@@ -37,7 +37,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     /// `POST /oauth2/token` (operationId `AccessTokenRequest`)
     pub async fn access_token_request(
         &self,
-        body: &[u8],
+        body: &crate::nnrf_access_token::types::AccessTokenReq,
         options: &AccessTokenRequestOptions,
     ) -> ::sbi_core::Result<AccessTokenRequestResponse> {
         let path = ::sbi_core::uri::expand_path("/oauth2/token", &[])?;
@@ -51,7 +51,35 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         if let ::std::option::Option::Some(v) = &options.accept_encoding {
             req = req.header_named("Accept-Encoding", v)?;
         }
-        req = req.body("application/x-www-form-urlencoded", (body).to_vec())?;
+        req = req.form(
+            body,
+            &[
+                ("afId", ::sbi_core::form::Kind::Text),
+                ("analyticsIds", ::sbi_core::form::Kind::TextList),
+                ("grant_type", ::sbi_core::form::Kind::Text),
+                ("hnrfAccessTokenUri", ::sbi_core::form::Kind::Text),
+                ("nfInstanceId", ::sbi_core::form::Kind::Text),
+                ("nfType", ::sbi_core::form::Kind::Text),
+                ("requesterFqdn", ::sbi_core::form::Kind::Text),
+                ("requesterInterIndList", ::sbi_core::form::Kind::Json),
+                ("requesterPlmn", ::sbi_core::form::Kind::Json),
+                ("requesterPlmnList", ::sbi_core::form::Kind::Json),
+                ("requesterSnpnList", ::sbi_core::form::Kind::Json),
+                ("requesterSnssaiList", ::sbi_core::form::Kind::Json),
+                ("scope", ::sbi_core::form::Kind::Text),
+                ("sourceNfInstanceId", ::sbi_core::form::Kind::Text),
+                ("sourceVendorId", ::sbi_core::form::Kind::Text),
+                ("targetNfInstanceId", ::sbi_core::form::Kind::Text),
+                ("targetNfServiceSetId", ::sbi_core::form::Kind::Text),
+                ("targetNfSetId", ::sbi_core::form::Kind::Text),
+                ("targetNfType", ::sbi_core::form::Kind::Text),
+                ("targetNsiList", ::sbi_core::form::Kind::TextList),
+                ("targetPlmn", ::sbi_core::form::Kind::Json),
+                ("targetSnpn", ::sbi_core::form::Kind::Json),
+                ("targetSnssaiList", ::sbi_core::form::Kind::Json),
+                ("vendorId", ::sbi_core::form::Kind::Text),
+            ],
+        )?;
         let resp = self.inner.execute(req, super::SCOPE).await?;
         AccessTokenRequestResponse::from_response(resp)
     }

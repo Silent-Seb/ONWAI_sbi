@@ -174,7 +174,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     pub async fn purge_content_publishing_cache(
         &self,
         af_resource_id: &str,
-        body: &[u8],
+        body: &crate::mas_configuration_content_publishing::types::PurgeContentPublishingCacheRequestForm,
     ) -> ::sbi_core::Result<PurgeContentPublishingCacheResponse> {
         let p_af_resource_id = ::sbi_core::uri::value_to_string(af_resource_id)?;
         let path = ::sbi_core::uri::expand_path(
@@ -185,7 +185,13 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::POST,
             self.inner.url(super::BASE_PATH, &path),
         );
-        req = req.body("application/x-www-form-urlencoded", (body).to_vec())?;
+        req = req.form(
+            body,
+            &[
+                ("pattern", ::sbi_core::form::Kind::Text),
+                ("value", ::sbi_core::form::Kind::Text),
+            ],
+        )?;
         let resp = self
             .inner
             .execute(req, "content-publishing-configuration_purge-cache")

@@ -74,6 +74,17 @@ impl Request {
         self.json_as(headers::APPLICATION_JSON, value)
     }
 
+    /// An `application/x-www-form-urlencoded` body built from `value`; `fields` says how each property is
+    /// written (see [`crate::form`]).
+    pub fn form<T: Serialize + ?Sized>(
+        self,
+        value: &T,
+        fields: &[crate::form::Field],
+    ) -> Result<Self> {
+        let body = crate::form::encode(value, fields)?;
+        self.body(headers::APPLICATION_FORM, body.into_bytes())
+    }
+
     /// JSON body with a specific JSON-based content type (e.g. `application/json-patch+json`).
     pub fn json_as<T: Serialize + ?Sized>(self, content_type: &str, value: &T) -> Result<Self> {
         let bytes = serde_json::to_vec(value).map_err(Error::Encode)?;

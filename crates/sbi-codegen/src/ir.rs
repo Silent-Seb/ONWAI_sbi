@@ -94,7 +94,9 @@ pub enum MediaClass {
     Problem,
     /// `multipart/related`
     Multipart,
-    /// everything else (`octet-stream`, `x-pem-file`, `*/*`, forms, …): raw bytes.
+    /// `application/x-www-form-urlencoded` with a schema: `Body::form` says how each property is written.
+    Form,
+    /// everything else (`octet-stream`, `x-pem-file`, `*/*`, …): raw bytes.
     Binary,
 }
 
@@ -106,6 +108,8 @@ pub struct Body {
     pub content_type: String,
     /// Payload type for `Json`/`JsonPatch`/`MergePatch`/`Problem`; `None` for raw bytes and multipart.
     pub ty: Option<Ty>,
+    /// For `Form`: each property of the schema with the `sbi_core::form::Kind` variant it is written as.
+    pub form: Vec<(String, &'static str)>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

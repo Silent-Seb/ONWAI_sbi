@@ -31,3 +31,13 @@ pub struct ApplicationServerContentHostingConfiguration {
         crate::mas_configuration_content_hosting::types::ApplicationServerDistributionConfiguration,
     >,
 }
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PurgeContentHostingCacheRequestForm {
+    /// Keyword
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
+    /// The regular expression
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub value: ::std::option::Option<::std::string::String>,
+}

@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 use anyhow::{Context, Result};
 
 use crate::emit::{self, EmitCtx};
-use crate::ir::{CallbackOp, MediaClass, Module, Operation, Param, ParamIn, Ty};
+use crate::ir::{Body, CallbackOp, MediaClass, Module, Operation, Param, ParamIn, Ty};
 
 const CORE: &str = "::sbi_core";
 
@@ -27,6 +27,7 @@ fn class_variant(c: MediaClass) -> &'static str {
         MediaClass::MergePatch => "MergePatch",
         MediaClass::Problem => "Problem",
         MediaClass::Multipart => "Multipart",
+        MediaClass::Form => "Form",
         MediaClass::Binary => "Binary",
     }
 }
@@ -93,14 +94,15 @@ fn arg_ty(ctx: &EmitCtx, p: &Param) -> String {
 /// The owned type the handler receives for the request body, and the expression extracting it.
 fn body_extraction(op: &Operation, ctx: &EmitCtx) -> Option<(String, String)> {
     let rb = op.request.as_ref()?;
-    let one = |class: MediaClass| match class {
+    let one = |b: &Body| match b.class {
         MediaClass::Multipart => "req.multipart()?".to_string(),
         MediaClass::Binary => "req.bytes()".to_string(),
+        MediaClass::Form => format!("req.form({})?", crate::emit_client::form_fields(b)),
         _ => "req.json()?".to_string(),
     };
     let (ty, expr) = match (&rb.enum_ident, rb.bodies.first()) {
         (Some(e), _) => {
-            let fallback = rb.bodies.first().expect("non-empty").class;
+            let fallback = rb.bodies.first().expect("non-empty");
             let mut arms: Vec<String> = rb
                 .bodies
                 .iter()
@@ -110,13 +112,13 @@ fn body_extraction(op: &Operation, ctx: &EmitCtx) -> Option<(String, String)> {
                         "::std::option::Option::Some({CORE}::headers::MediaKind::{}) => {e}::{}({})",
                         kind_variant(b.class),
                         class_variant(b.class),
-                        one(b.class)
+                        one(b)
                     )
                 })
                 .collect();
             arms.push(format!(
                 "_ => {e}::{}({})",
-                class_variant(fallback),
+                class_variant(fallback.class),
                 one(fallback)
             ));
             (
@@ -133,7 +135,7 @@ fn body_extraction(op: &Operation, ctx: &EmitCtx) -> Option<(String, String)> {
                         .map_or_else(|| "::serde_json::Value".to_string(), |t| ctx.ty(t))
                 }
             };
-            (ty, one(b.class))
+            (ty, one(b))
         }
         (None, None) => return None,
     };

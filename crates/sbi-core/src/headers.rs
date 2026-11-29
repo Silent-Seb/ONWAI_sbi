@@ -10,6 +10,7 @@ pub const APPLICATION_PROBLEM_JSON: &str = "application/problem+json";
 pub const APPLICATION_JSON_PATCH: &str = "application/json-patch+json";
 pub const APPLICATION_MERGE_PATCH: &str = "application/merge-patch+json";
 pub const APPLICATION_OCTET_STREAM: &str = "application/octet-stream";
+pub const APPLICATION_FORM: &str = "application/x-www-form-urlencoded";
 pub const MULTIPART_RELATED: &str = "multipart/related";
 
 /// Returns the lower-cased media type without parameters (`"Application/JSON; charset=utf-8"` →
@@ -40,6 +41,8 @@ pub enum MediaKind {
     Problem,
     /// `multipart/related`
     Multipart,
+    /// `application/x-www-form-urlencoded`
+    Form,
     /// anything else: raw bytes
     Binary,
 }
@@ -55,6 +58,8 @@ pub fn media_kind(content_type: &str) -> MediaKind {
         MediaKind::Problem
     } else if e == MULTIPART_RELATED {
         MediaKind::Multipart
+    } else if e == APPLICATION_FORM {
+        MediaKind::Form
     } else if e == APPLICATION_JSON || e.ends_with("+json") {
         MediaKind::Json
     } else {

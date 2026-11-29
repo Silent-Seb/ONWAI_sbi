@@ -92,7 +92,7 @@ pub trait MafProvisioningContentHostingService:
     fn purge_content_hosting_cache(
         &self,
         provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId,
-        body: ::std::vec::Vec<u8>,
+        body: crate::maf_provisioning_content_hosting::types::PurgeContentHostingCacheRequestForm,
     ) -> impl ::std::future::Future<Output = PurgeContentHostingCacheResponse> + ::std::marker::Send
     {
         async move {
@@ -288,7 +288,7 @@ async fn h_purge_content_hosting_cache<
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let provisioning_session_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("provisioningSessionId")?;
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: crate::maf_provisioning_content_hosting::types::PurgeContentHostingCacheRequestForm = req.form(&[("pattern", ::sbi_core::form::Kind::Text)])?;
         ::std::result::Result::Ok((provisioning_session_id, body))
     })();
     match args {

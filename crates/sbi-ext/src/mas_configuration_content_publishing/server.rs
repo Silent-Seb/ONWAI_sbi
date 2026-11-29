@@ -108,7 +108,7 @@ pub trait MasConfigurationContentPublishingService:
     fn purge_content_publishing_cache(
         &self,
         af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId,
-        body: ::std::vec::Vec<u8>,
+        body: crate::mas_configuration_content_publishing::types::PurgeContentPublishingCacheRequestForm,
     ) -> impl ::std::future::Future<Output = PurgeContentPublishingCacheResponse> + ::std::marker::Send
     {
         async move {
@@ -326,7 +326,7 @@ async fn h_purge_content_publishing_cache<
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let af_resource_id: ::sbi_base::ts26510_common_data::types::ResourceId =
             req.path("afResourceId")?;
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: crate::mas_configuration_content_publishing::types::PurgeContentPublishingCacheRequestForm = req.form(&[("pattern", ::sbi_core::form::Kind::Text), ("value", ::sbi_core::form::Kind::Text)])?;
         ::std::result::Result::Ok((af_resource_id, body))
     })();
     match args {

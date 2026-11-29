@@ -109,3 +109,10 @@ pub struct ContentPublishingConfiguration {
     #[serde(rename = "egestConfiguration")]
     pub egest_configuration: crate::maf_provisioning_content_publishing::types::EgestConfiguration,
 }
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PurgeContentPublishingCacheRequestForm {
+    /// The regular expression
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
+}

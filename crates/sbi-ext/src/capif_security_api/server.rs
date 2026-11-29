@@ -91,7 +91,7 @@ pub trait CapifSecurityApiService: ::std::marker::Send + ::std::marker::Sync + '
     fn get_o_auth_ind_api_inv(
         &self,
         security_id: ::std::string::String,
-        body: ::std::vec::Vec<u8>,
+        body: crate::capif_security_api::types::AccessTokenReq,
     ) -> impl ::std::future::Future<Output = GetOAuthIndApiInvResponse> + ::std::marker::Send {
         async move {
             GetOAuthIndApiInvResponse::Other(::sbi_core::serve::not_implemented(
@@ -272,7 +272,15 @@ async fn h_get_o_auth_ind_api_inv<
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let security_id: ::std::string::String = req.path("securityId")?;
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: crate::capif_security_api::types::AccessTokenReq = req.form(&[
+            ("authCode", ::sbi_core::form::Kind::Text),
+            ("client_id", ::sbi_core::form::Kind::Text),
+            ("client_secret", ::sbi_core::form::Kind::Text),
+            ("grant_type", ::sbi_core::form::Kind::Text),
+            ("redirect_uri", ::sbi_core::form::Kind::Text),
+            ("resOwnerId", ::sbi_core::form::Kind::Json),
+            ("scope", ::sbi_core::form::Kind::Text),
+        ])?;
         ::std::result::Result::Ok((security_id, body))
     })();
     match args {

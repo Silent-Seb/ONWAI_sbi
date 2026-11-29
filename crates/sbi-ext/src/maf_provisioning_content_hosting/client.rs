@@ -163,7 +163,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     pub async fn purge_content_hosting_cache(
         &self,
         provisioning_session_id: &str,
-        body: &[u8],
+        body: &crate::maf_provisioning_content_hosting::types::PurgeContentHostingCacheRequestForm,
     ) -> ::sbi_core::Result<PurgeContentHostingCacheResponse> {
         let p_provisioning_session_id = ::sbi_core::uri::value_to_string(provisioning_session_id)?;
         let path = ::sbi_core::uri::expand_path(
@@ -174,7 +174,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::POST,
             self.inner.url(super::BASE_PATH, &path),
         );
-        req = req.body("application/x-www-form-urlencoded", (body).to_vec())?;
+        req = req.form(body, &[("pattern", ::sbi_core::form::Kind::Text)])?;
         let resp = self
             .inner
             .execute(req, "content-hosting-configuration_purge-cache")

@@ -32,6 +32,8 @@ pub(crate) fn classify(content_type: &str) -> MediaClass {
         MediaClass::Problem
     } else if e == "multipart/related" {
         MediaClass::Multipart
+    } else if e == "application/x-www-form-urlencoded" {
+        MediaClass::Form
     } else if e == "application/json" || e.ends_with("+json") {
         MediaClass::Json
     } else {
@@ -46,6 +48,7 @@ fn class_suffix(c: MediaClass) -> &'static str {
         MediaClass::MergePatch => "MergePatch",
         MediaClass::Problem => "Problem",
         MediaClass::Multipart => "Multipart",
+        MediaClass::Form => "Form",
         MediaClass::Binary => "Binary",
     }
 }
@@ -522,7 +525,10 @@ impl<'a> Cx<'a> {
         let mut out: Vec<Body> = Vec::new();
         for (ct, media) in content {
             let Some(ct) = ct.as_str() else { continue };
-            let class = classify(ct);
+            let mut class = classify(ct);
+            if class == MediaClass::Form && media.get("schema").is_none() {
+                class = MediaClass::Binary; // nothing to map the pairs to
+            }
             if out.iter().any(|b| b.class == class) {
                 continue;
             }
@@ -535,10 +541,17 @@ impl<'a> Cx<'a> {
                     None => Ty::Prim(Prim::Json),
                 }),
             };
+            let form = match (class, media.get("schema")) {
+                (MediaClass::Form, Some(s)) => {
+                    self.res.in_file(file).form_fields(s, media.get("encoding"))
+                }
+                _ => Vec::new(),
+            };
             out.push(Body {
                 class,
                 content_type: ct.to_string(),
                 ty,
+                form,
             });
         }
         out
@@ -590,8 +603,20 @@ impl<'a> Cx<'a> {
                 continue;
             };
             let ident = format!("{}{code}", status_name(code));
-            let bodies =
+            let mut bodies =
                 self.lower_bodies(file, rv.get("content"), &format!("{pas}Response{code}"));
+            // a form is only understood as a request; an answer in that media type is raw bytes
+            for b in bodies.iter_mut().filter(|b| b.class == MediaClass::Form) {
+                b.class = MediaClass::Binary;
+                b.ty = None;
+                b.form.clear();
+            }
+            let mut seen = Vec::new();
+            bodies.retain(|b| {
+                let new = !seen.contains(&b.class);
+                seen.push(b.class);
+                new
+            });
             if let Some(Body { ty: Some(t), .. }) =
                 bodies.iter().find(|b| b.class == MediaClass::Problem)
                 && problem_ty.is_none()
