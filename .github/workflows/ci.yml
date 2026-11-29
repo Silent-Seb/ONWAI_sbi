@@ -23,7 +23,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 90   # normal runs take 23-31 min; a hung one should not run for the 6 h default
+    timeout-minutes: 90   # normal runs took 23-31 min before the doc step (+~4 min); a hung one should not run for the 6 h default
     steps:
       # Compiling the generated crates takes up to ~7 GB of RAM in one rustc process (measured: sbi-base with
       # all features 6.7 GB, `clippy --workspace --all-targets` 7.1 GB). A private repository gets the small
@@ -49,5 +49,9 @@ jobs:
       # --locked: a Cargo.lock that is out of date with the manifests fails here instead of being updated silently
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --locked --workspace --all-features
+      # spec descriptions become doc comments: a bracket or tag in one that rustdoc reads as a broken link fails here
+      - run: cargo doc --locked --workspace --no-deps --all-features
+        env:
+          RUSTDOCFLAGS: -D warnings
       # generated code must be in sync with the pinned specs/5G_APIs submodule
       - run: cargo xtask check
