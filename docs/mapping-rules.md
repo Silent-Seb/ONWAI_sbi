@@ -155,6 +155,9 @@ unit test and will engage if a later release introduces one.
   `application/problem+json`. A path nobody serves (`404`) and a method the path does not support (`405`, with
   `Allow`) are answered with `application/problem+json` too (`server::with_problem_errors`, which `router()`
   and `callback_router()` apply).
+- The `ScopeAuthorizer` runs inside the operation's handler, i.e. after the body (up to the limit) has been read:
+  an unauthenticated peer can make the router buffer up to 16 MiB per request. To reject earlier, put token
+  validation in a layer in front of the router (`router.layer(...)`) and/or lower `BodyLimit`.
 - The service root (spec path `/`, only `TS29522_MoLcsNotify` has one under a base path) answers at
   `<base>` and at `<base>/`; the spec appends `/` to the base path, axum nests it without.
 
