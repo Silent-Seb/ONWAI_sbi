@@ -316,6 +316,7 @@ generated output.
 | generated code is current | `cargo xtask check` | committed files equal generator output (CI gate) |
 | generated code compiles | `cargo xtask verify` | every generated item, client, server and callback compiles — in memory-sized slices (the whole kernel needs ~11 GB of RAM to build at once) |
 | every schema round-trips | `cargo xtask verify-roundtrip` | **all 7,356 schemas**: an instance is built from each, pushed through its generated type and compared as JSON (39 compile slices, ~6 min on 14 cores). Failures not listed in `codegen/roundtrip-known.txt` fail the run; `ROUNDTRIP_ONLY=module::Type … --slice N` prints one failure in full. Not part of CI |
+| dependencies are clean | `cargo deny check` (config: `deny.toml`) | no RustSec advisories, only permissive licences, no unknown registries or git sources (2026-11-29: all four checks ok; duplicate `syn`/`winnow` majors warn). Needs `cargo install cargo-deny`; not part of CI |
 | generated code behaves | `cargo test -p sbi-base` (or `cargo xtask verify-tests` on small hosts) | real 3GPP types (`Nullable`, `ExtEnum`, flatten, unions, renames), generated client ↔ generated server, notifier ↔ receiver, OAuth2 guard, and instances built from the real schemas (NFProfile, SmContextCreateData, UeContextCreateData, …) round-tripping through the generated types, plus regression tests for bugs found by comparing the specs with the generated code (integer widths, `allOf` property clashes, union member order, the TS 28.532 router) |
 
 ## Roadmap

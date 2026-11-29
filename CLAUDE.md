@@ -46,6 +46,8 @@ Client scopes: 101 operations (TS 26 mostly) list only per-operation OAuth2 scop
 `Debug` of generated structs would print tokens and keys; structs with a property in `emit::SENSITIVE_PROPERTIES` print `<redacted>`
 (test `sbi-base/tests/debug_redaction.rs`). Extend the list when a new release adds such a property.
 
+`cargo deny check` (`deny.toml`) passes (advisories, licences, bans, sources); not in CI.
+
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
 one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).
