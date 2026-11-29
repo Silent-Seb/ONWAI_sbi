@@ -229,63 +229,72 @@ where
     F: Fn(std::sync::Arc<S>, crate::serve::Incoming) -> Fut + Clone + Send + Sync + 'static,
     Fut: std::future::Future<Output = crate::serve::Outgoing> + Send + 'static,
 {
-    use axum::extract::{RawPathParams, RawQuery};
+    use axum::extract::{RawPathParams, RawQuery, rejection::RawPathParamsRejection};
     let filter =
         method_filter(&method).unwrap_or_else(|| panic!("unsupported HTTP method {method}"));
     let template = std::sync::Arc::new(parse_template(path));
     let route = axum_path(&template);
-    let on_request =
-        move |params: RawPathParams, RawQuery(query): RawQuery, request: axum::extract::Request| {
-            let (service, handler, template) = (service.clone(), handler.clone(), template.clone());
-            // parameters of an enclosing `nest` keep their names; captured segments are split by the template
-            let mut path_params = std::collections::HashMap::new();
-            let mut segments = Vec::new();
-            for (k, v) in params.iter() {
-                match k
-                    .strip_prefix(SEGMENT_PARAM)
-                    .and_then(|i| i.parse::<usize>().ok())
-                {
-                    Some(i) => segments.push((i, v.to_string())),
-                    None => {
-                        path_params.insert(k.to_string(), v.to_string());
-                    }
+    let on_request = move |params: Result<RawPathParams, RawPathParamsRejection>,
+                           RawQuery(query): RawQuery,
+                           request: axum::extract::Request| {
+        let (service, handler, template) = (service.clone(), handler.clone(), template.clone());
+        // parameters of an enclosing `nest` keep their names; captured segments are split by the template
+        let mut path_params = std::collections::HashMap::new();
+        let mut segments = Vec::new();
+        // a captured value that is not UTF-8 after percent-decoding is rejected by axum
+        let undecodable = params.is_err();
+        for (k, v) in params.iter().flat_map(|p| p.iter()) {
+            match k
+                .strip_prefix(SEGMENT_PARAM)
+                .and_then(|i| i.parse::<usize>().ok())
+            {
+                Some(i) => segments.push((i, v.to_string())),
+                None => {
+                    path_params.insert(k.to_string(), v.to_string());
                 }
             }
-            let mut mismatch = false;
-            for (i, text) in segments {
-                match template.get(i).and_then(|seg| bind_segment(seg, &text)) {
-                    Some(bound) => path_params.extend(bound),
-                    None => mismatch = true,
-                }
+        }
+        let mut mismatch = false;
+        for (i, text) in segments {
+            match template.get(i).and_then(|seg| bind_segment(seg, &text)) {
+                Some(bound) => path_params.extend(bound),
+                None => mismatch = true,
             }
-            async move {
-                if mismatch {
-                    let p = GenericProblem::new(404, "Not Found")
-                        .detail("the path does not match the resource template");
+        }
+        async move {
+            if undecodable {
+                let p = GenericProblem::bad_request(
+                    "a path parameter is not valid UTF-8 after percent-decoding",
+                );
+                return into_axum(crate::serve::problem_reply(p));
+            }
+            if mismatch {
+                let p = GenericProblem::new(404, "Not Found")
+                    .detail("the path does not match the resource template");
+                return into_axum(crate::serve::problem_reply(p));
+            }
+            let limit = request
+                .extensions()
+                .get::<BodyLimit>()
+                .map_or(DEFAULT_BODY_LIMIT, |l| l.0);
+            let (parts, body) = request.into_parts();
+            let body = match axum::body::to_bytes(body, limit).await {
+                Ok(b) => b,
+                Err(e) => {
+                    let p = GenericProblem::new(413, "Payload Too Large")
+                        .detail(format!("the request body is over {limit} bytes: {e}"));
                     return into_axum(crate::serve::problem_reply(p));
                 }
-                let limit = request
-                    .extensions()
-                    .get::<BodyLimit>()
-                    .map_or(DEFAULT_BODY_LIMIT, |l| l.0);
-                let (parts, body) = request.into_parts();
-                let body = match axum::body::to_bytes(body, limit).await {
-                    Ok(b) => b,
-                    Err(e) => {
-                        let p = GenericProblem::new(413, "Payload Too Large")
-                            .detail(format!("the request body is over {limit} bytes: {e}"));
-                        return into_axum(crate::serve::problem_reply(p));
-                    }
-                };
-                let incoming = crate::serve::Incoming {
-                    path_params,
-                    query,
-                    headers: parts.headers,
-                    body,
-                };
-                into_axum(handler(service, incoming).await)
-            }
-        };
+            };
+            let incoming = crate::serve::Incoming {
+                path_params,
+                query,
+                headers: parts.headers,
+                body,
+            };
+            into_axum(handler(service, incoming).await)
+        }
+    };
     router.route(&route, axum::routing::on(filter, on_request))
 }
 
@@ -635,6 +644,32 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(&body[..], b"gone");
+    }
+
+    #[tokio::test]
+    async fn a_path_value_that_is_not_utf8_is_a_problem_naming_no_internals() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, _req: crate::serve::Incoming| async move {
+            crate::serve::json_reply(200, HeaderMap::new(), "application/json", &1)
+        };
+        let app = add_route(
+            Router::new(),
+            "/ue/{id}/n1",
+            http::Method::GET,
+            std::sync::Arc::new(()),
+            h,
+        );
+        let req = http::Request::builder()
+            .uri("/ue/%FF/n1")
+            .body(Body::empty())
+            .unwrap();
+        let resp = app.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), 400);
+        assert_eq!(resp.headers()[CONTENT_TYPE], APPLICATION_PROBLEM_JSON);
+        let body = axum::body::to_bytes(resp.into_body(), 1 << 10)
+            .await
+            .unwrap();
+        assert!(!String::from_utf8_lossy(&body).contains("sbi_seg"));
     }
 
     #[tokio::test]
