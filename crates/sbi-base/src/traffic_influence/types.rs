@@ -332,9 +332,10 @@ pub struct TrafficInfluSubPatch {
     #[serde(
         rename = "appReloInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub app_relo_ind: ::std::option::Option<bool>,
+    pub app_relo_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Contains one or several set(s) of traffic filters with the corresponding N6 traffic  routing requirements. The key of the map shall be the value of the setId attribute of  the TrafficDataSet data structure.
     #[serde(
         rename = "trafficDataSets",
@@ -376,16 +377,18 @@ pub struct TrafficInfluSubPatch {
     #[serde(
         rename = "sfcIdDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sfc_id_dl: ::std::option::Option<::std::string::String>,
+    pub sfc_id_dl: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Reference to a pre-configured steering of user traffic to service function chain in uplink.
     #[serde(
         rename = "sfcIdUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sfc_id_ul: ::std::option::Option<::std::string::String>,
+    pub sfc_id_ul: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -395,45 +398,56 @@ pub struct TrafficInfluSubPatch {
     #[serde(
         rename = "tfcCorrInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub tfc_corr_ind: ::std::option::Option<bool>,
+    pub tfc_corr_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "tempValidities",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub temp_validities: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        >,
     >,
     /// Identifies a geographic zone that the AF request applies only to the traffic of UE(s) located in this specific zone.
     #[serde(
         rename = "validGeoZoneIds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub valid_geo_zone_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub valid_geo_zone_ids:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// Identifies geographical areas within which the AF request applies.
     #[serde(
         rename = "geoAreas",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub geo_areas: ::std::option::Option<
-        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        >,
     >,
     #[serde(
         rename = "afAckInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub af_ack_ind: ::std::option::Option<bool>,
+    pub af_ack_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "addrPreserInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub addr_preser_ind: ::std::option::Option<bool>,
+    pub addr_preser_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether simultaneous connectivity should be temporarily maintained for the source and target PSA.
     #[serde(
         rename = "simConnInd",
@@ -458,10 +472,13 @@ pub struct TrafficInfluSubPatch {
     #[serde(
         rename = "easIpReplaceInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub eas_ip_replace_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::EasIpReplacementInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::EasIpReplacementInfo>,
+        >,
     >,
     /// Indicates the EAS rediscovery is required for the application if it is included and set to "true".
     #[serde(
@@ -492,9 +509,10 @@ pub struct TrafficInfluSubPatch {
     #[serde(
         rename = "n6DelayInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub n6_delay_ind: ::std::option::Option<bool>,
+    pub n6_delay_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "hHndlgControInfo",
         default,
@@ -717,25 +735,32 @@ pub struct TrafficDataSetRm {
     #[serde(
         rename = "trafficFilters",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub traffic_filters:
-        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    pub traffic_filters: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    >,
     #[serde(
         rename = "ethTrafficFilters",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub eth_traffic_filters: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::EthFlowDescription>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::EthFlowDescription>,
+        >,
     >,
     #[serde(
         rename = "trafficRoutes",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub traffic_routes:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>>,
+    pub traffic_routes: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>>,
+    >,
 }
 
 /// Represents the header handling action request.

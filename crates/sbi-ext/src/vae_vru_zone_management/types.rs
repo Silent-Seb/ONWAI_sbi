@@ -52,10 +52,12 @@ pub struct VRUZoneMngtSubscPatch {
     #[serde(
         rename = "ueIdsList",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ue_ids_list:
-        ::std::option::Option<::std::vec::Vec<crate::vae_message_delivery::types::V2xUeId>>,
+    pub ue_ids_list: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::vae_message_delivery::types::V2xUeId>>,
+    >,
     #[serde(
         rename = "vruZoneInfo",
         default,

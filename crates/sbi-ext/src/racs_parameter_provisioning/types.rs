@@ -97,16 +97,18 @@ pub struct RacsConfigurationRm {
     #[serde(
         rename = "racsParamEps",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub racs_param_eps: ::std::option::Option<::std::string::String>,
+    pub racs_param_eps: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// The UE radio capability data in 5GS.
     #[serde(
         rename = "racsParam5Gs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub racs_param5_gs: ::std::option::Option<::std::string::String>,
+    pub racs_param5_gs: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Related UE model's IMEI-TAC values.
     #[serde(
         rename = "imeiTacs",

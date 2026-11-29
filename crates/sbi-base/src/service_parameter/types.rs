@@ -374,10 +374,12 @@ pub struct ServiceParameterDataPatch {
     #[serde(
         rename = "vpsUrspGuidance",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub vps_ursp_guidance:
-        ::std::option::Option<::std::vec::Vec<crate::service_parameter::types::UrspRuleRequest>>,
+    pub vps_ursp_guidance: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::service_parameter::types::UrspRuleRequest>>,
+    >,
     #[serde(
         rename = "a2xParamsPc5",
         default,
@@ -393,16 +395,24 @@ pub struct ServiceParameterDataPatch {
     )]
     pub a2x_params_uu: ::std::option::Option<crate::service_parameter::types::A2xParamsUuRm>,
     /// Contains the TNAP IDs collocated with the 5G-RG(s) of a specific user.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub tnaps: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::TnapId>>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub tnaps: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::TnapId>>,
+    >,
     /// Identifies the AF subscribed event(s) notifications related to AF provisioned service parameters.
     #[serde(
         rename = "subNotifEvents",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sub_notif_events:
-        ::std::option::Option<::std::vec::Vec<crate::service_parameter::types::Event>>,
+    pub sub_notif_events: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::service_parameter::types::Event>>,
+    >,
     #[serde(
         rename = "notificationDestination",
         default,
@@ -412,10 +422,13 @@ pub struct ServiceParameterDataPatch {
     #[serde(
         rename = "non3gppDevInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub non3gpp_dev_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::service_parameter::types::Non3gppDeviceInformation>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::service_parameter::types::Non3gppDeviceInformation>,
+        >,
     >,
 }
 

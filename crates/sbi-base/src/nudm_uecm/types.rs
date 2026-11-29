@@ -245,9 +245,10 @@ pub struct Amf3GppAccessRegistrationModification {
     #[serde(
         rename = "ueSrvccCapability",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ue_srvcc_capability: ::std::option::Option<bool>,
+    pub ue_srvcc_capability: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "ueMINTCapability",
         default,

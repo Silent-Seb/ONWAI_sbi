@@ -842,26 +842,33 @@ pub struct RequestedLocationInfo {
     #[serde(
         rename = "bearingAndSpeed",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub bearing_and_speed: ::std::option::Option<bool>,
+    pub bearing_and_speed: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub coordinate: ::std::option::Option<bool>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub coordinate: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
     #[serde(
         rename = "mbmsSaiId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub mbms_sai_id: ::std::option::Option<bool>,
+    pub mbms_sai_id: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
     #[serde(
         rename = "mbsfnArea",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub mbsfn_area: ::std::option::Option<bool>,
+    pub mbsfn_area: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Value in seconds, the minimum time between location reports.
     #[serde(
         rename = "minimumIntervalLength",
@@ -873,37 +880,42 @@ pub struct RequestedLocationInfo {
     #[serde(
         rename = "neigbouringEcgi",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub neigbouring_ecgi: ::std::option::Option<bool>,
+    pub neigbouring_ecgi: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
     #[serde(
         rename = "neigbouringNcgi",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub neigbouring_ncgi: ::std::option::Option<bool>,
+    pub neigbouring_ncgi: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
     #[serde(
         rename = "nr5GmbsfsaArea",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub nr5_gmbsfsa_area: ::std::option::Option<bool>,
+    pub nr5_gmbsfsa_area: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
     #[serde(
         rename = "servingEcgi",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub serving_ecgi: ::std::option::Option<bool>,
+    pub serving_ecgi: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// The presence of this attribute indicates that the item shall be included in the location report.
     #[serde(
         rename = "servingNcgi",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub serving_ncgi: ::std::option::Option<bool>,
+    pub serving_ncgi: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// The triggerId shall be set to a unique value and is returned in the location report.

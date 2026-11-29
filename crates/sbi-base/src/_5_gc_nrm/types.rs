@@ -1483,15 +1483,19 @@ pub struct TrafficControlData {
     #[serde(
         rename = "trafficSteeringPolIdDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub traffic_steering_pol_id_dl: ::std::option::Option<::std::string::String>,
+    pub traffic_steering_pol_id_dl:
+        ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "trafficSteeringPolIdUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub traffic_steering_pol_id_ul: ::std::option::Option<::std::string::String>,
+    pub traffic_steering_pol_id_ul:
+        ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "routeToLocs",
         default,

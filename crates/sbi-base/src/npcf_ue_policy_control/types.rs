@@ -507,12 +507,15 @@ pub struct PolicyAssociationUpdateRequest {
     #[serde(
         rename = "vpsUePolGuidance",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub vps_ue_pol_guidance: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_ue_policy_control::types::UePolicyParameters,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_ue_policy_control::types::UePolicyParameters,
+            >,
         >,
     >,
     /// Contains LBO roaming information for DNN and S-NSSAI combination(s). This attribute only applies in roaming and when the AMF is the NF service consumer.
@@ -596,16 +599,26 @@ pub struct PolicyUpdate {
     )]
     pub n2_pc5_pro_se_pol: ::std::option::Option<crate::namf_communication::types::N2InfoContent>,
     /// Request Triggers that the PCF subscribes.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub triggers: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_ue_policy_control::types::RequestTrigger>,
+        ::sbi_core::Nullable<::std::vec::Vec<crate::npcf_ue_policy_control::types::RequestTrigger>>,
     >,
     /// Contains the presence reporting area(s) for which reporting was requested. The praId attribute within the PresenceInfoRm data type is the key of the map.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub pras: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::ts29571_common_data::types::PresenceInfoRm,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::ts29571_common_data::types::PresenceInfoRm,
+            >,
         >,
     >,
     #[serde(
@@ -630,10 +643,12 @@ pub struct PolicyUpdate {
     #[serde(
         rename = "pduSessions",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub pdu_sessions:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    pub pdu_sessions: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    >,
     #[serde(
         rename = "pcfUeInfo",
         default,
@@ -643,10 +658,12 @@ pub struct PolicyUpdate {
     #[serde(
         rename = "matchPdus",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub match_pdus:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    pub match_pdus: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    >,
     #[serde(
         rename = "suppFeat",
         default,
@@ -785,10 +802,12 @@ pub struct UePolicyParameters {
     #[serde(
         rename = "deliveryEvents",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub delivery_events:
-        ::std::option::Option<::std::vec::Vec<crate::service_parameter::types::Event>>,
+    pub delivery_events: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::service_parameter::types::Event>>,
+    >,
 }
 
 /// Contains LBO roaming information for a DNN and S-NSSAI.

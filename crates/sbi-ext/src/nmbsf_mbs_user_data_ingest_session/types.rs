@@ -371,10 +371,12 @@ pub struct MBSUserDataIngSessionPatch {
     #[serde(
         rename = "actPeriods",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub act_periods:
-        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    pub act_periods: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    >,
     #[serde(
         rename = "actPeriodsRepRule",
         default,
@@ -386,12 +388,15 @@ pub struct MBSUserDataIngSessionPatch {
     #[serde(
         rename = "mbsDisSessInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub mbs_dis_sess_infos: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::nmbsf_mbs_user_data_ingest_session::types::MBSDistributionSessionInfo,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::nmbsf_mbs_user_data_ingest_session::types::MBSDistributionSessionInfo,
+            >,
         >,
     >,
 }
@@ -402,10 +407,12 @@ pub struct MBSUserDataIngSessionPatchEnh {
     #[serde(
         rename = "actPeriods",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub act_periods:
-        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    pub act_periods: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<::sbi_base::ts29122_common_data::types::TimeWindow>>,
+    >,
     #[serde(
         rename = "actPeriodsRepRule",
         default,

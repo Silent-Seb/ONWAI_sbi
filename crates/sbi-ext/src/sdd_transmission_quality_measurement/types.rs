@@ -128,11 +128,17 @@ pub struct TransQualMeasSubscPatch {
     pub meas_conds:
         ::std::option::Option<::std::vec::Vec<crate::ss_events::types::ValidityConditions>>,
     /// Represents the transmission quality measurement reporting requirements of the subscription. The key of the map shall be any unique string encoded value and shall be set to the same value as the one provided during the creation of the transmission quality measurement subscription.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub reqs: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::sdd_transmission_quality_measurement::types::TransQualMeasReq,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::sdd_transmission_quality_measurement::types::TransQualMeasReq,
+            >,
         >,
     >,
     #[serde(

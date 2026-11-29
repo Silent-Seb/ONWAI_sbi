@@ -907,10 +907,12 @@ pub struct SmContextUpdateData {
     #[serde(
         rename = "backupAmfInfo",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub backup_amf_info:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::BackupAmfInfo>>,
+    pub backup_amf_info: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::BackupAmfInfo>>,
+    >,
     #[serde(
         rename = "anType",
         default,
@@ -2801,9 +2803,10 @@ pub struct HsmfUpdateData {
     #[serde(
         rename = "dlServingPlmnRateCtl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dl_serving_plmn_rate_ctl: ::std::option::Option<i64>,
+    pub dl_serving_plmn_rate_ctl: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "dnaiList",
         default,

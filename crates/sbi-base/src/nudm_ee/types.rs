@@ -578,9 +578,10 @@ pub struct PduSessionStatusCfg {
     #[serde(
         rename = "ratTypeRequired",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rat_type_required: ::std::option::Option<bool>,
+    pub rat_type_required: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

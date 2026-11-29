@@ -167,15 +167,18 @@ pub struct UnicastSubscriptionPatch {
     #[serde(
         rename = "valUes",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub val_ues: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub val_ues:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     #[serde(
         rename = "valGroupId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub val_group_id: ::std::option::Option<::std::string::String>,
+    pub val_group_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "valTgtUe",
         default,

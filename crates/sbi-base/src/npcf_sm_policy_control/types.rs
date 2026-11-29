@@ -377,12 +377,15 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "pccRules",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub pcc_rules: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_sm_policy_control::types::PccRule,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_sm_policy_control::types::PccRule,
+            >,
         >,
     >,
     /// If it is included and set to true, it indicates the P-CSCF Restoration is requested.
@@ -408,12 +411,15 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "chgDecs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub chg_decs: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_sm_policy_control::types::ChargingData,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_sm_policy_control::types::ChargingData,
+            >,
         >,
     >,
     #[serde(
@@ -445,12 +451,15 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "umDecs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub um_decs: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_sm_policy_control::types::UsageMonitoringData,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_sm_policy_control::types::UsageMonitoringData,
+            >,
         >,
     >,
     /// Map of QoS characteristics for non standard 5QIs. This map uses the 5QI values as keys.
@@ -469,12 +478,15 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "qosMonDecs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub qos_mon_decs: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_sm_policy_control::types::QosMonitoringData,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_sm_policy_control::types::QosMonitoringData,
+            >,
         >,
     >,
     #[serde(
@@ -485,11 +497,17 @@ pub struct SmPolicyDecision {
     pub reflective_qo_s_timer:
         ::std::option::Option<crate::ts29571_common_data::types::DurationSec>,
     /// A map of condition data with the content being as described in clause 5.6.2.9. The key used in this map for each entry is the condId attribute of the corresponding ConditionData.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub conds: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_sm_policy_control::types::ConditionData,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_sm_policy_control::types::ConditionData,
+            >,
         >,
     >,
     #[serde(
@@ -515,10 +533,13 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "policyCtrlReqTriggers",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub policy_ctrl_req_triggers: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_sm_policy_control::types::PolicyControlRequestTrigger>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_sm_policy_control::types::PolicyControlRequestTrigger>,
+        >,
     >,
     /// Defines the last list of rule control data requested by the PCF.
     #[serde(
@@ -540,12 +561,15 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "praInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub pra_infos: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::ts29571_common_data::types::PresenceInfoRm,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::ts29571_common_data::types::PresenceInfoRm,
+            >,
         >,
     >,
     #[serde(
@@ -650,19 +674,25 @@ pub struct SmPolicyDecision {
     #[serde(
         rename = "vplmnOffloadInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub vplmn_offload_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::VplmnOffloadingInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::VplmnOffloadingInfo>,
+        >,
     >,
     /// Contains the list of the local offloading management policy information.
     #[serde(
         rename = "locOffloadInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub loc_offload_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::LocalOffloadingManagementInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::LocalOffloadingManagementInfo>,
+        >,
     >,
     #[serde(
         rename = "vplmnDlAmbr",
@@ -794,50 +824,62 @@ pub struct PccRule {
     #[serde(
         rename = "refChgData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_chg_data: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ref_chg_data:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// A reference to the ChargingData policy decision type only applicable to Non-3GPP access if "ATSSS" feature is supported. It is the chgId described in clause 5.6.2.11.
     #[serde(
         rename = "refChgN3gData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_chg_n3g_data: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ref_chg_n3g_data:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// A reference to UsageMonitoringData policy decision type. It is the umId described in  clause 5.6.2.12.
     #[serde(
         rename = "refUmData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_um_data: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ref_um_data:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// A reference to UsageMonitoringData policy decision type only applicable to Non-3GPP access if "ATSSS" feature is supported. It is the umId described in clause 5.6.2.12.
     #[serde(
         rename = "refUmN3gData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_um_n3g_data: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ref_um_n3g_data:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// A reference to the condition data. It is the condId described in clause 5.6.2.9.
     #[serde(
         rename = "refCondData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_cond_data: ::std::option::Option<::std::string::String>,
+    pub ref_cond_data: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// A reference to the QosMonitoringData policy decision type. It is the qmId described in  clause 5.6.2.40.
     #[serde(
         rename = "refQosMon",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_qos_mon: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ref_qos_mon:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     #[serde(
         rename = "addrPreserInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub addr_preser_ind: ::std::option::Option<bool>,
+    pub addr_preser_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "tscaiInputDl",
         default,
@@ -884,9 +926,10 @@ pub struct PccRule {
     #[serde(
         rename = "disUeNotif",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dis_ue_notif: ::std::option::Option<bool>,
+    pub dis_ue_notif: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "packFiltAllPrec",
         default,
@@ -929,16 +972,18 @@ pub struct PccRule {
     #[serde(
         rename = "expTranInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub exp_tran_ind: ::std::option::Option<bool>,
+    pub exp_tran_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is supported or not. - Set to "true": the RAN-controlled UL Bitrate Recommendation is supported. - Set to "false": the RAN-controlled UL Bitrate Recommendation is not supported. - The default value "false" is used if this attribute is omitted.
     #[serde(
         rename = "ulBrRecInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ul_br_rec_ind: ::std::option::Option<bool>,
+    pub ul_br_rec_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -949,9 +994,10 @@ pub struct PccRule {
     #[serde(
         rename = "sconeMarkInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub scone_mark_ind: ::std::option::Option<bool>,
+    pub scone_mark_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "thrpAdvUl",
         default,
@@ -991,23 +1037,26 @@ pub struct SessionRule {
     #[serde(
         rename = "refUmData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_um_data: ::std::option::Option<::std::string::String>,
+    pub ref_um_data: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// A reference to UsageMonitoringData policy decision type to apply for Non-3GPP access. It  is the umId described in clause 5.6.2.12.
     #[serde(
         rename = "refUmN3gData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_um_n3g_data: ::std::option::Option<::std::string::String>,
+    pub ref_um_n3g_data: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// A reference to the condition data. It is the condId described in clause 5.6.2.9.
     #[serde(
         rename = "refCondData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_cond_data: ::std::option::Option<::std::string::String>,
+    pub ref_cond_data: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
 }
 
 /// Contains the QoS parameters.
@@ -1236,16 +1285,20 @@ pub struct TrafficControlData {
     #[serde(
         rename = "trafficSteeringPolIdDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub traffic_steering_pol_id_dl: ::std::option::Option<::std::string::String>,
+    pub traffic_steering_pol_id_dl:
+        ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Reference to a pre-configured traffic steering policy for uplink traffic at the SMF.
     #[serde(
         rename = "trafficSteeringPolIdUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub traffic_steering_pol_id_ul: ::std::option::Option<::std::string::String>,
+    pub traffic_steering_pol_id_ul:
+        ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -1256,10 +1309,12 @@ pub struct TrafficControlData {
     #[serde(
         rename = "routeToLocs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub route_to_locs:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>>,
+    pub route_to_locs: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>>,
+    >,
     #[serde(
         rename = "maxAllowedUpLat",
         default,
@@ -1271,10 +1326,13 @@ pub struct TrafficControlData {
     #[serde(
         rename = "easIpReplaceInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub eas_ip_replace_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::EasIpReplacementInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::EasIpReplacementInfo>,
+        >,
     >,
     #[serde(
         rename = "traffCorreInd",
@@ -1393,10 +1451,12 @@ pub struct TrafficControlData {
     #[serde(
         rename = "payloadHdrReq",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub payload_hdr_req:
-        ::std::option::Option<crate::npcf_policy_authorization::types::AfHeaderHandlingControlInfo>,
+    pub payload_hdr_req: ::std::option::Option<
+        ::sbi_core::Nullable<crate::npcf_policy_authorization::types::AfHeaderHandlingControlInfo>,
+    >,
     #[serde(
         rename = "onPathN6SigInfo",
         default,
@@ -1581,9 +1641,11 @@ pub struct UsageMonitoringData {
     #[serde(
         rename = "exUsagePccRuleIds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ex_usage_pcc_rule_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ex_usage_pcc_rule_ids:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
 }
 
 /// Contains the redirect information.
@@ -1647,19 +1709,25 @@ pub struct FlowInformation {
     #[serde(
         rename = "tosTrafficClass",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub tos_traffic_class: ::std::option::Option<::std::string::String>,
+    pub tos_traffic_class: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// the security parameter index of the IPSec packet.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub spi: ::std::option::Option<::std::string::String>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub spi: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// the Ipv6 flow label header field.
     #[serde(
         rename = "flowLabel",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub flow_label: ::std::option::Option<::std::string::String>,
+    pub flow_label: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "flowDirection",
         default,
@@ -2324,10 +2392,12 @@ pub struct SmPolicyUpdateContextData {
     #[serde(
         rename = "nwdafDatas",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub nwdaf_datas:
-        ::std::option::Option<::std::vec::Vec<crate::npcf_sm_policy_control::types::NwdafData>>,
+    pub nwdaf_datas: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::npcf_sm_policy_control::types::NwdafData>>,
+    >,
     /// When it is included and set to true, it indicates that the AN-Gateway has failed and that the PCF should refrain from sending policy decisions to the SMF until it is informed that the AN-Gateway has been recovered.
     #[serde(
         rename = "anGwStatus",
@@ -3164,23 +3234,26 @@ pub struct QosMonitoringData {
     #[serde(
         rename = "repThreshDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rep_thresh_dl: ::std::option::Option<i64>,
+    pub rep_thresh_dl: ::std::option::Option<::sbi_core::Nullable<i64>>,
     /// Indicates the period of time in units of miliiseconds for UL packet delay.
     #[serde(
         rename = "repThreshUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rep_thresh_ul: ::std::option::Option<i64>,
+    pub rep_thresh_ul: ::std::option::Option<::sbi_core::Nullable<i64>>,
     /// Indicates the period of time in units of miliiseconds for round trip packet delay.
     #[serde(
         rename = "repThreshRp",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rep_thresh_rp: ::std::option::Option<i64>,
+    pub rep_thresh_rp: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "conThreshDl",
         default,
@@ -3219,9 +3292,10 @@ pub struct QosMonitoringData {
     #[serde(
         rename = "notifyCorreId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub notify_corre_id: ::std::option::Option<::std::string::String>,
+    pub notify_corre_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Indicates that the direct event notification sent by UPF to the Local NEF or AF is  requested if it is included and set to true.
     #[serde(
         rename = "directNotifInd",
@@ -3440,18 +3514,24 @@ pub struct DownlinkDataNotificationControlRm {
     #[serde(
         rename = "notifCtrlInds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub notif_ctrl_inds: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_sm_policy_control::types::NotificationControlIndication>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_sm_policy_control::types::NotificationControlIndication>,
+        >,
     >,
     #[serde(
         rename = "typesOfNotif",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub types_of_notif: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::DlDataDeliveryStatus>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::DlDataDeliveryStatus>,
+        >,
     >,
 }
 

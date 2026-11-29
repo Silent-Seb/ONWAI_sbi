@@ -28,10 +28,13 @@ pub struct AppAmContextExpData {
     #[serde(
         rename = "covReqs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub cov_reqs: ::std::option::Option<
-        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        >,
     >,
     #[serde(
         rename = "policyDuration",
@@ -87,10 +90,13 @@ pub struct AppAmContextExpUpdateData {
     #[serde(
         rename = "covReqs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub cov_reqs: ::std::option::Option<
-        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        >,
     >,
     #[serde(
         rename = "policyDuration",

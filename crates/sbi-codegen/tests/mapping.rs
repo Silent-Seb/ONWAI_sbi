@@ -706,3 +706,46 @@ fn an_extensible_enum_that_allows_null_is_a_removable_extensible_enum() {
         other => panic!("{other:?}"),
     }
 }
+
+const NULLABLE_PROPERTIES: &str = r##"
+openapi: 3.0.0
+info: {title: NullableProperties, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    Info:
+      type: object
+      properties: {a: {type: string}}
+    Patch:
+      type: object
+      required: [must]
+      properties:
+        must: {type: string, nullable: true}
+        flag: {type: boolean, nullable: true}
+        list: {type: array, items: {type: string}, nullable: true}
+        info: {$ref: '#/components/schemas/Info', nullable: true}
+        plain: {type: string}
+"##;
+
+#[test]
+fn an_optional_property_that_may_be_null_keeps_absent_null_and_value_apart() {
+    let corpus = Corpus::from_strs(&[("TS99995_Nullable.yaml", NULLABLE_PROPERTIES)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let b0 = &b;
+    let f = |name: &str| fields(b0, "Patch").iter().find(|f| f.json == name).unwrap();
+    for optional_nullable in ["flag", "list", "info"] {
+        assert!(
+            matches!(f(optional_nullable).ty, Ty::Nullable(_)),
+            "{optional_nullable}: {:?}",
+            f(optional_nullable).ty
+        );
+    }
+    // required ones are `Option<T>` without skipping, and an unflagged property is plain
+    assert!(!matches!(f("must").ty, Ty::Nullable(_)));
+    assert!(!matches!(f("plain").ty, Ty::Nullable(_)));
+}

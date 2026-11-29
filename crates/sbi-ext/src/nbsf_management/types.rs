@@ -165,9 +165,10 @@ pub struct PcfBindingPatch {
     #[serde(
         rename = "ipDomain",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ip_domain: ::std::option::Option<::std::string::String>,
+    pub ip_domain: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "ipv6Prefix",
         default,
@@ -178,10 +179,12 @@ pub struct PcfBindingPatch {
     #[serde(
         rename = "addIpv6Prefixes",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub add_ipv6_prefixes:
-        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ipv6Prefix>>,
+    pub add_ipv6_prefixes: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<::sbi_base::ts29571_common_data::types::Ipv6Prefix>>,
+    >,
     #[serde(
         rename = "macAddr48",
         default,
@@ -193,10 +196,12 @@ pub struct PcfBindingPatch {
     #[serde(
         rename = "addMacAddrs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub add_mac_addrs:
-        ::std::option::Option<::std::vec::Vec<::sbi_base::ts29571_common_data::types::MacAddr48>>,
+    pub add_mac_addrs: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<::sbi_base::ts29571_common_data::types::MacAddr48>>,
+    >,
     #[serde(
         rename = "pcfId",
         default,

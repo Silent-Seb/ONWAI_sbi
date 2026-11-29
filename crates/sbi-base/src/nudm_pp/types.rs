@@ -303,16 +303,25 @@ pub struct _5GVnGroupConfigurationModification {
     )]
     pub mtc_provider_information:
         ::std::option::Option<crate::ts29571_common_data::types::MtcProviderInformation>,
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub members: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub members: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::Gpsi>>,
+    >,
     /// Contains the list of 5G VN Group members, each member is identified by GPSI. A map (list of key-value pairs where Gpsi serves as key) of GpsiInfo.  The value in each entries of the map shall be an empty JSON object.
     #[serde(
         rename = "membersData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub members_data: ::std::option::Option<
-        ::std::collections::HashMap<::std::string::String, crate::nudm_pp::types::GpsiInfo>,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<::std::string::String, crate::nudm_pp::types::GpsiInfo>,
+        >,
     >,
 }
 
@@ -400,35 +409,43 @@ pub struct _5GVnGroupDataModification {
     #[serde(
         rename = "appDescriptors",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub app_descriptors:
-        ::std::option::Option<::std::vec::Vec<crate::nudm_sdm::types::AppDescriptor>>,
+    pub app_descriptors: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::nudm_sdm::types::AppDescriptor>>,
+    >,
     #[serde(
         rename = "secondaryAuth",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub secondary_auth: ::std::option::Option<bool>,
+    pub secondary_auth: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "dnAaaIpAddressAllocation",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dn_aaa_ip_address_allocation: ::std::option::Option<bool>,
+    pub dn_aaa_ip_address_allocation: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "dnAaaAddress",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dn_aaa_address: ::std::option::Option<crate::nudm_sdm::types::IpAddress>,
+    pub dn_aaa_address:
+        ::std::option::Option<::sbi_core::Nullable<crate::nudm_sdm::types::IpAddress>>,
     #[serde(
         rename = "additionalDnAaaAddresses",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub additional_dn_aaa_addresses:
-        ::std::option::Option<::std::vec::Vec<crate::nudm_sdm::types::IpAddress>>,
+    pub additional_dn_aaa_addresses: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::nudm_sdm::types::IpAddress>>,
+    >,
     #[serde(
         rename = "dnAaaFqdn",
         default,
@@ -439,9 +456,10 @@ pub struct _5GVnGroupDataModification {
     #[serde(
         rename = "5gVnGroupCommunicationInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub _5g_vn_group_communication_ind: ::std::option::Option<bool>,
+    pub _5g_vn_group_communication_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "5gVnGroupCommunicationType",
         default,
@@ -452,9 +470,11 @@ pub struct _5GVnGroupDataModification {
     #[serde(
         rename = "maxGroupDataRate",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub max_group_data_rate: ::std::option::Option<crate::nudm_pp::types::MaxGroupDataRate>,
+    pub max_group_data_rate:
+        ::std::option::Option<::sbi_core::Nullable<crate::nudm_pp::types::MaxGroupDataRate>>,
 }
 
 /// Contains Expected UE Behaviour
@@ -507,9 +527,12 @@ pub struct ExpectedUeBehaviour {
     #[serde(
         rename = "expectedUmts",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub expected_umts: ::std::option::Option<::std::vec::Vec<crate::nudm_pp::types::LocationArea>>,
+    pub expected_umts: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::nudm_pp::types::LocationArea>>,
+    >,
     #[serde(
         rename = "trafficProfile",
         default,

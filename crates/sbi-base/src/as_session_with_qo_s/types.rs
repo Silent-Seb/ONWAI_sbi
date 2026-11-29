@@ -541,9 +541,10 @@ pub struct AsSessionWithQoSSubscriptionPatch {
     #[serde(
         rename = "rTLatencyInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub r_t_latency_ind: ::std::option::Option<bool>,
+    pub r_t_latency_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -641,16 +642,18 @@ pub struct AsSessionWithQoSSubscriptionPatch {
     #[serde(
         rename = "datBurstSizeInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dat_burst_size_ind: ::std::option::Option<bool>,
+    pub dat_burst_size_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates the Time to Next Burst for the DL service data flow is supported, when it is included and set to "true".
     #[serde(
         rename = "timetoNextBurstInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub timeto_next_burst_ind: ::std::option::Option<bool>,
+    pub timeto_next_burst_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "onPathN6SigInfo",
         default,
@@ -662,16 +665,18 @@ pub struct AsSessionWithQoSSubscriptionPatch {
     #[serde(
         rename = "expTranInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub exp_tran_ind: ::std::option::Option<bool>,
+    pub exp_tran_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is supported or not. Set to "true" indicates that the RAN-controlled UL Bitrate Recommendation is supported. Set to "false" indicates that the RAN-controlled UL Bitrate Recommendation is not supported.
     #[serde(
         rename = "ulBrRecInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ul_br_rec_ind: ::std::option::Option<bool>,
+    pub ul_br_rec_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -689,9 +694,10 @@ pub struct AsSessionWithQoSSubscriptionPatch {
     #[serde(
         rename = "sconeMarkInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub scone_mark_ind: ::std::option::Option<bool>,
+    pub scone_mark_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// Represents QoS monitoring information.
@@ -1285,9 +1291,10 @@ pub struct TscQosRequirementRm {
     #[serde(
         rename = "capBatAdaptation",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub cap_bat_adaptation: ::std::option::Option<bool>,
+    pub cap_bat_adaptation: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// Describes additional error information specific for this API.
@@ -1319,10 +1326,12 @@ pub struct AsSessionMediaComponent {
     #[serde(
         rename = "flowInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub flow_infos:
-        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    pub flow_infos: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    >,
     #[serde(
         rename = "qosReference",
         default,
@@ -1506,40 +1515,49 @@ pub struct AsSessionMediaComponentRm {
     #[serde(
         rename = "flowInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub flow_infos:
-        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    pub flow_infos: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    >,
     #[serde(
         rename = "qosReference",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub qos_reference: ::std::option::Option<::std::string::String>,
+    pub qos_reference: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Contains removable alternative service requirements that include set of QoS references
     #[serde(
         rename = "altSerReqs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub alt_ser_reqs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub alt_ser_reqs:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// Contains removable alternative service requirements that include individual QoS parameter sets.
     #[serde(
         rename = "altSerReqsData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub alt_ser_reqs_data: ::std::option::Option<
-        ::std::vec::Vec<
-            crate::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<
+                crate::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+            >,
         >,
     >,
     #[serde(
         rename = "disUeNotif",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dis_ue_notif: ::std::option::Option<bool>,
+    pub dis_ue_notif: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "marBwDl",
         default,
@@ -1580,9 +1598,10 @@ pub struct AsSessionMediaComponentRm {
     #[serde(
         rename = "rTLatencyInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub r_t_latency_ind: ::std::option::Option<bool>,
+    pub r_t_latency_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -1654,16 +1673,18 @@ pub struct AsSessionMediaComponentRm {
     #[serde(
         rename = "datBurstSizeInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dat_burst_size_ind: ::std::option::Option<bool>,
+    pub dat_burst_size_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates the Time to Next Burst for the DL service data flow is supported, when it is included and set to "true".
     #[serde(
         rename = "timetoNextBurstInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub timeto_next_burst_ind: ::std::option::Option<bool>,
+    pub timeto_next_burst_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "onPathN6SigInfo",
         default,
@@ -1675,16 +1696,18 @@ pub struct AsSessionMediaComponentRm {
     #[serde(
         rename = "expTranInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub exp_tran_ind: ::std::option::Option<bool>,
+    pub exp_tran_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is supported or not. Set to "true" indicates that the RAN-controlled UL Bitrate Recommendation is supported. Set to "false" indicates that the RAN-controlled UL Bitrate Recommendation is not supported.
     #[serde(
         rename = "ulBrRecInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ul_br_rec_ind: ::std::option::Option<bool>,
+    pub ul_br_rec_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -1695,9 +1718,10 @@ pub struct AsSessionMediaComponentRm {
     #[serde(
         rename = "sconeMarkInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub scone_mark_ind: ::std::option::Option<bool>,
+    pub scone_mark_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// Represents a flow information within a single-modal data flow.

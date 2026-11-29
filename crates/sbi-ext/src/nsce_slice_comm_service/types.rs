@@ -44,12 +44,15 @@ pub struct SliceCommServicePatch {
     #[serde(
         rename = "servProfile",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub serv_profile: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::nsce_slice_comm_service::types::ServReq,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::nsce_slice_comm_service::types::ServReq,
+            >,
         >,
     >,
 }

@@ -79,10 +79,12 @@ pub struct PolicyAssociation {
     #[serde(
         rename = "matchPdus",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub match_pdus:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    pub match_pdus: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    >,
     #[serde(
         rename = "asTimeDisParam",
         default,
@@ -526,10 +528,11 @@ pub struct PolicyAssociationUpdateRequest {
     #[serde(
         rename = "snssaiReplInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub snssai_repl_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::SnssaiReplaceInfo>,
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::SnssaiReplaceInfo>>,
     >,
     #[serde(
         rename = "accessTypes",
@@ -572,10 +575,12 @@ pub struct PolicyAssociationUpdateRequest {
     #[serde(
         rename = "nwdafDatas",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub nwdaf_datas:
-        ::std::option::Option<::std::vec::Vec<crate::npcf_sm_policy_control::types::NwdafData>>,
+    pub nwdaf_datas: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::npcf_sm_policy_control::types::NwdafData>>,
+    >,
     #[serde(
         rename = "afSliceReplOut",
         default,
@@ -604,9 +609,13 @@ pub struct PolicyUpdate {
     #[serde(rename = "resourceUri")]
     pub resource_uri: crate::ts29571_common_data::types::Uri,
     /// Request Triggers that the PCF subscribes.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub triggers: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_am_policy_control::types::RequestTrigger>,
+        ::sbi_core::Nullable<::std::vec::Vec<crate::npcf_am_policy_control::types::RequestTrigger>>,
     >,
     #[serde(
         rename = "servAreaRes",
@@ -657,11 +666,17 @@ pub struct PolicyUpdate {
     pub ue_slice_mbrs:
         ::std::option::Option<::std::vec::Vec<crate::npcf_am_policy_control::types::UeSliceMbr>>,
     /// Contains the presence reporting area(s) for which reporting was requested. The praId attribute within the PresenceInfo data type is the key of the map.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub pras: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::ts29571_common_data::types::PresenceInfoRm,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::ts29571_common_data::types::PresenceInfoRm,
+            >,
         >,
     >,
     #[serde(
@@ -674,10 +689,12 @@ pub struct PolicyUpdate {
     #[serde(
         rename = "matchPdus",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub match_pdus:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    pub match_pdus: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::PduSessionInfo>>,
+    >,
     #[serde(
         rename = "asTimeDisParam",
         default,
@@ -689,12 +706,15 @@ pub struct PolicyUpdate {
     #[serde(
         rename = "snssaiReplInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub snssai_repl_infos: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::ts29571_common_data::types::SnssaiReplaceInfo,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::ts29571_common_data::types::SnssaiReplaceInfo,
+            >,
         >,
     >,
     /// Represents the updated network slice usage control information. The key of the map shall be set to the on-demand S-NSSAI (within the "snssai" attribute of the corresponding map entry encoded using the SliceUsgCtrlInfo data structure) to which the network slice usage control information is related.
@@ -726,10 +746,12 @@ pub struct PolicyUpdate {
     #[serde(
         rename = "networkIdInfoList",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub network_id_info_list:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::NetworkIdInfo>>,
+    pub network_id_info_list: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::NetworkIdInfo>>,
+    >,
     #[serde(
         rename = "suppFeat",
         default,
@@ -756,11 +778,17 @@ pub struct SmfSelectionData {
     )]
     pub unsupp_dnn: ::std::option::Option<bool>,
     /// Contains the list of DNNs per S-NSSAI that are candidates for replacement. The snssai attribute within the CandidateForReplacement data type is the key of the map.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
     pub candidates: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_am_policy_control::types::CandidateForReplacement,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_am_policy_control::types::CandidateForReplacement,
+            >,
         >,
     >,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -779,8 +807,14 @@ pub struct SmfSelectionData {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct CandidateForReplacement {
     pub snssai: crate::ts29571_common_data::types::Snssai,
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub dnns: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::Dnn>>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub dnns: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::Dnn>>,
+    >,
 }
 
 /// Represents the current applicable values corresponding to the policy control request triggers.
@@ -1015,10 +1049,12 @@ pub struct DefAmPolicyInfo {
     #[serde(
         rename = "ueSliceMbrs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ue_slice_mbrs:
-        ::std::option::Option<::std::vec::Vec<crate::npcf_am_policy_control::types::UeSliceMbr>>,
+    pub ue_slice_mbrs: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::npcf_am_policy_control::types::UeSliceMbr>>,
+    >,
     #[serde(
         rename = "asTimeDisParam",
         default,
@@ -1030,24 +1066,30 @@ pub struct DefAmPolicyInfo {
     #[serde(
         rename = "snssaiReplInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub snssai_repl_infos: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::ts29571_common_data::types::SnssaiReplaceInfo,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::ts29571_common_data::types::SnssaiReplaceInfo,
+            >,
         >,
     >,
     /// Represents the updated network slice usage control information. The key of the map shall be set to the on-demand S-NSSAI (within the "snssai" attribute of the corresponding map entry encoded using the SliceUsgCtrlInfo data structure) to which the network slice usage control information is related.
     #[serde(
         rename = "sliceUsgCtrlInfoSets",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub slice_usg_ctrl_info_sets: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_am_policy_control::types::SliceUsgCtrlInfo,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_am_policy_control::types::SliceUsgCtrlInfo,
+            >,
         >,
     >,
     #[serde(

@@ -560,9 +560,10 @@ pub struct NiddConfigurationPatch {
     #[serde(
         rename = "reliableDataService",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub reliable_data_service: ::std::option::Option<bool>,
+    pub reliable_data_service: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates the static port configuration that is used for reliable data transfer between specific applications using RDS (as defined in clause 5.2.4 and 5.2.5 of 3GPP TS 24.250).
     #[serde(
         rename = "rdsPorts",

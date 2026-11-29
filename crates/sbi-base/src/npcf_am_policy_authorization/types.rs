@@ -83,17 +83,21 @@ pub struct AppAmContextUpdateData {
     #[serde(
         rename = "highThruInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub high_thru_ind: ::std::option::Option<bool>,
+    pub high_thru_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Identifies a list of Tracking Areas per serving network where service is allowed.
     #[serde(
         rename = "covReq",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub cov_req: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_am_policy_authorization::types::ServiceAreaCoverageInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_am_policy_authorization::types::ServiceAreaCoverageInfo>,
+        >,
     >,
     #[serde(
         rename = "asTimeDisParam",

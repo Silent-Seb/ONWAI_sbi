@@ -141,9 +141,10 @@ pub struct NpConfigurationPatch {
     #[serde(
         rename = "suggestedNumberOfDlPackets",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub suggested_number_of_dl_packets: ::std::option::Option<i64>,
+    pub suggested_number_of_dl_packets: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "groupReportGuardTime",
         default,

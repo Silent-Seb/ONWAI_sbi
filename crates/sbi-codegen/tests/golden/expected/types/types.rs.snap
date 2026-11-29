@@ -72,8 +72,12 @@ pub struct Point {
     )]
     pub kind: ::std::option::Option<crate::fixture::types::ColorRm>,
     pub kind2: crate::fixture::types::Color,
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub maybe: ::std::option::Option<::std::string::String>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub maybe: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

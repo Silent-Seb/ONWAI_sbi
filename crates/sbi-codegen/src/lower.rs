@@ -346,6 +346,28 @@ impl<'a> Resolver<'a> {
         out
     }
 
+    /// `v` is a `$ref` to a schema that is removable (`...Rm`, `nullable: true`) already.
+    fn ref_is_removable(&self, v: &Value) -> bool {
+        v.get("$ref")
+            .and_then(Value::as_str)
+            .and_then(|r| self.parse_ref(r))
+            .and_then(|(f, n)| self.schema(f, &n).map(|t| (f, t)))
+            .is_some_and(|(f, t)| {
+                let shape = self.in_file(f).shape(t);
+                // an alias of a primitive, array, ... with `nullable: true` becomes `Nullable<..>` (see
+                // `lower_file`); a struct or enum with the flag does not, its fields have to carry it
+                matches!(shape, Shape::Rm(_) | Shape::RmExt(_))
+                    || (t.get("nullable").and_then(Value::as_bool) == Some(true)
+                        && !matches!(
+                            shape,
+                            Shape::Object
+                                | Shape::AllOf(_)
+                                | Shape::Union(_)
+                                | Shape::StringEnum(_)
+                        ))
+            })
+    }
+
     fn is_null_value_ref(&self, v: &Value) -> bool {
         v.get("$ref")
             .and_then(Value::as_str)
@@ -732,10 +754,25 @@ impl<'a> Cx<'a> {
             for (k, pv) in props {
                 let Some(k) = k.as_str() else { continue };
                 let ty = self.lower_ty(&format!("{name}{}", pascal(k)), pv);
+                let nullable = pv.get("nullable").and_then(Value::as_bool).unwrap_or(false);
+                // An optional property that may be `null` (merge-patch "remove this attribute", mostly the
+                // TS 29.122 `...Patch` / `...Rm` objects): as a plain `Option<T>` the null would read as
+                // absent. Keep absent, null and value apart, like the `...Rm` types. (The 3GPP specs also put
+                // `nullable` next to a `$ref`, e.g. TS 29.512 `payloadHdrReq`, which OpenAPI 3.0 ignores but
+                // the authors mean; a target that is removable itself is left alone.)
+                let ty = if nullable
+                    && !required.contains(k)
+                    && !self.res.ref_is_removable(pv)
+                    && !matches!(ty, Ty::Nullable(_) | Ty::Prim(Prim::Unit))
+                {
+                    Ty::Nullable(Box::new(ty))
+                } else {
+                    ty
+                };
                 raws.push(RawField {
                     json: k.to_string(),
                     ty,
-                    nullable: pv.get("nullable").and_then(Value::as_bool).unwrap_or(false),
+                    nullable,
                     doc: description(pv),
                 });
             }

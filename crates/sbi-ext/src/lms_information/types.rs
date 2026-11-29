@@ -29,8 +29,12 @@ pub struct ClientOriginatingLocationRequest {
     )]
     pub mc_service_group_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// The presence of this attribute indicates that the location report shall be refreshed immediately.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub refresh: ::std::option::Option<bool>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub refresh: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "requestLocationHistory",
         default,

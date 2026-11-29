@@ -345,16 +345,18 @@ pub struct TrafficInfluDataPatch {
     #[serde(
         rename = "sfcIdDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sfc_id_dl: ::std::option::Option<::std::string::String>,
+    pub sfc_id_dl: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Reference to a pre-configured service function chain for UL traffic
     #[serde(
         rename = "sfcIdUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sfc_id_ul: ::std::option::Option<::std::string::String>,
+    pub sfc_id_ul: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -397,10 +399,13 @@ pub struct TrafficInfluDataPatch {
     #[serde(
         rename = "tempValidities",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub temp_validities: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        >,
     >,
     #[serde(
         rename = "nwAreaInfo",
@@ -454,9 +459,10 @@ pub struct TrafficInfluDataPatch {
     #[serde(
         rename = "n6DelayInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub n6_delay_ind: ::std::option::Option<bool>,
+    pub n6_delay_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "afHdrReq",
         default,
@@ -1055,29 +1061,41 @@ pub struct ServiceParameterDataPatch {
     #[serde(
         rename = "urspGuidance",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ursp_guidance:
-        ::std::option::Option<::std::vec::Vec<crate::service_parameter::types::UrspRuleRequest>>,
+    pub ursp_guidance: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::service_parameter::types::UrspRuleRequest>>,
+    >,
     /// Contains the service parameters used to guide the VPLMN specific URSP rule(s).
     #[serde(
         rename = "vpsUrspGuidance",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub vps_ursp_guidance:
-        ::std::option::Option<::std::vec::Vec<crate::service_parameter::types::UrspRuleRequest>>,
+    pub vps_ursp_guidance: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::service_parameter::types::UrspRuleRequest>>,
+    >,
     /// Contains the TNAP IDs collocated with the 5G-RG(s) of a specific user.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub tnaps: ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::TnapId>>,
+    #[serde(
+        default,
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
+    )]
+    pub tnaps: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::TnapId>>,
+    >,
     /// Contains the outcome of the UE Policy Delivery and/or events related to service parameters not authorized by the PCF.
     #[serde(
         rename = "deliveryEvents",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub delivery_events:
-        ::std::option::Option<::std::vec::Vec<crate::service_parameter::types::Event>>,
+    pub delivery_events: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::service_parameter::types::Event>>,
+    >,
     #[serde(
         rename = "policDelivNotifUri",
         default,
@@ -1218,24 +1236,31 @@ pub struct AmInfluDataPatch {
     #[serde(
         rename = "appIds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub app_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub app_ids:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// Identifies one or more DNN, S-NSSAI combinations.
     #[serde(
         rename = "dnnSnssaiInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dnn_snssai_infos:
-        ::std::option::Option<::std::vec::Vec<crate::am_influence::types::DnnSnssaiInformation>>,
+    pub dnn_snssai_infos: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::am_influence::types::DnnSnssaiInformation>>,
+    >,
     /// List of AM related events for which a subscription needs to take place.
     #[serde(
         rename = "evSubs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ev_subs: ::std::option::Option<::std::vec::Vec<crate::am_influence::types::AmInfluEvent>>,
+    pub ev_subs: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::am_influence::types::AmInfluEvent>>,
+    >,
     /// Contains the headers provisioned by the NEF.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub headers: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -1243,9 +1268,10 @@ pub struct AmInfluDataPatch {
     #[serde(
         rename = "thruReq",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub thru_req: ::std::option::Option<bool>,
+    pub thru_req: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "notifUri",
         default,
@@ -1257,17 +1283,21 @@ pub struct AmInfluDataPatch {
     #[serde(
         rename = "notifCorrId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub notif_corr_id: ::std::option::Option<::std::string::String>,
+    pub notif_corr_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Indicates the service area coverage requirement.
     #[serde(
         rename = "covReq",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub cov_req: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_am_policy_authorization::types::ServiceAreaCoverageInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_am_policy_authorization::types::ServiceAreaCoverageInfo>,
+        >,
     >,
     #[serde(
         rename = "afSliceReplReqInfo",
@@ -1523,10 +1553,13 @@ pub struct TrafficCorrelationInfo {
     #[serde(
         rename = "fqdnRange",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub fqdn_range: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::FqdnPatternMatchingRule>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::FqdnPatternMatchingRule>,
+        >,
     >,
     #[serde(
         rename = "notifUri",
@@ -1539,9 +1572,10 @@ pub struct TrafficCorrelationInfo {
     #[serde(
         rename = "notifCorrId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub notif_corr_id: ::std::option::Option<::std::string::String>,
+    pub notif_corr_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
 }
 
 /// Represents AF Requested QoS data.
@@ -1660,9 +1694,10 @@ pub struct AfRequestedQosDataPatch {
     #[serde(
         rename = "afAppId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub af_app_id: ::std::option::Option<::std::string::String>,
+    pub af_app_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "evSubsc",
         default,
@@ -1673,10 +1708,12 @@ pub struct AfRequestedQosDataPatch {
     #[serde(
         rename = "flowInfo",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub flow_info:
-        ::std::option::Option<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    pub flow_info: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29122_common_data::types::FlowInfo>>,
+    >,
     #[serde(
         rename = "ethFlowInfo",
         default,
@@ -1695,9 +1732,10 @@ pub struct AfRequestedQosDataPatch {
     #[serde(
         rename = "qosReference",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub qos_reference: ::std::option::Option<::std::string::String>,
+    pub qos_reference: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "qosReqs",
         default,
@@ -1707,27 +1745,33 @@ pub struct AfRequestedQosDataPatch {
     #[serde(
         rename = "altSerReqs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub alt_ser_reqs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub alt_ser_reqs:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// Contains removable alternative service requirements that include individual QoS parameter sets.
     #[serde(
         rename = "altSerReqsData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub alt_ser_reqs_data: ::std::option::Option<
-        ::std::vec::Vec<
-            crate::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<
+                crate::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+            >,
         >,
     >,
     /// true indicates to disable QoS flow parameters signalling to the UE. false indicates not to disable QoS flow parameters signalling to the UE.
     #[serde(
         rename = "disUeNotif",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dis_ue_notif: ::std::option::Option<bool>,
+    pub dis_ue_notif: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "tempInValidity",
         default,

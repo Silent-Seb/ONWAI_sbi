@@ -2145,9 +2145,10 @@ pub struct AmfInfo {
     #[serde(
         rename = "mobileIabInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub mobile_iab_ind: ::std::option::Option<bool>,
+    pub mobile_iab_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// Information of an SMF NF Instance

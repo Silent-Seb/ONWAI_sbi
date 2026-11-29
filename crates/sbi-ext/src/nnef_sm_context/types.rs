@@ -187,9 +187,10 @@ pub struct SmContextConfiguration {
     #[serde(
         rename = "servPlmnDataRateCtl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub serv_plmn_data_rate_ctl: ::std::option::Option<i64>,
+    pub serv_plmn_data_rate_ctl: ::std::option::Option<::sbi_core::Nullable<i64>>,
 }
 
 /// Configuration of Small Data Rate Control for the SM Context.

@@ -880,9 +880,10 @@ pub struct VsDataContainerSingleAttributes {
     #[serde(
         rename = "vsData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub vs_data: ::std::option::Option<::serde_json::Value>,
+    pub vs_data: ::std::option::Option<::sbi_core::Nullable<::serde_json::Value>>,
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

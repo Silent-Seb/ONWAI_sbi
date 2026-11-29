@@ -40,12 +40,15 @@ pub struct MbsPolicyDecision {
     #[serde(
         rename = "mbsPccRules",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub mbs_pcc_rules: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_mbs_policy_control::types::MbsPccRule,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_mbs_policy_control::types::MbsPccRule,
+            >,
         >,
     >,
     /// A map of MBS QoS Decision(s) with each map entry containing the MbsQosDec data structure. The key of the map for each entry is the mbsQosId attribute of the corresponding MbsQosDec data structure.
@@ -81,20 +84,25 @@ pub struct MbsPolicyDecision {
     #[serde(
         rename = "mbsPcrts",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub mbs_pcrts:
-        ::std::option::Option<::std::vec::Vec<crate::npcf_mbs_policy_control::types::MbsPcrt>>,
+    pub mbs_pcrts: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::npcf_mbs_policy_control::types::MbsPcrt>>,
+    >,
     /// Contains the MBS Charging Decision consisting of the MBS Charging Data instance(s) applicable for the MBS Session. The key of the map shall be set to the value of the mbsChgId attribute of the corresponding map value encoded using the MbsChargingData data structure.
     #[serde(
         rename = "mbsChargingData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub mbs_charging_data: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::npcf_mbs_policy_control::types::MbsChargingData,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::npcf_mbs_policy_control::types::MbsChargingData,
+            >,
         >,
     >,
 }
@@ -143,9 +151,11 @@ pub struct MbsPccRule {
     #[serde(
         rename = "refMbsChgData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ref_mbs_chg_data: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub ref_mbs_chg_data:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
 }
 
 /// Represents the parameters constituting an MBS QoS Decision.

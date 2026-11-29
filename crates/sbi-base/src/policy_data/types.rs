@@ -354,12 +354,15 @@ pub struct UePolicySetPatch {
     #[serde(
         rename = "spendLimInfo",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub spend_lim_info: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::policy_data::types::PolicyCounterInfoUpdate,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::policy_data::types::PolicyCounterInfoUpdate,
+            >,
         >,
     >,
 }
@@ -580,12 +583,15 @@ pub struct SmPolicyDnnData {
     #[serde(
         rename = "bdtRefIds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub bdt_ref_ids: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::policy_data::types::BdtReferenceIdRm,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::policy_data::types::BdtReferenceIdRm,
+            >,
         >,
     >,
     #[serde(
@@ -1117,10 +1123,16 @@ pub struct SmPolicyDataPatch {
     #[serde(
         rename = "umData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub um_data: ::std::option::Option<
-        ::std::collections::HashMap<::std::string::String, crate::policy_data::types::UsageMonData>,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::policy_data::types::UsageMonData,
+            >,
+        >,
     >,
     /// Modifiable Session Management Policy data per S-NSSAI for all the SNSSAIs of the subscriber. The key of the map is the S-NSSAI.
     #[serde(
@@ -1162,12 +1174,15 @@ pub struct SmPolicyDnnDataPatch {
     #[serde(
         rename = "bdtRefIds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub bdt_ref_ids: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::policy_data::types::BdtReferenceIdRm,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::policy_data::types::BdtReferenceIdRm,
+            >,
         >,
     >,
     #[serde(
@@ -1181,12 +1196,15 @@ pub struct SmPolicyDnnDataPatch {
     #[serde(
         rename = "spendLimInfo",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub spend_lim_info: ::std::option::Option<
-        ::std::collections::HashMap<
-            ::std::string::String,
-            crate::policy_data::types::PolicyCounterInfoUpdate,
+        ::sbi_core::Nullable<
+            ::std::collections::HashMap<
+                ::std::string::String,
+                crate::policy_data::types::PolicyCounterInfoUpdate,
+            >,
         >,
     >,
 }
@@ -1581,17 +1599,21 @@ pub struct PolicyCounterInfoRm {
     #[serde(
         rename = "currentStatus",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub current_status: ::std::option::Option<::std::string::String>,
+    pub current_status: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Provides the pending policy counter status.
     #[serde(
         rename = "penPolCounterStatuses",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub pen_pol_counter_statuses: ::std::option::Option<
-        ::std::vec::Vec<crate::nchf_spending_limit_control::types::PendingPolicyCounterStatus>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::nchf_spending_limit_control::types::PendingPolicyCounterStatus>,
+        >,
     >,
 }
 
@@ -1607,10 +1629,13 @@ pub struct PolicyCounterInfoEnhRm {
     #[serde(
         rename = "penPolCounterStatuses",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub pen_pol_counter_statuses: ::std::option::Option<
-        ::std::vec::Vec<crate::nchf_spending_limit_control::types::PendingPolicyCounterStatus>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::nchf_spending_limit_control::types::PendingPolicyCounterStatus>,
+        >,
     >,
 }
 

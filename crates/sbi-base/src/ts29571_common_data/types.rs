@@ -1954,9 +1954,10 @@ pub struct RouteToLocation {
     #[serde(
         rename = "routeProfId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub route_prof_id: ::std::option::Option<::std::string::String>,
+    pub route_prof_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
 }
 
 /// At least one of the "ipv4Addr" attribute and the "ipv6Addr" attribute shall be included in the "RouteInformation" data type.
@@ -4225,17 +4226,21 @@ pub struct ProtocolDescriptionRm {
     #[serde(
         rename = "addRtpHeaderExtInfo",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub add_rtp_header_ext_info:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RtpHeaderExtInfo>>,
+    pub add_rtp_header_ext_info: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::RtpHeaderExtInfo>>,
+    >,
     #[serde(
         rename = "rtpPayloadInfoList",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rtp_payload_info_list:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RtpPayloadInfo>>,
+    pub rtp_payload_info_list: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::RtpPayloadInfo>>,
+    >,
     #[serde(
         rename = "mriTransferInfo",
         default,
@@ -4295,27 +4300,31 @@ pub struct RtpHeaderExtInfoRm {
     #[serde(
         rename = "rtpHeaderExtId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rtp_header_ext_id: ::std::option::Option<i64>,
+    pub rtp_header_ext_id: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "longFormat",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub long_format: ::std::option::Option<bool>,
+    pub long_format: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "pduSetSizeActive",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub pdu_set_size_active: ::std::option::Option<bool>,
+    pub pdu_set_size_active: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "pduSetPduCountActive",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub pdu_set_pdu_count_active: ::std::option::Option<bool>,
+    pub pdu_set_pdu_count_active: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// RtpPayloadInfo contains Rtp payload type and format.
@@ -4342,9 +4351,10 @@ pub struct RtpPayloadInfoRm {
     #[serde(
         rename = "rtpPayloadTypeList",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rtp_payload_type_list: ::std::option::Option<::std::vec::Vec<i64>>,
+    pub rtp_payload_type_list: ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<i64>>>,
     #[serde(
         rename = "rtpPayloadFormat",
         default,
@@ -6403,10 +6413,13 @@ pub struct ClockQualityAcceptanceCriterionRm {
     #[serde(
         rename = "synchronizationState",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub synchronization_state: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::SynchronizationState>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::SynchronizationState>,
+        >,
     >,
     #[serde(
         rename = "clockQuality",
@@ -6417,10 +6430,12 @@ pub struct ClockQualityAcceptanceCriterionRm {
     #[serde(
         rename = "parentTimeSource",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub parent_time_source:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::TimeSource>>,
+    pub parent_time_source: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::TimeSource>>,
+    >,
 }
 
 /// Contains Clock Quality.
@@ -6483,15 +6498,17 @@ pub struct ClockQualityRm {
     #[serde(
         rename = "clockAccuracyIndex",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub clock_accuracy_index: ::std::option::Option<::std::string::String>,
+    pub clock_accuracy_index: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "clockAccuracyValue",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub clock_accuracy_value: ::std::option::Option<i64>,
+    pub clock_accuracy_value: ::std::option::Option<::sbi_core::Nullable<i64>>,
 }
 
 /// IMS Session Identifier

@@ -638,10 +638,13 @@ pub struct EventsSubscReqDataRm {
     #[serde(
         rename = "reqQosMonParams",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub req_qos_mon_params: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_sm_policy_control::types::RequestedQosMonitoringParameter>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_sm_policy_control::types::RequestedQosMonitoringParameter>,
+        >,
     >,
     #[serde(
         rename = "qosMon",
@@ -660,10 +663,13 @@ pub struct EventsSubscReqDataRm {
     #[serde(
         rename = "pdvReqMonParams",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub pdv_req_mon_params: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_sm_policy_control::types::RequestedQosMonitoringParameter>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_sm_policy_control::types::RequestedQosMonitoringParameter>,
+        >,
     >,
     #[serde(
         rename = "pdvMon",
@@ -724,9 +730,10 @@ pub struct EventsSubscReqDataRm {
     #[serde(
         rename = "directNotifInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub direct_notif_ind: ::std::option::Option<bool>,
+    pub direct_notif_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "avrgWndw",
         default,
@@ -1144,24 +1151,30 @@ pub struct MediaComponentRm {
     #[serde(
         rename = "qosReference",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub qos_reference: ::std::option::Option<::std::string::String>,
+    pub qos_reference: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "altSerReqs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub alt_ser_reqs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub alt_ser_reqs:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// Contains removable alternative service requirements that include individual QoS parameter sets.
     #[serde(
         rename = "altSerReqsData",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub alt_ser_reqs_data: ::std::option::Option<
-        ::std::vec::Vec<
-            crate::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<
+                crate::npcf_policy_authorization::types::AlternativeServiceRequirementsData,
+            >,
         >,
     >,
     #[serde(
@@ -1196,9 +1209,10 @@ pub struct MediaComponentRm {
     #[serde(
         rename = "flusId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub flus_id: ::std::option::Option<::std::string::String>,
+    pub flus_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "fStatus",
         default,
@@ -1391,9 +1405,10 @@ pub struct MediaComponentRm {
     #[serde(
         rename = "rTLatencyInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub r_t_latency_ind: ::std::option::Option<bool>,
+    pub r_t_latency_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -1458,16 +1473,18 @@ pub struct MediaComponentRm {
     #[serde(
         rename = "datBurstSizeInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dat_burst_size_ind: ::std::option::Option<bool>,
+    pub dat_burst_size_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates the Time to Next Burst for the DL service data flow is supported, when it is included and set to "true".
     #[serde(
         rename = "timetoNextBurstInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub timeto_next_burst_ind: ::std::option::Option<bool>,
+    pub timeto_next_burst_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "onPathN6SigInfo",
         default,
@@ -1479,17 +1496,19 @@ pub struct MediaComponentRm {
     #[serde(
         rename = "expTranInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub exp_tran_ind: ::std::option::Option<bool>,
+    pub exp_tran_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether the RAN-controlled UL Bitrate Recommendation indication is supported for the corresponding service data flow or not. - Set to "true": the RAN-controlled UL Bitrate Recommendation Indication is supported. - Set to "false": the RAN-controlled UL Bitrate Recommendation Indication is not
     /// supported.
     #[serde(
         rename = "ulBrRecInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub ul_br_rec_ind: ::std::option::Option<bool>,
+    pub ul_br_rec_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         default,
         skip_serializing_if = "::std::option::Option::is_none",
@@ -1500,16 +1519,18 @@ pub struct MediaComponentRm {
     #[serde(
         rename = "sconeMarkInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub scone_mark_ind: ::std::option::Option<bool>,
+    pub scone_mark_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether the NF service consumer prefers energy saving actions in the network. - "true" indicates that the NF service consumer prefers energy saving actions in the network. - "false" indicates that the NF service consumer does not prefer energy saving actions in the network.
     #[serde(
         rename = "energyInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub energy_ind: ::std::option::Option<bool>,
+    pub energy_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// Identifies a media subcomponent.
@@ -1619,29 +1640,38 @@ pub struct MediaSubComponentRm {
     #[serde(
         rename = "ethfDescs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub ethf_descs: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::EthFlowDescription>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::EthFlowDescription>,
+        >,
     >,
     #[serde(rename = "fNum")]
     pub f_num: i64,
     #[serde(
         rename = "fDescs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub f_descs: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::FlowDescription>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::FlowDescription>,
+        >,
     >,
     /// Represents additional flow description information (flow label and IPsec SPI) per Uplink and/or Downlink IP flows.
     #[serde(
         rename = "addInfoFlowDescs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub add_info_flow_descs: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::AddFlowDescriptionInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::AddFlowDescriptionInfo>,
+        >,
     >,
     #[serde(
         rename = "fStatus",
@@ -1688,19 +1718,25 @@ pub struct MediaSubComponentRm {
     #[serde(
         rename = "mpxMediaUlInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub mpx_media_ul_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::MpxMediaInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::MpxMediaInfo>,
+        >,
     >,
     /// (S)RTP Multiplexed media identification information for the Downlink IP flow.
     #[serde(
         rename = "mpxMediaDlInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub mpx_media_dl_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::MpxMediaInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::MpxMediaInfo>,
+        >,
     >,
 }
 
@@ -2219,16 +2255,18 @@ pub struct AfSfcRequirement {
     #[serde(
         rename = "sfcIdDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sfc_id_dl: ::std::option::Option<::std::string::String>,
+    pub sfc_id_dl: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     /// Reference to a pre-configured SFC for uplink traffic.
     #[serde(
         rename = "sfcIdUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sfc_id_ul: ::std::option::Option<::std::string::String>,
+    pub sfc_id_ul: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "spVal",
         default,
@@ -2277,10 +2315,12 @@ pub struct AfRoutingRequirementRm {
     #[serde(
         rename = "routeToLocs",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub route_to_locs:
-        ::std::option::Option<::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>>,
+    pub route_to_locs: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::ts29571_common_data::types::RouteToLocation>>,
+    >,
     #[serde(
         rename = "spVal",
         default,
@@ -2290,10 +2330,13 @@ pub struct AfRoutingRequirementRm {
     #[serde(
         rename = "tempVals",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub temp_vals: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        >,
     >,
     #[serde(
         rename = "upPathChgSub",
@@ -2312,16 +2355,18 @@ pub struct AfRoutingRequirementRm {
     #[serde(
         rename = "addrPreserInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub addr_preser_ind: ::std::option::Option<bool>,
+    pub addr_preser_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Indicates whether simultaneous connectivity should be temporarily maintained for the source and target PSA.
     #[serde(
         rename = "simConnInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub sim_conn_ind: ::std::option::Option<bool>,
+    pub sim_conn_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     #[serde(
         rename = "simConnTerm",
         default,
@@ -2333,10 +2378,13 @@ pub struct AfRoutingRequirementRm {
     #[serde(
         rename = "easIpReplaceInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub eas_ip_replace_infos: ::std::option::Option<
-        ::std::vec::Vec<crate::ts29571_common_data::types::EasIpReplacementInfo>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::ts29571_common_data::types::EasIpReplacementInfo>,
+        >,
     >,
     /// Indicates the EAS rediscovery is required.
     #[serde(
@@ -2370,9 +2418,10 @@ pub struct AfRoutingRequirementRm {
     #[serde(
         rename = "n6DelayInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub n6_delay_ind: ::std::option::Option<bool>,
+    pub n6_delay_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
 }
 
 /// Describes the address of the access network gateway control node.
@@ -2745,21 +2794,24 @@ pub struct QosMonitoringInformationRm {
     #[serde(
         rename = "repThreshDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rep_thresh_dl: ::std::option::Option<i64>,
+    pub rep_thresh_dl: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "repThreshUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rep_thresh_ul: ::std::option::Option<i64>,
+    pub rep_thresh_ul: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "repThreshRp",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub rep_thresh_rp: ::std::option::Option<i64>,
+    pub rep_thresh_rp: ::std::option::Option<::sbi_core::Nullable<i64>>,
     #[serde(
         rename = "repThreshDatRateUl",
         default,
@@ -3327,9 +3379,10 @@ pub struct AfHeaderHandlingControlInfo {
     #[serde(
         rename = "hDetectionSuppInfo",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub h_detection_supp_info: ::std::option::Option<::std::string::String>,
+    pub h_detection_supp_info: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "notifUri",
         default,
@@ -3340,9 +3393,10 @@ pub struct AfHeaderHandlingControlInfo {
     #[serde(
         rename = "notifId",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub notif_id: ::std::option::Option<::std::string::String>,
+    pub notif_id: ::std::option::Option<::sbi_core::Nullable<::std::string::String>>,
     #[serde(
         rename = "spVal",
         default,
@@ -3352,28 +3406,37 @@ pub struct AfHeaderHandlingControlInfo {
     #[serde(
         rename = "tempVals",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub temp_vals: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::TemporalValidity>,
+        >,
     >,
     /// Contains the list of header handling action request parameters in the uplink direction.
     #[serde(
         rename = "hHndlgUl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub h_hndlg_ul: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::HeaderHandlingActionRequest>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::HeaderHandlingActionRequest>,
+        >,
     >,
     /// Contains the list of header handling action request parameters in the downlink direction.
     #[serde(
         rename = "hHndlgDl",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub h_hndlg_dl: ::std::option::Option<
-        ::std::vec::Vec<crate::npcf_policy_authorization::types::HeaderHandlingActionRequest>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::npcf_policy_authorization::types::HeaderHandlingActionRequest>,
+        >,
     >,
 }
 

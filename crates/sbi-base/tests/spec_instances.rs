@@ -203,6 +203,14 @@ impl Synth {
                         if self.minimal && !required.contains(&name.as_str()) {
                             continue;
                         }
+                        // an optional property that may be null ("remove it")
+                        if self.null
+                            && ps.get("nullable").and_then(Value::as_bool) == Some(true)
+                            && !required.contains(&name.as_str())
+                        {
+                            o.insert(name.clone(), Value::Null);
+                            continue;
+                        }
                         if recursive {
                             // a required recursive member cannot be finite; give up on this branch
                             continue;

@@ -122,17 +122,21 @@ pub struct AmInfluSubPatch {
     #[serde(
         rename = "highThruInd",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub high_thru_ind: ::std::option::Option<bool>,
+    pub high_thru_ind: ::std::option::Option<::sbi_core::Nullable<bool>>,
     /// Contains the geographical area(s) constituting the AF-requested service area coverage.
     #[serde(
         rename = "geoAreas",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub geo_areas: ::std::option::Option<
-        ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        ::sbi_core::Nullable<
+            ::std::vec::Vec<crate::am_policy_authorization::types::GeographicalArea>,
+        >,
     >,
     #[serde(
         rename = "policyDuration",
@@ -151,25 +155,31 @@ pub struct AmInfluSubPatch {
     #[serde(
         rename = "dnnSnssaiInfos",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub dnn_snssai_infos:
-        ::std::option::Option<::std::vec::Vec<crate::am_influence::types::DnnSnssaiInformation>>,
+    pub dnn_snssai_infos: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::am_influence::types::DnnSnssaiInformation>>,
+    >,
     /// Each of the element identifies an application.
     #[serde(
         rename = "afAppIds",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub af_app_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub af_app_ids:
+        ::std::option::Option<::sbi_core::Nullable<::std::vec::Vec<::std::string::String>>>,
     /// Indicates one or more AM influence related events.
     #[serde(
         rename = "subscribedEvents",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
-    pub subscribed_events:
-        ::std::option::Option<::std::vec::Vec<crate::am_influence::types::AmInfluEvent>>,
+    pub subscribed_events: ::std::option::Option<
+        ::sbi_core::Nullable<::std::vec::Vec<crate::am_influence::types::AmInfluEvent>>,
+    >,
     #[serde(
         rename = "notificationDestination",
         default,
