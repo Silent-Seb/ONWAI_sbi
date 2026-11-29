@@ -89,6 +89,52 @@ fn every_spec_file_is_generated_exactly_once() {
     }
 }
 
+/// A client builds its URL from the operation's path parameters and a router reads them back by name, so the
+/// parameters of every operation must be exactly the placeholders of its path. (Eight operations of Rel-20
+/// declared none, or a differently named one, and could not be called.)
+#[test]
+fn every_operation_has_exactly_the_path_parameters_its_path_names() {
+    let root = root();
+    let specs = spec_dir(None, &root);
+    if !specs.join("TS29571_CommonData.yaml").exists() {
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "CI is set but there is no spec checkout in {}",
+            specs.display()
+        );
+        eprintln!("skipped: no spec checkout in {}", specs.display());
+        return;
+    }
+    let corpus = load_dir(&specs).unwrap();
+    let cfg =
+        Config::parse(&std::fs::read_to_string(root.join("codegen/crates.toml")).unwrap()).unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &file_edges(&corpus), &cfg);
+    let built = sbi_codegen::generate::build(&corpus, &p);
+    let mut checked = 0;
+    for m in &built.modules {
+        for op in &m.ops {
+            let mut want: Vec<&str> = op
+                .path
+                .split('{')
+                .skip(1)
+                .filter_map(|r| r.split('}').next())
+                .collect();
+            let mut have: Vec<&str> = op
+                .params
+                .iter()
+                .filter(|p| p.location == sbi_codegen::ir::ParamIn::Path)
+                .map(|p| p.name.as_str())
+                .collect();
+            want.sort_unstable();
+            have.sort_unstable();
+            assert_eq!(have, want, "{}: {} {}", m.file, op.method, op.path);
+            checked += 1;
+        }
+    }
+    assert!(checked > 2000, "only {checked} operations were checked");
+}
+
 /// The pinned commit is written in several places; they must agree with each other and with the checkout.
 #[test]
 fn pinned_spec_commit_is_consistent() {
