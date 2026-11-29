@@ -175,6 +175,14 @@ unit test and will engage if a later release introduces one.
   `with_max_response_body`): a longer one ends the call with `Error::ResponseTooLarge` instead of filling the
   memory (a callback URI is chosen by the peer). For TLS roots or client certificates build your own
   `reqwest::ClientBuilder` and pass it to `ReqwestTransport::from_builder` (timeouts: see above).
+- `Content-Encoding: gzip` (TS 29.500 clause 6.9, TS 29.510 clause 6.1.2.2.3; 17 operations declare a `Content-Encoding` and
+  15 an `Accept-Encoding` header): generated routers undo `gzip` / `x-gzip` / `identity` on a request body before the handler
+  sees it (the handler gets the plain bytes and no `Content-Encoding`), cap the *decompressed* size at the body limit (`413`),
+  answer a damaged stream with `400` and any other coding with `415`. `ReqwestTransport` does the same for a response (also
+  when the caller set `Accept-Encoding` itself, which stops reqwest from decompressing) and fails with `Error::ContentEncoding`
+  for a coding it cannot undo. Answers are not compressed by the router, and the client does not compress a request: the
+  `content_encoding` option only writes the header, so set it only when you send an already compressed body yourself
+  (`Request::body`). A custom `Transport` has to decode on its own (`sbi_core::encoding::decode_body`).
 - Reading a response: a redirect (3xx) with an empty body is still the redirect (`Response::json_or_empty` reads `{}`;
   `Location` is in `Reply::headers`). A typed 3xx/4xx/5xx variant whose body is not the declared type (an HTML page from a proxy, an
   error without the spec's body) comes back as `Other(Response)` with its status, headers (`Location`) and raw body,

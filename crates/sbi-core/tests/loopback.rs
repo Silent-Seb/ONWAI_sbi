@@ -221,3 +221,53 @@ async fn a_response_over_the_limit_is_refused_not_buffered() {
         assert_eq!(ok.body.len(), 3 << 20, "{path}");
     }
 }
+
+#[tokio::test]
+async fn a_gzip_answer_is_decompressed_and_an_unknown_coding_is_an_error() {
+    use std::io::Write;
+    let plain = br#"{"nfType":"AMF"}"#;
+    let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    e.write_all(plain).unwrap();
+    let gz = e.finish().unwrap();
+    let app = Router::new()
+        .route(
+            "/gz",
+            get(move || {
+                let gz = gz.clone();
+                async move {
+                    (
+                        [
+                            (CONTENT_TYPE, "application/json"),
+                            (http::header::CONTENT_ENCODING, "gzip"),
+                        ],
+                        gz,
+                    )
+                }
+            }),
+        )
+        .route(
+            "/br",
+            get(|| async { ([(http::header::CONTENT_ENCODING, "br")], b"opaque".to_vec()) }),
+        );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let t = ReqwestTransport::new().unwrap();
+    let r = t
+        .send(Request::new(
+            sbi_core::http::Method::GET,
+            format!("http://{addr}/gz"),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(&r.body[..], plain);
+    assert!(!r.headers.contains_key(http::header::CONTENT_ENCODING));
+    let err = t
+        .send(Request::new(
+            sbi_core::http::Method::GET,
+            format!("http://{addr}/br"),
+        ))
+        .await
+        .unwrap_err();
+    assert!(matches!(err, sbi_core::Error::ContentEncoding(_)), "{err}");
+}

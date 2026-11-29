@@ -6,7 +6,7 @@
 use axum::body::Body;
 use axum::response::{IntoResponse, Response};
 use bytes::Bytes;
-use http::header::CONTENT_TYPE;
+use http::header::{CONTENT_ENCODING, CONTENT_TYPE};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -292,10 +292,37 @@ where
                     return into_axum(crate::serve::problem_reply(p));
                 }
             };
+            // TS 29.500 clause 6.9: producers support gzip request bodies; the handler gets the plain bytes
+            let mut headers = parts.headers;
+            let encoding = headers
+                .get(CONTENT_ENCODING)
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+            let body = match crate::encoding::decode_body(encoding.as_deref(), body, limit) {
+                Ok(b) => b,
+                Err(e) => {
+                    let p = match e {
+                        crate::encoding::DecodeError::Unsupported(_) => {
+                            GenericProblem::unsupported_media_type(e.to_string())
+                        }
+                        crate::encoding::DecodeError::TooLarge => {
+                            GenericProblem::new(413, "Payload Too Large").detail(e.to_string())
+                        }
+                        crate::encoding::DecodeError::Corrupt(_) => {
+                            GenericProblem::bad_request(e.to_string())
+                        }
+                    };
+                    return into_axum(crate::serve::problem_reply(p));
+                }
+            };
+            if encoding.is_some() {
+                headers.remove(CONTENT_ENCODING);
+                headers.remove(http::header::CONTENT_LENGTH);
+            }
             let incoming = crate::serve::Incoming {
                 path_params,
                 query,
-                headers: parts.headers,
+                headers,
                 body,
             };
             into_axum(handler(service, incoming).await)
@@ -688,6 +715,74 @@ mod tests {
             .await
             .unwrap();
         assert!(!String::from_utf8_lossy(&body).contains("sbi_seg"));
+    }
+
+    #[tokio::test]
+    async fn a_gzip_request_body_reaches_the_service_as_plain_bytes() {
+        use std::io::Write;
+        use tower::ServiceExt;
+        // the handler answers with what it was given: the body and whether a Content-Encoding is left
+        let h = |_s: std::sync::Arc<()>, req: crate::serve::Incoming| async move {
+            let left = req.headers.contains_key(CONTENT_ENCODING);
+            crate::serve::json_reply(
+                200,
+                HeaderMap::new(),
+                "application/json",
+                &(String::from_utf8_lossy(&req.body).to_string(), left),
+            )
+        };
+        let r = add_route(
+            Router::new(),
+            "/x",
+            http::Method::POST,
+            std::sync::Arc::new(()),
+            h,
+        );
+        let gz = |data: &[u8]| {
+            let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+            e.write_all(data).unwrap();
+            e.finish().unwrap()
+        };
+        let send = |encoding: &'static str, body: Vec<u8>| {
+            let r = r.clone();
+            async move {
+                let resp = r
+                    .oneshot(
+                        http::Request::builder()
+                            .method("POST")
+                            .uri("/x")
+                            .header("content-encoding", encoding)
+                            .body(Body::from(body))
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                let status = resp.status().as_u16();
+                let body = axum::body::to_bytes(resp.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                (status, String::from_utf8_lossy(&body).to_string())
+            }
+        };
+        let (status, body) = send("gzip", gz(br#"{"a":1}"#)).await;
+        assert_eq!(status, 200);
+        assert_eq!(body, r#"["{\"a\":1}",false]"#);
+        // a coding we cannot undo is 415, damaged data 400, a compressed body that expands past the limit 413
+        assert_eq!(send("br", b"x".to_vec()).await.0, 415);
+        assert_eq!(send("gzip", b"not gzip".to_vec()).await.0, 400);
+        let rl = r.clone().layer(axum::Extension(BodyLimit(1 << 10)));
+        let resp = rl
+            .oneshot(
+                http::Request::builder()
+                    .method("POST")
+                    .uri("/x")
+                    .header("content-encoding", "gzip")
+                    .body(Body::from(gz(&vec![b'a'; 1 << 20])))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), 413);
     }
 
     #[tokio::test]

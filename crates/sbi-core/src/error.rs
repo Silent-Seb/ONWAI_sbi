@@ -32,6 +32,9 @@ pub enum Error {
     /// A form body (`application/x-www-form-urlencoded`) could not be built.
     #[error("invalid form body: {0}")]
     Form(String),
+    /// A response body carries a `Content-Encoding` that could not be undone.
+    #[error("cannot decode the response body: {0}")]
+    ContentEncoding(#[from] crate::encoding::DecodeError),
     /// The token provider failed to obtain an access token.
     #[error("authorization error: {0}")]
     Auth(#[source] Box<dyn std::error::Error + Send + Sync>),

@@ -368,7 +368,21 @@ impl Transport for ReqwestTransport {
             }
             collected.extend_from_slice(&chunk);
         }
-        let body = collected.freeze();
+        let mut body = collected.freeze();
+        // a producer may compress the answer (`Accept-Encoding: gzip` is a declared header of the operations);
+        // the codec reads the plain bytes, and the limit applies to them too
+        let mut headers = headers;
+        if let Some(ce) = headers
+            .get(http::header::CONTENT_ENCODING)
+            .and_then(|v| v.to_str().ok())
+        {
+            body = crate::encoding::decode_body(Some(ce), body, limit).map_err(|e| match e {
+                crate::encoding::DecodeError::TooLarge => Error::ResponseTooLarge { limit },
+                other => Error::ContentEncoding(other),
+            })?;
+            headers.remove(http::header::CONTENT_ENCODING);
+            headers.remove(http::header::CONTENT_LENGTH);
+        }
         Ok(Response {
             status,
             headers,
