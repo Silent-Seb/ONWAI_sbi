@@ -39,6 +39,7 @@ pub trait NimsasImsSessionManagementService:
     /// `PUT /ims-sessions/{sessionId}`
     fn ims_session_update(
         &self,
+        session_id: ::std::string::String,
         body: crate::nimsas_ims_session_management::types::ImsSessionInfo,
     ) -> impl ::std::future::Future<Output = ImsSessionUpdateResponse> + ::std::marker::Send {
         async move {
@@ -148,11 +149,15 @@ async fn h_ims_session_update<
     }
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
+        let session_id: ::std::string::String = req.path("sessionId")?;
         let body: crate::nimsas_ims_session_management::types::ImsSessionInfo = req.json()?;
-        ::std::result::Result::Ok(body)
+        ::std::result::Result::Ok((session_id, body))
     })();
     match args {
-        ::std::result::Result::Ok(body) => svc.ims_session_update(body).await.into_outgoing(),
+        ::std::result::Result::Ok((session_id, body)) => svc
+            .ims_session_update(session_id, body)
+            .await
+            .into_outgoing(),
         ::std::result::Result::Err(p) => ::sbi_core::serve::problem_reply(p),
     }
 }

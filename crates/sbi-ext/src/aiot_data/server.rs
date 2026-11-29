@@ -106,6 +106,7 @@ pub trait AiotDataService: ::std::marker::Send + ::std::marker::Sync + 'static {
     /// `PATCH /aiot-data/af-authorization-data/subscriptions/{subId}`
     fn modify_subscription_of_af_authorization_data_change(
         &self,
+        sub_id: ::std::string::String,
         body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem>,
     ) -> impl ::std::future::Future<Output = ModifySubscriptionOfAfAuthorizationDataChangeResponse>
     + ::std::marker::Send {
@@ -123,6 +124,7 @@ pub trait AiotDataService: ::std::marker::Send + ::std::marker::Sync + 'static {
     /// `DELETE /aiot-data/af-authorization-data/subscriptions/{subId}`
     fn unsubscribe_to_af_authorization_data_change(
         &self,
+        sub_id: ::std::string::String,
     ) -> impl ::std::future::Future<Output = UnsubscribeToAfAuthorizationDataChangeResponse>
     + ::std::marker::Send {
         async move {
@@ -399,13 +401,14 @@ async fn h_modify_subscription_of_af_authorization_data_change<
     }
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
+        let sub_id: ::std::string::String = req.path("subId")?;
         let body: ::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem> =
             req.json()?;
-        ::std::result::Result::Ok(body)
+        ::std::result::Result::Ok((sub_id, body))
     })();
     match args {
-        ::std::result::Result::Ok(body) => svc
-            .modify_subscription_of_af_authorization_data_change(body)
+        ::std::result::Result::Ok((sub_id, body)) => svc
+            .modify_subscription_of_af_authorization_data_change(sub_id, body)
             .await
             .into_outgoing(),
         ::std::result::Result::Err(p) => ::sbi_core::serve::problem_reply(p),
@@ -435,11 +438,12 @@ async fn h_unsubscribe_to_af_authorization_data_change<
     }
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
-        ::std::result::Result::Ok(())
+        let sub_id: ::std::string::String = req.path("subId")?;
+        ::std::result::Result::Ok(sub_id)
     })();
     match args {
-        ::std::result::Result::Ok(()) => svc
-            .unsubscribe_to_af_authorization_data_change()
+        ::std::result::Result::Ok(sub_id) => svc
+            .unsubscribe_to_af_authorization_data_change(sub_id)
             .await
             .into_outgoing(),
         ::std::result::Result::Err(p) => ::sbi_core::serve::problem_reply(p),

@@ -162,11 +162,13 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> AiotD
     /// `PATCH /aiot-data/af-authorization-data/subscriptions/{subId}` (operationId `Modify Subscription of AF Authorization Data Change`)
     pub async fn modify_subscription_of_af_authorization_data_change(
         &self,
+        sub_id: &str,
         body: &::std::vec::Vec<::sbi_base::ts29571_common_data::types::PatchItem>,
     ) -> ::sbi_core::Result<ModifySubscriptionOfAfAuthorizationDataChangeResponse> {
+        let p_sub_id = ::sbi_core::uri::value_to_string(sub_id)?;
         let path = ::sbi_core::uri::expand_path(
             "/aiot-data/af-authorization-data/subscriptions/{subId}",
-            &[],
+            &[("subId", p_sub_id.as_str())],
         )?;
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::PATCH,
@@ -182,10 +184,12 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> AiotD
     /// `DELETE /aiot-data/af-authorization-data/subscriptions/{subId}` (operationId `Unsubscribe to AF Authorization Data Change`)
     pub async fn unsubscribe_to_af_authorization_data_change(
         &self,
+        sub_id: &str,
     ) -> ::sbi_core::Result<UnsubscribeToAfAuthorizationDataChangeResponse> {
+        let p_sub_id = ::sbi_core::uri::value_to_string(sub_id)?;
         let path = ::sbi_core::uri::expand_path(
             "/aiot-data/af-authorization-data/subscriptions/{subId}",
-            &[],
+            &[("subId", p_sub_id.as_str())],
         )?;
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::DELETE,

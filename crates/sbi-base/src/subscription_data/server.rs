@@ -2310,8 +2310,8 @@ pub trait SubscriptionDataService: ::std::marker::Send + ::std::marker::Sync + '
     /// `DELETE /subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions`
     fn remove_hss_group_subscriptions(
         &self,
+        ue_group_id: crate::nudm_sdm::types::ExtGroupId,
         subs_id: ::std::string::String,
-        external_group_id: crate::nudm_sdm::types::ExtGroupId,
     ) -> impl ::std::future::Future<Output = RemoveHssGroupSubscriptionsResponse> + ::std::marker::Send
     {
         async move {
@@ -2326,8 +2326,8 @@ pub trait SubscriptionDataService: ::std::marker::Send + ::std::marker::Sync + '
     /// `PATCH /subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions`
     fn modify_hss_group_subscriptions(
         &self,
+        ue_group_id: crate::nudm_sdm::types::ExtGroupId,
         subs_id: ::std::string::String,
-        external_group_id: crate::nudm_sdm::types::ExtGroupId,
         body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem>,
         options: ModifyHssGroupSubscriptionsOptions,
     ) -> impl ::std::future::Future<Output = ModifyHssGroupSubscriptionsResponse> + ::std::marker::Send
@@ -2344,8 +2344,8 @@ pub trait SubscriptionDataService: ::std::marker::Send + ::std::marker::Sync + '
     /// `GET /subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions`
     fn get_hss_group_subscriptions(
         &self,
+        ue_group_id: crate::nudm_sdm::types::ExtGroupId,
         subs_id: ::std::string::String,
-        external_group_id: crate::nudm_sdm::types::ExtGroupId,
     ) -> impl ::std::future::Future<Output = GetHssGroupSubscriptionsResponse> + ::std::marker::Send
     {
         async move {
@@ -7483,13 +7483,13 @@ async fn h_remove_hss_group_subscriptions<
     }
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
+        let ue_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
-        let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
-        ::std::result::Result::Ok((subs_id, external_group_id))
+        ::std::result::Result::Ok((ue_group_id, subs_id))
     })();
     match args {
-        ::std::result::Result::Ok((subs_id, external_group_id)) => svc
-            .remove_hss_group_subscriptions(subs_id, external_group_id)
+        ::std::result::Result::Ok((ue_group_id, subs_id)) => svc
+            .remove_hss_group_subscriptions(ue_group_id, subs_id)
             .await
             .into_outgoing(),
         ::std::result::Result::Err(p) => ::sbi_core::serve::problem_reply(p),
@@ -7514,17 +7514,17 @@ async fn h_modify_hss_group_subscriptions<
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
+        let ue_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
-        let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
         let body: ::std::vec::Vec<crate::ts29571_common_data::types::PatchItem> = req.json()?;
         let options = ModifyHssGroupSubscriptionsOptions {
             supported_features: query.get("supported-features")?,
         };
-        ::std::result::Result::Ok((subs_id, external_group_id, body, options))
+        ::std::result::Result::Ok((ue_group_id, subs_id, body, options))
     })();
     match args {
-        ::std::result::Result::Ok((subs_id, external_group_id, body, options)) => svc
-            .modify_hss_group_subscriptions(subs_id, external_group_id, body, options)
+        ::std::result::Result::Ok((ue_group_id, subs_id, body, options)) => svc
+            .modify_hss_group_subscriptions(ue_group_id, subs_id, body, options)
             .await
             .into_outgoing(),
         ::std::result::Result::Err(p) => ::sbi_core::serve::problem_reply(p),
@@ -7548,13 +7548,13 @@ async fn h_get_hss_group_subscriptions<
     }
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
+        let ue_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("ueGroupId")?;
         let subs_id: ::std::string::String = req.path("subsId")?;
-        let external_group_id: crate::nudm_sdm::types::ExtGroupId = req.path("externalGroupId")?;
-        ::std::result::Result::Ok((subs_id, external_group_id))
+        ::std::result::Result::Ok((ue_group_id, subs_id))
     })();
     match args {
-        ::std::result::Result::Ok((subs_id, external_group_id)) => svc
-            .get_hss_group_subscriptions(subs_id, external_group_id)
+        ::std::result::Result::Ok((ue_group_id, subs_id)) => svc
+            .get_hss_group_subscriptions(ue_group_id, subs_id)
             .await
             .into_outgoing(),
         ::std::result::Result::Err(p) => ::sbi_core::serve::problem_reply(p),

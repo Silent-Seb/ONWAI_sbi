@@ -449,6 +449,57 @@ impl<'a> Cx<'a> {
         } else {
             placeholders(path)
         };
+        if !callback {
+            // A spec may name a placeholder differently from its parameter (`{ueGroupId}` vs `externalGroupId`)
+            // or not declare it at all. The URL needs a value for every placeholder, so a lone declared path
+            // parameter without a placeholder is that placeholder, and otherwise it is a string.
+            for n in &order {
+                if params
+                    .iter()
+                    .any(|p| p.location == ParamIn::Path && p.name == *n)
+                {
+                    continue;
+                }
+                let loose: Vec<usize> = params
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, p)| {
+                        p.location == ParamIn::Path && !order.contains(&p.name.as_str())
+                    })
+                    .map(|(i, _)| i)
+                    .collect();
+                if let [i] = loose[..] {
+                    self.warnings.push(format!(
+                        "{pas}: path parameter `{}` is used for the placeholder `{n}` of `{path}`",
+                        params[i].name
+                    ));
+                    params[i].name = (*n).to_string();
+                    params[i].ident = used.alloc(&snake(n));
+                } else {
+                    self.warnings.push(format!(
+                        "{pas}: path template `{path}` has no parameter `{n}`; it is a string"
+                    ));
+                    params.push(Param {
+                        name: (*n).to_string(),
+                        ident: used.alloc(&snake(n)),
+                        location: ParamIn::Path,
+                        ty: Ty::Prim(Prim::String),
+                        required: true,
+                        explode: false,
+                        as_json: false,
+                        doc: None,
+                    });
+                }
+            }
+            // a path parameter without a placeholder cannot be sent: `expand_path` refuses unused values
+            let before = params.len();
+            params.retain(|p| p.location != ParamIn::Path || order.contains(&p.name.as_str()));
+            if params.len() != before {
+                self.warnings.push(format!(
+                    "{pas}: path parameter(s) of `{path}` without a placeholder were dropped"
+                ));
+            }
+        }
         let rank = |p: &Param| match p.location {
             ParamIn::Path => (
                 0,
@@ -461,16 +512,6 @@ impl<'a> Cx<'a> {
             ParamIn::Header => (2, 0),
         };
         params.sort_by_key(|p| rank(p));
-        for n in &order {
-            if !params
-                .iter()
-                .any(|p| p.location == ParamIn::Path && p.name == *n)
-            {
-                self.warnings.push(format!(
-                    "{pas}: path template `{path}` has no parameter `{n}`"
-                ));
-            }
-        }
         params
     }
 

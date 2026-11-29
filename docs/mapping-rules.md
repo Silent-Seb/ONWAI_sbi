@@ -176,6 +176,11 @@ unit test and will engage if a later release introduces one.
   `Location` is in `Reply::headers`). A typed 4xx/5xx variant whose body is empty or not the declared type comes back as
   `Other(Response)` with its status, headers and raw body, not as a decode error. A 2xx whose body does not decode is
   still an error.
+- Path parameters: every `{placeholder}` of a path gets a parameter. When the spec declares it under another name
+  (TS 29.505 `{ueGroupId}` vs `externalGroupId`, 3 operations) the lone unmatched declared path parameter is used for
+  it; when it is not declared at all (TS 29.175, 29.369, 29.506; 5 operations) it is a `string`. A declared path
+  parameter without a placeholder is dropped. Each case is a generator warning. Without this the client of those
+  8 operations failed on every call and their router answered `400`.
 - A path that ends in `/` in the spec (`…/network-assistance-sessions/`, three TS 26 paths) is sent with that
   slash; every other path is sent without a trailing one.
 - A `Notifier` posts to a callback URI taken from a message body, i.e. a value the peer chose. It calls the

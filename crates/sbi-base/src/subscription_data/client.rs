@@ -4074,16 +4074,16 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     /// `DELETE /subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions` (operationId `RemoveHssGroupSubscriptions`)
     pub async fn remove_hss_group_subscriptions(
         &self,
+        ue_group_id: &str,
         subs_id: &str,
-        external_group_id: &str,
     ) -> ::sbi_core::Result<RemoveHssGroupSubscriptionsResponse> {
+        let p_ue_group_id = ::sbi_core::uri::value_to_string(ue_group_id)?;
         let p_subs_id = ::sbi_core::uri::value_to_string(subs_id)?;
-        let p_external_group_id = ::sbi_core::uri::value_to_string(external_group_id)?;
         let path = ::sbi_core::uri::expand_path(
             "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
             &[
+                ("ueGroupId", p_ue_group_id.as_str()),
                 ("subsId", p_subs_id.as_str()),
-                ("externalGroupId", p_external_group_id.as_str()),
             ],
         )?;
         let mut req = ::sbi_core::client::Request::new(
@@ -4099,18 +4099,18 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     /// `PATCH /subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions` (operationId `ModifyHssGroupSubscriptions`)
     pub async fn modify_hss_group_subscriptions(
         &self,
+        ue_group_id: &str,
         subs_id: &str,
-        external_group_id: &str,
         body: &::std::vec::Vec<crate::ts29571_common_data::types::PatchItem>,
         options: &ModifyHssGroupSubscriptionsOptions,
     ) -> ::sbi_core::Result<ModifyHssGroupSubscriptionsResponse> {
+        let p_ue_group_id = ::sbi_core::uri::value_to_string(ue_group_id)?;
         let p_subs_id = ::sbi_core::uri::value_to_string(subs_id)?;
-        let p_external_group_id = ::sbi_core::uri::value_to_string(external_group_id)?;
         let path = ::sbi_core::uri::expand_path(
             "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
             &[
+                ("ueGroupId", p_ue_group_id.as_str()),
                 ("subsId", p_subs_id.as_str()),
-                ("externalGroupId", p_external_group_id.as_str()),
             ],
         )?;
         let mut query = ::sbi_core::uri::Query::new();
@@ -4132,16 +4132,16 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     /// `GET /subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions` (operationId `GetHssGroupSubscriptions`)
     pub async fn get_hss_group_subscriptions(
         &self,
+        ue_group_id: &str,
         subs_id: &str,
-        external_group_id: &str,
     ) -> ::sbi_core::Result<GetHssGroupSubscriptionsResponse> {
+        let p_ue_group_id = ::sbi_core::uri::value_to_string(ue_group_id)?;
         let p_subs_id = ::sbi_core::uri::value_to_string(subs_id)?;
-        let p_external_group_id = ::sbi_core::uri::value_to_string(external_group_id)?;
         let path = ::sbi_core::uri::expand_path(
             "/subscription-data/group-data/{ueGroupId}/ee-subscriptions/{subsId}/hss-subscriptions",
             &[
+                ("ueGroupId", p_ue_group_id.as_str()),
                 ("subsId", p_subs_id.as_str()),
-                ("externalGroupId", p_external_group_id.as_str()),
             ],
         )?;
         let mut req = ::sbi_core::client::Request::new(

@@ -82,9 +82,14 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     /// `PUT /ims-sessions/{sessionId}` (operationId `ImsSessionUpdate`)
     pub async fn ims_session_update(
         &self,
+        session_id: &str,
         body: &crate::nimsas_ims_session_management::types::ImsSessionInfo,
     ) -> ::sbi_core::Result<ImsSessionUpdateResponse> {
-        let path = ::sbi_core::uri::expand_path("/ims-sessions/{sessionId}", &[])?;
+        let p_session_id = ::sbi_core::uri::value_to_string(session_id)?;
+        let path = ::sbi_core::uri::expand_path(
+            "/ims-sessions/{sessionId}",
+            &[("sessionId", p_session_id.as_str())],
+        )?;
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::PUT,
             self.inner.url(super::BASE_PATH, &path),

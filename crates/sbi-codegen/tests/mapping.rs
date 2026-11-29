@@ -529,3 +529,62 @@ fn callbacks_with_a_fixed_path_are_mounted_there_and_routes_never_repeat() {
     unique.dedup();
     assert_eq!(unique.len(), routes.len());
 }
+
+const MISNAMED: &str = r##"
+openapi: 3.0.0
+info: {title: Misnamed, version: 1.0.0}
+servers: [{url: '{apiRoot}/nx-mis/v1'}]
+paths:
+  /groups/{ueGroupId}/subs/{subsId}:
+    get:
+      operationId: GetNamedWrongly
+      parameters:
+        - {name: externalGroupId, in: path, required: true, schema: {type: string}}
+        - {name: subsId, in: path, required: true, schema: {type: string}}
+      responses: {'204': {description: ok}}
+  /items/{itemId}:
+    delete:
+      operationId: DeleteUndeclared
+      responses: {'204': {description: ok}}
+  /plain/{a}:
+    get:
+      operationId: GetPlain
+      parameters:
+        - {name: a, in: path, required: true, schema: {type: string}}
+        - {name: stray, in: path, required: true, schema: {type: string}}
+      responses: {'204': {description: ok}}
+"##;
+
+#[test]
+fn every_placeholder_of_a_path_gets_a_parameter_the_url_can_be_built_from() {
+    let corpus = Corpus::from_strs(&[("TS99992_Misnamed.yaml", MISNAMED)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let m = &b.modules[0];
+    let path_names = |op: &str| -> Vec<String> {
+        m.ops
+            .iter()
+            .find(|o| o.name == op)
+            .unwrap_or_else(|| panic!("no op {op}"))
+            .params
+            .iter()
+            .filter(|p| p.location == sbi_codegen::ir::ParamIn::Path)
+            .map(|p| p.name.clone())
+            .collect()
+    };
+    // `{ueGroupId}` is the one declared as `externalGroupId`
+    assert_eq!(path_names("get_named_wrongly"), ["ueGroupId", "subsId"]);
+    // `{itemId}` is not declared at all: it is a string parameter
+    assert_eq!(path_names("delete_undeclared"), ["itemId"]);
+    // a declared path parameter without a placeholder cannot be sent and is dropped
+    assert_eq!(path_names("get_plain"), ["a"]);
+    assert!(
+        b.warnings.iter().any(|w| w.contains("`itemId`")),
+        "{:?}",
+        b.warnings
+    );
+}
