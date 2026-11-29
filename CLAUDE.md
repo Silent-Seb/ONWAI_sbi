@@ -46,6 +46,12 @@ Client scopes: 101 operations (TS 26 mostly) list only per-operation OAuth2 scop
 `Debug` of generated structs would print tokens and keys; structs with a property in `emit::SENSITIVE_PROPERTIES` print `<redacted>`
 (test `sbi-base/tests/debug_redaction.rs`). Extend the list when a new release adds such a property.
 
+Found by the 2026-11-29 review (fixed, tests in `sbi-core` and `sbi-ext/tests/trailing_slash.rs`): `join_url` dropped the trailing `/`
+of the three spec paths that have one (our own client got 404 from our own router); the service root `/` under a base path is served
+at `<base>` and `<base>/`; unrouted paths / wrong methods are `problem+json` (`server::with_problem_errors`, applied by the generated
+routers); `ReqwestTransport` reads at most 16 MiB of a response (`Error::ResponseTooLarge`). Realistic wire payloads of an AMF/SMF/UDM/NRF
+exchange round-trip (`sbi-base/tests/wire_payloads.rs`). Open: 6 `application/x-www-form-urlencoded` request bodies are raw `&[u8]`.
+
 `cargo deny check` (`deny.toml`) passes (advisories, licences, bans, sources); not in CI.
 
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
