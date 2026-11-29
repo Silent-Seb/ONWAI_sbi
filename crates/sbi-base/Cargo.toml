@@ -107,5 +107,9 @@ tokio.workspace = true
 axum.workspace = true
 serde_yaml_ng.workspace = true
 
+[[test]]
+name = "all_routers"
+required-features = ["all"]
+
 [lints]
 workspace = true

@@ -349,6 +349,10 @@ fn main() -> Result<()> {
                 let mut roots = Vec::new();
                 let mut test_files = Vec::new();
                 for e in std::fs::read_dir(&tests_dir)?.flatten() {
+                    // builds every module's router: it needs the whole crate, not a slice of it
+                    if e.file_name() == "all_routers.rs" {
+                        continue;
+                    }
                     let text = std::fs::read_to_string(e.path())?;
                     for line in text
                         .lines()
