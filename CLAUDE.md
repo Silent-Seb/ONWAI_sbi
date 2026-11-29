@@ -60,6 +60,9 @@ CI (`.github/workflows/ci.yml`) is green as of 64fc9c0 (2026-11-27). The repo is
 clippy was killed with exit code 143) and `CARGO_INCREMENTAL=0` / `CARGO_PROFILE_DEV_DEBUG=0` (clean build ~2 GB
 instead of tens of GB). Emulated locally (2 CPUs, 7 GB, 10 GB swap): clippy 4m30s, test 6m23s, xtask check 31s.
 
+CI hardening (2026-11-29, takes effect on the next push, not yet seen running): `permissions: contents: read`, actions pinned to commit
+SHAs, `timeout-minutes: 90`, `concurrency` cancels a superseded run of the same ref.
+
 Future work, deprioritised by the user (management plane is minor in their use): TS 28.572 `properties` + `oneOf`
 (11 known round-trip failures in `plan_management`; do not start without being asked).
 
