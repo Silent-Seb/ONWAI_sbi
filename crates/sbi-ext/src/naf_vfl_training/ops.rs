@@ -85,20 +85,30 @@ impl GetIndVflTrainSubscResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -171,20 +181,30 @@ impl UpdateIndVflTrainSubscResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -258,20 +278,30 @@ impl ModifyIndVflTrainSubscResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -338,20 +368,30 @@ impl DeleteIndVflTrainSubscResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -415,20 +455,30 @@ impl MyNotificationResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),

@@ -411,9 +411,9 @@ fn responses(out: &mut String, ctx: &EmitCtx, op: &Operation) {
     let _ = writeln!(out, "        match resp.status.as_u16() {{");
     for v in &op.responses {
         let decode = decode_body(&v.enum_ident, &v.bodies, v.status);
-        if v.status >= 400 && !v.bodies.is_empty() {
-            // an error answer whose body is empty or not what the spec says is still an answer: the
-            // status and headers reach the caller as `Other` instead of a decode error hiding them
+        if v.status >= 300 && !v.bodies.is_empty() {
+            // a redirect or error answer whose body is empty or not what the spec says is still an answer: the
+            // status and headers (`Location`) reach the caller as `Other` instead of a decode error hiding them
             let _ = writeln!(
                 out,
                 "            {} => {{ let decoded: {CORE}::Result<_> = (|| ::std::result::Result::Ok({decode}))(); match decoded {{ ::std::result::Result::Ok(body) => ::std::result::Result::Ok(Self::{}({CORE}::client::Reply {{ headers: resp.headers.clone(), body }})), ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)) }} }}",

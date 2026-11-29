@@ -173,8 +173,9 @@ unit test and will engage if a later release introduces one.
   memory (a callback URI is chosen by the peer). For TLS roots or client certificates build your own
   `reqwest::ClientBuilder` and pass it to `ReqwestTransport::from_builder` (timeouts: see above).
 - Reading a response: a redirect (3xx) with an empty body is still the redirect (`Response::json_or_empty` reads `{}`;
-  `Location` is in `Reply::headers`). A typed 4xx/5xx variant whose body is empty or not the declared type comes back as
-  `Other(Response)` with its status, headers and raw body, not as a decode error. A 2xx whose body does not decode is
+  `Location` is in `Reply::headers`). A typed 3xx/4xx/5xx variant whose body is not the declared type (an HTML page from a proxy, an
+  error without the spec's body) comes back as `Other(Response)` with its status, headers (`Location`) and raw body,
+  not as a decode error. A 2xx whose body does not decode is
   still an error.
 - Path parameters: every `{placeholder}` of a path gets a parameter. When the spec declares it under another name
   (TS 29.505 `{ueGroupId}` vs `externalGroupId`, 3 operations) the lone unmatched declared path parameter is used for

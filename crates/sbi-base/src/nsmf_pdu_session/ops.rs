@@ -113,20 +113,30 @@ impl PostSmContextsResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             400 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
@@ -420,20 +430,30 @@ impl RetrieveSmContextResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -582,20 +602,30 @@ impl UpdateSmContextResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             400 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
@@ -906,20 +936,30 @@ impl ReleaseSmContextResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -984,20 +1024,30 @@ impl SendMoDataResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1132,20 +1182,30 @@ impl PostPduSessionsResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             400 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
@@ -1487,20 +1547,30 @@ impl UpdatePduSessionResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             400 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
@@ -1763,20 +1833,30 @@ impl ReleasePduSessionResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1843,20 +1923,30 @@ impl RetrievePduSessionResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1920,20 +2010,30 @@ impl TransferMoDataResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1995,20 +2095,30 @@ impl SmContextStatusNotificationResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -2070,20 +2180,30 @@ impl NotifyStatusResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -2145,20 +2265,30 @@ impl NotifyStatusIsmfResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -2307,20 +2437,30 @@ impl ModifyPduSessionResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             400 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
@@ -2716,20 +2856,30 @@ impl ModifyPduSessionIsmfResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             400 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
@@ -3048,20 +3198,30 @@ impl TransferMtDataResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
                 let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
@@ -3142,20 +3302,30 @@ impl TransferMtDataIsmfResponse {
                 }))
             }
             307 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::TemporaryRedirect307(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             308 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PermanentRedirect308(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
                 let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();

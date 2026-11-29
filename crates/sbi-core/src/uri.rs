@@ -53,8 +53,21 @@ pub fn join_url(api_root: &str, base_path: &str, path: &str) -> String {
 
 /// URL of a callback whose spec expression fixes a path after the URI taken from the request
 /// (`{$request.body#/notificationUri}/update`): `base` without a trailing `/`, then `suffix`.
+///
+/// A callback URI may carry a query (`http://amf/notif?id=7`): the path is extended and the query stays a query,
+/// so the suffix never ends up inside it. A fragment is not sent in HTTP and is dropped.
 pub fn callback_url(base: &str, suffix: &str) -> String {
-    format!("{}{suffix}", base.trim_end_matches('/'))
+    let base = base.split('#').next().unwrap_or(base);
+    let (path, query) = match base.split_once('?') {
+        Some((p, q)) => (p, Some(q)),
+        None => (base, None),
+    };
+    let mut url = format!("{}{suffix}", path.trim_end_matches('/'));
+    if let Some(q) = query {
+        url.push('?');
+        url.push_str(q);
+    }
+    url
 }
 
 /// Expands a path template (`/ue-contexts/{ueContextId}`) with encoded values.
@@ -241,6 +254,15 @@ mod tests {
         assert_eq!(
             callback_url("http://amf/notif/", "/update"),
             "http://amf/notif/update"
+        );
+        // a query stays a query; a fragment is dropped
+        assert_eq!(
+            callback_url("http://amf/notif?id=7&x=a/b", "/update"),
+            "http://amf/notif/update?id=7&x=a/b"
+        );
+        assert_eq!(
+            callback_url("http://amf/notif/?id=7#frag", "/update"),
+            "http://amf/notif/update?id=7"
         );
     }
 

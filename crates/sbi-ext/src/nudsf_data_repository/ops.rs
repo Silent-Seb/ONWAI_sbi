@@ -197,12 +197,17 @@ impl GetRecordResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -304,12 +309,17 @@ impl CreateOrModifyRecordResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             412 => {
                 let decoded: ::sbi_core::Result<_> =
@@ -400,12 +410,17 @@ impl PatchRecordResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             422 => {
                 let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
@@ -505,12 +520,17 @@ impl DeleteRecordResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             412 => {
                 let decoded: ::sbi_core::Result<_> =
@@ -595,12 +615,17 @@ impl GetMetaResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -678,12 +703,17 @@ impl UpdateMetaResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -817,12 +847,17 @@ impl GetBlockResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1084,12 +1119,17 @@ impl GetNotificationSubscriptionsResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1157,12 +1197,17 @@ impl GetNotificationSubscriptionResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1330,12 +1375,17 @@ impl UpdateNotificationSubscriptionResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1420,12 +1470,17 @@ impl CreateAndUpdateNotificationSubscriptionResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             409 => {
                 let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
@@ -1513,12 +1568,17 @@ impl GetMetaSchemaResponse {
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1616,12 +1676,17 @@ impl CreateOrModifyMetaSchemaResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             412 => {
                 let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
@@ -1724,12 +1789,17 @@ impl DeleteMetaSchemaResponse {
                 }))
             }
             304 => {
-                let headers = resp.headers.clone();
-                let body = resp.json_or_empty()?;
-                ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.json_or_empty()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             412 => {
                 let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();

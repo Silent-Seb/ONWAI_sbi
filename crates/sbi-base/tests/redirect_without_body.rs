@@ -91,3 +91,35 @@ fn a_typed_error_without_a_usable_body_is_an_answer_with_its_status() {
         PostSmContextsResponse::Other(_)
     ));
 }
+
+#[tokio::test]
+async fn a_307_with_a_body_that_is_not_json_still_shows_its_location() {
+    struct Proxy;
+    impl Transport for Proxy {
+        async fn send(&self, _request: Request) -> sbi_core::Result<Response> {
+            let mut headers = HeaderMap::new();
+            headers.insert(
+                "location",
+                HeaderValue::from_static("http://nrf2.example/x"),
+            );
+            headers.insert("content-type", HeaderValue::from_static("text/html"));
+            Ok(Response {
+                status: StatusCode::TEMPORARY_REDIRECT,
+                headers,
+                body: b"<html>moved</html>".as_slice().into(),
+            })
+        }
+    }
+    let client = NnrfNfManagementClient::new(Proxy, "http://nrf.example");
+    let reply = client
+        .get_nf_instance("x", &GetNfInstanceOptions::default())
+        .await
+        .expect("a redirect is an answer");
+    match reply {
+        GetNfInstanceResponse::Other(r) => {
+            assert_eq!(r.status, StatusCode::TEMPORARY_REDIRECT);
+            assert_eq!(r.headers["location"], "http://nrf2.example/x");
+        }
+        other => panic!("{other:?}"),
+    }
+}
