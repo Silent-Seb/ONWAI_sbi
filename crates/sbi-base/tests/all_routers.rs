@@ -845,3 +845,4003 @@ fn every_callback_router_builds() {
     }
     assert_eq!(built, 60);
 }
+
+#[tokio::test]
+async fn every_operation_is_reachable_at_its_spec_path() {
+    use tower::ServiceExt;
+    let mut sent = 0;
+    {
+        struct S;
+        impl sbi_base::ndcaf_data_reporting::server::NdcafDataReportingService for S {}
+        let app = sbi_base::ndcaf_data_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-ndcaf_data-reporting/v1/sessions"),
+            ("GET", "/3gpp-ndcaf_data-reporting/v1/sessions/x1"),
+            ("DELETE", "/3gpp-ndcaf_data-reporting/v1/sessions/x1"),
+            ("POST", "/3gpp-ndcaf_data-reporting/v1/sessions/x1/report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndcaf_data_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ndcaf_data_reporting_provisioning::server::NdcafDataReportingProvisioningService for S {}
+        let app =
+            sbi_base::ndcaf_data_reporting_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions",
+            ),
+            (
+                "GET",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1",
+            ),
+            (
+                "POST",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1/configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-ndcaf_data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndcaf_data_reporting_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::file_data_reporting_mn_s::server::FileDataReportingMnSService for S {}
+        let app = sbi_base::file_data_reporting_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/fileDataReportingMnS/x1/files"),
+            ("POST", "/fileDataReportingMnS/x1/subscriptions"),
+            ("DELETE", "/fileDataReportingMnS/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "file_data_reporting_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::perf_mn_s::server::PerfMnSService for S {}
+        let app = sbi_base::perf_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notificationSink")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "perf_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::prov_mn_s::server::ProvMnSService for S {}
+        let app = sbi_base::prov_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/ProvMnS/x1/x1/x1=x1"),
+            ("GET", "/ProvMnS/x1/x1/x1=x1"),
+            ("PATCH", "/ProvMnS/x1/x1/x1=x1"),
+            ("DELETE", "/ProvMnS/x1/x1/x1=x1"),
+            ("POST", "/ProvMnS/x1/x1/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "prov_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::as_session_with_qo_s::server::AsSessionWithQoSService for S {}
+        let app = sbi_base::as_session_with_qo_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-as-session-with-qos/v1/x1/subscriptions"),
+            ("POST", "/3gpp-as-session-with-qos/v1/x1/subscriptions"),
+            ("GET", "/3gpp-as-session-with-qos/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-as-session-with-qos/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-as-session-with-qos/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-as-session-with-qos/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "as_session_with_qo_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::cp_provisioning::server::CpProvisioningService for S {}
+        let app = sbi_base::cp_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions"),
+            (
+                "POST",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions",
+            ),
+            (
+                "GET",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions/x1",
+            ),
+            (
+                "GET",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions/x1/cpSets/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions/x1/cpSets/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-cp-parameter-provisioning/v1/x1/subscriptions/x1/cpSets/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "cp_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::monitoring_event::server::MonitoringEventService for S {}
+        let app = sbi_base::monitoring_event::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-monitoring-event/v1/x1/subscriptions"),
+            ("POST", "/3gpp-monitoring-event/v1/x1/subscriptions"),
+            ("GET", "/3gpp-monitoring-event/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-monitoring-event/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-monitoring-event/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-monitoring-event/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "monitoring_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::pfd_management::server::PfdManagementService for S {}
+        let app = sbi_base::pfd_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-pfd-management/v1/x1/transactions"),
+            ("POST", "/3gpp-pfd-management/v1/x1/transactions"),
+            ("GET", "/3gpp-pfd-management/v1/x1/transactions/x1"),
+            ("PUT", "/3gpp-pfd-management/v1/x1/transactions/x1"),
+            ("PATCH", "/3gpp-pfd-management/v1/x1/transactions/x1"),
+            ("DELETE", "/3gpp-pfd-management/v1/x1/transactions/x1"),
+            (
+                "GET",
+                "/3gpp-pfd-management/v1/x1/transactions/x1/applications/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-pfd-management/v1/x1/transactions/x1/applications/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-pfd-management/v1/x1/transactions/x1/applications/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-pfd-management/v1/x1/transactions/x1/applications/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pfd_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::resource_management_of_bdt::server::ResourceManagementOfBdtService for S {}
+        let app = sbi_base::resource_management_of_bdt::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-bdt/v1/x1/subscriptions"),
+            ("POST", "/3gpp-bdt/v1/x1/subscriptions"),
+            ("GET", "/3gpp-bdt/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-bdt/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-bdt/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-bdt/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "resource_management_of_bdt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nsmf_pdu_session::server::NsmfPduSessionService for S {}
+        let app = sbi_base::nsmf_pdu_session::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsmf-pdusession/v1/sm-contexts"),
+            ("POST", "/nsmf-pdusession/v1/sm-contexts/x1/retrieve"),
+            ("POST", "/nsmf-pdusession/v1/sm-contexts/x1/modify"),
+            ("POST", "/nsmf-pdusession/v1/sm-contexts/x1/release"),
+            ("POST", "/nsmf-pdusession/v1/sm-contexts/x1/send-mo-data"),
+            ("POST", "/nsmf-pdusession/v1/pdu-sessions"),
+            ("POST", "/nsmf-pdusession/v1/pdu-sessions/x1/modify"),
+            ("POST", "/nsmf-pdusession/v1/pdu-sessions/x1/release"),
+            ("POST", "/nsmf-pdusession/v1/pdu-sessions/x1/retrieve"),
+            (
+                "POST",
+                "/nsmf-pdusession/v1/pdu-sessions/x1/transfer-mo-data",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsmf_pdu_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_ee::server::NudmEeService for S {}
+        let app = sbi_base::nudm_ee::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nudm-ee/v1/x1/ee-subscriptions"),
+            ("DELETE", "/nudm-ee/v1/x1/ee-subscriptions/x1"),
+            ("PATCH", "/nudm-ee/v1/x1/ee-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_niddau::server::NudmNiddauService for S {}
+        let app = sbi_base::nudm_niddau::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nudm-niddau/v1/x1/authorize")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_niddau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_pp::server::NudmPpService for S {}
+        let app = sbi_base::nudm_pp::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudm-pp/v1/x1/pp-data"),
+            ("PATCH", "/nudm-pp/v1/x1/pp-data"),
+            ("PUT", "/nudm-pp/v1/5g-vn-groups/x1"),
+            ("DELETE", "/nudm-pp/v1/5g-vn-groups/x1"),
+            ("PATCH", "/nudm-pp/v1/5g-vn-groups/x1"),
+            ("GET", "/nudm-pp/v1/5g-vn-groups/x1"),
+            ("PUT", "/nudm-pp/v1/x1/pp-data-store/x1"),
+            ("DELETE", "/nudm-pp/v1/x1/pp-data-store/x1"),
+            ("GET", "/nudm-pp/v1/x1/pp-data-store/x1"),
+            ("PUT", "/nudm-pp/v1/mbs-group-membership/x1"),
+            ("DELETE", "/nudm-pp/v1/mbs-group-membership/x1"),
+            ("PATCH", "/nudm-pp/v1/mbs-group-membership/x1"),
+            ("GET", "/nudm-pp/v1/mbs-group-membership/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_pp: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_sdm::server::NudmSdmService for S {}
+        let app = sbi_base::nudm_sdm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudm-sdm/v2/x1"),
+            ("GET", "/nudm-sdm/v2/x1/nssai"),
+            ("GET", "/nudm-sdm/v2/x1/ue-context-in-amf-data"),
+            ("GET", "/nudm-sdm/v2/x1/am-data"),
+            ("GET", "/nudm-sdm/v2/x1/am-data/ecr-data"),
+            ("GET", "/nudm-sdm/v2/x1/smf-select-data"),
+            ("GET", "/nudm-sdm/v2/x1/ue-context-in-smf-data"),
+            ("GET", "/nudm-sdm/v2/x1/ue-context-in-smsf-data"),
+            ("GET", "/nudm-sdm/v2/x1/trace-data"),
+            ("GET", "/nudm-sdm/v2/x1/sm-data"),
+            ("GET", "/nudm-sdm/v2/x1/sms-data"),
+            ("GET", "/nudm-sdm/v2/x1/sms-mng-data"),
+            ("GET", "/nudm-sdm/v2/x1/lcs-privacy-data"),
+            ("GET", "/nudm-sdm/v2/x1/lcs-mo-data"),
+            ("GET", "/nudm-sdm/v2/x1/lcs-bca-data"),
+            ("GET", "/nudm-sdm/v2/x1/lcs-subscription-data"),
+            ("GET", "/nudm-sdm/v2/x1/v2x-data"),
+            ("GET", "/nudm-sdm/v2/x1/prose-data"),
+            ("GET", "/nudm-sdm/v2/x1/5mbs-data"),
+            ("GET", "/nudm-sdm/v2/x1/uc-data"),
+            ("POST", "/nudm-sdm/v2/x1/sdm-subscriptions"),
+            ("DELETE", "/nudm-sdm/v2/x1/sdm-subscriptions/x1"),
+            ("PATCH", "/nudm-sdm/v2/x1/sdm-subscriptions/x1"),
+            ("GET", "/nudm-sdm/v2/x1/id-translation-result"),
+            ("PUT", "/nudm-sdm/v2/x1/am-data/sor-ack"),
+            ("PUT", "/nudm-sdm/v2/x1/am-data/upu-ack"),
+            ("PUT", "/nudm-sdm/v2/x1/am-data/subscribed-snssais-ack"),
+            ("PUT", "/nudm-sdm/v2/x1/am-data/cag-ack"),
+            ("POST", "/nudm-sdm/v2/x1/am-data/update-sor"),
+            ("GET", "/nudm-sdm/v2/shared-data"),
+            ("POST", "/nudm-sdm/v2/shared-data-subscriptions"),
+            ("DELETE", "/nudm-sdm/v2/shared-data-subscriptions/x1"),
+            ("PATCH", "/nudm-sdm/v2/shared-data-subscriptions/x1"),
+            ("GET", "/nudm-sdm/v2/group-data/group-identifiers"),
+            ("GET", "/nudm-sdm/v2/shared-data/x1"),
+            ("GET", "/nudm-sdm/v2/multiple-identifiers"),
+            ("GET", "/nudm-sdm/v2/x1/time-sync-data"),
+            ("GET", "/nudm-sdm/v2/x1/ranging-slpos-data"),
+            ("GET", "/nudm-sdm/v2/x1/a2x-data"),
+            ("GET", "/nudm-sdm/v2/x1/rangingsl-privacy-data"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_ssau::server::NudmSsauService for S {}
+        let app = sbi_base::nudm_ssau::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nudm-ssau/v1/x1/x1/authorize"),
+            ("POST", "/nudm-ssau/v1/x1/x1/remove"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ssau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_ueau::server::NudmUeauService for S {}
+        let app = sbi_base::nudm_ueau::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/nudm-ueau/v1/x1/security-information/generate-auth-data",
+            ),
+            ("GET", "/nudm-ueau/v1/x1/security-information-rg"),
+            ("POST", "/nudm-ueau/v1/x1/auth-events"),
+            (
+                "POST",
+                "/nudm-ueau/v1/x1/hss-security-information/x1/generate-av",
+            ),
+            ("PUT", "/nudm-ueau/v1/x1/auth-events/x1"),
+            (
+                "POST",
+                "/nudm-ueau/v1/x1/gba-security-information/generate-av",
+            ),
+            (
+                "POST",
+                "/nudm-ueau/v1/x1/prose-security-information/generate-av",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ueau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_uecm::server::NudmUecmService for S {}
+        let app = sbi_base::nudm_uecm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudm-uecm/v1/x1/registrations"),
+            (
+                "POST",
+                "/nudm-uecm/v1/x1/registrations/send-routing-info-sm",
+            ),
+            ("PUT", "/nudm-uecm/v1/x1/registrations/amf-3gpp-access"),
+            ("PATCH", "/nudm-uecm/v1/x1/registrations/amf-3gpp-access"),
+            ("GET", "/nudm-uecm/v1/x1/registrations/amf-3gpp-access"),
+            (
+                "POST",
+                "/nudm-uecm/v1/x1/registrations/amf-3gpp-access/dereg-amf",
+            ),
+            (
+                "POST",
+                "/nudm-uecm/v1/x1/registrations/amf-3gpp-access/pei-update",
+            ),
+            (
+                "POST",
+                "/nudm-uecm/v1/x1/registrations/amf-3gpp-access/roaming-info-update",
+            ),
+            ("PUT", "/nudm-uecm/v1/x1/registrations/amf-non-3gpp-access"),
+            (
+                "PATCH",
+                "/nudm-uecm/v1/x1/registrations/amf-non-3gpp-access",
+            ),
+            ("GET", "/nudm-uecm/v1/x1/registrations/amf-non-3gpp-access"),
+            ("GET", "/nudm-uecm/v1/x1/registrations/smf-registrations"),
+            ("PUT", "/nudm-uecm/v1/x1/registrations/smf-registrations/x1"),
+            (
+                "DELETE",
+                "/nudm-uecm/v1/x1/registrations/smf-registrations/x1",
+            ),
+            ("GET", "/nudm-uecm/v1/x1/registrations/smf-registrations/x1"),
+            (
+                "PATCH",
+                "/nudm-uecm/v1/x1/registrations/smf-registrations/x1",
+            ),
+            ("PUT", "/nudm-uecm/v1/x1/registrations/smsf-3gpp-access"),
+            ("DELETE", "/nudm-uecm/v1/x1/registrations/smsf-3gpp-access"),
+            ("GET", "/nudm-uecm/v1/x1/registrations/smsf-3gpp-access"),
+            ("PATCH", "/nudm-uecm/v1/x1/registrations/smsf-3gpp-access"),
+            ("PUT", "/nudm-uecm/v1/x1/registrations/smsf-non-3gpp-access"),
+            (
+                "DELETE",
+                "/nudm-uecm/v1/x1/registrations/smsf-non-3gpp-access",
+            ),
+            ("GET", "/nudm-uecm/v1/x1/registrations/smsf-non-3gpp-access"),
+            (
+                "PATCH",
+                "/nudm-uecm/v1/x1/registrations/smsf-non-3gpp-access",
+            ),
+            ("PUT", "/nudm-uecm/v1/x1/registrations/ip-sm-gw"),
+            ("DELETE", "/nudm-uecm/v1/x1/registrations/ip-sm-gw"),
+            ("GET", "/nudm-uecm/v1/x1/registrations/ip-sm-gw"),
+            ("POST", "/nudm-uecm/v1/restore-pcscf"),
+            ("GET", "/nudm-uecm/v1/x1/registrations/location"),
+            ("GET", "/nudm-uecm/v1/x1/registrations/nwdaf-registrations"),
+            (
+                "PUT",
+                "/nudm-uecm/v1/x1/registrations/nwdaf-registrations/x1",
+            ),
+            (
+                "DELETE",
+                "/nudm-uecm/v1/x1/registrations/nwdaf-registrations/x1",
+            ),
+            (
+                "PATCH",
+                "/nudm-uecm/v1/x1/registrations/nwdaf-registrations/x1",
+            ),
+            ("GET", "/nudm-uecm/v1/x1/registrations/trigger-auth"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_uecm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::subscription_data::server::SubscriptionDataService for S {}
+        let app = sbi_base::subscription_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-subscription",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-subscription",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-status",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-status",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-status",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-status/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-status/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/authentication-data/authentication-status/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/sor-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/sor-data",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/sor-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/upu-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/upu-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/subscribed-snssais",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/subscribed-snssais",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/subscribed-cag",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/ue-update-confirmation-data/subscribed-cag",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/am-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/smf-selection-subscription-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/sm-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/amf-3gpp-access",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/amf-3gpp-access",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/amf-3gpp-access",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/amf-non-3gpp-access",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/amf-non-3gpp-access",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/amf-non-3gpp-access",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smf-registrations",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smf-registrations/x1",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smf-registrations/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smf-registrations/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smf-registrations/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/operator-specific-data",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/operator-specific-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/operator-specific-data",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/operator-specific-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smsf-3gpp-access",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smsf-3gpp-access",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smsf-3gpp-access",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smsf-non-3gpp-access",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smsf-non-3gpp-access",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/smsf-non-3gpp-access",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ip-sm-gw",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ip-sm-gw",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ip-sm-gw",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ip-sm-gw",
+            ),
+            ("PUT", "/nudr-dr/v2/subscription-data/x1/context-data/mwd"),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/mwd",
+            ),
+            ("PATCH", "/nudr-dr/v2/subscription-data/x1/context-data/mwd"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/context-data/mwd"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/sms-mng-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/sms-data",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/pp-data"),
+            ("PATCH", "/nudr-dr/v2/subscription-data/x1/pp-data"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/pp-profile-data"),
+            ("PUT", "/nudr-dr/v2/subscription-data/x1/pp-data-store/x1"),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/pp-data-store/x1",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/pp-data-store/x1"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/pp-data-store"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions",
+            ),
+            (
+                "POST",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions",
+            ),
+            (
+                "POST",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-profile-data",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/ee-profile-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions",
+            ),
+            (
+                "POST",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1/hss-sdm-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1/hss-sdm-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1/hss-sdm-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/sdm-subscriptions/x1/hss-sdm-subscriptions",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/shared-data"),
+            ("GET", "/nudr-dr/v2/subscription-data/shared-data/x1"),
+            ("POST", "/nudr-dr/v2/subscription-data/subs-to-notify"),
+            ("GET", "/nudr-dr/v2/subscription-data/subs-to-notify"),
+            ("DELETE", "/nudr-dr/v2/subscription-data/subs-to-notify"),
+            ("DELETE", "/nudr-dr/v2/subscription-data/subs-to-notify/x1"),
+            ("PATCH", "/nudr-dr/v2/subscription-data/subs-to-notify/x1"),
+            ("GET", "/nudr-dr/v2/subscription-data/subs-to-notify/x1"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/trace-data",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/identity-data"),
+            ("PATCH", "/nudr-dr/v2/subscription-data/x1/identity-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/operator-determined-barring-data",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/context-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/group-identifiers",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups/x1",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/lcs-privacy-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/lcs-subscription-data",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/lcs-mo-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/nidd-authorization-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/coverage-restriction-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/location",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/v2x-data"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/prose-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/x1/provisioned-data/lcs-bca-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups/internal",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/5g-vn-groups/pp-profile-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/nidd-authorizations",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/nidd-authorizations",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/nidd-authorizations",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/nidd-authorizations",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/5mbs-data"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/service-specific-authorization-data/x1",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/service-specific-authorizations/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/x1/context-data/service-specific-authorizations/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/x1/context-data/service-specific-authorizations/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/service-specific-authorizations/x1",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/roaming-information",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/roaming-information",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/x1/context-data/pei-info",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/context-data/pei-info",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/amf-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/smf-subscriptions",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/x1/ee-subscriptions/x1/hss-subscriptions",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/uc-data"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/time-sync-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership/x1",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership/internal",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/group-data/mbs-group-membership/pp-profile-data",
+            ),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/ranging-slpos-data"),
+            ("GET", "/nudr-dr/v2/subscription-data/x1/a2x-data"),
+            (
+                "GET",
+                "/nudr-dr/v2/subscription-data/x1/rangingsl-privacy-data",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "subscription_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_am_policy_control::server::NpcfAmPolicyControlService for S {}
+        let app = sbi_base::npcf_am_policy_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-am-policy-control/v1/policies"),
+            ("GET", "/npcf-am-policy-control/v1/policies/x1"),
+            ("DELETE", "/npcf-am-policy-control/v1/policies/x1"),
+            ("POST", "/npcf-am-policy-control/v1/policies/x1/update"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_am_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nsmf_event_exposure::server::NsmfEventExposureService for S {}
+        let app = sbi_base::nsmf_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsmf-event-exposure/v1/subscriptions"),
+            ("GET", "/nsmf-event-exposure/v1/subscriptions/x1"),
+            ("PUT", "/nsmf-event-exposure/v1/subscriptions/x1"),
+            ("DELETE", "/nsmf-event-exposure/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsmf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nausf_so_r_protection::server::NausfSoRProtectionService for S {}
+        let app = sbi_base::nausf_so_r_protection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nausf-sorprotection/v1/x1/ue-sor")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nausf_so_r_protection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nausf_upu_protection::server::NausfUpuProtectionService for S {}
+        let app = sbi_base::nausf_upu_protection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nausf-upuprotection/v1/x1/ue-upu")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nausf_upu_protection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnrf_access_token::server::NnrfAccessTokenService for S {}
+        let app = sbi_base::nnrf_access_token::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/oauth2/token"), ("POST", "/oauth2/retrieve-key")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnrf_access_token: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnrf_nf_discovery::server::NnrfNfDiscoveryService for S {}
+        let app = sbi_base::nnrf_nf_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nnrf-disc/v1/nf-instances"),
+            ("GET", "/nnrf-disc/v1/searches/x1"),
+            ("GET", "/nnrf-disc/v1/searches/x1/complete"),
+            ("GET", "/nnrf-disc/v1/scp-domain-routing-info"),
+            ("POST", "/nnrf-disc/v1/scp-domain-routing-info-subs"),
+            ("DELETE", "/nnrf-disc/v1/scp-domain-routing-info-subs/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnrf_nf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnrf_nf_management::server::NnrfNfManagementService for S {}
+        let app = sbi_base::nnrf_nf_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nnrf-nfm/v1/nf-instances"),
+            ("OPTIONS", "/nnrf-nfm/v1/nf-instances"),
+            ("GET", "/nnrf-nfm/v1/nf-instances/x1"),
+            ("PUT", "/nnrf-nfm/v1/nf-instances/x1"),
+            ("PATCH", "/nnrf-nfm/v1/nf-instances/x1"),
+            ("DELETE", "/nnrf-nfm/v1/nf-instances/x1"),
+            ("GET", "/nnrf-nfm/v1/shared-data"),
+            ("GET", "/nnrf-nfm/v1/shared-data/x1"),
+            ("PUT", "/nnrf-nfm/v1/shared-data/x1"),
+            ("PATCH", "/nnrf-nfm/v1/shared-data/x1"),
+            ("DELETE", "/nnrf-nfm/v1/shared-data/x1"),
+            ("POST", "/nnrf-nfm/v1/subscriptions"),
+            ("PATCH", "/nnrf-nfm/v1/subscriptions/x1"),
+            ("DELETE", "/nnrf-nfm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnrf_nf_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_sm_policy_control::server::NpcfSmPolicyControlService for S {}
+        let app = sbi_base::npcf_sm_policy_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-smpolicycontrol/v1/sm-policies"),
+            ("GET", "/npcf-smpolicycontrol/v1/sm-policies/x1"),
+            ("POST", "/npcf-smpolicycontrol/v1/sm-policies/x1/update"),
+            ("POST", "/npcf-smpolicycontrol/v1/sm-policies/x1/delete"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_sm_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_policy_authorization::server::NpcfPolicyAuthorizationService for S {}
+        let app = sbi_base::npcf_policy_authorization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-policyauthorization/v1/app-sessions"),
+            (
+                "POST",
+                "/npcf-policyauthorization/v1/app-sessions/pcscf-restoration",
+            ),
+            ("GET", "/npcf-policyauthorization/v1/app-sessions/x1"),
+            ("PATCH", "/npcf-policyauthorization/v1/app-sessions/x1"),
+            (
+                "POST",
+                "/npcf-policyauthorization/v1/app-sessions/x1/delete",
+            ),
+            (
+                "PUT",
+                "/npcf-policyauthorization/v1/app-sessions/x1/events-subscription",
+            ),
+            (
+                "DELETE",
+                "/npcf-policyauthorization/v1/app-sessions/x1/events-subscription",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ngmlc_location::server::NgmlcLocationService for S {}
+        let app = sbi_base::ngmlc_location::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ngmlc-loc/v1/provide-location"),
+            ("POST", "/ngmlc-loc/v1/cancel-location"),
+            ("POST", "/ngmlc-loc/v1/location-update"),
+            ("POST", "/ngmlc-loc/v1/loc-update-subs"),
+            ("POST", "/ngmlc-loc/v1/perform-privacy-check-id-mapping"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ngmlc_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::naf_event_exposure::server::NafEventExposureService for S {}
+        let app = sbi_base::naf_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naf-eventexposure/v1/subscriptions"),
+            ("GET", "/naf-eventexposure/v1/subscriptions/x1"),
+            ("PUT", "/naf-eventexposure/v1/subscriptions/x1"),
+            ("DELETE", "/naf-eventexposure/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::namf_communication::server::NamfCommunicationService for S {}
+        let app = sbi_base::namf_communication::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/namf-comm/v1/ue-contexts/x1"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/release"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/assign-ebi"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/transfer"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/transfer-update"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/relocate"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/cancel-relocate"),
+            ("POST", "/namf-comm/v1/ue-contexts/x1/n1-n2-messages"),
+            (
+                "POST",
+                "/namf-comm/v1/ue-contexts/x1/n1-n2-messages/subscriptions",
+            ),
+            (
+                "DELETE",
+                "/namf-comm/v1/ue-contexts/x1/n1-n2-messages/subscriptions/x1",
+            ),
+            ("POST", "/namf-comm/v1/non-ue-n2-messages/transfer"),
+            ("POST", "/namf-comm/v1/non-ue-n2-messages/subscriptions"),
+            (
+                "DELETE",
+                "/namf-comm/v1/non-ue-n2-messages/subscriptions/x1",
+            ),
+            ("POST", "/namf-comm/v1/subscriptions"),
+            ("DELETE", "/namf-comm/v1/subscriptions/x1"),
+            ("PUT", "/namf-comm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_communication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::namf_event_exposure::server::NamfEventExposureService for S {}
+        let app = sbi_base::namf_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/namf-evts/v1/subscriptions"),
+            ("PATCH", "/namf-evts/v1/subscriptions/x1"),
+            ("DELETE", "/namf-evts/v1/subscriptions/x1"),
+            ("POST", "/namf-evts/v1/set-subscriptions"),
+            ("PATCH", "/namf-evts/v1/set-subscriptions/x1"),
+            ("DELETE", "/namf-evts/v1/set-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::namf_location::server::NamfLocationService for S {}
+        let app = sbi_base::namf_location::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/namf-loc/v1/x1/provide-pos-info"),
+            ("POST", "/namf-loc/v1/x1/provide-loc-info"),
+            ("POST", "/namf-loc/v1/x1/cancel-pos-info"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::application_data::server::ApplicationDataService for S {}
+        let app = sbi_base::application_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudr-dr/v2/application-data/pfds"),
+            ("GET", "/nudr-dr/v2/application-data/pfds/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/pfds/x1"),
+            ("PUT", "/nudr-dr/v2/application-data/pfds/x1"),
+            ("GET", "/nudr-dr/v2/application-data/influenceData"),
+            ("PUT", "/nudr-dr/v2/application-data/influenceData/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/influenceData/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/influenceData/x1"),
+            (
+                "POST",
+                "/nudr-dr/v2/application-data/influenceData/subs-to-notify",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/application-data/influenceData/subs-to-notify",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/application-data/influenceData/subs-to-notify/x1",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/application-data/influenceData/subs-to-notify/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/application-data/influenceData/subs-to-notify/x1",
+            ),
+            ("GET", "/nudr-dr/v2/application-data/bdtPolicyData"),
+            ("PUT", "/nudr-dr/v2/application-data/bdtPolicyData/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/bdtPolicyData/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/bdtPolicyData/x1"),
+            ("GET", "/nudr-dr/v2/application-data/iptvConfigData"),
+            ("PUT", "/nudr-dr/v2/application-data/iptvConfigData/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/iptvConfigData/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/iptvConfigData/x1"),
+            ("GET", "/nudr-dr/v2/application-data/serviceParamData"),
+            ("PUT", "/nudr-dr/v2/application-data/serviceParamData/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/serviceParamData/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/serviceParamData/x1"),
+            ("GET", "/nudr-dr/v2/application-data/am-influence-data"),
+            ("PUT", "/nudr-dr/v2/application-data/am-influence-data/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/am-influence-data/x1"),
+            (
+                "DELETE",
+                "/nudr-dr/v2/application-data/am-influence-data/x1",
+            ),
+            ("POST", "/nudr-dr/v2/application-data/subs-to-notify"),
+            ("GET", "/nudr-dr/v2/application-data/subs-to-notify"),
+            ("GET", "/nudr-dr/v2/application-data/af-qos-data-sets"),
+            ("PUT", "/nudr-dr/v2/application-data/af-qos-data-sets/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/af-qos-data-sets/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/af-qos-data-sets/x1"),
+            ("PUT", "/nudr-dr/v2/application-data/subs-to-notify/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/subs-to-notify/x1"),
+            ("GET", "/nudr-dr/v2/application-data/subs-to-notify/x1"),
+            ("GET", "/nudr-dr/v2/application-data/eas-deploy-data"),
+            ("GET", "/nudr-dr/v2/application-data/eas-deploy-data/x1"),
+            ("PUT", "/nudr-dr/v2/application-data/eas-deploy-data/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/eas-deploy-data/x1"),
+            ("GET", "/nudr-dr/v2/application-data/dnai-eas-mappings/x1"),
+            ("GET", "/nudr-dr/v2/application-data/ecs-address-roaming"),
+            ("GET", "/nudr-dr/v2/application-data/ecs-address-roaming/x1"),
+            ("PUT", "/nudr-dr/v2/application-data/ecs-address-roaming/x1"),
+            (
+                "PATCH",
+                "/nudr-dr/v2/application-data/ecs-address-roaming/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/application-data/ecs-address-roaming/x1",
+            ),
+            ("GET", "/nudr-dr/v2/application-data/ueid-mappings"),
+            ("GET", "/nudr-dr/v2/application-data/ueid-mappings/x1"),
+            ("PUT", "/nudr-dr/v2/application-data/ueid-mappings/x1"),
+            ("DELETE", "/nudr-dr/v2/application-data/ueid-mappings/x1"),
+            ("GET", "/nudr-dr/v2/application-data/non3gpp-device-Id"),
+            ("GET", "/nudr-dr/v2/application-data/non3gpp-device-Id/x1"),
+            ("PUT", "/nudr-dr/v2/application-data/non3gpp-device-Id/x1"),
+            ("PATCH", "/nudr-dr/v2/application-data/non3gpp-device-Id/x1"),
+            (
+                "DELETE",
+                "/nudr-dr/v2/application-data/non3gpp-device-Id/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "application_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::policy_data::server::PolicyDataService for S {}
+        let app = sbi_base::policy_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudr-dr/v2/policy-data/ues/x1"),
+            ("GET", "/nudr-dr/v2/policy-data/ues/x1/am-data"),
+            ("PATCH", "/nudr-dr/v2/policy-data/ues/x1/am-data"),
+            ("GET", "/nudr-dr/v2/policy-data/ues/x1/ue-policy-set"),
+            ("PUT", "/nudr-dr/v2/policy-data/ues/x1/ue-policy-set"),
+            ("PATCH", "/nudr-dr/v2/policy-data/ues/x1/ue-policy-set"),
+            ("GET", "/nudr-dr/v2/policy-data/ues/x1/sm-data"),
+            ("PATCH", "/nudr-dr/v2/policy-data/ues/x1/sm-data"),
+            ("GET", "/nudr-dr/v2/policy-data/ues/x1/sm-data/x1"),
+            ("PUT", "/nudr-dr/v2/policy-data/ues/x1/sm-data/x1"),
+            ("DELETE", "/nudr-dr/v2/policy-data/ues/x1/sm-data/x1"),
+            (
+                "GET",
+                "/nudr-dr/v2/policy-data/sponsor-connectivity-data/x1",
+            ),
+            ("GET", "/nudr-dr/v2/policy-data/bdt-data"),
+            ("GET", "/nudr-dr/v2/policy-data/bdt-data/x1"),
+            ("PUT", "/nudr-dr/v2/policy-data/bdt-data/x1"),
+            ("PATCH", "/nudr-dr/v2/policy-data/bdt-data/x1"),
+            ("DELETE", "/nudr-dr/v2/policy-data/bdt-data/x1"),
+            ("GET", "/nudr-dr/v2/policy-data/subs-to-notify"),
+            ("POST", "/nudr-dr/v2/policy-data/subs-to-notify"),
+            ("GET", "/nudr-dr/v2/policy-data/subs-to-notify/x1"),
+            ("PUT", "/nudr-dr/v2/policy-data/subs-to-notify/x1"),
+            ("DELETE", "/nudr-dr/v2/policy-data/subs-to-notify/x1"),
+            (
+                "GET",
+                "/nudr-dr/v2/policy-data/ues/x1/operator-specific-data",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/policy-data/ues/x1/operator-specific-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/policy-data/ues/x1/operator-specific-data",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/policy-data/ues/x1/operator-specific-data",
+            ),
+            ("GET", "/nudr-dr/v2/policy-data/plmns/x1/ue-policy-set"),
+            ("GET", "/nudr-dr/v2/policy-data/slice-control-data/x1"),
+            ("PATCH", "/nudr-dr/v2/policy-data/slice-control-data/x1"),
+            ("GET", "/nudr-dr/v2/policy-data/mbs-session-pol-data/x1"),
+            ("GET", "/nudr-dr/v2/policy-data/pdtq-data"),
+            ("GET", "/nudr-dr/v2/policy-data/pdtq-data/x1"),
+            ("PUT", "/nudr-dr/v2/policy-data/pdtq-data/x1"),
+            ("PATCH", "/nudr-dr/v2/policy-data/pdtq-data/x1"),
+            ("DELETE", "/nudr-dr/v2/policy-data/pdtq-data/x1"),
+            ("GET", "/nudr-dr/v2/policy-data/group-control-data/x1"),
+            ("PATCH", "/nudr-dr/v2/policy-data/group-control-data/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "policy_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_analytics_info::server::NnwdafAnalyticsInfoService for S {}
+        let app = sbi_base::nnwdaf_analytics_info::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nnwdaf-analyticsinfo/v1/analytics"),
+            ("GET", "/nnwdaf-analyticsinfo/v1/context"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_analytics_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_data_management::server::NnwdafDataManagementService for S {}
+        let app = sbi_base::nnwdaf_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-datamanagement/v1/subscriptions"),
+            ("PUT", "/nnwdaf-datamanagement/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-datamanagement/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_events_subscription::server::NnwdafEventsSubscriptionService for S {}
+        let app = sbi_base::nnwdaf_events_subscription::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-eventssubscription/v1/subscriptions"),
+            ("DELETE", "/nnwdaf-eventssubscription/v1/subscriptions/x1"),
+            ("PUT", "/nnwdaf-eventssubscription/v1/subscriptions/x1"),
+            ("POST", "/nnwdaf-eventssubscription/v1/transfers"),
+            ("DELETE", "/nnwdaf-eventssubscription/v1/transfers/x1"),
+            ("PUT", "/nnwdaf-eventssubscription/v1/transfers/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_events_subscription: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_ml_model_monitor::server::NnwdafMlModelMonitorService for S {}
+        let app = sbi_base::nnwdaf_ml_model_monitor::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-mlmodelmonitor/v1/registrations"),
+            ("DELETE", "/nnwdaf-mlmodelmonitor/v1/registrations/x1"),
+            ("POST", "/nnwdaf-mlmodelmonitor/v1/subscriptions"),
+            ("PUT", "/nnwdaf-mlmodelmonitor/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-mlmodelmonitor/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_ml_model_monitor: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_ml_model_provision::server::NnwdafMlModelProvisionService for S {}
+        let app = sbi_base::nnwdaf_ml_model_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-mlmodelprovision/v1/subscriptions"),
+            ("PUT", "/nnwdaf-mlmodelprovision/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-mlmodelprovision/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_ml_model_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_ml_model_training::server::NnwdafMlModelTrainingService for S {}
+        let app = sbi_base::nnwdaf_ml_model_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-mlmodeltraining/v1/subscriptions"),
+            ("PUT", "/nnwdaf-mlmodeltraining/v1/subscriptions/x1"),
+            ("PATCH", "/nnwdaf-mlmodeltraining/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-mlmodeltraining/v1/subscriptions/x1"),
+            (
+                "POST",
+                "/nnwdaf-mlmodeltraining/v1/subscriptions/x1/unsubscribe-info",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_ml_model_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_vfl_inference::server::NnwdafVflInferenceService for S {}
+        let app = sbi_base::nnwdaf_vfl_inference::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-vflinference/v1/subscriptions"),
+            ("PUT", "/nnwdaf-vflinference/v1/subscriptions/x1"),
+            ("GET", "/nnwdaf-vflinference/v1/subscriptions/x1"),
+            ("PATCH", "/nnwdaf-vflinference/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-vflinference/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::_5_glan_parameter_provision::server::_5GlanParameterProvisionService for S {}
+        let app = sbi_base::_5_glan_parameter_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-5glan-pp/v1/x1/subscriptions"),
+            ("POST", "/3gpp-5glan-pp/v1/x1/subscriptions"),
+            ("GET", "/3gpp-5glan-pp/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-5glan-pp/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-5glan-pp/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-5glan-pp/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "_5_glan_parameter_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::akma::server::AkmaService for S {}
+        let app = sbi_base::akma::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/3gpp-akma/v1/retrieve")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "akma: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::am_influence::server::AmInfluenceService for S {}
+        let app = sbi_base::am_influence::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-am-influence/v1/x1/subscriptions"),
+            ("POST", "/3gpp-am-influence/v1/x1/subscriptions"),
+            ("GET", "/3gpp-am-influence/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-am-influence/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-am-influence/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-am-influence/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "am_influence: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::am_policy_authorization::server::AmPolicyAuthorizationService for S {}
+        let app = sbi_base::am_policy_authorization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-am-policyauthorization/v1/x1/app-am-contexts"),
+            (
+                "GET",
+                "/3gpp-am-policyauthorization/v1/x1/app-am-contexts/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-am-policyauthorization/v1/x1/app-am-contexts/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-am-policyauthorization/v1/x1/app-am-contexts/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-am-policyauthorization/v1/x1/app-am-contexts/x1/events-subscription",
+            ),
+            (
+                "DELETE",
+                "/3gpp-am-policyauthorization/v1/x1/app-am-contexts/x1/events-subscription",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "am_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::eas_deployment::server::EasDeploymentService for S {}
+        let app = sbi_base::eas_deployment::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-eas-deployment/v1/x1/eas-deployment-info"),
+            ("POST", "/3gpp-eas-deployment/v1/x1/eas-deployment-info"),
+            ("GET", "/3gpp-eas-deployment/v1/x1/eas-deployment-info/x1"),
+            ("PUT", "/3gpp-eas-deployment/v1/x1/eas-deployment-info/x1"),
+            (
+                "DELETE",
+                "/3gpp-eas-deployment/v1/x1/eas-deployment-info/x1",
+            ),
+            ("POST", "/3gpp-eas-deployment/v1/remove-edis"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eas_deployment: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::group_parameters_provisioning::server::GroupParametersProvisioningService for S {}
+        let app = sbi_base::group_parameters_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-grp-pp/v1/pp"),
+            ("POST", "/3gpp-grp-pp/v1/pp"),
+            ("GET", "/3gpp-grp-pp/v1/pp/x1"),
+            ("PUT", "/3gpp-grp-pp/v1/pp/x1"),
+            ("PATCH", "/3gpp-grp-pp/v1/pp/x1"),
+            ("DELETE", "/3gpp-grp-pp/v1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "group_parameters_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::iptv_configuration::server::IptvConfigurationService for S {}
+        let app = sbi_base::iptv_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-iptvconfiguration/v1/x1/configurations"),
+            ("POST", "/3gpp-iptvconfiguration/v1/x1/configurations"),
+            ("GET", "/3gpp-iptvconfiguration/v1/x1/configurations/x1"),
+            ("PUT", "/3gpp-iptvconfiguration/v1/x1/configurations/x1"),
+            ("PATCH", "/3gpp-iptvconfiguration/v1/x1/configurations/x1"),
+            ("DELETE", "/3gpp-iptvconfiguration/v1/x1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "iptv_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::service_parameter::server::ServiceParameterService for S {}
+        let app = sbi_base::service_parameter::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-service-parameter/v1/x1/subscriptions"),
+            ("POST", "/3gpp-service-parameter/v1/x1/subscriptions"),
+            ("GET", "/3gpp-service-parameter/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-service-parameter/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-service-parameter/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-service-parameter/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "service_parameter: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::traffic_influence::server::TrafficInfluenceService for S {}
+        let app = sbi_base::traffic_influence::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-traffic-influence/v1/x1/subscriptions"),
+            ("POST", "/3gpp-traffic-influence/v1/x1/subscriptions"),
+            ("GET", "/3gpp-traffic-influence/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-traffic-influence/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-traffic-influence/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-traffic-influence/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "traffic_influence: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ue_id::server::UeIdService for S {}
+        let app = sbi_base::ue_id::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-ueid/v1/retrieve"),
+            ("POST", "/3gpp-ueid/v1/get-msisdn"),
+            ("POST", "/3gpp-ueid/v1/verify-msisdn"),
+            ("GET", "/3gpp-ueid/v1/x1/pp"),
+            ("POST", "/3gpp-ueid/v1/x1/pp"),
+            ("GET", "/3gpp-ueid/v1/x1/pp/x1"),
+            ("PUT", "/3gpp-ueid/v1/x1/pp/x1"),
+            ("PATCH", "/3gpp-ueid/v1/x1/pp/x1"),
+            ("DELETE", "/3gpp-ueid/v1/x1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ue_id: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_event_exposure::server::NpcfEventExposureService for S {}
+        let app = sbi_base::npcf_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-eventexposure/v1/subscriptions"),
+            ("GET", "/npcf-eventexposure/v1/subscriptions/x1"),
+            ("PUT", "/npcf-eventexposure/v1/subscriptions/x1"),
+            ("DELETE", "/npcf-eventexposure/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_ue_policy_control::server::NpcfUePolicyControlService for S {}
+        let app = sbi_base::npcf_ue_policy_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-ue-policy-control/v1/policies"),
+            ("GET", "/npcf-ue-policy-control/v1/policies/x1"),
+            ("DELETE", "/npcf-ue-policy-control/v1/policies/x1"),
+            ("POST", "/npcf-ue-policy-control/v1/policies/x1/update"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_ue_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnssf_nssai_availability::server::NnssfNssaiAvailabilityService for S {}
+        let app = sbi_base::nnssf_nssai_availability::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/nnssf-nssaiavailability/v1/nssai-availability/x1"),
+            ("PATCH", "/nnssf-nssaiavailability/v1/nssai-availability/x1"),
+            (
+                "DELETE",
+                "/nnssf-nssaiavailability/v1/nssai-availability/x1",
+            ),
+            (
+                "POST",
+                "/nnssf-nssaiavailability/v1/nssai-availability/subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nnssf-nssaiavailability/v1/nssai-availability/subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/nnssf-nssaiavailability/v1/nssai-availability/subscriptions/x1",
+            ),
+            ("OPTIONS", "/nnssf-nssaiavailability/v1/nssai-availability"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnssf_nssai_availability: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnssf_ns_selection::server::NnssfNsSelectionService for S {}
+        let app = sbi_base::nnssf_ns_selection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/nnssf-nsselection/v2/network-slice-information")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnssf_ns_selection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_am_policy_authorization::server::NpcfAmPolicyAuthorizationService for S {}
+        let app = sbi_base::npcf_am_policy_authorization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-am-policyauthorization/v1/app-am-contexts"),
+            ("GET", "/npcf-am-policyauthorization/v1/app-am-contexts/x1"),
+            (
+                "PATCH",
+                "/npcf-am-policyauthorization/v1/app-am-contexts/x1",
+            ),
+            (
+                "DELETE",
+                "/npcf-am-policyauthorization/v1/app-am-contexts/x1",
+            ),
+            (
+                "PUT",
+                "/npcf-am-policyauthorization/v1/app-am-contexts/x1/events-subscription",
+            ),
+            (
+                "DELETE",
+                "/npcf-am-policyauthorization/v1/app-am-contexts/x1/events-subscription",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_am_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnsacf_slice_event_exposure::server::NnsacfSliceEventExposureService for S {}
+        let app = sbi_base::nnsacf_slice_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnsacf-slice-ee/v1/subscriptions"),
+            ("PATCH", "/nnsacf-slice-ee/v1/subscriptions/x1"),
+            ("PUT", "/nnsacf-slice-ee/v1/subscriptions/x1"),
+            ("DELETE", "/nnsacf-slice-ee/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnsacf_slice_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_pdtq_policy_control::server::NpcfPdtqPolicyControlService for S {}
+        let app = sbi_base::npcf_pdtq_policy_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-pdtq-policy-control/v1/pdtq-policies"),
+            ("GET", "/npcf-pdtq-policy-control/v1/pdtq-policies/x1"),
+            ("PATCH", "/npcf-pdtq-policy-control/v1/pdtq-policies/x1"),
+            ("DELETE", "/npcf-pdtq-policy-control/v1/pdtq-policies/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_pdtq_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nspaf_secured_packet::server::NspafSecuredPacketService for S {}
+        let app = sbi_base::nspaf_secured_packet::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nspaf-secured-packet/v1/x1/provide-secured-packet")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nspaf_secured_packet: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnef_pf_dmanagement::server::NnefPfDmanagementService for S {}
+        let app = sbi_base::nnef_pf_dmanagement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nnef-pfdmanagement/v1/applications"),
+            ("POST", "/nnef-pfdmanagement/v1/applications/partialpull"),
+            ("GET", "/nnef-pfdmanagement/v1/applications/x1"),
+            ("POST", "/nnef-pfdmanagement/v1/subscriptions"),
+            ("PUT", "/nnef-pfdmanagement/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-pfdmanagement/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_pf_dmanagement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_bdt_policy_control::server::NpcfBdtPolicyControlService for S {}
+        let app = sbi_base::npcf_bdt_policy_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-bdtpolicycontrol/v1/bdtpolicies"),
+            ("GET", "/npcf-bdtpolicycontrol/v1/bdtpolicies/x1"),
+            ("PATCH", "/npcf-bdtpolicycontrol/v1/bdtpolicies/x1"),
+            ("DELETE", "/npcf-bdtpolicycontrol/v1/bdtpolicies/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_bdt_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::n5g_ddnmf_discovery::server::N5gDdnmfDiscoveryService for S {}
+        let app = sbi_base::n5g_ddnmf_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/n5g-ddnmf-disc/v1/x1/announce-authorize/x1"),
+            ("PATCH", "/n5g-ddnmf-disc/v1/x1/announce-authorize/x1"),
+            ("PUT", "/n5g-ddnmf-disc/v1/x1/monitor-authorize/x1"),
+            ("PATCH", "/n5g-ddnmf-disc/v1/x1/monitor-authorize/x1"),
+            ("PUT", "/n5g-ddnmf-disc/v1/x1/discovery-authorize/x1"),
+            ("POST", "/n5g-ddnmf-disc/v1/x1/match-report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "n5g_ddnmf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nhss_ims_ueau::server::NhssImsUeauService for S {}
+        let app = sbi_base::nhss_ims_ueau::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [(
+            "POST",
+            "/nhss-ims-ueau/v1/x1/security-information/generate-sip-auth-data",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_ueau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nupf_event_exposure::server::NupfEventExposureService for S {}
+        let app = sbi_base::nupf_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nupf-ee/v1/ee-subscriptions"),
+            ("PATCH", "/nupf-ee/v1/ee-subscriptions/x1"),
+            ("DELETE", "/nupf-ee/v1/ee-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nupf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ntsctsf_qo_sand_tsc_assistance::server::NtsctsfQoSandTscAssistanceService for S {}
+        let app = sbi_base::ntsctsf_qo_sand_tsc_assistance::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ntsctsf-qos-tscai/v1/tsc-app-sessions"),
+            ("GET", "/ntsctsf-qos-tscai/v1/tsc-app-sessions/x1"),
+            ("PATCH", "/ntsctsf-qos-tscai/v1/tsc-app-sessions/x1"),
+            ("POST", "/ntsctsf-qos-tscai/v1/tsc-app-sessions/x1/delete"),
+            (
+                "PUT",
+                "/ntsctsf-qos-tscai/v1/tsc-app-sessions/x1/events-subscription",
+            ),
+            (
+                "DELETE",
+                "/ntsctsf-qos-tscai/v1/tsc-app-sessions/x1/events-subscription",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ntsctsf_qo_sand_tsc_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::neif_event_exposure::server::NeifEventExposureService for S {}
+        let app = sbi_base::neif_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/neif-ee/v1/subscriptions"),
+            ("POST", "/neif-ee/v1/subscriptions"),
+            ("GET", "/neif-ee/v1/subscriptions/x1"),
+            ("PUT", "/neif-ee/v1/subscriptions/x1"),
+            ("PATCH", "/neif-ee/v1/subscriptions/x1"),
+            ("DELETE", "/neif-ee/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "neif_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nlmf_data_exposure::server::NlmfDataExposureService for S {}
+        let app = sbi_base::nlmf_data_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nlmf-dataexposure/v1/subscriptions"),
+            ("PATCH", "/nlmf-dataexposure/v1/subscriptions/x1"),
+            ("DELETE", "/nlmf-dataexposure/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nlmf_data_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nlmf_location::server::NlmfLocationService for S {}
+        let app = sbi_base::nlmf_location::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nlmf-loc/v1/determine-location"),
+            ("POST", "/nlmf-loc/v1/up-subscriptions"),
+            ("DELETE", "/nlmf-loc/v1/up-subscriptions/x1"),
+            ("POST", "/nlmf-loc/v1/cancel-location"),
+            ("POST", "/nlmf-loc/v1/location-context-transfer"),
+            ("POST", "/nlmf-loc/v1/measure-location"),
+            ("POST", "/nlmf-loc/v1/configure-up"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nlmf_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::n32_handshake::server::N32HandshakeService for S {}
+        let app = sbi_base::n32_handshake::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/n32c-handshake/v1/exchange-capability"),
+            ("POST", "/n32c-handshake/v1/exchange-params"),
+            ("POST", "/n32c-handshake/v1/n32f-terminate"),
+            ("POST", "/n32c-handshake/v1/n32f-error"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "n32_handshake: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ndccf_data_management::server::NdccfDataManagementService for S {}
+        let app = sbi_base::ndccf_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ndccf-datamanagement/v1/analytics-subscriptions"),
+            (
+                "DELETE",
+                "/ndccf-datamanagement/v1/analytics-subscriptions/x1",
+            ),
+            ("PUT", "/ndccf-datamanagement/v1/analytics-subscriptions/x1"),
+            ("POST", "/ndccf-datamanagement/v1/data-subscriptions"),
+            ("DELETE", "/ndccf-datamanagement/v1/data-subscriptions/x1"),
+            ("PUT", "/ndccf-datamanagement/v1/data-subscriptions/x1"),
+            ("POST", "/ndccf-datamanagement/v1/transfer-data-sub"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndccf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nadrf_data_management::server::NadrfDataManagementService for S {}
+        let app = sbi_base::nadrf_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nadrf-datamanagement/v1/data-store-records"),
+            ("GET", "/nadrf-datamanagement/v1/data-store-records"),
+            ("DELETE", "/nadrf-datamanagement/v1/data-store-records/x1"),
+            (
+                "POST",
+                "/nadrf-datamanagement/v1/data-retrieval-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nadrf-datamanagement/v1/data-retrieval-subscriptions/x1",
+            ),
+            ("POST", "/nadrf-datamanagement/v1/request-storage-sub"),
+            (
+                "POST",
+                "/nadrf-datamanagement/v1/request-storage-sub-removal",
+            ),
+            (
+                "POST",
+                "/nadrf-datamanagement/v1/remove-stored-data-analytics",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nadrf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nmfaf_3ca_data_management::server::Nmfaf3caDataManagementService for S {}
+        let app = sbi_base::nmfaf_3ca_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nmfaf-3cadatamanagement/v1/mfaf-data-analytics")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmfaf_3ca_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnef_eas_deployment::server::NnefEasDeploymentService for S {}
+        let app = sbi_base::nnef_eas_deployment::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-eas-deployment/v1/subscriptions"),
+            ("GET", "/nnef-eas-deployment/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-eas-deployment/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_eas_deployment: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnef_event_exposure::server::NnefEventExposureService for S {}
+        let app = sbi_base::nnef_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-eventexposure/v1/subscriptions"),
+            ("GET", "/nnef-eventexposure/v1/subscriptions/x1"),
+            ("PUT", "/nnef-eventexposure/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-eventexposure/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nchf_spending_limit_control::server::NchfSpendingLimitControlService for S {}
+        let app = sbi_base::nchf_spending_limit_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nchf-spendinglimitcontrol/v1/subscriptions"),
+            ("PUT", "/nchf-spendinglimitcontrol/v1/subscriptions/x1"),
+            ("DELETE", "/nchf-spendinglimitcontrol/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nchf_spending_limit_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nchf_converged_charging::server::NchfConvergedChargingService for S {}
+        let app = sbi_base::nchf_converged_charging::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nchf-convergedcharging/v3/chargingdata"),
+            ("POST", "/nchf-convergedcharging/v3/chargingdata/x1/update"),
+            ("POST", "/nchf-convergedcharging/v3/chargingdata/x1/release"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nchf_converged_charging: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    assert_eq!(sent, 696);
+}
+
+#[tokio::test]
+async fn every_callback_is_reachable_at_its_route() {
+    use tower::ServiceExt;
+    let mut sent = 0;
+    {
+        struct S;
+        impl sbi_base::file_data_reporting_mn_s::server::FileDataReportingMnSNotifications for S {}
+        let app =
+            sbi_base::file_data_reporting_mn_s::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/notify_file_ready"),
+            ("POST", "/notify_file_preparation_error"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "file_data_reporting_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::prov_mn_s::server::ProvMnSNotifications for S {}
+        let app = sbi_base::prov_mn_s::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/notify_moi_creation"),
+            ("POST", "/notify_moi_deletion"),
+            ("POST", "/notify_moi_attribute_value_changes"),
+            ("POST", "/notify_event"),
+            ("POST", "/notify_moi_changes"),
+            ("POST", "/notify_potential_faulty_data_node_tree"),
+            ("POST", "/notify_data_node_tree_sync_recommended"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "prov_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::as_session_with_qo_s::server::AsSessionWithQoSNotifications for S {}
+        let app = sbi_base::as_session_with_qo_s::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "as_session_with_qo_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::monitoring_event::server::MonitoringEventNotifications for S {}
+        let app = sbi_base::monitoring_event::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/notification_destination"),
+            ("POST", "/user_consent_revocation_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "monitoring_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::pfd_management::server::PfdManagementNotifications for S {}
+        let app = sbi_base::pfd_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pfd_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::resource_management_of_bdt::server::ResourceManagementOfBdtNotifications for S {}
+        let app =
+            sbi_base::resource_management_of_bdt::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/b_dt_warning_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "resource_management_of_bdt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nsmf_pdu_session::server::NsmfPduSessionNotifications for S {}
+        let app = sbi_base::nsmf_pdu_session::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sm_context_status_notification"),
+            ("POST", "/notify_status"),
+            ("POST", "/notify_status_ismf"),
+            ("POST", "/modify"),
+            ("POST", "/modify_pdu_session_ismf"),
+            ("POST", "/transfer-mt-data"),
+            ("POST", "/transfer_mt_data_ismf"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsmf_pdu_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_ee::server::NudmEeNotifications for S {}
+        let app = sbi_base::nudm_ee::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/event_occurrence_notification"),
+            ("POST", "/monitoring_revocation_notification"),
+            ("POST", "/data_restoration_notification"),
+            ("POST", "/subscription_update_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_niddau::server::NudmNiddauNotifications for S {}
+        let app = sbi_base::nudm_niddau::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nidd_auth_update_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_niddau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_sdm::server::NudmSdmNotifications for S {}
+        let app = sbi_base::nudm_sdm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/datachange_notification"),
+            ("POST", "/data_restoration_notification"),
+            ("POST", "/datachange_notification2"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_ssau::server::NudmSsauNotifications for S {}
+        let app = sbi_base::nudm_ssau::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/auth_update_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ssau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_ueau::server::NudmUeauNotifications for S {}
+        let app = sbi_base::nudm_ueau::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/data_restoration_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ueau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nudm_uecm::server::NudmUecmNotifications for S {}
+        let app = sbi_base::nudm_uecm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/deregistration_notification"),
+            ("POST", "/pcscf_restoration_notification"),
+            ("POST", "/data_restoration_notification"),
+            ("POST", "/reauth_notification"),
+            ("POST", "/deregistration_notification2"),
+            ("POST", "/pcscf_restoration_notification2"),
+            ("POST", "/data_restoration_notification2"),
+            ("POST", "/reauth_notification2"),
+            ("POST", "/deregistration_notification3"),
+            ("POST", "/pcscf_restoration_notification3"),
+            ("POST", "/data_restoration_notification3"),
+            ("POST", "/stale_check_notification"),
+            ("POST", "/data_restoration_notification4"),
+            ("POST", "/data_restoration_notification5"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_uecm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::subscription_data::server::SubscriptionDataNotifications for S {}
+        let app = sbi_base::subscription_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/stale_check_notification"),
+            ("POST", "/on_data_change"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "subscription_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_am_policy_control::server::NpcfAmPolicyControlNotifications for S {}
+        let app = sbi_base::npcf_am_policy_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/update"), ("POST", "/terminate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_am_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nsmf_event_exposure::server::NsmfEventExposureNotifications for S {}
+        let app = sbi_base::nsmf_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsmf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnrf_nf_discovery::server::NnrfNfDiscoveryNotifications for S {}
+        let app = sbi_base::nnrf_nf_discovery::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/on_scp_domain_routing_information_change")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnrf_nf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnrf_nf_management::server::NnrfNfManagementNotifications for S {}
+        let app = sbi_base::nnrf_nf_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/on_nf_status_event")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnrf_nf_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_sm_policy_control::server::NpcfSmPolicyControlNotifications for S {}
+        let app = sbi_base::npcf_sm_policy_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/update"), ("POST", "/terminate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_sm_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_policy_authorization::server::NpcfPolicyAuthorizationNotifications for S {}
+        let app =
+            sbi_base::npcf_policy_authorization::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/terminate"),
+            ("POST", "/notify"),
+            ("POST", "/new-bridge"),
+            ("POST", "/pdu-session"),
+            ("POST", "/event_notification2"),
+            ("POST", "/event_notification3"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ngmlc_location::server::NgmlcLocationNotifications for S {}
+        let app = sbi_base::ngmlc_location::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/event_notify"),
+            ("POST", "/event_notify_nf"),
+            ("POST", "/location_update_notify"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ngmlc_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::naf_event_exposure::server::NafEventExposureNotifications for S {}
+        let app = sbi_base::naf_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/af_event_exposure_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::namf_communication::server::NamfCommunicationNotifications for S {}
+        let app = sbi_base::namf_communication::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/n2_info_notify_handover_complete"),
+            ("POST", "/n1_n2_transfer_failure_notification"),
+            ("POST", "/n1_message_notify"),
+            ("POST", "/n2_info_notify"),
+            ("POST", "/non_ue_n2_info_notify"),
+            ("POST", "/amf_status_change_notify"),
+            ("POST", "/amf_status_change_n_otify"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_communication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::namf_event_exposure::server::NamfEventExposureNotifications for S {}
+        let app = sbi_base::namf_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/on_event_report"),
+            ("POST", "/on_subscription_id_change_evt_report"),
+            ("POST", "/on_event_report2"),
+            ("POST", "/on_subscription_id_change_evt_report2"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::namf_location::server::NamfLocationNotifications for S {}
+        let app = sbi_base::namf_location::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/on_ue_location_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::application_data::server::ApplicationDataNotifications for S {}
+        let app = sbi_base::application_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/traffic_influence_data_change_notification"),
+            ("POST", "/application_data_change_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "application_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::policy_data::server::PolicyDataNotifications for S {}
+        let app = sbi_base::policy_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/policy_data_change_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "policy_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_data_management::server::NnwdafDataManagementNotifications for S {}
+        let app = sbi_base::nnwdaf_data_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_events_subscription::server::NnwdafEventsSubscriptionNotifications for S {}
+        let app =
+            sbi_base::nnwdaf_events_subscription::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_events_subscription: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_ml_model_monitor::server::NnwdafMlModelMonitorNotifications for S {}
+        let app =
+            sbi_base::nnwdaf_ml_model_monitor::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_ml_model_monitor: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_ml_model_provision::server::NnwdafMlModelProvisionNotifications for S {}
+        let app =
+            sbi_base::nnwdaf_ml_model_provision::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_ml_model_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_ml_model_training::server::NnwdafMlModelTrainingNotifications for S {}
+        let app =
+            sbi_base::nnwdaf_ml_model_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_ml_model_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnwdaf_vfl_inference::server::NnwdafVflInferenceNotifications for S {}
+        let app = sbi_base::nnwdaf_vfl_inference::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::_5_glan_parameter_provision::server::_5GlanParameterProvisionNotifications for S {}
+        let app =
+            sbi_base::_5_glan_parameter_provision::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/_5_glan_param_prov_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "_5_glan_parameter_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::akma::server::AkmaNotifications for S {}
+        let app = sbi_base::akma::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/service_disablement_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "akma: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::am_influence::server::AmInfluenceNotifications for S {}
+        let app = sbi_base::am_influence::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "am_influence: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::am_policy_authorization::server::AmPolicyAuthorizationNotifications for S {}
+        let app =
+            sbi_base::am_policy_authorization::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/am_event_notification"),
+            ("POST", "/am_event_notification2"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "am_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::service_parameter::server::ServiceParameterNotifications for S {}
+        let app = sbi_base::service_parameter::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "service_parameter: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::traffic_influence::server::TrafficInfluenceNotifications for S {}
+        let app = sbi_base::traffic_influence::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/notification_destination"),
+            ("POST", "/event_notification_payload_headers"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "traffic_influence: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_event_exposure::server::NpcfEventExposureNotifications for S {}
+        let app = sbi_base::npcf_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/pc_event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_ue_policy_control::server::NpcfUePolicyControlNotifications for S {}
+        let app = sbi_base::npcf_ue_policy_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/update"), ("POST", "/terminate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_ue_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnssf_nssai_availability::server::NnssfNssaiAvailabilityNotifications for S {}
+        let app =
+            sbi_base::nnssf_nssai_availability::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nssai_availability_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnssf_nssai_availability: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_am_policy_authorization::server::NpcfAmPolicyAuthorizationNotifications for S {}
+        let app =
+            sbi_base::npcf_am_policy_authorization::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/termination_request"),
+            ("POST", "/am_event_notification"),
+            ("POST", "/am_event_notification2"),
+            ("POST", "/am_event_notification3"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_am_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnsacf_slice_event_exposure::server::NnsacfSliceEventExposureNotifications for S {}
+        let app =
+            sbi_base::nnsacf_slice_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_report")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnsacf_slice_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_pdtq_policy_control::server::NpcfPdtqPolicyControlNotifications for S {}
+        let app =
+            sbi_base::npcf_pdtq_policy_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/pdtq_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_pdtq_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnef_pf_dmanagement::server::NnefPfDmanagementNotifications for S {}
+        let app = sbi_base::nnef_pf_dmanagement::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef_pf_dmanagement_notify"),
+            ("POST", "/notifypush"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_pf_dmanagement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::npcf_bdt_policy_control::server::NpcfBdtPolicyControlNotifications for S {}
+        let app =
+            sbi_base::npcf_bdt_policy_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/bdt_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_bdt_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::n5g_ddnmf_discovery::server::N5gDdnmfDiscoveryNotifications for S {}
+        let app = sbi_base::n5g_ddnmf_discovery::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/on_monitor_update_result"),
+            ("POST", "/on_match_information"),
+            ("POST", "/on_match_information2"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "n5g_ddnmf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nupf_event_exposure::server::NupfEventExposureNotifications for S {}
+        let app = sbi_base::nupf_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ee_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nupf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ntsctsf_qo_sand_tsc_assistance::server::NtsctsfQoSandTscAssistanceNotifications for S {}
+        let app = sbi_base::ntsctsf_qo_sand_tsc_assistance::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/terminate"),
+            ("POST", "/notify"),
+            ("POST", "/event_notification2"),
+            ("POST", "/event_notification3"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ntsctsf_qo_sand_tsc_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::neif_event_exposure::server::NeifEventExposureNotifications for S {}
+        let app = sbi_base::neif_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/energy_ee_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "neif_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nlmf_data_exposure::server::NlmfDataExposureNotifications for S {}
+        let app = sbi_base::nlmf_data_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/lmf_data_exposure_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nlmf_data_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nlmf_location::server::NlmfLocationNotifications for S {}
+        let app = sbi_base::nlmf_location::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_notify"), ("POST", "/up_notify")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nlmf_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::ndccf_data_management::server::NdccfDataManagementNotifications for S {}
+        let app = sbi_base::ndccf_data_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/dccf_analytics_notification"),
+            ("POST", "/dccf_data_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndccf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nadrf_data_management::server::NadrfDataManagementNotifications for S {}
+        let app = sbi_base::nadrf_data_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/storage_alert_notification"),
+            ("POST", "/adrf_data_retrieval_notification"),
+            ("POST", "/storage_sub_alert_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nadrf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nmfaf_3ca_data_management::server::Nmfaf3caDataManagementNotifications for S {}
+        let app =
+            sbi_base::nmfaf_3ca_data_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmfaf_3ca_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnef_eas_deployment::server::NnefEasDeploymentNotifications for S {}
+        let app = sbi_base::nnef_eas_deployment::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notif_uri")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_eas_deployment: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nnef_event_exposure::server::NnefEventExposureNotifications for S {}
+        let app = sbi_base::nnef_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nchf_spending_limit_control::server::NchfSpendingLimitControlNotifications for S {}
+        let app =
+            sbi_base::nchf_spending_limit_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify"), ("POST", "/terminate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nchf_spending_limit_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_base::nchf_converged_charging::server::NchfConvergedChargingNotifications for S {}
+        let app =
+            sbi_base::nchf_converged_charging::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/charging_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nchf_converged_charging: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    assert_eq!(sent, 129);
+}

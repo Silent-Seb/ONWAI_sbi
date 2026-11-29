@@ -417,7 +417,7 @@ fn cargo_toml(
     }
     if has_server {
         // integration tests run generated clients against generated servers over loopback
-        s.push_str("\n[dev-dependencies]\nsbi-core = { path = \"../sbi-core\", features = [\"reqwest\", \"axum\"] }\ntokio.workspace = true\naxum.workspace = true\nserde_yaml_ng.workspace = true\n");
+        s.push_str("\n[dev-dependencies]\nsbi-core = { path = \"../sbi-core\", features = [\"reqwest\", \"axum\"] }\ntokio.workspace = true\naxum.workspace = true\nserde_yaml_ng.workspace = true\ntower.workspace = true\n");
     }
     if router_test {
         // builds every router: needs every module, i.e. every feature
@@ -460,6 +460,67 @@ fn router_smoke_test(crate_name: &str, mods: &[&crate::ir::Module]) -> Option<St
             ));
         }
         t.push_str(&format!("    assert_eq!(built, {});\n}}\n", with_cb.len()));
+    }
+
+    // every operation answers at its spec path (a `404`/`405` would mean the route, the base path or the
+    // segment binding is wrong); the service is the default one, so a request that gets through is a `501`
+    let fill = |path: &str| {
+        let mut out = String::new();
+        let mut rest = path;
+        while let Some(i) = rest.find('{') {
+            out.push_str(&rest[..i]);
+            match rest[i..].find('}') {
+                Some(j) => {
+                    out.push_str("x1");
+                    rest = &rest[i + j + 1..];
+                }
+                None => {
+                    rest = &rest[i..];
+                    break;
+                }
+            }
+        }
+        out.push_str(rest);
+        out
+    };
+    t.push_str("\n#[tokio::test]\nasync fn every_operation_is_reachable_at_its_spec_path() {\n    use tower::ServiceExt;\n    let mut sent = 0;\n");
+    let mut total = 0;
+    for m in &with_ops {
+        let svc = service_ident(&m.service.client_ident);
+        let base = fill(&m.service.base_path);
+        let reqs: Vec<String> = m
+            .ops
+            .iter()
+            .map(|o| format!("({:?}, {:?})", o.method, format!("{base}{}", fill(&o.path))))
+            .collect();
+        total += reqs.len();
+        t.push_str(&format!(
+            "    {{\n        struct S;\n        impl {pkg}::{0}::server::{svc} for S {{}}\n        let app = {pkg}::{0}::server::router(std::sync::Arc::new(S));\n        for (method, uri) in [{1}] {{\n            let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n            let status = app.clone().oneshot(req).await.unwrap().status();\n            assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n            sent += 1;\n        }}\n    }}\n",
+            m.ident,
+            reqs.join(", ")
+        ));
+    }
+    t.push_str(&format!("    assert_eq!(sent, {total});\n}}\n"));
+    if !with_cb.is_empty() {
+        t.push_str("\n#[tokio::test]\nasync fn every_callback_is_reachable_at_its_route() {\n    use tower::ServiceExt;\n    let mut sent = 0;\n");
+        let mut total = 0;
+        for m in &with_cb {
+            let recv = notifications_ident(&m.service.client_ident);
+            let routes = crate::emit_server::callback_routes(&m.callbacks);
+            let reqs: Vec<String> = m
+                .callbacks
+                .iter()
+                .zip(&routes)
+                .map(|(c, r)| format!("({:?}, {:?})", c.op.method, r))
+                .collect();
+            total += reqs.len();
+            t.push_str(&format!(
+                "    {{\n        struct S;\n        impl {pkg}::{0}::server::{recv} for S {{}}\n        let app = {pkg}::{0}::server::callback_router(std::sync::Arc::new(S));\n        for (method, uri) in [{1}] {{\n            let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n            let status = app.clone().oneshot(req).await.unwrap().status();\n            assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n            sent += 1;\n        }}\n    }}\n",
+                m.ident,
+                reqs.join(", ")
+            ));
+        }
+        t.push_str(&format!("    assert_eq!(sent, {total});\n}}\n"));
     }
     Some(t)
 }

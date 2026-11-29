@@ -3375,3 +3375,12289 @@ fn every_callback_router_builds() {
     }
     assert_eq!(built, 177);
 }
+
+#[tokio::test]
+async fn every_operation_is_reachable_at_its_spec_path() {
+    use tower::ServiceExt;
+    let mut sent = 0;
+    {
+        struct S;
+        impl sbi_ext::lms_information::server::LmsInformationService for S {}
+        let app = sbi_ext::lms_information::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/lms-information/v1/requests"),
+            ("POST", "/lms-information/v1/subscriptions"),
+            ("PUT", "/lms-information/v1/subscriptions/x1"),
+            ("DELETE", "/lms-information/v1/subscriptions/x1"),
+            ("POST", "/lms-information/v1/configrequest"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "lms_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::lms_reporting::server::LmsReportingService for S {}
+        let app = sbi_ext::lms_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/lms-reporting/v1/registrations"),
+            ("PUT", "/lms-reporting/v1/registrations/x1"),
+            ("DELETE", "/lms-reporting/v1/registrations/x1"),
+            ("POST", "/lms-reporting/v1/locationreports"),
+            ("GET", "/lms-reporting/v1/configurations"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "lms_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::etc_configuration::server::EtcConfigurationService for S {}
+        let app = sbi_ext::etc_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("PUT", "/su_nsc/v1/val-services/x1/configurations/x1")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "etc_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_info::server::NsceSliceInfoService for S {}
+        let app = sbi_ext::nsce_slice_info::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce_sliceinfo/v1/edn-slice-subscriptions"),
+            ("POST", "/nsce_sliceinfo/v1/plmn-slice-subscriptions"),
+            ("POST", "/nsce_sliceinfo/v1/ns-info-subscriptions"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_data_source_registration::server::SsSmDataSourceRegistrationService for S {}
+        let app = sbi_ext::ss_sm_data_source_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sm_smds/v1/datasources-reg-lists"),
+            ("PUT", "/sm_smds/v1/datasources-reg-lists/x1"),
+            ("PATCH", "/sm_smds/v1/datasources-reg-lists/x1"),
+            ("DELETE", "/sm_smds/v1/datasources-reg-lists/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_data_source_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_service_provisioning::server::EecsServiceProvisioningService for S {}
+        let app = sbi_ext::eecs_service_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eecs-serviceprovisioning/v1/subscriptions"),
+            ("PUT", "/eecs-serviceprovisioning/v1/subscriptions/x1"),
+            ("DELETE", "/eecs-serviceprovisioning/v1/subscriptions/x1"),
+            ("PATCH", "/eecs-serviceprovisioning/v1/subscriptions/x1"),
+            ("POST", "/eecs-serviceprovisioning/v1/request"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_service_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_acr_events::server::EeesAcrEventsService for S {}
+        let app = sbi_ext::eees_acr_events::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-acrevents/v1/subscriptions"),
+            ("PUT", "/eees-acrevents/v1/subscriptions/x1"),
+            ("DELETE", "/eees-acrevents/v1/subscriptions/x1"),
+            ("PATCH", "/eees-acrevents/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_acr_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_app_context_relocation::server::EeesAppContextRelocationService for S {}
+        let app = sbi_ext::eees_app_context_relocation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-appctxtreloc/v1/determine"),
+            ("POST", "/eees-appctxtreloc/v1/initiate"),
+            ("POST", "/eees-appctxtreloc/v1/declare"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_app_context_relocation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eas_discovery::server::EeesEasDiscoveryService for S {}
+        let app = sbi_ext::eees_eas_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-easdiscovery/v1/subscriptions"),
+            ("PUT", "/eees-easdiscovery/v1/subscriptions/x1"),
+            ("DELETE", "/eees-easdiscovery/v1/subscriptions/x1"),
+            ("PATCH", "/eees-easdiscovery/v1/subscriptions/x1"),
+            (
+                "POST",
+                "/eees-easdiscovery/v1/eas-profiles/request-discovery",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eas_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eas_information_provisioning::server::EeesEasInformationProvisioningService for S {}
+        let app =
+            sbi_ext::eees_eas_information_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/eees-easinfoprov/v1/declare")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eas_information_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eec_registration::server::EeesEecRegistrationService for S {}
+        let app = sbi_ext::eees_eec_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-eecregistration/v1/registrations"),
+            ("PUT", "/eees-eecregistration/v1/registrations/x1"),
+            ("DELETE", "/eees-eecregistration/v1/registrations/x1"),
+            ("PATCH", "/eees-eecregistration/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eec_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::adae_service_configuration::server::AdaeServiceConfigurationService for S {}
+        let app = sbi_ext::adae_service_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/adae-sc/v1/application-performance"),
+            ("DELETE", "/adae-sc/v1/application-performance/x1"),
+            ("POST", "/adae-sc/v1/ue2ue-session-performance/fetch"),
+            ("POST", "/adae-sc/v1/edge-load"),
+            ("DELETE", "/adae-sc/v1/edge-load/x1"),
+            ("POST", "/adae-sc/v1/service-experience/pull"),
+            ("POST", "/adae-sc/v1/collision-detection"),
+            ("DELETE", "/adae-sc/v1/collision-detection/x1"),
+            ("POST", "/adae-sc/v1/ue-group-loc-analytics"),
+            ("DELETE", "/adae-sc/v1/ue-group-loc-analytics/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "adae_service_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_aimle_client_participation::server::AimlecAimleClientParticipationService for S {}
+        let app =
+            sbi_ext::aimlec_aimle_client_participation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimlec-cp/v1/participation")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_aimle_client_participation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_aimle_client_service_operations::server::AimlecAimleClientServiceOperationsService for S {}
+        let app =
+            sbi_ext::aimlec_aimle_client_service_operations::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimlec-serv-ops/v1/perform")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_aimle_client_service_operations: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_aiml_task_transfer::server::AimlecAimlTaskTransferService for S {}
+        let app = sbi_ext::aimlec_aiml_task_transfer::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimlec-task-transfer/v1/request"),
+            ("POST", "/aimlec-task-transfer/v1/request-direct"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_aiml_task_transfer: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_client_data_processing::server::AimlecClientDataProcessingService for S {}
+        let app = sbi_ext::aimlec_client_data_processing::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimlec-data-proc/v1/trigger")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_client_data_processing: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_fl_group_indication::server::AimlecFlGroupIndicationService for S {}
+        let app = sbi_ext::aimlec_fl_group_indication::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimlec-flgi/v1/indicate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_fl_group_indication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_hfl_training::server::AimlecHflTrainingService for S {}
+        let app = sbi_ext::aimlec_hfl_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimlec-hfl-trng/v1/subscriptions"),
+            ("GET", "/aimlec-hfl-trng/v1/subscriptions/x1"),
+            ("PUT", "/aimlec-hfl-trng/v1/subscriptions/x1"),
+            ("PATCH", "/aimlec-hfl-trng/v1/subscriptions/x1"),
+            ("DELETE", "/aimlec-hfl-trng/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_hfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_ml_mod_tng_cap_eva::server::AimlecMlModTngCapEvaService for S {}
+        let app = sbi_ext::aimlec_ml_mod_tng_cap_eva::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimlec-ml-mtce/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_ml_mod_tng_cap_eva: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_aimle_client_registration::server::AimlesAimleClientRegistrationService for S {}
+        let app = sbi_ext::aimles_aimle_client_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-client-reg/v1/registrations"),
+            ("PUT", "/aimles-client-reg/v1/registrations/x1"),
+            ("DELETE", "/aimles-client-reg/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_aimle_client_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_aiml_task_transfer::server::AimlesAimlTaskTransferService for S {}
+        let app = sbi_ext::aimles_aiml_task_transfer::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-task-transfer/v1/assist-tt"),
+            ("POST", "/aimles-task-transfer/v1/request-ctld"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_aiml_task_transfer: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_split_op_pipeline::server::AimlesSplitOpPipelineService for S {}
+        let app = sbi_ext::aimles_split_op_pipeline::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-sopl/v1/request"),
+            ("PUT", "/aimles-sopl/v1/request/x1"),
+            ("PATCH", "/aimles-sopl/v1/request/x1"),
+            ("DELETE", "/aimles-sopl/v1/request/x1"),
+            ("POST", "/aimles-sopl/v1/discovery"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_split_op_pipeline: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ue_tl_model_selection_assistance::server::AimlesUeTlModelSelectionAssistanceService for S {}
+        let app = sbi_ext::aimles_ue_tl_model_selection_assistance::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/aimles-ue-tl-msa/v1/assist-tlms")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ue_tl_model_selection_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbar_management_assets::server::MbarManagementAssetsService for S {}
+        let app = sbi_ext::mbar_management_assets::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-mbar-management/v1/avatars/x1/assets"),
+            ("GET", "/3gpp-mbar-management/v1/avatars/x1/assets/x1"),
+            ("PUT", "/3gpp-mbar-management/v1/avatars/x1/assets/x1"),
+            ("DELETE", "/3gpp-mbar-management/v1/avatars/x1/assets/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbar_management_assets: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbar_management_associated_information::server::MbarManagementAssociatedInformationService for S {}
+        let app =
+            sbi_ext::mbar_management_associated_information::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-mbar-management/v1/avatars/x1/associatedInfo"),
+            (
+                "GET",
+                "/3gpp-mbar-management/v1/avatars/x1/representations/x1/associatedInfo",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbar_management_associated_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbar_management_avatar_representations::server::MbarManagementAvatarRepresentationsService for S {}
+        let app =
+            sbi_ext::mbar_management_avatar_representations::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-mbar-management/v1/avatars/x1/representations",
+            ),
+            (
+                "GET",
+                "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbar_management_avatar_representations: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbar_management_avatars::server::MbarManagementAvatarsService for S {}
+        let app = sbi_ext::mbar_management_avatars::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-mbar-management/v1/avatars"),
+            ("GET", "/3gpp-mbar-management/v1/avatars/x1"),
+            ("PUT", "/3gpp-mbar-management/v1/avatars/x1"),
+            ("PATCH", "/3gpp-mbar-management/v1/avatars/x1"),
+            ("DELETE", "/3gpp-mbar-management/v1/avatars/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbar_management_avatars: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbar_management_sessions::server::MbarManagementSessionsService for S {}
+        let app = sbi_ext::mbar_management_sessions::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-mbar-management/v1/sessions"),
+            ("GET", "/3gpp-mbar-management/v1/sessions/x1"),
+            ("PUT", "/3gpp-mbar-management/v1/sessions/x1"),
+            ("DELETE", "/3gpp-mbar-management/v1/sessions/x1"),
+            ("GET", "/3gpp-mbar-management/v1/sessions/x1/token"),
+            ("POST", "/3gpp-mbar-management/v1/sessions/x1/token"),
+            ("DELETE", "/3gpp-mbar-management/v1/sessions/x1/token"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbar_management_sessions: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_consumption_reporting::server::MafProvisioningConsumptionReportingService for S {}
+        let app =
+            sbi_ext::maf_provisioning_consumption_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_consumption_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_content_hosting::server::MafProvisioningContentHostingService for S {}
+        let app = sbi_ext::maf_provisioning_content_hosting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            ),
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration/purge",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_content_hosting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_content_preparation_templates::server::MafProvisioningContentPreparationTemplatesService for S {}
+        let app = sbi_ext::maf_provisioning_content_preparation_templates::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_content_preparation_templates: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_content_protocols::server::MafProvisioningContentProtocolsService for S {}
+        let app =
+            sbi_ext::maf_provisioning_content_protocols::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [(
+            "GET",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-protocols",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_content_protocols: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_content_publishing::server::MafProvisioningContentPublishingService for S {}
+        let app =
+            sbi_ext::maf_provisioning_content_publishing::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            ),
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration/purge",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_content_publishing: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_edge_resources::server::MafProvisioningEdgeResourcesService for S {}
+        let app = sbi_ext::maf_provisioning_edge_resources::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_edge_resources: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_event_data_processing::server::MafProvisioningEventDataProcessingService for S {}
+        let app =
+            sbi_ext::maf_provisioning_event_data_processing::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_event_data_processing: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_metrics_reporting::server::MafProvisioningMetricsReportingService for S {}
+        let app =
+            sbi_ext::maf_provisioning_metrics_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_metrics_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_policy_templates::server::MafProvisioningPolicyTemplatesService for S {}
+        let app =
+            sbi_ext::maf_provisioning_policy_templates::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_policy_templates: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_provisioning_sessions::server::MafProvisioningProvisioningSessionsService for S {}
+        let app =
+            sbi_ext::maf_provisioning_provisioning_sessions::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-maf-provisioning/v1/provisioning-sessions"),
+            ("POST", "/3gpp-maf-provisioning/v1/provisioning-sessions"),
+            ("GET", "/3gpp-maf-provisioning/v1/provisioning-sessions/x1"),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_provisioning_sessions: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_real_time_communication::server::MafProvisioningRealTimeCommunicationService for S {}
+        let app = sbi_ext::maf_provisioning_real_time_communication::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_real_time_communication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_provisioning_server_certificates::server::MafProvisioningServerCertificatesService for S {}
+        let app =
+            sbi_ext::maf_provisioning_server_certificates::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates/x1",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_provisioning_server_certificates: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_session_handling_consumption_reporting::server::MafSessionHandlingConsumptionReportingService for S {}
+        let app = sbi_ext::maf_session_handling_consumption_reporting::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [(
+            "POST",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/consumption-reporting",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_session_handling_consumption_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_session_handling_dynamic_policy::server::MafSessionHandlingDynamicPolicyService for S {}
+        let app =
+            sbi_ext::maf_session_handling_dynamic_policy::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_session_handling_dynamic_policy: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_session_handling_metrics_reporting::server::MafSessionHandlingMetricsReportingService for S {}
+        let app =
+            sbi_ext::maf_session_handling_metrics_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [(
+            "POST",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/metrics-reporting/x1",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_session_handling_metrics_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_session_handling_network_assistance::server::MafSessionHandlingNetworkAssistanceService for S {}
+        let app = sbi_ext::maf_session_handling_network_assistance::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            (
+                "POST",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            ),
+            (
+                "GET",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1/recommendation",
+            ),
+            (
+                "POST",
+                "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1/boost",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_session_handling_network_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::maf_session_handling_service_access_information::server::MafSessionHandlingServiceAccessInformationService for S {}
+        let app = sbi_ext::maf_session_handling_service_access_information::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [(
+            "GET",
+            "/3gpp-maf-session-handling/v1/service-access-information/x1",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "maf_session_handling_service_access_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mas_configuration_content_hosting::server::MasConfigurationContentHostingService for S {}
+        let app =
+            sbi_ext::mas_configuration_content_hosting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "GET",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations/x1",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations/x1/active",
+            ),
+            (
+                "GET",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations/x1/active",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-hosting-configurations/x1/purge",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mas_configuration_content_hosting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mas_configuration_content_preparation_templates::server::MasConfigurationContentPreparationTemplatesService for S {}
+        let app = sbi_ext::mas_configuration_content_preparation_templates::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            (
+                "GET",
+                "/3gpp-mas-configuration/v3/content-preparation-templates",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-preparation-templates/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-mas-configuration/v3/content-preparation-templates/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-mas-configuration/v3/content-preparation-templates/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mas_configuration_content_preparation_templates: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mas_configuration_content_publishing::server::MasConfigurationContentPublishingService for S {}
+        let app =
+            sbi_ext::mas_configuration_content_publishing::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "GET",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations/x1",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations/x1/active",
+            ),
+            (
+                "GET",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations/x1/active",
+            ),
+            (
+                "POST",
+                "/3gpp-mas-configuration/v3/content-publishing-configurations/x1/purge",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mas_configuration_content_publishing: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mas_configuration_server_certificates::server::MasConfigurationServerCertificatesService for S {}
+        let app =
+            sbi_ext::mas_configuration_server_certificates::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-mas-configuration/v3/certificates"),
+            ("POST", "/3gpp-mas-configuration/v3/certificates/x1"),
+            ("PUT", "/3gpp-mas-configuration/v3/certificates/x1"),
+            ("DELETE", "/3gpp-mas-configuration/v3/certificates/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mas_configuration_server_certificates: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_user_service_announcement::server::MbsUserServiceAnnouncementService for S {}
+        let app = sbi_ext::mbs_user_service_announcement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/user-service-descriptions"),
+            ("GET", "/user-service-descriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_user_service_announcement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::chargeable_party::server::ChargeablePartyService for S {}
+        let app = sbi_ext::chargeable_party::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-chargeable-party/v1/x1/transactions"),
+            ("POST", "/3gpp-chargeable-party/v1/x1/transactions"),
+            ("GET", "/3gpp-chargeable-party/v1/x1/transactions/x1"),
+            ("PATCH", "/3gpp-chargeable-party/v1/x1/transactions/x1"),
+            ("DELETE", "/3gpp-chargeable-party/v1/x1/transactions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "chargeable_party: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::device_triggering::server::DeviceTriggeringService for S {}
+        let app = sbi_ext::device_triggering::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-device-triggering/v1/x1/transactions"),
+            ("POST", "/3gpp-device-triggering/v1/x1/transactions"),
+            ("GET", "/3gpp-device-triggering/v1/x1/transactions/x1"),
+            ("PUT", "/3gpp-device-triggering/v1/x1/transactions/x1"),
+            ("PATCH", "/3gpp-device-triggering/v1/x1/transactions/x1"),
+            ("DELETE", "/3gpp-device-triggering/v1/x1/transactions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "device_triggering: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ecr_control::server::EcrControlService for S {}
+        let app = sbi_ext::ecr_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-ecr-control/v1/query"),
+            ("POST", "/3gpp-ecr-control/v1/configure"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ecr_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::gm_dvia_mbm_sby_mb2::server::GmDviaMbmSbyMb2Service for S {}
+        let app = sbi_ext::gm_dvia_mbm_sby_mb2::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "GET",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation",
+            ),
+            (
+                "POST",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation",
+            ),
+            (
+                "GET",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            ),
+            (
+                "GET",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms",
+            ),
+            (
+                "POST",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms",
+            ),
+            (
+                "GET",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "gm_dvia_mbm_sby_mb2: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::gm_dvia_mbm_sbyx_mb::server::GmDviaMbmSbyxMbService for S {}
+        let app = sbi_ext::gm_dvia_mbm_sbyx_mb::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-group-message-delivery-xmb/v1/x1/services"),
+            ("POST", "/3gpp-group-message-delivery-xmb/v1/x1/services"),
+            ("GET", "/3gpp-group-message-delivery-xmb/v1/x1/services/x1"),
+            (
+                "DELETE",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1",
+            ),
+            (
+                "GET",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms",
+            ),
+            (
+                "POST",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms",
+            ),
+            (
+                "GET",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "gm_dvia_mbm_sbyx_mb: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msisdn_less_mo_sms::server::MsisdnLessMoSmsService for S {}
+        let app = sbi_ext::msisdn_less_mo_sms::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msisdn_less_mo_sms: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nidd::server::NiddService for S {}
+        let app = sbi_ext::nidd::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-nidd/v1/x1/configurations"),
+            ("POST", "/3gpp-nidd/v1/x1/configurations"),
+            ("GET", "/3gpp-nidd/v1/x1/configurations/x1"),
+            ("PATCH", "/3gpp-nidd/v1/x1/configurations/x1"),
+            ("DELETE", "/3gpp-nidd/v1/x1/configurations/x1"),
+            (
+                "GET",
+                "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries",
+            ),
+            (
+                "POST",
+                "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries",
+            ),
+            (
+                "GET",
+                "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            ),
+            ("GET", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports"),
+            ("GET", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports/x1"),
+            ("PUT", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports/x1"),
+            ("DELETE", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nidd: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::np_configuration::server::NpConfigurationService for S {}
+        let app = sbi_ext::np_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "GET",
+                "/3gpp-network-parameter-configuration/v1/x1/configurations",
+            ),
+            (
+                "POST",
+                "/3gpp-network-parameter-configuration/v1/x1/configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "np_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::racs_parameter_provisioning::server::RacsParameterProvisioningService for S {}
+        let app = sbi_ext::racs_parameter_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-racs-pp/v1/x1/provisionings"),
+            ("POST", "/3gpp-racs-pp/v1/x1/provisionings"),
+            ("GET", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
+            ("PATCH", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
+            ("PUT", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
+            ("DELETE", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "racs_parameter_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::reporting_network_status::server::ReportingNetworkStatusService for S {}
+        let app = sbi_ext::reporting_network_status::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-net-stat-report/v1/x1/subscriptions"),
+            ("POST", "/3gpp-net-stat-report/v1/x1/subscriptions"),
+            ("GET", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "reporting_network_status: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_ims_ee::server::NimsasImsEeService for S {}
+        let app = sbi_ext::nimsas_ims_ee::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nimsas-ee/v1/subscriptions"),
+            ("GET", "/nimsas-ee/v1/subscriptions/x1"),
+            ("PUT", "/nimsas-ee/v1/subscriptions/x1"),
+            ("PATCH", "/nimsas-ee/v1/subscriptions/x1"),
+            ("DELETE", "/nimsas-ee/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_ims_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_ims_parameter_provision::server::NimsasImsParameterProvisionService for S {}
+        let app = sbi_ext::nimsas_ims_parameter_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/nimsas-ipp/v1/x1/ims-pp-data-store/x1"),
+            ("DELETE", "/nimsas-ipp/v1/x1/ims-pp-data-store/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_ims_parameter_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_ims_session_management::server::NimsasImsSessionManagementService for S {}
+        let app = sbi_ext::nimsas_ims_session_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nimsas-ism/v1/ims-sessions"),
+            ("PATCH", "/nimsas-ism/v1/ims-sessions/x1"),
+            ("PUT", "/nimsas-ism/v1/ims-sessions/x1"),
+            ("DELETE", "/nimsas-ism/v1/ims-sessions/x1"),
+            ("POST", "/nimsas-ism/v1/ims-sessions/event-subscriptions"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_ims_session_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_media_control::server::NimsasMediaControlService for S {}
+        let app = sbi_ext::nimsas_media_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nimsas-mc/v1/call-sessions/x1/media-instruction")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_media_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_session_event_control::server::NimsasSessionEventControlService for S {}
+        let app = sbi_ext::nimsas_session_event_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nimsas-sec/v1/session-event-subscriptions")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_session_event_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmf_mrm::server::NmfMrmService for S {}
+        let app = sbi_ext::nmf_mrm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nmf-mrm/v1/contexts"),
+            ("PATCH", "/nmf-mrm/v1/contexts/x1"),
+            ("DELETE", "/nmf-mrm/v1/contexts/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmf_mrm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ndcsf_event_exposure::server::NdcsfEventExposureService for S {}
+        let app = sbi_ext::ndcsf_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ndcsf-ee/v1/subscriptions"),
+            ("GET", "/ndcsf-ee/v1/subscriptions/x1"),
+            ("PUT", "/ndcsf-ee/v1/subscriptions/x1"),
+            ("PATCH", "/ndcsf-ee/v1/subscriptions/x1"),
+            ("DELETE", "/ndcsf-ee/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndcsf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ndcsf_media_control::server::NdcsfMediaControlService for S {}
+        let app = sbi_ext::ndcsf_media_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ndcsf-mc/v1/call-sessions/x1/media-instruction")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndcsf_media_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aef_security_api::server::AefSecurityApiService for S {}
+        let app = sbi_ext::aef_security_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aef-security/v1/check-authentication"),
+            ("POST", "/aef-security/v1/revoke-authorization"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aef_security_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_api_invoker_management_api::server::CapifApiInvokerManagementApiService for S {}
+        let app = sbi_ext::capif_api_invoker_management_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/api-invoker-management/v1/onboardedInvokers"),
+            ("DELETE", "/api-invoker-management/v1/onboardedInvokers/x1"),
+            ("PUT", "/api-invoker-management/v1/onboardedInvokers/x1"),
+            ("PATCH", "/api-invoker-management/v1/onboardedInvokers/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_api_invoker_management_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl
+            sbi_ext::capif_api_provider_management_api::server::CapifApiProviderManagementApiService
+            for S
+        {
+        }
+        let app =
+            sbi_ext::capif_api_provider_management_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/api-provider-management/v1/registrations"),
+            ("DELETE", "/api-provider-management/v1/registrations/x1"),
+            ("PUT", "/api-provider-management/v1/registrations/x1"),
+            ("PATCH", "/api-provider-management/v1/registrations/x1"),
+            ("POST", "/api-provider-management/v1/disenroll"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_api_provider_management_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_access_control_policy_api::server::CapifAccessControlPolicyApiService for S {}
+        let app = sbi_ext::capif_access_control_policy_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [(
+            "GET",
+            "/access-control-policy/v1/accessControlPolicyList/x1",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_access_control_policy_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_auditing_api::server::CapifAuditingApiService for S {}
+        let app = sbi_ext::capif_auditing_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/logs/v1/apiInvocationLogs")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_auditing_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_discover_service_api::server::CapifDiscoverServiceApiService for S {}
+        let app = sbi_ext::capif_discover_service_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/service-apis/v1/allServiceAPIs")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_discover_service_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_events_api::server::CapifEventsApiService for S {}
+        let app = sbi_ext::capif_events_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/capif-events/v1/x1/subscriptions"),
+            ("DELETE", "/capif-events/v1/x1/subscriptions/x1"),
+            ("PUT", "/capif-events/v1/x1/subscriptions/x1"),
+            ("PATCH", "/capif-events/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_events_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_logging_api_invocation_api::server::CapifLoggingApiInvocationApiService for S {}
+        let app = sbi_ext::capif_logging_api_invocation_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/api-invocation-logs/v1/x1/logs")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_logging_api_invocation_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_open_discover_service_api::server::CapifOpenDiscoverServiceApiService for S {}
+        let app = sbi_ext::capif_open_discover_service_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/open-api-disc/v1/service-apis")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_open_discover_service_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_publish_service_api::server::CapifPublishServiceApiService for S {}
+        let app = sbi_ext::capif_publish_service_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/published-apis/v1/x1/service-apis"),
+            ("GET", "/published-apis/v1/x1/service-apis"),
+            ("GET", "/published-apis/v1/x1/service-apis/x1"),
+            ("PUT", "/published-apis/v1/x1/service-apis/x1"),
+            ("PATCH", "/published-apis/v1/x1/service-apis/x1"),
+            ("DELETE", "/published-apis/v1/x1/service-apis/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_publish_service_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_routing_info_api::server::CapifRoutingInfoApiService for S {}
+        let app = sbi_ext::capif_routing_info_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/capif-routing-info/v1/service-apis/x1")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_routing_info_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_security_api::server::CapifSecurityApiService for S {}
+        let app = sbi_ext::capif_security_api::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/capif-security/v1/trustedInvokers/x1"),
+            ("PUT", "/capif-security/v1/trustedInvokers/x1"),
+            ("DELETE", "/capif-security/v1/trustedInvokers/x1"),
+            ("POST", "/capif-security/v1/trustedInvokers/x1/update"),
+            ("POST", "/capif-security/v1/trustedInvokers/x1/delete"),
+            ("POST", "/capif-security/v1/securities/x1/token"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_security_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_authentication::server::NafAuthenticationService for S {}
+        let app = sbi_ext::naf_authentication::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/naf-auth/v1/request-auth")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_authentication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_authentication::server::NnefAuthenticationService for S {}
+        let app = sbi_ext::nnef_authentication::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nnef-authentication/v1/uav-authentications")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_authentication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_c2_operation_mode_management::server::UaeC2OperationModeManagementService for S {}
+        let app = sbi_ext::uae_c2_operation_mode_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/uae-c2opmode-mngt/v1/initiate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_c2_operation_mode_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_change_uss_management::server::UaeChangeUssManagementService for S {}
+        let app = sbi_ext::uae_change_uss_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/uae-ucm/v1/policies"),
+            ("POST", "/uae-ucm/v1/policies"),
+            ("GET", "/uae-ucm/v1/policies/x1"),
+            ("PUT", "/uae-ucm/v1/policies/x1"),
+            ("PATCH", "/uae-ucm/v1/policies/x1"),
+            ("DELETE", "/uae-ucm/v1/policies/x1"),
+            ("POST", "/uae-ucm/v1/request-usschange"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_change_uss_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_daa_support::server::UaeDaaSupportService for S {}
+        let app = sbi_ext::uae_daa_support::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/uae-daa/v1/policies"),
+            ("POST", "/uae-daa/v1/policies"),
+            ("GET", "/uae-daa/v1/policies/x1"),
+            ("PUT", "/uae-daa/v1/policies/x1"),
+            ("PATCH", "/uae-daa/v1/policies/x1"),
+            ("DELETE", "/uae-daa/v1/policies/x1"),
+            ("POST", "/uae-daa/v1/inform-events"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_daa_support: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_flight_path_monitoring::server::UaeFlightPathMonitoringService for S {}
+        let app = sbi_ext::uae_flight_path_monitoring::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/uae-fpm/v1/configurations"),
+            ("POST", "/uae-fpm/v1/configurations"),
+            ("GET", "/uae-fpm/v1/configurations/x1"),
+            ("PUT", "/uae-fpm/v1/configurations/x1"),
+            ("PATCH", "/uae-fpm/v1/configurations/x1"),
+            ("DELETE", "/uae-fpm/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_flight_path_monitoring: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_flight_route_support::server::UaeFlightRouteSupportService for S {}
+        let app = sbi_ext::uae_flight_route_support::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/uae-frs/v1/fr-request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_flight_route_support: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_ntz_management::server::UaeNtzManagementService for S {}
+        let app = sbi_ext::uae_ntz_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/uae-ntz/v1/configurations"),
+            ("POST", "/uae-ntz/v1/configurations"),
+            ("GET", "/uae-ntz/v1/configurations/x1"),
+            ("PUT", "/uae-ntz/v1/configurations/x1"),
+            ("PATCH", "/uae-ntz/v1/configurations/x1"),
+            ("DELETE", "/uae-ntz/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_ntz_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_realtime_uav_status::server::UaeRealtimeUavStatusService for S {}
+        let app = sbi_ext::uae_realtime_uav_status::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/uae-uav-status/v1/subscriptions"),
+            ("POST", "/uae-uav-status/v1/subscriptions"),
+            ("GET", "/uae-uav-status/v1/subscriptions/x1"),
+            ("PUT", "/uae-uav-status/v1/subscriptions/x1"),
+            ("DELETE", "/uae-uav-status/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_realtime_uav_status: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_uav_dynamic_info::server::UaeUavDynamicInfoService for S {}
+        let app = sbi_ext::uae_uav_dynamic_info::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/uae-udi/v1/subscriptions"),
+            ("POST", "/uae-udi/v1/subscriptions"),
+            ("GET", "/uae-udi/v1/subscriptions/x1"),
+            ("PUT", "/uae-udi/v1/subscriptions/x1"),
+            ("PATCH", "/uae-udi/v1/subscriptions/x1"),
+            ("DELETE", "/uae-udi/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_uav_dynamic_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nbsp_gba::server::NbspGbaService for S {}
+        let app = sbi_ext::nbsp_gba::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nbsp-gba/v1/bootstrapping-info-retrieval"),
+            ("POST", "/nbsp-gba/v1/push-info-retrieval"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nbsp_gba: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nadm_dm::server::NadmDmService for S {}
+        let app = sbi_ext::nadm_dm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nadm-dm/v1/aiot-device-profile-data/x1"),
+            ("PATCH", "/nadm-dm/v1/aiot-device-profile-data/x1"),
+            ("GET", "/nadm-dm/v1/aiot-device-profile-data"),
+            ("PATCH", "/nadm-dm/v1/aiot-device-profile-data"),
+            ("POST", "/nadm-dm/v1/aiot-device-profile-data/get-dev-list"),
+            ("GET", "/nadm-dm/v1/af-authorization-data"),
+            ("POST", "/nadm-dm/v1/af-authorization-data/subscriptions"),
+            (
+                "PATCH",
+                "/nadm-dm/v1/af-authorization-data/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nadm-dm/v1/af-authorization-data/subscriptions/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nadm_dm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nadm_sec::server::NadmSecService for S {}
+        let app = sbi_ext::nadm_sec::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nadm-sec/v1/get-rand"),
+            ("POST", "/nadm-sec/v1/get-authentication"),
+            ("POST", "/nadm-sec/v1/get-session-key"),
+            ("POST", "/nadm-sec/v1/get-tid"),
+            ("POST", "/nadm-sec/v1/update-tid"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nadm_sec: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_call_control::server::MmTelCallControlService for S {}
+        let app = sbi_ext::mm_tel_call_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/mmtel-callcontrol/v1/ims-sessions"),
+            ("PUT", "/mmtel-callcontrol/v1/ims-sessions/x1"),
+            ("PATCH", "/mmtel-callcontrol/v1/ims-sessions/x1"),
+            ("DELETE", "/mmtel-callcontrol/v1/ims-sessions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_call_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_call_event::server::MmTelCallEventService for S {}
+        let app = sbi_ext::mm_tel_call_event::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/mmtel-callevent/v1/session-event-subscriptions")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_call_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_dc_app_call::server::MmTelDcAppCallService for S {}
+        let app = sbi_ext::mm_tel_dc_app_call::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/mmtel-dcappcall/v1/dccall"),
+            ("POST", "/mmtel-dcappcall/v1/update-dc-media"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_dc_app_call: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_dc_app_management::server::MmTelDcAppManagementService for S {}
+        let app = sbi_ext::mm_tel_dc_app_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/mmtel-dcappmgmt/v1/dcapps/configure"),
+            ("POST", "/mmtel-dcappmgmt/v1/dcapps/update"),
+            ("POST", "/mmtel-dcappmgmt/v1/dcapps/delete"),
+            ("POST", "/mmtel-dcappmgmt/v1/dcapps/retrieval"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_dc_app_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_fault_diagnosis::server::NsceFaultDiagnosisService for S {}
+        let app = sbi_ext::nsce_fault_diagnosis::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-fd/v1/subscriptions"),
+            ("GET", "/nsce-fd/v1/subscriptions/x1"),
+            ("PUT", "/nsce-fd/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-fd/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-fd/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_fault_diagnosis: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_info_collection::server::NsceInfoCollectionService for S {}
+        let app = sbi_ext::nsce_info_collection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-ic/v1/subscriptions"),
+            ("GET", "/nsce-ic/v1/subscriptions/x1"),
+            ("PUT", "/nsce-ic/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-ic/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-ic/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_info_collection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_inter_plmn_continuity::server::NsceInterPlmnContinuityService for S {}
+        let app = sbi_ext::nsce_inter_plmn_continuity::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nsce-ipc/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_inter_plmn_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_management_service_discovery::server::NsceManagementServiceDiscoveryService for S {}
+        let app =
+            sbi_ext::nsce_management_service_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-msd/v1/subscriptions"),
+            ("GET", "/nsce-msd/v1/subscriptions/x1"),
+            ("PUT", "/nsce-msd/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-msd/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-msd/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_management_service_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_multi_slices_optimization::server::NsceMultiSlicesOptimizationService for S {}
+        let app = sbi_ext::nsce_multi_slices_optimization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nsce-mso/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_multi_slices_optimization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_ns_allocation::server::NsceNsAllocationService for S {}
+        let app = sbi_ext::nsce_ns_allocation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nsce-nsa/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_ns_allocation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_ns_diagnostics::server::NsceNsDiagnosticsService for S {}
+        let app = sbi_ext::nsce_ns_diagnostics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nsce-nsd/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_ns_diagnostics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_ns_info_delivery::server::NsceNsInfoDeliveryService for S {}
+        let app = sbi_ext::nsce_ns_info_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nsce-nsid/v1/slice-info-sets"),
+            ("POST", "/nsce-nsid/v1/slice-info-sets/deliver"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_ns_info_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_ns_optimization::server::NsceNsOptimizationService for S {}
+        let app = sbi_ext::nsce_ns_optimization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-nso/v1/subscriptions"),
+            ("GET", "/nsce-nso/v1/subscriptions/x1"),
+            ("PUT", "/nsce-nso/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-nso/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-nso/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_ns_optimization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_net_slice_life_cycle_mngt::server::NsceNetSliceLifeCycleMngtService for S {}
+        let app = sbi_ext::nsce_net_slice_life_cycle_mngt::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-nslcm/v1/subscriptions"),
+            ("GET", "/nsce-nslcm/v1/subscriptions/x1"),
+            ("PUT", "/nsce-nslcm/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-nslcm/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-nslcm/v1/subscriptions/x1"),
+            ("POST", "/nsce-nslcm/v1/subscriptions/x1/notify"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_net_slice_life_cycle_mngt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_network_slice_adaptation::server::NsceNetworkSliceAdaptationService for S {}
+        let app = sbi_ext::nsce_network_slice_adaptation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ss-nsa/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_network_slice_adaptation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_perf_monitoring::server::NscePerfMonitoringService for S {}
+        let app = sbi_ext::nsce_perf_monitoring::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-pam/v1/jobs"),
+            ("GET", "/nsce-pam/v1/jobs/x1"),
+            ("PUT", "/nsce-pam/v1/jobs/x1"),
+            ("PATCH", "/nsce-pam/v1/jobs/x1"),
+            ("DELETE", "/nsce-pam/v1/jobs/x1"),
+            ("POST", "/nsce-pam/v1/subscriptions"),
+            ("GET", "/nsce-pam/v1/subscriptions/x1"),
+            ("PUT", "/nsce-pam/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-pam/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-pam/v1/subscriptions/x1"),
+            ("POST", "/nsce-pam/v1/request"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_perf_monitoring: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_policy_management::server::NscePolicyManagementService for S {}
+        let app = sbi_ext::nsce_policy_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-pm/v1/policies"),
+            ("POST", "/nsce-pm/v1/policies/delete"),
+            ("GET", "/nsce-pm/v1/policies/x1"),
+            ("PUT", "/nsce-pm/v1/policies/x1"),
+            ("PATCH", "/nsce-pm/v1/policies/x1"),
+            ("POST", "/nsce-pm/v1/subscriptions"),
+            ("GET", "/nsce-pm/v1/subscriptions/x1"),
+            ("PUT", "/nsce-pm/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-pm/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-pm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_policy_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_service_continuity::server::NsceServiceContinuityService for S {}
+        let app = sbi_ext::nsce_service_continuity::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-esc/v1/request"),
+            ("POST", "/nsce-esc/v1/negotiate"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_service_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_api_management::server::NsceSliceApiManagementService for S {}
+        let app = sbi_ext::nsce_slice_api_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-sam/v1/configurations"),
+            ("GET", "/nsce-sam/v1/configurations/x1"),
+            ("DELETE", "/nsce-sam/v1/configurations/x1"),
+            ("POST", "/nsce-sam/v1/configurations/x1/update"),
+            ("POST", "/nsce-sam/v1/invoke"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_api_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_comm_service::server::NsceSliceCommServiceService for S {}
+        let app = sbi_ext::nsce_slice_comm_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-scs/v1/services"),
+            ("GET", "/nsce-scs/v1/services/x1"),
+            ("PUT", "/nsce-scs/v1/services/x1"),
+            ("PATCH", "/nsce-scs/v1/services/x1"),
+            ("DELETE", "/nsce-scs/v1/services/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_comm_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_req_verify_and_align::server::NsceSliceReqVerifyAndAlignService for S {}
+        let app = sbi_ext::nsce_slice_req_verify_and_align::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsce-srva/v1/subscriptions"),
+            ("GET", "/nsce-srva/v1/subscriptions/x1"),
+            ("PUT", "/nsce-srva/v1/subscriptions/x1"),
+            ("PATCH", "/nsce-srva/v1/subscriptions/x1"),
+            ("DELETE", "/nsce-srva/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_req_verify_and_align: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_s_an_discovery::server::SsSAnDiscoveryService for S {}
+        let app = sbi_ext::ss_s_an_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ssan-disc/v1/spatial-anchors")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_s_an_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_s_an_group_management::server::SsSAnGroupManagementService for S {}
+        let app = sbi_ext::ss_s_an_group_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ssan-sangm/v1/anchor-groups"),
+            ("PUT", "/ssan-sangm/v1/anchor-groups/x1"),
+            ("PATCH", "/ssan-sangm/v1/anchor-groups/x1"),
+            ("DELETE", "/ssan-sangm/v1/anchor-groups/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_s_an_group_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_s_an_management::server::SsSAnManagementService for S {}
+        let app = sbi_ext::ss_s_an_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ssan-sanm/v1/anchors-lists"),
+            ("GET", "/ssan-sanm/v1/anchors-lists/x1"),
+            ("PUT", "/ssan-sanm/v1/anchors-lists/x1"),
+            ("PATCH", "/ssan-sanm/v1/anchors-lists/x1"),
+            ("DELETE", "/ssan-sanm/v1/anchors-lists/x1"),
+            ("POST", "/ssan-sanm/v1/subscriptions"),
+            ("GET", "/ssan-sanm/v1/subscriptions/x1"),
+            ("PUT", "/ssan-sanm/v1/subscriptions/x1"),
+            ("PATCH", "/ssan-sanm/v1/subscriptions/x1"),
+            ("DELETE", "/ssan-sanm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_s_an_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_s_an_usage::server::SsSAnUsageService for S {}
+        let app = sbi_ext::ss_s_an_usage::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ssan-usg/v1/subscriptions"),
+            ("GET", "/ssan-usg/v1/subscriptions/x1"),
+            ("PUT", "/ssan-usg/v1/subscriptions/x1"),
+            ("PATCH", "/ssan-usg/v1/subscriptions/x1"),
+            ("DELETE", "/ssan-usg/v1/subscriptions/x1"),
+            ("POST", "/ssan-usg/v1/report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_s_an_usage: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_data_source_discovery::server::SsSmDataSourceDiscoveryService for S {}
+        let app = sbi_ext::ss_sm_data_source_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ssm-dsdisc/v1/datasource-profiles")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_data_source_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_data_source_subscription::server::SsSmDataSourceSubscriptionService for S {}
+        let app = sbi_ext::ss_sm_data_source_subscription::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ssm-smdss/v1/subscriptions"),
+            ("GET", "/ssm-smdss/v1/subscriptions/x1"),
+            ("PUT", "/ssm-smdss/v1/subscriptions/x1"),
+            ("PATCH", "/ssm-smdss/v1/subscriptions/x1"),
+            ("DELETE", "/ssm-smdss/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_data_source_subscription: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_discovery::server::SsSmDiscoveryService for S {}
+        let app = sbi_ext::ss_sm_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ssm-disc/v1/spatial-maps")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_localization::server::SsSmLocalizationService for S {}
+        let app = sbi_ext::ss_sm_localization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ssm-loc/v1/localization")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_localization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_management::server::SsSmManagementService for S {}
+        let app = sbi_ext::ss_sm_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ssm-smm/v1/spatial-maps"),
+            ("GET", "/ssm-smm/v1/spatial-maps"),
+            ("GET", "/ssm-smm/v1/spatial-maps/x1"),
+            ("PUT", "/ssm-smm/v1/spatial-maps/x1"),
+            ("PATCH", "/ssm-smm/v1/spatial-maps/x1"),
+            ("DELETE", "/ssm-smm/v1/spatial-maps/x1"),
+            ("POST", "/ssm-smm/v1/subscriptions"),
+            ("GET", "/ssm-smm/v1/subscriptions/x1"),
+            ("PUT", "/ssm-smm/v1/subscriptions/x1"),
+            ("PATCH", "/ssm-smm/v1/subscriptions/x1"),
+            ("DELETE", "/ssm-smm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_smas_registration::server::SsSmSmasRegistrationService for S {}
+        let app = sbi_ext::ss_sm_smas_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ssm-smasr/v1/registrations"),
+            ("GET", "/ssm-smasr/v1/registrations/x1"),
+            ("PUT", "/ssm-smasr/v1/registrations/x1"),
+            ("PATCH", "/ssm-smasr/v1/registrations/x1"),
+            ("DELETE", "/ssm-smasr/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_smas_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_aimle_client_discovery::server::AimlesAimleClientDiscoveryService for S {}
+        let app = sbi_ext::aimles_aimle_client_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/aimles-disc/v1/clients")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_aimle_client_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_aimle_client_selection::server::AimlesAimleClientSelectionService for S {}
+        let app = sbi_ext::aimles_aimle_client_selection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-sel/v1/subscriptions"),
+            ("GET", "/aimles-sel/v1/subscriptions/x1"),
+            ("PUT", "/aimles-sel/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-sel/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-sel/v1/subscriptions/x1"),
+            ("POST", "/aimles-sel/v1/select"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_aimle_client_selection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_aimle_service_operations_management::server::AimlesAimleServiceOperationsManagementService for S {}
+        let app = sbi_ext::aimles_aimle_service_operations_management::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/aimles-opm/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_aimle_service_operations_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_assisted_ml_model_selection::server::AimlesAssistedMlModelSelectionService for S {}
+        let app =
+            sbi_ext::aimles_assisted_ml_model_selection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-amlmsel/v1/subscriptions"),
+            ("GET", "/aimles-amlmsel/v1/subscriptions/x1"),
+            ("PUT", "/aimles-amlmsel/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-amlmsel/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-amlmsel/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_assisted_ml_model_selection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_context_transfer::server::AimlesContextTransferService for S {}
+        let app = sbi_ext::aimles_context_transfer::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimles-ct/v1/transfer")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_context_transfer: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_data_management::server::AimlesDataManagementService for S {}
+        let app = sbi_ext::aimles_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-dm/v1/subscriptions"),
+            ("GET", "/aimles-dm/v1/subscriptions/x1"),
+            ("PUT", "/aimles-dm/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-dm/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-dm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_fl_member::server::AimlesFlMemberService for S {}
+        let app = sbi_ext::aimles_fl_member::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-flreg/v1/configurations"),
+            ("GET", "/aimles-flreg/v1/configurations/x1"),
+            ("PUT", "/aimles-flreg/v1/configurations/x1"),
+            ("PATCH", "/aimles-flreg/v1/configurations/x1"),
+            ("DELETE", "/aimles-flreg/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_fl_member: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_fl_member_group_support::server::AimlesFlMemberGroupSupportService for S {}
+        let app = sbi_ext::aimles_fl_member_group_support::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-fl/v1/configurations"),
+            ("GET", "/aimles-fl/v1/configurations/x1"),
+            ("PUT", "/aimles-fl/v1/configurations/x1"),
+            ("PATCH", "/aimles-fl/v1/configurations/x1"),
+            ("DELETE", "/aimles-fl/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_fl_member_group_support: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_hierarchical_computing_assist::server::AimlesHierarchicalComputingAssistService for S {}
+        let app =
+            sbi_ext::aimles_hierarchical_computing_assist::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimles-hca/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_hierarchical_computing_assist: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_maintenance::server::AimlesMlModelMaintenanceService for S {}
+        let app = sbi_ext::aimles_ml_model_maintenance::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-mlmm/v1/subscriptions"),
+            ("GET", "/aimles-mlmm/v1/subscriptions/x1"),
+            ("PUT", "/aimles-mlmm/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-mlmm/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-mlmm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_maintenance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_perf_evaluation::server::AimlesMlModelPerfEvaluationService for S {}
+        let app = sbi_ext::aimles_ml_model_perf_evaluation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-mlmpe/v1/subscriptions"),
+            ("GET", "/aimles-mlmpe/v1/subscriptions/x1"),
+            ("PUT", "/aimles-mlmpe/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-mlmpe/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-mlmpe/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_perf_evaluation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_perf_monitor::server::AimlesMlModelPerfMonitorService for S {}
+        let app = sbi_ext::aimles_ml_model_perf_monitor::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-mlmpm/v1/subscriptions"),
+            ("GET", "/aimles-mlmpm/v1/subscriptions/x1"),
+            ("PUT", "/aimles-mlmpm/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-mlmpm/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-mlmpm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_perf_monitor: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_retrieval::server::AimlesMlModelRetrievalService for S {}
+        let app = sbi_ext::aimles_ml_model_retrieval::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-mlmr/v1/retrieve"),
+            ("POST", "/aimles-mlmr/v1/subscriptions"),
+            ("GET", "/aimles-mlmr/v1/subscriptions/x1"),
+            ("PUT", "/aimles-mlmr/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-mlmr/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-mlmr/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_retrieval: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_training::server::AimlesMlModelTrainingService for S {}
+        let app = sbi_ext::aimles_ml_model_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimles-trn/v1/request-train")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_update::server::AimlesMlModelUpdateService for S {}
+        let app = sbi_ext::aimles_ml_model_update::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimles-mlmupd/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_update: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_server_discovery::server::AimlesServerDiscoveryService for S {}
+        let app = sbi_ext::aimles_server_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/aimles-servdisc/v1/servers")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_server_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_split_op_event::server::AimlesSplitOpEventService for S {}
+        let app = sbi_ext::aimles_split_op_event::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-splitopevent/v1/subscriptions"),
+            ("GET", "/aimles-splitopevent/v1/subscriptions/x1"),
+            ("PUT", "/aimles-splitopevent/v1/subscriptions/x1"),
+            ("PATCH", "/aimles-splitopevent/v1/subscriptions/x1"),
+            ("DELETE", "/aimles-splitopevent/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_split_op_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl
+            sbi_ext::aimles_split_op_node_registration::server::AimlesSplitOpNodeRegistrationService
+            for S
+        {
+        }
+        let app =
+            sbi_ext::aimles_split_op_node_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aimles-sonreg/v1/configurations"),
+            ("GET", "/aimles-sonreg/v1/configurations/x1"),
+            ("PUT", "/aimles-sonreg/v1/configurations/x1"),
+            ("PATCH", "/aimles-sonreg/v1/configurations/x1"),
+            ("DELETE", "/aimles-sonreg/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_split_op_node_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_tl_model_selection_assistance::server::AimlesTlModelSelectionAssistanceService for S {}
+        let app =
+            sbi_ext::aimles_tl_model_selection_assistance::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/aimles-tlmsa/v1/pre-trained-models")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_tl_model_selection_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mlr_fl_events::server::MlrFlEventsService for S {}
+        let app = sbi_ext::mlr_fl_events::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/mlr-fle/v1/subscriptions"),
+            ("GET", "/mlr-fle/v1/subscriptions/x1"),
+            ("PUT", "/mlr-fle/v1/subscriptions/x1"),
+            ("PATCH", "/mlr-fle/v1/subscriptions/x1"),
+            ("DELETE", "/mlr-fle/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mlr_fl_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mlr_fl_member::server::MlrFlMemberService for S {}
+        let app = sbi_ext::mlr_fl_member::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/mlr-fl/v1/configurations"),
+            ("GET", "/mlr-fl/v1/configurations/x1"),
+            ("PUT", "/mlr-fl/v1/configurations/x1"),
+            ("PATCH", "/mlr-fl/v1/configurations/x1"),
+            ("DELETE", "/mlr-fl/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mlr_fl_member: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mlr_ml_model_management::server::MlrMlModelManagementService for S {}
+        let app = sbi_ext::mlr_ml_model_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/mlr-mlmm/v1/storages"),
+            ("POST", "/mlr-mlmm/v1/storages"),
+            ("GET", "/mlr-mlmm/v1/storages/x1"),
+            ("PUT", "/mlr-mlmm/v1/storages/x1"),
+            ("PATCH", "/mlr-mlmm/v1/storages/x1"),
+            ("DELETE", "/mlr-mlmm/v1/storages/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mlr_ml_model_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mlr_model_information_discovery::server::MlrModelInformationDiscoveryService for S {}
+        let app = sbi_ext::mlr_model_information_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/mlr-mid/v1/models")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mlr_model_information_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_application_requirement::server::VaeApplicationRequirementService for S {}
+        let app = sbi_ext::vae_application_requirement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-app-req/v1/application-requirements"),
+            ("GET", "/vae-app-req/v1/application-requirements/x1"),
+            ("DELETE", "/vae-app-req/v1/application-requirements/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_application_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_dynamic_group::server::VaeDynamicGroupService for S {}
+        let app = sbi_ext::vae_dynamic_group::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-dynamic-group/v1/group-configurations"),
+            ("GET", "/vae-dynamic-group/v1/group-configurations/x1"),
+            ("DELETE", "/vae-dynamic-group/v1/group-configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_dynamic_group: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_file_distribution::server::VaeFileDistributionService for S {}
+        let app = sbi_ext::vae_file_distribution::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-file-distribution/v1/file-distributions"),
+            ("GET", "/vae-file-distribution/v1/file-distributions/x1"),
+            ("DELETE", "/vae-file-distribution/v1/file-distributions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_file_distribution: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_hd_map_dynamic_info::server::VaeHdMapDynamicInfoService for S {}
+        let app = sbi_ext::vae_hd_map_dynamic_info::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-hdmap-dynamic-info/v1/subscriptions"),
+            ("GET", "/vae-hdmap-dynamic-info/v1/subscriptions/x1"),
+            ("DELETE", "/vae-hdmap-dynamic-info/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_hd_map_dynamic_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_message_delivery::server::VaeMessageDeliveryService for S {}
+        let app = sbi_ext::vae_message_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-message-delivery/v1/subscriptions"),
+            ("GET", "/vae-message-delivery/v1/subscriptions/x1"),
+            ("PUT", "/vae-message-delivery/v1/subscriptions/x1"),
+            ("PATCH", "/vae-message-delivery/v1/subscriptions/x1"),
+            ("DELETE", "/vae-message-delivery/v1/subscriptions/x1"),
+            (
+                "POST",
+                "/vae-message-delivery/v1/subscriptions/x1/message-deliveries",
+            ),
+            (
+                "GET",
+                "/vae-message-delivery/v1/subscriptions/x1/message-deliveries/x1",
+            ),
+            (
+                "DELETE",
+                "/vae-message-delivery/v1/subscriptions/x1/message-deliveries/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_message_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_pc5_provisioning_requirement::server::VaePc5ProvisioningRequirementService for S {}
+        let app = sbi_ext::vae_pc5_provisioning_requirement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-pc5-prov-req/v1/subscriptions"),
+            ("GET", "/vae-pc5-prov-req/v1/subscriptions/x1"),
+            ("PUT", "/vae-pc5-prov-req/v1/subscriptions/x1"),
+            ("DELETE", "/vae-pc5-prov-req/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_pc5_provisioning_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_service_and_qo_s_control_info::server::VaeServiceAndQoSControlInfoService for S {}
+        let app =
+            sbi_ext::vae_service_and_qo_s_control_info::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-sqci/v1/subscriptions"),
+            ("GET", "/vae-sqci/v1/subscriptions/x1"),
+            ("PUT", "/vae-sqci/v1/subscriptions/x1"),
+            ("PATCH", "/vae-sqci/v1/subscriptions/x1"),
+            ("DELETE", "/vae-sqci/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_service_and_qo_s_control_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_service_continuity::server::VaeServiceContinuityService for S {}
+        let app = sbi_ext::vae_service_continuity::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/vae-service-continuity/v1/geo-areas/x1")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_service_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_session_oriented_service::server::VaeSessionOrientedServiceService for S {}
+        let app = sbi_ext::vae_session_oriented_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-session-Oriented-service/v1/subscriptions"),
+            ("GET", "/vae-session-Oriented-service/v1/subscriptions/x1"),
+            ("PUT", "/vae-session-Oriented-service/v1/subscriptions/x1"),
+            (
+                "DELETE",
+                "/vae-session-Oriented-service/v1/subscriptions/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_session_oriented_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_v2_p_application_requirement::server::VaeV2PApplicationRequirementService for S {}
+        let app = sbi_ext::vae_v2_p_application_requirement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-v2P-app-req/v1/provisionings"),
+            ("GET", "/vae-v2P-app-req/v1/provisionings/x1"),
+            ("PUT", "/vae-v2P-app-req/v1/provisionings/x1"),
+            ("PATCH", "/vae-v2P-app-req/v1/provisionings/x1"),
+            ("DELETE", "/vae-v2P-app-req/v1/provisionings/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_v2_p_application_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_v2_v_config_requirement::server::VaeV2VConfigRequirementService for S {}
+        let app = sbi_ext::vae_v2_v_config_requirement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-v2v-config-req/v1/configurations"),
+            ("GET", "/vae-v2v-config-req/v1/configurations/x1"),
+            ("PUT", "/vae-v2v-config-req/v1/configurations/x1"),
+            ("DELETE", "/vae-v2v-config-req/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_v2_v_config_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_vru_zone_management::server::VaeVruZoneManagementService for S {}
+        let app = sbi_ext::vae_vru_zone_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/vae-vzm/v1/subscriptions"),
+            ("GET", "/vae-vzm/v1/subscriptions/x1"),
+            ("PUT", "/vae-vzm/v1/subscriptions/x1"),
+            ("PATCH", "/vae-vzm/v1/subscriptions/x1"),
+            ("DELETE", "/vae-vzm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_vru_zone_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudm_mt::server::NudmMtService for S {}
+        let app = sbi_ext::nudm_mt::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudm-mt/v1/x1"),
+            ("POST", "/nudm-mt/v1/x1/loc-info/provide-loc-info"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_mt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudm_rsds::server::NudmRsdsService for S {}
+        let app = sbi_ext::nudm_rsds::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nudm-rsds/v1/x1/sm-delivery-status")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_rsds: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudm_ueid::server::NudmUeidService for S {}
+        let app = sbi_ext::nudm_ueid::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nudm-ueid/v1/deconceal")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudm_ueid: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudr_dr::server::NudrDrService for S {}
+        let app = sbi_ext::nudr_dr::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nudr-dr/v2/data-restoration-events")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudr_dr: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudr_group_i_dmap::server::NudrGroupIDmapService for S {}
+        let app = sbi_ext::nudr_group_i_dmap::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudr-group-id-map/v1/nf-group-ids"),
+            ("POST", "/nudr-group-id-map/v1/nf-group-ids/subscriptions"),
+            ("GET", "/nudr-group-id-map/v1/nf-group-ids/subscriptions/x1"),
+            (
+                "PATCH",
+                "/nudr-group-id-map/v1/nf-group-ids/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-group-id-map/v1/nf-group-ids/subscriptions/x1",
+            ),
+            ("GET", "/nudr-group-id-map/v1/routing-ids"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudr_group_i_dmap: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aiot_data::server::AiotDataService for S {}
+        let app = sbi_ext::aiot_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudr-dr/v2/aiot-data/aiot-device-profile-data/x1"),
+            ("PATCH", "/nudr-dr/v2/aiot-data/aiot-device-profile-data/x1"),
+            ("GET", "/nudr-dr/v2/aiot-data/aiot-device-profile-data"),
+            ("PATCH", "/nudr-dr/v2/aiot-data/aiot-device-profile-data"),
+            ("GET", "/nudr-dr/v2/aiot-data/af-authorization-data"),
+            (
+                "POST",
+                "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions/x1",
+            ),
+            ("GET", "/nudr-dr/v2/aiot-data/tid-info-store/x1"),
+            ("PATCH", "/nudr-dr/v2/aiot-data/tid-info-store/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aiot_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nausf_ue_authentication::server::NausfUeAuthenticationService for S {}
+        let app = sbi_ext::nausf_ue_authentication::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nausf-auth/v1/ue-authentications"),
+            ("POST", "/nausf-auth/v1/ue-authentications/deregister"),
+            (
+                "PUT",
+                "/nausf-auth/v1/ue-authentications/x1/5g-aka-confirmation",
+            ),
+            (
+                "DELETE",
+                "/nausf-auth/v1/ue-authentications/x1/5g-aka-confirmation",
+            ),
+            ("POST", "/nausf-auth/v1/ue-authentications/x1/eap-session"),
+            ("DELETE", "/nausf-auth/v1/ue-authentications/x1/eap-session"),
+            ("POST", "/nausf-auth/v1/rg-authentications"),
+            ("POST", "/nausf-auth/v1/prose-authentications"),
+            ("POST", "/nausf-auth/v1/prose-authentications/x1/prose-auth"),
+            (
+                "DELETE",
+                "/nausf-auth/v1/prose-authentications/x1/prose-auth",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nausf_ue_authentication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnrf_bootstrapping::server::NnrfBootstrappingService for S {}
+        let app = sbi_ext::nnrf_bootstrapping::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/bootstrapping")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnrf_bootstrapping: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::n5g_eir_equipment_identity_check::server::N5gEirEquipmentIdentityCheckService for S {}
+        let app = sbi_ext::n5g_eir_equipment_identity_check::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/n5g-eir-eic/v1/equipment-status")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "n5g_eir_equipment_identity_check: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_a_io_t::server::NamfAIoTService for S {}
+        let app = sbi_ext::namf_a_io_t::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/namf-aiot/v1/transfer"),
+            ("GET", "/namf-aiot/v1/x1/ue-reader-info"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_a_io_t: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_mbs_broadcast::server::NamfMbsBroadcastService for S {}
+        let app = sbi_ext::namf_mbs_broadcast::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/namf-mbs-bc/v1/mbs-contexts"),
+            ("DELETE", "/namf-mbs-bc/v1/mbs-contexts/x1"),
+            ("POST", "/namf-mbs-bc/v1/mbs-contexts/x1/update"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_mbs_broadcast: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_mbs_communication::server::NamfMbsCommunicationService for S {}
+        let app = sbi_ext::namf_mbs_communication::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/namf-mbs-comm/v1/n2-messages/transfer")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_mbs_communication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_mt::server::NamfMtService for S {}
+        let app = sbi_ext::namf_mt::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/namf-mt/v1/ue-contexts/x1"),
+            ("PUT", "/namf-mt/v1/ue-contexts/x1/ue-reachind"),
+            ("POST", "/namf-mt/v1/ue-contexts/enable-group-reachability"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_mt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::exposure_data::server::ExposureDataService for S {}
+        let app = sbi_ext::exposure_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "PUT",
+                "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            ),
+            (
+                "PATCH",
+                "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            ),
+            (
+                "PUT",
+                "/nudr-dr/v2/exposure-data/x1/session-management-data/x1",
+            ),
+            (
+                "GET",
+                "/nudr-dr/v2/exposure-data/x1/session-management-data/x1",
+            ),
+            (
+                "DELETE",
+                "/nudr-dr/v2/exposure-data/x1/session-management-data/x1",
+            ),
+            ("POST", "/nudr-dr/v2/exposure-data/subs-to-notify"),
+            ("PUT", "/nudr-dr/v2/exposure-data/subs-to-notify/x1"),
+            ("DELETE", "/nudr-dr/v2/exposure-data/subs-to-notify/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "exposure_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnwdaf_roaming_analytics::server::NnwdafRoamingAnalyticsService for S {}
+        let app = sbi_ext::nnwdaf_roaming_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-roaminganalytics/v1/subscriptions"),
+            ("PUT", "/nnwdaf-roaminganalytics/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-roaminganalytics/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_roaming_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnwdaf_roaming_data::server::NnwdafRoamingDataService for S {}
+        let app = sbi_ext::nnwdaf_roaming_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-roamingdata/v1/subscriptions"),
+            ("PUT", "/nnwdaf-roamingdata/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-roamingdata/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_roaming_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnwdaf_vfl_training::server::NnwdafVflTrainingService for S {}
+        let app = sbi_ext::nnwdaf_vfl_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnwdaf-vfltraining/v1/subscriptions"),
+            ("GET", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
+            ("PUT", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
+            ("PATCH", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
+            ("DELETE", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nbsf_management::server::NbsfManagementService for S {}
+        let app = sbi_ext::nbsf_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nbsf-management/v1/pcfBindings"),
+            ("GET", "/nbsf-management/v1/pcfBindings"),
+            ("DELETE", "/nbsf-management/v1/pcfBindings/x1"),
+            ("PATCH", "/nbsf-management/v1/pcfBindings/x1"),
+            ("POST", "/nbsf-management/v1/subscriptions"),
+            ("PUT", "/nbsf-management/v1/subscriptions/x1"),
+            ("DELETE", "/nbsf-management/v1/subscriptions/x1"),
+            ("POST", "/nbsf-management/v1/pcf-ue-bindings"),
+            ("GET", "/nbsf-management/v1/pcf-ue-bindings"),
+            ("DELETE", "/nbsf-management/v1/pcf-ue-bindings/x1"),
+            ("PATCH", "/nbsf-management/v1/pcf-ue-bindings/x1"),
+            ("POST", "/nbsf-management/v1/pcf-mbs-bindings"),
+            ("GET", "/nbsf-management/v1/pcf-mbs-bindings"),
+            ("PATCH", "/nbsf-management/v1/pcf-mbs-bindings/x1"),
+            ("DELETE", "/nbsf-management/v1/pcf-mbs-bindings/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nbsf_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::acs_parameter_provision::server::AcsParameterProvisionService for S {}
+        let app = sbi_ext::acs_parameter_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-acs-pp/v1/x1/subscriptions"),
+            ("POST", "/3gpp-acs-pp/v1/x1/subscriptions"),
+            ("GET", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "acs_parameter_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::a_io_t::server::AIoTService for S {}
+        let app = sbi_ext::a_io_t::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-aiot/v1/request-inv"),
+            ("POST", "/3gpp-aiot/v1/request-cmd"),
+            ("GET", "/3gpp-aiot/v1/subscriptions"),
+            ("POST", "/3gpp-aiot/v1/subscriptions"),
+            ("GET", "/3gpp-aiot/v1/subscriptions/x1"),
+            ("PUT", "/3gpp-aiot/v1/subscriptions/x1"),
+            ("PATCH", "/3gpp-aiot/v1/subscriptions/x1"),
+            ("DELETE", "/3gpp-aiot/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "a_io_t: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::asti::server::AstiService for S {}
+        let app = sbi_ext::asti::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-asti/v1/x1/configurations"),
+            ("POST", "/3gpp-asti/v1/x1/configurations"),
+            ("POST", "/3gpp-asti/v1/x1/configurations/retrieve"),
+            ("GET", "/3gpp-asti/v1/x1/configurations/x1"),
+            ("PUT", "/3gpp-asti/v1/x1/configurations/x1"),
+            ("DELETE", "/3gpp-asti/v1/x1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "asti: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::addressing_param_provision::server::AddressingParamProvisionService for S {}
+        let app = sbi_ext::addressing_param_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-addr-pp/v1/pp"),
+            ("POST", "/3gpp-addr-pp/v1/pp"),
+            ("GET", "/3gpp-addr-pp/v1/pp/x1"),
+            ("PUT", "/3gpp-addr-pp/v1/pp/x1"),
+            ("PATCH", "/3gpp-addr-pp/v1/pp/x1"),
+            ("DELETE", "/3gpp-addr-pp/v1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "addressing_param_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::analytics_exposure::server::AnalyticsExposureService for S {}
+        let app = sbi_ext::analytics_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-analyticsexposure/v1/x1/subscriptions"),
+            ("POST", "/3gpp-analyticsexposure/v1/x1/subscriptions"),
+            ("GET", "/3gpp-analyticsexposure/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-analyticsexposure/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-analyticsexposure/v1/x1/subscriptions/x1"),
+            ("POST", "/3gpp-analyticsexposure/v1/x1/fetch"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "analytics_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::applying_bdt_policy::server::ApplyingBdtPolicyService for S {}
+        let app = sbi_ext::applying_bdt_policy::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-applying-bdt-policy/v1/x1/subscriptions"),
+            ("POST", "/3gpp-applying-bdt-policy/v1/x1/subscriptions"),
+            ("GET", "/3gpp-applying-bdt-policy/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-applying-bdt-policy/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-applying-bdt-policy/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "applying_bdt_policy: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::cag_info_param_provision::server::CagInfoParamProvisionService for S {}
+        let app = sbi_ext::cag_info_param_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-caginfo-pp/v1/pp"),
+            ("POST", "/3gpp-caginfo-pp/v1/pp"),
+            ("GET", "/3gpp-caginfo-pp/v1/pp/x1"),
+            ("PUT", "/3gpp-caginfo-pp/v1/pp/x1"),
+            ("PATCH", "/3gpp-caginfo-pp/v1/pp/x1"),
+            ("DELETE", "/3gpp-caginfo-pp/v1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "cag_info_param_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::dnai_mapping::server::DnaiMappingService for S {}
+        let app = sbi_ext::dnai_mapping::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-dnai-mapping/v1/x1/subscriptions"),
+            ("POST", "/3gpp-dnai-mapping/v1/x1/subscriptions"),
+            ("GET", "/3gpp-dnai-mapping/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-dnai-mapping/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "dnai_mapping: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::data_reporting::server::DataReportingService for S {}
+        let app = sbi_ext::data_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-data-reporting/v1/sessions"),
+            ("GET", "/3gpp-data-reporting/v1/sessions/x1"),
+            ("PUT", "/3gpp-data-reporting/v1/sessions/x1"),
+            ("DELETE", "/3gpp-data-reporting/v1/sessions/x1"),
+            ("POST", "/3gpp-data-reporting/v1/sessions/x1/report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "data_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::data_reporting_provisioning::server::DataReportingProvisioningService for S {}
+        let app = sbi_ext::data_reporting_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-data-reporting-provisioning/v1/sessions"),
+            ("GET", "/3gpp-data-reporting-provisioning/v1/sessions/x1"),
+            ("DELETE", "/3gpp-data-reporting-provisioning/v1/sessions/x1"),
+            (
+                "POST",
+                "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "data_reporting_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ecs_address::server::EcsAddressService for S {}
+        let app = sbi_ext::ecs_address::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-ecs-address/v1/x1/configurations"),
+            ("POST", "/3gpp-ecs-address/v1/x1/configurations"),
+            ("GET", "/3gpp-ecs-address/v1/x1/configurations/x1"),
+            ("PUT", "/3gpp-ecs-address/v1/x1/configurations/x1"),
+            ("PATCH", "/3gpp-ecs-address/v1/x1/configurations/x1"),
+            ("DELETE", "/3gpp-ecs-address/v1/x1/configurations/x1"),
+            ("POST", "/3gpp-ecs-address/v1/remove-ecsaddr"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ecs_address: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ecs_address_provision::server::EcsAddressProvisionService for S {}
+        let app = sbi_ext::ecs_address_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-ecs-address-provision/v1/x1/configurations"),
+            ("POST", "/3gpp-ecs-address-provision/v1/x1/configurations"),
+            ("GET", "/3gpp-ecs-address-provision/v1/x1/configurations/x1"),
+            ("PUT", "/3gpp-ecs-address-provision/v1/x1/configurations/x1"),
+            (
+                "DELETE",
+                "/3gpp-ecs-address-provision/v1/x1/configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ecs_address_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ims_event_exposure::server::ImsEventExposureService for S {}
+        let app = sbi_ext::ims_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-ims-ee/v1/x1/subscriptions"),
+            ("POST", "/3gpp-ims-ee/v1/x1/subscriptions"),
+            ("GET", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ims_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ims_param_provision::server::ImsParamProvisionService for S {}
+        let app = sbi_ext::ims_param_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-ims-pp/v1/pp"),
+            ("POST", "/3gpp-ims-pp/v1/pp"),
+            ("GET", "/3gpp-ims-pp/v1/pp/x1"),
+            ("PUT", "/3gpp-ims-pp/v1/pp/x1"),
+            ("PATCH", "/3gpp-ims-pp/v1/pp/x1"),
+            ("DELETE", "/3gpp-ims-pp/v1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ims_param_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ims_session_management::server::ImsSessionManagementService for S {}
+        let app = sbi_ext::ims_session_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-ims-sm/v1/ims-sessions"),
+            ("POST", "/3gpp-ims-sm/v1/ims-sessions"),
+            ("GET", "/3gpp-ims-sm/v1/ims-sessions/x1"),
+            ("PUT", "/3gpp-ims-sm/v1/ims-sessions/x1"),
+            ("PATCH", "/3gpp-ims-sm/v1/ims-sessions/x1"),
+            ("DELETE", "/3gpp-ims-sm/v1/ims-sessions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ims_session_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::lpi_parameter_provision::server::LpiParameterProvisionService for S {}
+        let app = sbi_ext::lpi_parameter_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-lpi-pp/v1/x1/provisionedLpis"),
+            ("POST", "/3gpp-lpi-pp/v1/x1/provisionedLpis"),
+            ("GET", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
+            ("PUT", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
+            ("PATCH", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
+            ("DELETE", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "lpi_parameter_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_group_msg_delivery::server::MbsGroupMsgDeliveryService for S {}
+        let app = sbi_ext::mbs_group_msg_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-mbs-group-msg/v1/deliveries"),
+            ("POST", "/3gpp-mbs-group-msg/v1/deliveries"),
+            ("GET", "/3gpp-mbs-group-msg/v1/deliveries/x1"),
+            ("PATCH", "/3gpp-mbs-group-msg/v1/deliveries/x1"),
+            ("DELETE", "/3gpp-mbs-group-msg/v1/deliveries/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_group_msg_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_session::server::MbsSessionService for S {}
+        let app = sbi_ext::mbs_session::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-mbs-session/v1/mbs-sessions"),
+            ("PATCH", "/3gpp-mbs-session/v1/mbs-sessions/x1"),
+            ("DELETE", "/3gpp-mbs-session/v1/mbs-sessions/x1"),
+            ("GET", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions"),
+            ("POST", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions"),
+            ("GET", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions/x1"),
+            (
+                "DELETE",
+                "/3gpp-mbs-session/v1/mbs-sessions/subscriptions/x1",
+            ),
+            ("GET", "/3gpp-mbs-session/v1/mbs-pp"),
+            ("POST", "/3gpp-mbs-session/v1/mbs-pp"),
+            ("GET", "/3gpp-mbs-session/v1/mbs-pp/x1"),
+            ("PUT", "/3gpp-mbs-session/v1/mbs-pp/x1"),
+            ("PATCH", "/3gpp-mbs-session/v1/mbs-pp/x1"),
+            ("DELETE", "/3gpp-mbs-session/v1/mbs-pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbstmgi::server::MbstmgiService for S {}
+        let app = sbi_ext::mbstmgi::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-mbs-tmgi/v1/allocate"),
+            ("POST", "/3gpp-mbs-tmgi/v1/deallocate"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbstmgi: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_user_data_ingest_session::server::MbsUserDataIngestSessionService for S {}
+        let app = sbi_ext::mbs_user_data_ingest_session::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-mbs-ud-ingest/v1/sessions"),
+            ("POST", "/3gpp-mbs-ud-ingest/v1/sessions"),
+            ("GET", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
+            ("PUT", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
+            ("PATCH", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
+            ("DELETE", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
+            ("GET", "/3gpp-mbs-ud-ingest/v1/status-subscriptions"),
+            ("POST", "/3gpp-mbs-ud-ingest/v1/status-subscriptions"),
+            ("GET", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
+            ("PUT", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
+            ("PATCH", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
+            ("DELETE", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_user_data_ingest_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_user_service::server::MbsUserServiceService for S {}
+        let app = sbi_ext::mbs_user_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-mbs-us/v1/mbs-user-services"),
+            ("POST", "/3gpp-mbs-us/v1/mbs-user-services"),
+            ("GET", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
+            ("PUT", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
+            ("PATCH", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
+            ("DELETE", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_user_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ms_event_exposure::server::MsEventExposureService for S {}
+        let app = sbi_ext::ms_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-ms-event-exposure/v1/subscriptions"),
+            ("POST", "/3gpp-ms-event-exposure/v1/subscriptions"),
+            ("GET", "/3gpp-ms-event-exposure/v1/subscriptions/x1"),
+            ("PUT", "/3gpp-ms-event-exposure/v1/subscriptions/x1"),
+            ("DELETE", "/3gpp-ms-event-exposure/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ms_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::member_ue_selection_assistance::server::MemberUeSelectionAssistanceService for S {}
+        let app = sbi_ext::member_ue_selection_assistance::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-musa/v1/x1/subscriptions"),
+            ("POST", "/3gpp-musa/v1/x1/subscriptions"),
+            ("GET", "/3gpp-musa/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-musa/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-musa/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-musa/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "member_ue_selection_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mo_lcs_notify::server::MoLcsNotifyService for S {}
+        let app = sbi_ext::mo_lcs_notify::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/3gpp-mo-lcs-notify/v1/")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mo_lcs_notify: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nidd_configuration_trigger::server::NiddConfigurationTriggerService for S {}
+        let app = sbi_ext::nidd_configuration_trigger::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nidd_configuration_trigger: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pdtq_policy_negotiation::server::PdtqPolicyNegotiationService for S {}
+        let app = sbi_ext::pdtq_policy_negotiation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions"),
+            ("POST", "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions"),
+            (
+                "GET",
+                "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pdtq_policy_negotiation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::rslppi_parameters_provisioning::server::RslppiParametersProvisioningService for S {}
+        let app = sbi_ext::rslppi_parameters_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-rslppi-pp/v1/pp"),
+            ("POST", "/3gpp-rslppi-pp/v1/pp"),
+            ("GET", "/3gpp-rslppi-pp/v1/pp/x1"),
+            ("PUT", "/3gpp-rslppi-pp/v1/pp/x1"),
+            ("PATCH", "/3gpp-rslppi-pp/v1/pp/x1"),
+            ("DELETE", "/3gpp-rslppi-pp/v1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "rslppi_parameters_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sensing_service::server::SensingServiceService for S {}
+        let app = sbi_ext::sensing_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-sensing/v1/x1/subscriptions"),
+            ("GET", "/3gpp-sensing/v1/x1/subscriptions"),
+            ("GET", "/3gpp-sensing/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-sensing/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-sensing/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-sensing/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sensing_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::slice_param_provision::server::SliceParamProvisionService for S {}
+        let app = sbi_ext::slice_param_provision::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-slice-pp/v1/pp"),
+            ("POST", "/3gpp-slice-pp/v1/pp"),
+            ("GET", "/3gpp-slice-pp/v1/pp/x1"),
+            ("PUT", "/3gpp-slice-pp/v1/pp/x1"),
+            ("PATCH", "/3gpp-slice-pp/v1/pp/x1"),
+            ("DELETE", "/3gpp-slice-pp/v1/pp/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "slice_param_provision: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::time_sync_exposure::server::TimeSyncExposureService for S {}
+        let app = sbi_ext::time_sync_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-time-sync/v1/x1/subscriptions"),
+            ("POST", "/3gpp-time-sync/v1/x1/subscriptions"),
+            ("GET", "/3gpp-time-sync/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-time-sync/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-time-sync/v1/x1/subscriptions/x1"),
+            (
+                "GET",
+                "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations",
+            ),
+            (
+                "POST",
+                "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations",
+            ),
+            (
+                "GET",
+                "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations/x1",
+            ),
+            (
+                "PUT",
+                "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "time_sync_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uav_flight_assistance::server::UavFlightAssistanceService for S {}
+        let app = sbi_ext::uav_flight_assistance::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-uav-fa/v1/x1/configurations"),
+            ("POST", "/3gpp-uav-fa/v1/x1/configurations"),
+            ("GET", "/3gpp-uav-fa/v1/x1/configurations/x1"),
+            ("PUT", "/3gpp-uav-fa/v1/x1/configurations/x1"),
+            ("PATCH", "/3gpp-uav-fa/v1/x1/configurations/x1"),
+            ("DELETE", "/3gpp-uav-fa/v1/x1/configurations/x1"),
+            ("POST", "/3gpp-uav-fa/v1/x1/retrieve"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uav_flight_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ue_address::server::UeAddressService for S {}
+        let app = sbi_ext::ue_address::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-ue-address/v1/retrieve"),
+            ("GET", "/3gpp-ue-address/v1/subscriptions"),
+            ("POST", "/3gpp-ue-address/v1/subscriptions"),
+            ("GET", "/3gpp-ue-address/v1/subscriptions/x1"),
+            ("DELETE", "/3gpp-ue-address/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ue_address: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vfl_inference::server::VflInferenceService for S {}
+        let app = sbi_ext::vfl_inference::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-vfl-inference/v1/x1/subscriptions"),
+            ("POST", "/3gpp-vfl-inference/v1/x1/subscriptions"),
+            ("GET", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vflnf_discovery::server::VflnfDiscoveryService for S {}
+        let app = sbi_ext::vflnf_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/3gpp-vfl-nf-discovery/v1/discover-nwdaf"),
+            ("POST", "/3gpp-vfl-nf-discovery/v1/release-nwdaf"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vflnf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vfl_training::server::VflTrainingService for S {}
+        let app = sbi_ext::vfl_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/3gpp-vfl-training/v1/x1/subscriptions"),
+            ("POST", "/3gpp-vfl-training/v1/x1/subscriptions"),
+            ("GET", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
+            ("PUT", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
+            ("PATCH", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
+            ("DELETE", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnssaaf_aiw::server::NnssaafAiwService for S {}
+        let app = sbi_ext::nnssaaf_aiw::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnssaaf-aiw/v1/authentications"),
+            ("PUT", "/nnssaaf-aiw/v1/authentications/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnssaaf_aiw: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnssaaf_nssaa::server::NnssaafNssaaService for S {}
+        let app = sbi_ext::nnssaaf_nssaa::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnssaaf-nssaa/v1/slice-authentications"),
+            ("PUT", "/nnssaaf-nssaa/v1/slice-authentications/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnssaaf_nssaa: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_inference::server::NafInferenceService for S {}
+        let app = sbi_ext::naf_inference::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naf-inference/v1/subscriptions"),
+            ("PUT", "/naf-inference/v1/subscriptions/x1"),
+            ("PATCH", "/naf-inference/v1/subscriptions/x1"),
+            ("DELETE", "/naf-inference/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_training::server::NafTrainingService for S {}
+        let app = sbi_ext::naf_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naf-train/v1/subscriptions"),
+            ("GET", "/naf-train/v1/subscriptions/x1"),
+            ("PUT", "/naf-train/v1/subscriptions/x1"),
+            ("PATCH", "/naf-train/v1/subscriptions/x1"),
+            ("DELETE", "/naf-train/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_vfl_inference::server::NafVflInferenceService for S {}
+        let app = sbi_ext::naf_vfl_inference::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naf-vflinference/v1/subscriptions"),
+            ("GET", "/naf-vflinference/v1/subscriptions/x1"),
+            ("PUT", "/naf-vflinference/v1/subscriptions/x1"),
+            ("PATCH", "/naf-vflinference/v1/subscriptions/x1"),
+            ("DELETE", "/naf-vflinference/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_vfl_training::server::NafVflTrainingService for S {}
+        let app = sbi_ext::naf_vfl_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naf-vfl-train/v1/subscriptions"),
+            ("GET", "/naf-vfl-train/v1/subscriptions/x1"),
+            ("PUT", "/naf-vfl-train/v1/subscriptions/x1"),
+            ("PATCH", "/naf-vfl-train/v1/subscriptions/x1"),
+            ("DELETE", "/naf-vfl-train/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbsmf_mbs_session::server::NmbsmfMbsSessionService for S {}
+        let app = sbi_ext::nmbsmf_mbs_session::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nmbsmf-mbssession/v1/mbs-sessions"),
+            ("PATCH", "/nmbsmf-mbssession/v1/mbs-sessions/x1"),
+            ("DELETE", "/nmbsmf-mbssession/v1/mbs-sessions/x1"),
+            ("POST", "/nmbsmf-mbssession/v1/mbs-sessions/contexts/update"),
+            ("POST", "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions"),
+            (
+                "PATCH",
+                "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions/x1",
+            ),
+            (
+                "POST",
+                "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions",
+            ),
+            (
+                "PATCH",
+                "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions/x1",
+            ),
+            (
+                "DELETE",
+                "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbsmf_mbs_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbsmf_tmgi::server::NmbsmfTmgiService for S {}
+        let app = sbi_ext::nmbsmf_tmgi::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nmbsmf-tmgi/v1/tmgi"),
+            ("DELETE", "/nmbsmf-tmgi/v1/tmgi"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbsmf_tmgi: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naanf_akma::server::NaanfAkmaService for S {}
+        let app = sbi_ext::naanf_akma::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naanf-akma/v1/register-anchorkey"),
+            ("POST", "/naanf-akma/v1/retrieve-applicationkey"),
+            ("POST", "/naanf-akma/v1/remove-context"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naanf_akma: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnsacf_nsac::server::NnsacfNsacService for S {}
+        let app = sbi_ext::nnsacf_nsac::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnsacf-nsac/v1/slices/ues"),
+            ("POST", "/nnsacf-nsac/v1/slices/pdus"),
+            ("POST", "/nnsacf-nsac/v1/slices/local-configs/update"),
+            ("POST", "/nnsacf-nsac/v1/slices/roaming-quotas/query"),
+            ("POST", "/nnsacf-nsac/v1/slices/quota-allocs/query"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnsacf_nsac: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npcf_mbs_policy_authorization::server::NpcfMbsPolicyAuthorizationService for S {}
+        let app = sbi_ext::npcf_mbs_policy_authorization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-mbspolicyauth/v1/contexts"),
+            ("GET", "/npcf-mbspolicyauth/v1/contexts/x1"),
+            ("PATCH", "/npcf-mbspolicyauth/v1/contexts/x1"),
+            ("DELETE", "/npcf-mbspolicyauth/v1/contexts/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_mbs_policy_authorization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npcf_mbs_policy_control::server::NpcfMbsPolicyControlService for S {}
+        let app = sbi_ext::npcf_mbs_policy_control::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npcf-mbspolicycontrol/v1/mbs-policies"),
+            ("GET", "/npcf-mbspolicycontrol/v1/mbs-policies/x1"),
+            ("DELETE", "/npcf-mbspolicycontrol/v1/mbs-policies/x1"),
+            ("POST", "/npcf-mbspolicycontrol/v1/mbs-policies/x1/update"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npcf_mbs_policy_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgg_bg_delivery::server::MsggBgDeliveryService for S {}
+        let app = sbi_ext::msgg_bg_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/msgg-bgdelivery/v1/deliver-message")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgg_bg_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgg_l3_g_delivery::server::MsggL3GDeliveryService for S {}
+        let app = sbi_ext::msgg_l3_g_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/msgg-l3gdelivery/v1/deliver-message"),
+            ("POST", "/msgg-l3gdelivery/v1/deliver-report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgg_l3_g_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgg_n3_g_delivery::server::MsggN3GDeliveryService for S {}
+        let app = sbi_ext::msgg_n3_g_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/msgg-n3gdelivery/v1/deliver-message"),
+            ("POST", "/msgg-n3gdelivery/v1/deliver-report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgg_n3_g_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgs_as_registration::server::MsgsAsRegistrationService for S {}
+        let app = sbi_ext::msgs_as_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/msgs-asregistration/v1/registrations"),
+            ("DELETE", "/msgs-asregistration/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgs_as_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgs_msg_delivery::server::MsgsMsgDeliveryService for S {}
+        let app = sbi_ext::msgs_msg_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/msgs-msgdelivery/v1/deliver-as-message"),
+            ("POST", "/msgs-msgdelivery/v1/deliver-ue-message"),
+            ("POST", "/msgs-msgdelivery/v1/deliver-report"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgs_msg_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgs_topiclist_event::server::MsgsTopiclistEventService for S {}
+        let app = sbi_ext::msgs_topiclist_event::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/msgs-topiclistevent/v1/topiclist-subscriptions"),
+            (
+                "DELETE",
+                "/msgs-topiclistevent/v1/topiclist-subscriptions/x1",
+            ),
+            ("POST", "/msgs-topiclistevent/v1/request-topic-subscription"),
+            (
+                "POST",
+                "/msgs-topiclistevent/v1/request-topic-unsubscription",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgs_topiclist_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsmsf_sm_service::server::NsmsfSmServiceService for S {}
+        let app = sbi_ext::nsmsf_sm_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/nsmsf-sms/v2/ue-contexts/x1"),
+            ("PATCH", "/nsmsf-sms/v2/ue-contexts/x1"),
+            ("DELETE", "/nsmsf-sms/v2/ue-contexts/x1"),
+            ("POST", "/nsmsf-sms/v2/ue-contexts/x1/sendsms"),
+            ("POST", "/nsmsf-sms/v2/ue-contexts/x1/send-mt-sms"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsmsf_sm_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_sm_context::server::NnefSmContextService for S {}
+        let app = sbi_ext::nnef_sm_context::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-smcontext/v1/sm-contexts"),
+            ("POST", "/nnef-smcontext/v1/sm-contexts/x1/release"),
+            ("POST", "/nnef-smcontext/v1/sm-contexts/x1/update"),
+            ("POST", "/nnef-smcontext/v1/sm-contexts/x1/deliver"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_sm_context: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_sm_service::server::NnefSmServiceService for S {}
+        let app = sbi_ext::nnef_sm_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nnef-smservice/v1/sm-contexts/x1/sendsms")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_sm_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsmf_nidd::server::NsmfNiddService for S {}
+        let app = sbi_ext::nsmf_nidd::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nsmf-nidd/v1/pdu-sessions/x1/deliver")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsmf_nidd: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsenf_sensing_service::server::NsenfSensingServiceService for S {}
+        let app = sbi_ext::nsenf_sensing_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nsenf-sensing/v1/subscriptions"),
+            ("PATCH", "/nsenf-sensing/v1/subscriptions/x1"),
+            ("DELETE", "/nsenf-sensing/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsenf_sensing_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_bdt::server::SddBdtService for S {}
+        let app = sbi_ext::sdd_bdt::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sdd-bdt/v1/subscriptions"),
+            ("GET", "/sdd-bdt/v1/subscriptions/x1"),
+            ("PUT", "/sdd-bdt/v1/subscriptions/x1"),
+            ("PATCH", "/sdd-bdt/v1/subscriptions/x1"),
+            ("DELETE", "/sdd-bdt/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_bdt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_broadcast_multicast_delivery::server::SddBroadcastMulticastDeliveryService for S {}
+        let app = sbi_ext::sdd_broadcast_multicast_delivery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sdd-mbs/v1/mbs-deliveries"),
+            ("GET", "/sdd-mbs/v1/mbs-deliveries/x1"),
+            ("PUT", "/sdd-mbs/v1/mbs-deliveries/x1"),
+            ("PATCH", "/sdd-mbs/v1/mbs-deliveries/x1"),
+            ("DELETE", "/sdd-mbs/v1/mbs-deliveries/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_broadcast_multicast_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_dd_context::server::SddDdContextService for S {}
+        let app = sbi_ext::sdd_dd_context::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/sdd-ddc/v1/contexts"),
+            ("POST", "/sdd-ddc/v1/contexts"),
+            ("POST", "/sdd-ddc/v1/inform"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_dd_context: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_data_storage::server::SddDataStorageService for S {}
+        let app = sbi_ext::sdd_data_storage::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/sdd-ds/v1/storages"),
+            ("POST", "/sdd-ds/v1/storages"),
+            ("GET", "/sdd-ds/v1/storages/x1"),
+            ("PUT", "/sdd-ds/v1/storages/x1"),
+            ("PATCH", "/sdd-ds/v1/storages/x1"),
+            ("DELETE", "/sdd-ds/v1/storages/x1"),
+            ("POST", "/sdd-ds/v1/subscriptions"),
+            ("GET", "/sdd-ds/v1/subscriptions/x1"),
+            ("PUT", "/sdd-ds/v1/subscriptions/x1"),
+            ("PATCH", "/sdd-ds/v1/subscriptions/x1"),
+            ("DELETE", "/sdd-ds/v1/subscriptions/x1"),
+            ("POST", "/sdd-ds/v1/request-del"),
+            ("POST", "/sdd-ds/v1/establish-del-conn"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_data_storage: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_policy_configuration::server::SddPolicyConfigurationService for S {}
+        let app = sbi_ext::sdd_policy_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sdd-pc/v1/configurations"),
+            ("GET", "/sdd-pc/v1/configurations/x1"),
+            ("PUT", "/sdd-pc/v1/configurations/x1"),
+            ("PATCH", "/sdd-pc/v1/configurations/x1"),
+            ("DELETE", "/sdd-pc/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_policy_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_transmission::server::SddTransmissionService for S {}
+        let app = sbi_ext::sdd_transmission::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sdd-trans/v1/x1/request-trans"),
+            ("POST", "/sdd-trans/v1/subscriptions"),
+            ("GET", "/sdd-trans/v1/subscriptions/x1"),
+            ("PUT", "/sdd-trans/v1/subscriptions/x1"),
+            ("PATCH", "/sdd-trans/v1/subscriptions/x1"),
+            ("DELETE", "/sdd-trans/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_transmission: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_transmission_quality_measurement::server::SddTransmissionQualityMeasurementService for S {}
+        let app =
+            sbi_ext::sdd_transmission_quality_measurement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/sdd-tqm/v1/subscriptions"),
+            ("GET", "/sdd-tqm/v1/subscriptions/x1"),
+            ("PUT", "/sdd-tqm/v1/subscriptions/x1"),
+            ("PATCH", "/sdd-tqm/v1/subscriptions/x1"),
+            ("DELETE", "/sdd-tqm/v1/subscriptions/x1"),
+            ("GET", "/sdd-tqm/v1/reports"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_transmission_quality_measurement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_aadrf_data_management::server::SsAadrfDataManagementService for S {}
+        let app = sbi_ext::ss_aadrf_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-aadrf-datamanagement/v1/subscriptions"),
+            ("DELETE", "/ss-aadrf-datamanagement/v1/subscriptions/x1"),
+            ("POST", "/ss-aadrf-datamanagement/v1/store"),
+            ("POST", "/ss-aadrf-datamanagement/v1/remove"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_aadrf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_aimle_client_energy_sustainability_analytics::server::SsAdaeAimleClientEnergySustainabilityAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_aimle_client_energy_sustainability_analytics::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("GET", "/ss-adae-acesa/v1/energy-sust-analytics")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_aimle_client_energy_sustainability_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_aiml_energy_consumption_analytics::server::SsAdaeAimlEnergyConsumptionAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_aiml_energy_consumption_analytics::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/ss-adae-aeca/v1/subscriptions"),
+            ("GET", "/ss-adae-aeca/v1/subscriptions/x1"),
+            ("PUT", "/ss-adae-aeca/v1/subscriptions/x1"),
+            ("PATCH", "/ss-adae-aeca/v1/subscriptions/x1"),
+            ("DELETE", "/ss-adae-aeca/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_aiml_energy_consumption_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_aiml_member_capability_analytics::server::SsAdaeAimlMemberCapabilityAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_aiml_member_capability_analytics::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/ss-adae-aimlmca/v1/application-aimlmcas"),
+            ("GET", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
+            ("PUT", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
+            ("PATCH", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
+            ("DELETE", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_aiml_member_capability_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_collision_detection_analytics::server::SsAdaeCollisionDetectionAnalyticsService for S {}
+        let app =
+            sbi_ext::ss_adae_collision_detection_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-cda/v1/subscriptions"),
+            ("GET", "/ss-adae-cda/v1/subscriptions/x1"),
+            ("PUT", "/ss-adae-cda/v1/subscriptions/x1"),
+            ("PATCH", "/ss-adae-cda/v1/subscriptions/x1"),
+            ("DELETE", "/ss-adae-cda/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_collision_detection_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_dn_energy_analytics::server::SsAdaeDnEnergyAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_dn_energy_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ss-adae-dnea/v1/energy-analytics")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_dn_energy_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_edge_load_analytics::server::SsAdaeEdgeLoadAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_edge_load_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-el/v1/edge-load"),
+            ("GET", "/ss-adae-el/v1/edge-load/x1"),
+            ("DELETE", "/ss-adae-el/v1/edge-load/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_edge_load_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_location_accuracy_analytics::server::SsAdaeLocationAccuracyAnalyticsService for S {}
+        let app =
+            sbi_ext::ss_adae_location_accuracy_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-laa/v1/location-accuracy"),
+            ("GET", "/ss-adae-laa/v1/location-accuracy/x1"),
+            ("DELETE", "/ss-adae-laa/v1/location-accuracy/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_location_accuracy_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_location_related_ue_group_analytics::server::SsAdaeLocationRelatedUeGroupAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_location_related_ue_group_analytics::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/ss-adae-lruga/v1/subscriptions"),
+            ("GET", "/ss-adae-lruga/v1/subscriptions/x1"),
+            ("PUT", "/ss-adae-lruga/v1/subscriptions/x1"),
+            ("PATCH", "/ss-adae-lruga/v1/subscriptions/x1"),
+            ("DELETE", "/ss-adae-lruga/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_location_related_ue_group_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_server_to_server_performance_analytics::server::SsAdaeServerToServerPerformanceAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_server_to_server_performance_analytics::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/ss-adae-stspa/v1/subscriptions"),
+            ("GET", "/ss-adae-stspa/v1/subscriptions/x1"),
+            ("PUT", "/ss-adae-stspa/v1/subscriptions/x1"),
+            ("PATCH", "/ss-adae-stspa/v1/subscriptions/x1"),
+            ("DELETE", "/ss-adae-stspa/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_server_to_server_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_service_api_analytics::server::SsAdaeServiceApiAnalyticsService for S {}
+        let app = sbi_ext::ss_adae_service_api_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-sa/v1/service-api"),
+            ("GET", "/ss-adae-sa/v1/service-api/x1"),
+            ("DELETE", "/ss-adae-sa/v1/service-api/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_service_api_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_slice_performance_analytics::server::SsAdaeSlicePerformanceAnalyticsService for S {}
+        let app =
+            sbi_ext::ss_adae_slice_performance_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/ss-adae-sspa/v1/slice-specific-application-performance",
+            ),
+            (
+                "GET",
+                "/ss-adae-sspa/v1/slice-specific-application-performance/x1",
+            ),
+            (
+                "DELETE",
+                "/ss-adae-sspa/v1/slice-specific-application-performance/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_slice_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_slice_usage_pattern_analytics::server::SsAdaeSliceUsagePatternAnalyticsService for S {}
+        let app =
+            sbi_ext::ss_adae_slice_usage_pattern_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-sup/v1/slice-usage-pattern"),
+            ("GET", "/ss-adae-sup/v1/slice-usage-pattern/x1"),
+            ("DELETE", "/ss-adae-sup/v1/slice-usage-pattern/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_slice_usage_pattern_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_ue2_ue_performance_analytics::server::SsAdaeUe2UePerformanceAnalyticsService for S {}
+        let app =
+            sbi_ext::ss_adae_ue2_ue_performance_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-uupa/v1/ue2ue-session-performance"),
+            ("GET", "/ss-adae-uupa/v1/ue2ue-session-performance/x1"),
+            ("DELETE", "/ss-adae-uupa/v1/ue2ue-session-performance/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_ue2_ue_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_ue_rat_connectivity_analytics::server::SsAdaeUeRatConnectivityAnalyticsService for S {}
+        let app =
+            sbi_ext::ss_adae_ue_rat_connectivity_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-uerat/v1/subscriptions"),
+            ("GET", "/ss-adae-uerat/v1/subscriptions/x1"),
+            ("PUT", "/ss-adae-uerat/v1/subscriptions/x1"),
+            ("PATCH", "/ss-adae-uerat/v1/subscriptions/x1"),
+            ("DELETE", "/ss-adae-uerat/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_ue_rat_connectivity_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl
+            sbi_ext::ss_adae_val_performance_analytics::server::SsAdaeValPerformanceAnalyticsService
+            for S
+        {
+        }
+        let app =
+            sbi_ext::ss_adae_val_performance_analytics::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adae-pa/v1/application-performance"),
+            ("GET", "/ss-adae-pa/v1/application-performance/x1"),
+            ("DELETE", "/ss-adae-pa/v1/application-performance/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_val_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adccf_data_collection::server::SsAdccfDataCollectionService for S {}
+        let app = sbi_ext::ss_adccf_data_collection::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-adccf-dc/v1/subscriptions"),
+            ("GET", "/ss-adccf-dc/v1/subscriptions/x1"),
+            ("PUT", "/ss-adccf-dc/v1/subscriptions/x1"),
+            ("PATCH", "/ss-adccf-dc/v1/subscriptions/x1"),
+            ("DELETE", "/ss-adccf-dc/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adccf_data_collection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_ascai_info_retrieval::server::SsAscaiInfoRetrievalService for S {}
+        let app = sbi_ext::ss_ascai_info_retrieval::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ss-ascaiinfo/v1/request-ascai-info")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_ascai_info_retrieval: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_confirm_location::server::SsConfirmLocationService for S {}
+        let app = sbi_ext::ss_confirm_location::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-cl/v1/subscriptions"),
+            ("GET", "/ss-cl/v1/subscriptions/x1"),
+            ("PUT", "/ss-cl/v1/subscriptions/x1"),
+            ("PATCH", "/ss-cl/v1/subscriptions/x1"),
+            ("DELETE", "/ss-cl/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_confirm_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_da_discovery::server::SsDaDiscoveryService for S {}
+        let app = sbi_ext::ss_da_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ss-da-d/v1/digitalasset")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_da_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_da_media_management::server::SsDaMediaManagementService for S {}
+        let app = sbi_ext::ss_da_media_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-da-medm/v1/media"),
+            ("GET", "/ss-da-medm/v1/media/x1"),
+            ("PUT", "/ss-da-medm/v1/media/x1"),
+            ("PATCH", "/ss-da-medm/v1/media/x1"),
+            ("DELETE", "/ss-da-medm/v1/media/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_da_media_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_da_profile_management::server::SsDaProfileManagementService for S {}
+        let app = sbi_ext::ss_da_profile_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-da-pm/v1/profiles"),
+            ("GET", "/ss-da-pm/v1/profiles/x1"),
+            ("PUT", "/ss-da-pm/v1/profiles/x1"),
+            ("PATCH", "/ss-da-pm/v1/profiles/x1"),
+            ("DELETE", "/ss-da-pm/v1/profiles/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_da_profile_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_da_usage_report::server::SsDaUsageReportService for S {}
+        let app = sbi_ext::ss_da_usage_report::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-da-urpt/v1/subscriptions"),
+            ("GET", "/ss-da-urpt/v1/subscriptions/x1"),
+            ("PUT", "/ss-da-urpt/v1/subscriptions/x1"),
+            ("PATCH", "/ss-da-urpt/v1/subscriptions/x1"),
+            ("DELETE", "/ss-da-urpt/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_da_usage_report: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_events::server::SsEventsService for S {}
+        let app = sbi_ext::ss_events::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-events/v1/subscriptions"),
+            ("DELETE", "/ss-events/v1/subscriptions/x1"),
+            ("PATCH", "/ss-events/v1/subscriptions/x1"),
+            ("PUT", "/ss-events/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_group_management::server::SsGroupManagementService for S {}
+        let app = sbi_ext::ss_group_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-gm/v1/group-documents"),
+            ("GET", "/ss-gm/v1/group-documents"),
+            ("GET", "/ss-gm/v1/group-documents/x1"),
+            ("PUT", "/ss-gm/v1/group-documents/x1"),
+            ("DELETE", "/ss-gm/v1/group-documents/x1"),
+            ("PATCH", "/ss-gm/v1/group-documents/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_group_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_idm_parameter_provisioning::server::SsIdmParameterProvisioningService for S {}
+        let app = sbi_ext::ss_idm_parameter_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-ipp/v1/configurations"),
+            ("GET", "/ss-ipp/v1/configurations"),
+            ("GET", "/ss-ipp/v1/configurations/x1"),
+            ("PUT", "/ss-ipp/v1/configurations/x1"),
+            ("PATCH", "/ss-ipp/v1/configurations/x1"),
+            ("DELETE", "/ss-ipp/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_idm_parameter_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_km_parameters_provisioning::server::SsKmParametersProvisioningService for S {}
+        let app = sbi_ext::ss_km_parameters_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ss-kpp/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_km_parameters_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_key_info_retrieval::server::SsKeyInfoRetrievalService for S {}
+        let app = sbi_ext::ss_key_info_retrieval::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ss-kir/v1/key-records")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_key_info_retrieval: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_location_area_info_retrieval::server::SsLocationAreaInfoRetrievalService for S {}
+        let app = sbi_ext::ss_location_area_info_retrieval::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ss-lair/v1/location-retrievals")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_location_area_info_retrieval: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_location_history_info_event::server::SsLocationHistoryInfoEventService for S {}
+        let app = sbi_ext::ss_location_history_info_event::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-lhie/v1/configurations"),
+            ("GET", "/ss-lhie/v1/configurations/x1"),
+            ("PUT", "/ss-lhie/v1/configurations/x1"),
+            ("PATCH", "/ss-lhie/v1/configurations/x1"),
+            ("DELETE", "/ss-lhie/v1/configurations/x1"),
+            ("GET", "/ss-lhie/v1/reports"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_location_history_info_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_location_reporting::server::SsLocationReportingService for S {}
+        let app = sbi_ext::ss_location_reporting::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-lr/v1/trigger-configurations"),
+            ("GET", "/ss-lr/v1/trigger-configurations/x1"),
+            ("PUT", "/ss-lr/v1/trigger-configurations/x1"),
+            ("DELETE", "/ss-lr/v1/trigger-configurations/x1"),
+            ("PATCH", "/ss-lr/v1/trigger-configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_location_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_m_meta_connectivity_requirement::server::SsMMetaConnectivityRequirementService for S {}
+        let app =
+            sbi_ext::ss_m_meta_connectivity_requirement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-mmeta/v1/subscriptions"),
+            ("GET", "/ss-mmeta/v1/subscriptions/x1"),
+            ("PUT", "/ss-mmeta/v1/subscriptions/x1"),
+            ("PATCH", "/ss-mmeta/v1/subscriptions/x1"),
+            ("DELETE", "/ss-mmeta/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_m_meta_connectivity_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_network_resource_adaptation::server::SsNetworkResourceAdaptationService for S {}
+        let app = sbi_ext::ss_network_resource_adaptation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-nra/v1/multicast-subscriptions"),
+            ("GET", "/ss-nra/v1/multicast-subscriptions/x1"),
+            ("DELETE", "/ss-nra/v1/multicast-subscriptions/x1"),
+            ("POST", "/ss-nra/v1/mbs-resources"),
+            ("GET", "/ss-nra/v1/mbs-resources/x1"),
+            ("PUT", "/ss-nra/v1/mbs-resources/x1"),
+            ("PATCH", "/ss-nra/v1/mbs-resources/x1"),
+            ("DELETE", "/ss-nra/v1/mbs-resources/x1"),
+            ("POST", "/ss-nra/v1/mbs-resources/x1/activate"),
+            ("POST", "/ss-nra/v1/mbs-resources/x1/deactivate"),
+            ("POST", "/ss-nra/v1/unicast-subscriptions"),
+            ("GET", "/ss-nra/v1/unicast-subscriptions/x1"),
+            ("PUT", "/ss-nra/v1/unicast-subscriptions/x1"),
+            ("PATCH", "/ss-nra/v1/unicast-subscriptions/x1"),
+            ("DELETE", "/ss-nra/v1/unicast-subscriptions/x1"),
+            ("GET", "/ss-nra/v1/tsc-stream-availability"),
+            ("GET", "/ss-nra/v1/tsc-streams"),
+            ("GET", "/ss-nra/v1/tsc-streams/x1"),
+            ("PUT", "/ss-nra/v1/tsc-streams/x1"),
+            ("DELETE", "/ss-nra/v1/tsc-streams/x1"),
+            ("POST", "/ss-nra/v1/bdt-policy-configs"),
+            ("GET", "/ss-nra/v1/bdt-policy-configs/x1"),
+            ("PUT", "/ss-nra/v1/bdt-policy-configs/x1"),
+            ("PATCH", "/ss-nra/v1/bdt-policy-configs/x1"),
+            ("DELETE", "/ss-nra/v1/bdt-policy-configs/x1"),
+            ("POST", "/ss-nra/v1/request-rel-trans"),
+            ("POST", "/ss-nra/v1/unif-traff-subscriptions"),
+            ("GET", "/ss-nra/v1/unif-traff-subscriptions/x1"),
+            ("PUT", "/ss-nra/v1/unif-traff-subscriptions/x1"),
+            ("PATCH", "/ss-nra/v1/unif-traff-subscriptions/x1"),
+            ("DELETE", "/ss-nra/v1/unif-traff-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_network_resource_adaptation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_network_resource_monitoring::server::SsNetworkResourceMonitoringService for S {}
+        let app = sbi_ext::ss_network_resource_monitoring::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-nrm/v1/subscriptions"),
+            ("DELETE", "/ss-nrm/v1/subscriptions/x1"),
+            ("GET", "/ss-nrm/v1/subscriptions/x1"),
+            ("PUT", "/ss-nrm/v1/subscriptions/x1"),
+            ("PATCH", "/ss-nrm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_network_resource_monitoring: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sl_positioning_management::server::SsSlPositioningManagementService for S {}
+        let app = sbi_ext::ss_sl_positioning_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ss-slpm/v1/subscriptions"),
+            ("GET", "/ss-slpm/v1/subscriptions/x1"),
+            ("PUT", "/ss-slpm/v1/subscriptions/x1"),
+            ("PATCH", "/ss-slpm/v1/subscriptions/x1"),
+            ("DELETE", "/ss-slpm/v1/subscriptions/x1"),
+            ("POST", "/ss-slpm/v1/request-srp"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sl_positioning_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_user_profile_retrieval::server::SsUserProfileRetrievalService for S {}
+        let app = sbi_ext::ss_user_profile_retrieval::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ss-upr/v1/val-services")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_user_profile_retrieval: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl
+            sbi_ext::ss_val_service_area_configuration::server::SsValServiceAreaConfigurationService
+            for S
+        {
+        }
+        let app =
+            sbi_ext::ss_val_service_area_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/ss-vsac/v1/areas"),
+            ("POST", "/ss-vsac/v1/areas/configure"),
+            ("POST", "/ss-vsac/v1/areas/update"),
+            ("POST", "/ss-vsac/v1/areas/delete"),
+            ("POST", "/ss-vsac/v1/subscriptions"),
+            ("GET", "/ss-vsac/v1/subscriptions/x1"),
+            ("PUT", "/ss-vsac/v1/subscriptions/x1"),
+            ("PATCH", "/ss-vsac/v1/subscriptions/x1"),
+            ("DELETE", "/ss-vsac/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_val_service_area_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_val_service_data::server::SsValServiceDataService for S {}
+        let app = sbi_ext::ss_val_service_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/ss-vsd/v1/val-servdata")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_val_service_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_val_ue_configuration::server::SsValUeConfigurationService for S {}
+        let app = sbi_ext::ss_val_ue_configuration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ss-vuec/v1/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_val_ue_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsoraf_sor::server::NsorafSorService for S {}
+        let app = sbi_ext::nsoraf_sor::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nsoraf-sor/v1/x1/sor-information"),
+            ("PUT", "/nsoraf-sor/v1/x1/sor-information/sor-ack"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsoraf_sor: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npanf_prose_key::server::NpanfProseKeyService for S {}
+        let app = sbi_ext::npanf_prose_key::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/npanf-prosekey/v1/prose-keys/register"),
+            ("POST", "/npanf-prosekey/v1/prose-keys/retrieve"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npanf_prose_key: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npanf_resolve_remote_user_id::server::NpanfResolveRemoteUserIdService for S {}
+        let app = sbi_ext::npanf_resolve_remote_user_id::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/npanf-userid/v1/prose-resolution/get")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npanf_resolve_remote_user_id: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::neasdf_baseline_dns_pattern::server::NeasdfBaselineDnsPatternService for S {}
+        let app = sbi_ext::neasdf_baseline_dns_pattern::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "PATCH",
+                "/neasdf-baselinednspattern/v1/base-dns-patterns/x1/x1",
+            ),
+            (
+                "PUT",
+                "/neasdf-baselinednspattern/v1/base-dns-patterns/x1/x1",
+            ),
+            (
+                "DELETE",
+                "/neasdf-baselinednspattern/v1/base-dns-patterns/x1/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "neasdf_baseline_dns_pattern: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::neasdf_dns_context::server::NeasdfDnsContextService for S {}
+        let app = sbi_ext::neasdf_dns_context::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/neasdf-dnscontext/v1/dns-contexts"),
+            ("DELETE", "/neasdf-dnscontext/v1/dns-contexts/x1"),
+            ("PATCH", "/neasdf-dnscontext/v1/dns-contexts/x1"),
+            ("PUT", "/neasdf-dnscontext/v1/dns-contexts/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "neasdf_dns_context: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_pro_se::server::NafProSeService for S {}
+        let app = sbi_ext::naf_pro_se::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naf-prose/v1/authorize-discovery"),
+            ("POST", "/naf-prose/v1/authorization-update-result"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_pro_se: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ecas_selected_ees::server::EcasSelectedEesService for S {}
+        let app = sbi_ext::ecas_selected_ees::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ecas-selected-ees/v1/declare")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ecas_selected_ees: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_acr_events::server::EecsAcrEventsService for S {}
+        let app = sbi_ext::eecs_acr_events::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eecs-ae/v1/subscriptions"),
+            ("GET", "/eecs-ae/v1/subscriptions/x1"),
+            ("PUT", "/eecs-ae/v1/subscriptions/x1"),
+            ("PATCH", "/eecs-ae/v1/subscriptions/x1"),
+            ("DELETE", "/eecs-ae/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_acr_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_eas_info_management::server::EecsEasInfoManagementService for S {}
+        let app = sbi_ext::eecs_eas_info_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/eecs-eim/v1/bindings"),
+            ("POST", "/eecs-eim/v1/bindings"),
+            ("GET", "/eecs-eim/v1/bindings/x1"),
+            ("PUT", "/eecs-eim/v1/bindings/x1"),
+            ("PATCH", "/eecs-eim/v1/bindings/x1"),
+            ("DELETE", "/eecs-eim/v1/bindings/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_eas_info_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_ecs_discovery::server::EecsEcsDiscoveryService for S {}
+        let app = sbi_ext::eecs_ecs_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/eecs-ecsdiscovery/v1/ecs-info/discover")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_ecs_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_ecs_service_provisioning::server::EecsEcsServiceProvisioningService for S {}
+        let app = sbi_ext::eecs_ecs_service_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eecs-esp/v1/request"),
+            ("POST", "/eecs-esp/v1/subscriptions"),
+            ("GET", "/eecs-esp/v1/subscriptions/x1"),
+            ("PUT", "/eecs-esp/v1/subscriptions/x1"),
+            ("PATCH", "/eecs-esp/v1/subscriptions/x1"),
+            ("DELETE", "/eecs-esp/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_ecs_service_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_ees_registration::server::EecsEesRegistrationService for S {}
+        let app = sbi_ext::eecs_ees_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eecs-eesregistration/v1/registrations"),
+            ("GET", "/eecs-eesregistration/v1/registrations/x1"),
+            ("PUT", "/eecs-eesregistration/v1/registrations/x1"),
+            ("PATCH", "/eecs-eesregistration/v1/registrations/x1"),
+            ("DELETE", "/eecs-eesregistration/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_ees_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_target_ees_discovery::server::EecsTargetEesDiscoveryService for S {}
+        let app = sbi_ext::eecs_target_ees_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/eecs-targeteesdiscovery/v1/ees-profiles")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_target_ees_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_acr_management_event::server::EeesAcrManagementEventService for S {}
+        let app = sbi_ext::eees_acr_management_event::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-acrmgntevent/v1/subscriptions"),
+            ("GET", "/eees-acrmgntevent/v1/subscriptions"),
+            ("GET", "/eees-acrmgntevent/v1/subscriptions/x1"),
+            ("PUT", "/eees-acrmgntevent/v1/subscriptions/x1"),
+            ("PATCH", "/eees-acrmgntevent/v1/subscriptions/x1"),
+            ("DELETE", "/eees-acrmgntevent/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_acr_management_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_acr_parameter_information::server::EeesAcrParameterInformationService for S {}
+        let app = sbi_ext::eees_acr_parameter_information::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/eees-acr-param/v1/send-acrparamsinfo")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_acr_parameter_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_acr_status_update::server::EeesAcrStatusUpdateService for S {}
+        let app = sbi_ext::eees_acr_status_update::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/eees-acrstatus-update/v1/request-acrupdate")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_acr_status_update: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_app_client_information::server::EeesAppClientInformationService for S {}
+        let app = sbi_ext::eees_app_client_information::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-appclientinformation/v1/subscriptions"),
+            ("GET", "/eees-appclientinformation/v1/subscriptions/x1"),
+            ("PUT", "/eees-appclientinformation/v1/subscriptions/x1"),
+            ("PATCH", "/eees-appclientinformation/v1/subscriptions/x1"),
+            ("DELETE", "/eees-appclientinformation/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_app_client_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_common_eas_announcement::server::EeesCommonEasAnnouncementService for S {}
+        let app = sbi_ext::eees_common_eas_announcement::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/eees-cea/v1/declare")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_common_eas_announcement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eas_registration::server::EeesEasRegistrationService for S {}
+        let app = sbi_ext::eees_eas_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-easregistration/v1/registrations"),
+            ("GET", "/eees-easregistration/v1/registrations/x1"),
+            ("PUT", "/eees-easregistration/v1/registrations/x1"),
+            ("PATCH", "/eees-easregistration/v1/registrations/x1"),
+            ("DELETE", "/eees-easregistration/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eas_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eec_context_relocation::server::EeesEecContextRelocationService for S {}
+        let app = sbi_ext::eees_eec_context_relocation::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-eeccontextreloc/v1/eec-contexts"),
+            ("GET", "/eees-eeccontextreloc/v1/eec-contexts"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eec_context_relocation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eel_managed_acr::server::EeesEelManagedAcrService for S {}
+        let app = sbi_ext::eees_eel_managed_acr::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-eel-acr/v1/request-eelacr"),
+            ("GET", "/eees-eel-acr/v1/subscriptions"),
+            ("POST", "/eees-eel-acr/v1/subscriptions"),
+            ("GET", "/eees-eel-acr/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eel_managed_acr: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_session_with_qo_s::server::EeesSessionWithQoSService for S {}
+        let app = sbi_ext::eees_session_with_qo_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-session-with-qos/v1/sessions"),
+            ("GET", "/eees-session-with-qos/v1/sessions"),
+            ("PUT", "/eees-session-with-qos/v1/sessions/x1"),
+            ("PATCH", "/eees-session-with-qos/v1/sessions/x1"),
+            ("DELETE", "/eees-session-with-qos/v1/sessions/x1"),
+            ("GET", "/eees-session-with-qos/v1/sessions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_session_with_qo_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_traffic_influence_eas::server::EeesTrafficInfluenceEasService for S {}
+        let app = sbi_ext::eees_traffic_influence_eas::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-tie/v1/instances"),
+            ("GET", "/eees-tie/v1/instances/x1"),
+            ("PUT", "/eees-tie/v1/instances/x1"),
+            ("PATCH", "/eees-tie/v1/instances/x1"),
+            ("DELETE", "/eees-tie/v1/instances/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_traffic_influence_eas: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_ue_identifier::server::EeesUeIdentifierService for S {}
+        let app = sbi_ext::eees_ue_identifier::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-ueidentifier/v1/fetch"),
+            ("POST", "/eees-ueidentifier/v1/get"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_ue_identifier: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_ue_location::server::EeesUeLocationService for S {}
+        let app = sbi_ext::eees_ue_location::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/eees-uelocation/v1/fetch"),
+            ("POST", "/eees-uelocation/v1/subscriptions"),
+            ("GET", "/eees-uelocation/v1/subscriptions/x1"),
+            ("PUT", "/eees-uelocation/v1/subscriptions/x1"),
+            ("PATCH", "/eees-uelocation/v1/subscriptions/x1"),
+            ("DELETE", "/eees-uelocation/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_ue_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npkmf_discovery::server::NpkmfDiscoveryService for S {}
+        let app = sbi_ext::npkmf_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/npkmf-discovery/v1/x1/announce-authorize/x1"),
+            ("PUT", "/npkmf-discovery/v1/x1/monitor-key/x1"),
+            ("PUT", "/npkmf-discovery/v1/x1/discovery-key/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npkmf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npkmf_pkmf_key_request::server::NpkmfPkmfKeyRequestService for S {}
+        let app = sbi_ext::npkmf_pkmf_key_request::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/npkmf-keyrequest/v1/prose-keys/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npkmf_pkmf_key_request: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::npkmf_user_id::server::NpkmfUserIdService for S {}
+        let app = sbi_ext::npkmf_user_id::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/npkmf-userid/v1/resolve-id")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "npkmf_user_id: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_gba_sdm::server::NhssGbaSdmService for S {}
+        let app = sbi_ext::nhss_gba_sdm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nhss-gba-sdm/v1/x1/subscriber-data"),
+            ("POST", "/nhss-gba-sdm/v1/x1/subscriptions"),
+            ("DELETE", "/nhss-gba-sdm/v1/x1/subscriptions/x1"),
+            ("PATCH", "/nhss-gba-sdm/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_gba_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_gba_ueau::server::NhssGbaUeauService for S {}
+        let app = sbi_ext::nhss_gba_ueau::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [(
+            "POST",
+            "/nhss-gba-ueau/v1/x1/security-information/generate-auth-data",
+        )] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_gba_ueau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ims_ee::server::NhssImsEeService for S {}
+        let app = sbi_ext::nhss_ims_ee::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nhss-ims-ee/v1/x1/ee-subscriptions"),
+            ("DELETE", "/nhss-ims-ee/v1/x1/ee-subscriptions/x1"),
+            ("PATCH", "/nhss-ims-ee/v1/x1/ee-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ims_sdm::server::NhssImsSdmService for S {}
+        let app = sbi_ext::nhss_ims_sdm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nhss-ims-sdm/v1/x1/ims-data/registration-status"),
+            ("GET", "/nhss-ims-sdm/v1/x1/ims-data/profile-data"),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/ims-data/profile-data/priority-levels",
+            ),
+            ("GET", "/nhss-ims-sdm/v1/x1/ims-data/profile-data/ifcs"),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/ims-data/profile-data/service-level-trace-information",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/ims-data/profile-data/charging-info",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/ims-data/location-data/server-name",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/ims-data/location-data/scscf-capabilities",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/ims-data/location-data/scscf-selection-assistance-info",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/access-data/ps-domain/location-data",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/access-data/cs-domain/location-data",
+            ),
+            ("PUT", "/nhss-ims-sdm/v1/x1/repository-data/x1"),
+            ("DELETE", "/nhss-ims-sdm/v1/x1/repository-data/x1"),
+            ("GET", "/nhss-ims-sdm/v1/x1/repository-data/x1"),
+            ("GET", "/nhss-ims-sdm/v1/x1/identities/msisdns"),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/identities/ims-associated-identities",
+            ),
+            ("GET", "/nhss-ims-sdm/v1/x1/identities/private-identities"),
+            ("GET", "/nhss-ims-sdm/v1/x1/srvcc-data"),
+            ("PATCH", "/nhss-ims-sdm/v1/x1/srvcc-data"),
+            ("GET", "/nhss-ims-sdm/v1/x1/service-data/psi-status"),
+            ("PATCH", "/nhss-ims-sdm/v1/x1/service-data/psi-status"),
+            ("GET", "/nhss-ims-sdm/v1/x1/service-data/dsai"),
+            ("PATCH", "/nhss-ims-sdm/v1/x1/service-data/dsai"),
+            (
+                "PUT",
+                "/nhss-ims-sdm/v1/x1/service-data/sms-registration-info",
+            ),
+            (
+                "DELETE",
+                "/nhss-ims-sdm/v1/x1/service-data/sms-registration-info",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/service-data/sms-registration-info",
+            ),
+            ("GET", "/nhss-ims-sdm/v1/x1/identities/imeisv"),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ip-address",
+            ),
+            ("GET", "/nhss-ims-sdm/v1/x1/access-data/ps-domain/tads-info"),
+            (
+                "POST",
+                "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ue-reach-subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ue-reach-subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ue-reach-subscriptions/x1",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/access-data/ps-domain/user-state",
+            ),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/access-data/cs-domain/user-state",
+            ),
+            ("GET", "/nhss-ims-sdm/v1/x1/access-data/cs-domain/csrn"),
+            (
+                "GET",
+                "/nhss-ims-sdm/v1/x1/access-data/wireline-domain/reference-location",
+            ),
+            ("POST", "/nhss-ims-sdm/v1/x1/subscriptions"),
+            ("DELETE", "/nhss-ims-sdm/v1/x1/subscriptions/x1"),
+            ("PATCH", "/nhss-ims-sdm/v1/x1/subscriptions/x1"),
+            ("POST", "/nhss-ims-sdm/v1/shared-data-subscriptions"),
+            ("DELETE", "/nhss-ims-sdm/v1/shared-data-subscriptions/x1"),
+            ("PATCH", "/nhss-ims-sdm/v1/shared-data-subscriptions/x1"),
+            ("GET", "/nhss-ims-sdm/v1/shared-data"),
+            ("GET", "/nhss-ims-sdm/v1/x1/repository-data"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ims_uecm::server::NhssImsUecmService for S {}
+        let app = sbi_ext::nhss_ims_uecm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nhss-ims-uecm/v1/x1/authorize"),
+            ("PUT", "/nhss-ims-uecm/v1/x1/scscf-registration"),
+            (
+                "PUT",
+                "/nhss-ims-uecm/v1/x1/scscf-registration/scscf-restoration-info",
+            ),
+            (
+                "GET",
+                "/nhss-ims-uecm/v1/x1/scscf-registration/scscf-restoration-info",
+            ),
+            (
+                "DELETE",
+                "/nhss-ims-uecm/v1/x1/scscf-registration/scscf-restoration-info",
+            ),
+            ("GET", "/nhss-ims-uecm/v1/x1/imsas-registrations"),
+            ("PUT", "/nhss-ims-uecm/v1/x1/imsas-registrations/x1"),
+            ("DELETE", "/nhss-ims-uecm/v1/x1/imsas-registrations/x1"),
+            ("GET", "/nhss-ims-uecm/v1/x1/imsas-registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_uecm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ee::server::NhssEeService for S {}
+        let app = sbi_ext::nhss_ee::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nhss-ee/v1/x1/ee-subscriptions"),
+            ("DELETE", "/nhss-ee/v1/x1/ee-subscriptions/x1"),
+            ("PATCH", "/nhss-ee/v1/x1/ee-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_pp::server::NhssPpService for S {}
+        let app = sbi_ext::nhss_pp::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/nhss-pp/v1/x1/pp-data-store/x1"),
+            ("DELETE", "/nhss-pp/v1/x1/pp-data-store/x1"),
+            ("GET", "/nhss-pp/v1/x1/pp-data-store/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_pp: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_sdm::server::NhssSdmService for S {}
+        let app = sbi_ext::nhss_sdm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nhss-sdm/v1/x1/ue-context-in-pgw-data"),
+            ("POST", "/nhss-sdm/v1/x1/subscriptions"),
+            ("DELETE", "/nhss-sdm/v1/x1/subscriptions/x1"),
+            ("PATCH", "/nhss-sdm/v1/x1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ueau::server::NhssUeauService for S {}
+        let app = sbi_ext::nhss_ueau::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nhss-ueau/v1/generate-av")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ueau: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_uecm::server::NhssUecmService for S {}
+        let app = sbi_ext::nhss_uecm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nhss-uecm/v1/deregister-sn"),
+            ("POST", "/nhss-uecm/v1/imei-update"),
+            ("POST", "/nhss-uecm/v1/roaming-status-update"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_uecm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nupf_get_ue_private_i_paddr_and_identifiers::server::NupfGetUePrivateIPaddrAndIdentifiersService for S {}
+        let app = sbi_ext::nupf_get_ue_private_i_paddr_and_identifiers::server::router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("GET", "/nupf-gueip/v1/ue-ip-info")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nupf_get_ue_private_i_paddr_and_identifiers: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ntsctsf_asti::server::NtsctsfAstiService for S {}
+        let app = sbi_ext::ntsctsf_asti::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ntsctsf-asti/v1/configurations"),
+            ("POST", "/ntsctsf-asti/v1/configurations/retrieve"),
+            ("PUT", "/ntsctsf-asti/v1/configurations/x1"),
+            ("DELETE", "/ntsctsf-asti/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ntsctsf_asti: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ntsctsf_time_synchronization::server::NtsctsfTimeSynchronizationService for S {}
+        let app = sbi_ext::ntsctsf_time_synchronization::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ntsctsf-time-sync/v1/subscriptions"),
+            ("GET", "/ntsctsf-time-sync/v1/subscriptions/x1"),
+            ("PUT", "/ntsctsf-time-sync/v1/subscriptions/x1"),
+            ("DELETE", "/ntsctsf-time-sync/v1/subscriptions/x1"),
+            (
+                "POST",
+                "/ntsctsf-time-sync/v1/subscriptions/x1/configurations",
+            ),
+            (
+                "GET",
+                "/ntsctsf-time-sync/v1/subscriptions/x1/configurations/x1",
+            ),
+            (
+                "PUT",
+                "/ntsctsf-time-sync/v1/subscriptions/x1/configurations/x1",
+            ),
+            (
+                "DELETE",
+                "/ntsctsf-time-sync/v1/subscriptions/x1/configurations/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ntsctsf_time_synchronization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::a_io_te_a_io_t_device_history::server::AIoTeAIoTDeviceHistoryService for S {}
+        let app = sbi_ext::a_io_te_a_io_t_device_history::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aiote-history/v1/query-dev")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "a_io_te_a_io_t_device_history: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::a_io_te_statistical_a_io_t_inventory::server::AIoTeStatisticalAIoTInventoryService for S {}
+        let app =
+            sbi_ext::a_io_te_statistical_a_io_t_inventory::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aiote-statinv/v1/subscriptions"),
+            ("GET", "/aiote-statinv/v1/subscriptions/x1"),
+            ("PUT", "/aiote-statinv/v1/subscriptions/x1"),
+            ("PATCH", "/aiote-statinv/v1/subscriptions/x1"),
+            ("DELETE", "/aiote-statinv/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "a_io_te_statistical_a_io_t_inventory: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naiotf_a_io_t::server::NaiotfAIoTService for S {}
+        let app = sbi_ext::naiotf_a_io_t::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/naiotf-aiot/v1/request-inv"),
+            ("POST", "/naiotf-aiot/v1/request-cmd"),
+            ("GET", "/naiotf-aiot/v1/subscriptions"),
+            ("POST", "/naiotf-aiot/v1/subscriptions"),
+            ("GET", "/naiotf-aiot/v1/subscriptions/x1"),
+            ("PUT", "/naiotf-aiot/v1/subscriptions/x1"),
+            ("PATCH", "/naiotf-aiot/v1/subscriptions/x1"),
+            ("DELETE", "/naiotf-aiot/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naiotf_a_io_t: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nscp_event_exposure::server::NscpEventExposureService for S {}
+        let app = sbi_ext::nscp_event_exposure::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nscp-ee/v1/subscriptions"),
+            ("PATCH", "/nscp-ee/v1/subscriptions/x1"),
+            ("DELETE", "/nscp-ee/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nscp_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nlmf_broadcast::server::NlmfBroadcastService for S {}
+        let app = sbi_ext::nlmf_broadcast::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nlmf-broadcast/v1/cipher-key-data")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nlmf_broadcast: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::jose_protected_message_forwarding::server::JoseProtectedMessageForwardingService for S {}
+        let app =
+            sbi_ext::jose_protected_message_forwarding::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/n32f-forward/v1/n32f-process"),
+            ("OPTIONS", "/n32f-forward/v1/n32f-process"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "jose_protected_message_forwarding: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sepp_telescopic_fqdn_mapping::server::SeppTelescopicFqdnMappingService for S {}
+        let app = sbi_ext::sepp_telescopic_fqdn_mapping::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/nsepp-telescopic/v1/mapping")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sepp_telescopic_fqdn_mapping: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ndccf_context_management::server::NdccfContextManagementService for S {}
+        let app = sbi_ext::ndccf_context_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "POST",
+                "/ndccf-contextmanagement/v1/data-collection-profiles",
+            ),
+            (
+                "DELETE",
+                "/ndccf-contextmanagement/v1/data-collection-profiles/x1",
+            ),
+            (
+                "PUT",
+                "/ndccf-contextmanagement/v1/data-collection-profiles/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndccf_context_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nadrf_ml_model_management::server::NadrfMlModelManagementService for S {}
+        let app = sbi_ext::nadrf_ml_model_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nadrf-mlmodelmanagement/v1/mlmodel-store-records"),
+            ("GET", "/nadrf-mlmodelmanagement/v1/mlmodel-store-records"),
+            (
+                "DELETE",
+                "/nadrf-mlmodelmanagement/v1/mlmodel-store-records/x1",
+            ),
+            (
+                "PUT",
+                "/nadrf-mlmodelmanagement/v1/mlmodel-store-records/x1",
+            ),
+            ("POST", "/nadrf-mlmodelmanagement/v1/remove-stored-mlmodel"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nadrf_ml_model_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmfaf_3da_data_management::server::Nmfaf3daDataManagementService for S {}
+        let app = sbi_ext::nmfaf_3da_data_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nmfaf-3dadatamanagement/v1/configurations"),
+            ("PUT", "/nmfaf-3dadatamanagement/v1/configurations/x1"),
+            ("DELETE", "/nmfaf-3dadatamanagement/v1/configurations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmfaf_3da_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmfaf_context_management::server::NmfafContextManagementService for S {}
+        let app = sbi_ext::nmfaf_context_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nmfaf-contextmanagement/v1/transfer")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmfaf_context_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nipsmgw_sm_service::server::NipsmgwSmServiceService for S {}
+        let app = sbi_ext::nipsmgw_sm_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/nipsmgw-smservice/v1/mt-sm-infos/x1"),
+            ("POST", "/nipsmgw-smservice/v1/mt-sm-infos/x1/sendsms"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nipsmgw_sm_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nrouter_sm_service::server::NrouterSmServiceService for S {}
+        let app = sbi_ext::nrouter_sm_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("PUT", "/nrouter-smservice/v1/mt-sm-infos/x1"),
+            ("POST", "/nrouter-smservice/v1/mt-sm-infos/x1/sendsms"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nrouter_sm_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmnpf_np_status::server::NmnpfNpStatusService for S {}
+        let app = sbi_ext::nmnpf_np_status::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("GET", "/nmnpf-npstatus/v1/x1")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmnpf_np_status: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::niwmsc_sm_service::server::NiwmscSmServiceService for S {}
+        let app = sbi_ext::niwmsc_sm_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/niwmsc-smservice/v1/mo-sm-infos/x1/sendsms")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "niwmsc_sm_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbsf_mbs_user_data_ingest_session::server::NmbsfMbsUserDataIngestSessionService for S {}
+        let app =
+            sbi_ext::nmbsf_mbs_user_data_ingest_session::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nmbsf-mbs-ud-ingest/v1/sessions"),
+            ("POST", "/nmbsf-mbs-ud-ingest/v1/sessions"),
+            ("GET", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
+            ("PUT", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
+            ("PATCH", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
+            ("DELETE", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
+            ("GET", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions"),
+            ("POST", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions"),
+            ("GET", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
+            ("PUT", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
+            ("PATCH", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
+            ("DELETE", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbsf_mbs_user_data_ingest_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbsf_mbs_user_service::server::NmbsfMbsUserServiceService for S {}
+        let app = sbi_ext::nmbsf_mbs_user_service::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nmbsf-mbs-us/v1/mbs-user-services"),
+            ("POST", "/nmbsf-mbs-us/v1/mbs-user-services"),
+            ("GET", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
+            ("PUT", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
+            ("PATCH", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
+            ("DELETE", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbsf_mbs_user_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbstf_dist_session::server::NmbstfDistSessionService for S {}
+        let app = sbi_ext::nmbstf_dist_session::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nmbstf-distsession/v1/dist-sessions"),
+            ("PATCH", "/nmbstf-distsession/v1/dist-sessions/x1"),
+            ("DELETE", "/nmbstf-distsession/v1/dist-sessions/x1"),
+            ("GET", "/nmbstf-distsession/v1/dist-sessions/x1"),
+            (
+                "POST",
+                "/nmbstf-distsession/v1/dist-sessions/x1/subscriptions",
+            ),
+            (
+                "DELETE",
+                "/nmbstf-distsession/v1/dist-sessions/x1/subscriptions/x1",
+            ),
+            (
+                "PATCH",
+                "/nmbstf-distsession/v1/dist-sessions/x1/subscriptions/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbstf_dist_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pin_as_registration::server::PinAsRegistrationService for S {}
+        let app = sbi_ext::pin_as_registration::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/pin-as-registration/v1/registrations"),
+            ("GET", "/pin-as-registration/v1/registrations/x1"),
+            ("PUT", "/pin-as-registration/v1/registrations/x1"),
+            ("PATCH", "/pin-as-registration/v1/registrations/x1"),
+            ("DELETE", "/pin-as-registration/v1/registrations/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pin_as_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pin_as_service_continuity::server::PinAsServiceContinuityService for S {}
+        let app = sbi_ext::pin_as_service_continuity::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/pin-as-servicecontinuity/v1/subscriptions"),
+            ("GET", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
+            ("PUT", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
+            ("PATCH", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
+            ("DELETE", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pin_as_service_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pin_as_service_switch::server::PinAsServiceSwitchService for S {}
+        let app = sbi_ext::pin_as_service_switch::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/pin-as-serviceswitch/v1/subscriptions"),
+            ("GET", "/pin-as-serviceswitch/v1/subscriptions/x1"),
+            ("PUT", "/pin-as-serviceswitch/v1/subscriptions/x1"),
+            ("PATCH", "/pin-as-serviceswitch/v1/subscriptions/x1"),
+            ("DELETE", "/pin-as-serviceswitch/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pin_as_service_switch: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nslpkmf_discovery::server::NslpkmfDiscoveryService for S {}
+        let app = sbi_ext::nslpkmf_discovery::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            (
+                "PUT",
+                "/Nslpkmf-discovery/v1/x1/announcement-authorization/x1",
+            ),
+            ("PUT", "/Nslpkmf-discovery/v1/x1/monitor-authorization/x1"),
+            ("PUT", "/Nslpkmf-discovery/v1/x1/discovery-authorization/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nslpkmf_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nslpkmf_slpkmf_key_request::server::NslpkmfSlpkmfKeyRequestService for S {}
+        let app = sbi_ext::nslpkmf_slpkmf_key_request::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nslpkmf-keyrequest/v1/ranging-keys/request")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nslpkmf_slpkmf_key_request: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_dnai_mapping::server::NnefDnaiMappingService for S {}
+        let app = sbi_ext::nnef_dnai_mapping::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-dnai-mapping/v1/subscriptions"),
+            ("GET", "/nnef-dnai-mapping/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-dnai-mapping/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_dnai_mapping: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_ecs_address::server::NnefEcsAddressService for S {}
+        let app = sbi_ext::nnef_ecs_address::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-ecs-addr-cfg-info/v1/subscriptions"),
+            ("GET", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
+            ("PUT", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
+            ("PATCH", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_ecs_address: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_inference::server::NnefInferenceService for S {}
+        let app = sbi_ext::nnef_inference::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-inference/v1/subscriptions"),
+            ("PUT", "/nnef-inference/v1/subscriptions/x1"),
+            ("PATCH", "/nnef-inference/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-inference/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_traffic_influence_data::server::NnefTrafficInfluenceDataService for S {}
+        let app = sbi_ext::nnef_traffic_influence_data::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-traffic-influence-data/v1/subscriptions"),
+            ("GET", "/nnef-traffic-influence-data/v1/subscriptions/x1"),
+            ("PUT", "/nnef-traffic-influence-data/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-traffic-influence-data/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_traffic_influence_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_training::server::NnefTrainingService for S {}
+        let app = sbi_ext::nnef_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-training/v1/subscriptions"),
+            ("PUT", "/nnef-training/v1/subscriptions/x1"),
+            ("PATCH", "/nnef-training/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-training/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_ue_id::server::NnefUeIdService for S {}
+        let app = sbi_ext::nnef_ue_id::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-ueid/v1/fetch"),
+            ("POST", "/nnef-ueid/v1/get-ueid-mapping"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_ue_id: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_vfl_inference::server::NnefVflInferenceService for S {}
+        let app = sbi_ext::nnef_vfl_inference::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-vfl-inference/v1/subscriptions"),
+            ("GET", "/nnef-vfl-inference/v1/subscriptions/x1"),
+            ("PUT", "/nnef-vfl-inference/v1/subscriptions/x1"),
+            ("PATCH", "/nnef-vfl-inference/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-vfl-inference/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_vfl_training::server::NnefVflTrainingService for S {}
+        let app = sbi_ext::nnef_vfl_training::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nnef-vfl-training/v1/subscriptions"),
+            ("GET", "/nnef-vfl-training/v1/subscriptions/x1"),
+            ("PUT", "/nnef-vfl-training/v1/subscriptions/x1"),
+            ("PATCH", "/nnef-vfl-training/v1/subscriptions/x1"),
+            ("DELETE", "/nnef-vfl-training/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudsf_data_repository::server::NudsfDataRepositoryService for S {}
+        let app = sbi_ext::nudsf_data_repository::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudsf-dr/v1/x1/x1/records"),
+            ("DELETE", "/nudsf-dr/v1/x1/x1/records"),
+            ("GET", "/nudsf-dr/v1/x1/x1/records/x1"),
+            ("PUT", "/nudsf-dr/v1/x1/x1/records/x1"),
+            ("PATCH", "/nudsf-dr/v1/x1/x1/records/x1"),
+            ("DELETE", "/nudsf-dr/v1/x1/x1/records/x1"),
+            ("GET", "/nudsf-dr/v1/x1/x1/records/x1/meta"),
+            ("PATCH", "/nudsf-dr/v1/x1/x1/records/x1/meta"),
+            ("GET", "/nudsf-dr/v1/x1/x1/records/x1/blocks"),
+            ("GET", "/nudsf-dr/v1/x1/x1/records/x1/blocks/x1"),
+            ("PUT", "/nudsf-dr/v1/x1/x1/records/x1/blocks/x1"),
+            ("DELETE", "/nudsf-dr/v1/x1/x1/records/x1/blocks/x1"),
+            ("GET", "/nudsf-dr/v1/x1/x1/subs-to-notify"),
+            ("GET", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
+            ("DELETE", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
+            ("PATCH", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
+            ("PUT", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
+            ("GET", "/nudsf-dr/v1/x1/x1/meta-schemas/x1"),
+            ("PUT", "/nudsf-dr/v1/x1/x1/meta-schemas/x1"),
+            ("DELETE", "/nudsf-dr/v1/x1/x1/meta-schemas/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudsf_data_repository: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudsf_timer::server::NudsfTimerService for S {}
+        let app = sbi_ext::nudsf_timer::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nudsf-timer/v1/x1/x1/timers"),
+            ("DELETE", "/nudsf-timer/v1/x1/x1/timers"),
+            ("PUT", "/nudsf-timer/v1/x1/x1/timers/x1"),
+            ("PATCH", "/nudsf-timer/v1/x1/x1/timers/x1"),
+            ("DELETE", "/nudsf-timer/v1/x1/x1/timers/x1"),
+            ("GET", "/nudsf-timer/v1/x1/x1/timers/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudsf_timer: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nucmf_uercm::server::NucmfUercmService for S {}
+        let app = sbi_ext::nucmf_uercm::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("GET", "/nucmf-uecm/v1/dic-entries"),
+            ("POST", "/nucmf-uecm/v1/dic-entries"),
+            ("GET", "/nucmf-uecm/v1/dic-entries/x1"),
+            ("POST", "/nucmf-uecm/v1/subscriptions"),
+            ("DELETE", "/nucmf-uecm/v1/subscriptions/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nucmf_uercm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nucmf_provisioning::server::NucmfProvisioningService for S {}
+        let app = sbi_ext::nucmf_provisioning::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nucmf-provisioning/v1/provisionings"),
+            ("GET", "/nucmf-provisioning/v1/provisionings/x1"),
+            ("PATCH", "/nucmf-provisioning/v1/provisionings/x1"),
+            ("PUT", "/nucmf-provisioning/v1/provisionings/x1"),
+            ("DELETE", "/nucmf-provisioning/v1/provisionings/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nucmf_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nchf_offline_only_charging::server::NchfOfflineOnlyChargingService for S {}
+        let app = sbi_ext::nchf_offline_only_charging::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nchf-offlineonlycharging/v1/offlinechargingdata"),
+            (
+                "POST",
+                "/nchf-offlineonlycharging/v1/offlinechargingdata/x1/update",
+            ),
+            (
+                "POST",
+                "/nchf-offlineonlycharging/v1/offlinechargingdata/x1/release",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nchf_offline_only_charging: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    assert_eq!(sent, 1539);
+}
+
+#[tokio::test]
+async fn every_callback_is_reachable_at_its_route() {
+    use tower::ServiceExt;
+    let mut sent = 0;
+    {
+        struct S;
+        impl sbi_ext::lms_information::server::LmsInformationNotifications for S {}
+        let app = sbi_ext::lms_information::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/location_request_response"),
+            ("POST", "/subscription_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "lms_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::lms_reporting::server::LmsReportingNotifications for S {}
+        let app = sbi_ext::lms_reporting::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/location_configuration"),
+            ("POST", "/location_request"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "lms_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_info::server::NsceSliceInfoNotifications for S {}
+        let app = sbi_ext::nsce_slice_info::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/slice_notification"),
+            ("POST", "/inter_plmn_slice_notification"),
+            ("POST", "/ns_info_delivery"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl
+            sbi_ext::ss_sm_data_source_registration::server::SsSmDataSourceRegistrationNotifications
+            for S
+        {
+        }
+        let app = sbi_ext::ss_sm_data_source_registration::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/data_source_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_data_source_registration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_service_provisioning::server::EecsServiceProvisioningNotifications for S {}
+        let app =
+            sbi_ext::eecs_service_provisioning::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_service_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_acr_events::server::EeesAcrEventsNotifications for S {}
+        let app = sbi_ext::eees_acr_events::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_acr_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eas_discovery::server::EeesEasDiscoveryNotifications for S {}
+        let app = sbi_ext::eees_eas_discovery::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eas_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::adae_service_configuration::server::AdaeServiceConfigurationNotifications for S {}
+        let app =
+            sbi_ext::adae_service_configuration::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/notification_uri"),
+            ("POST", "/notification_uri2"),
+            ("POST", "/notification_uri3"),
+            ("POST", "/notification_uri4"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "adae_service_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimlec_hfl_training::server::AimlecHflTrainingNotifications for S {}
+        let app = sbi_ext::aimlec_hfl_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notif_uri")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimlec_hfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::chargeable_party::server::ChargeablePartyNotifications for S {}
+        let app = sbi_ext::chargeable_party::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "chargeable_party: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::device_triggering::server::DeviceTriggeringNotifications for S {}
+        let app = sbi_ext::device_triggering::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "device_triggering: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::gm_dvia_mbm_sby_mb2::server::GmDviaMbmSbyMb2Notifications for S {}
+        let app = sbi_ext::gm_dvia_mbm_sby_mb2::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/g_md_by_mb2_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "gm_dvia_mbm_sby_mb2: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::gm_dvia_mbm_sbyx_mb::server::GmDviaMbmSbyxMbNotifications for S {}
+        let app = sbi_ext::gm_dvia_mbm_sbyx_mb::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/g_md_byx_mb_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "gm_dvia_mbm_sbyx_mb: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nidd::server::NiddNotifications for S {}
+        let app = sbi_ext::nidd::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/nidd_configuration_status_notification"),
+            ("POST", "/nidd_uplink_data_notification"),
+            ("POST", "/nidd_downlink_data_delivery_status_notification"),
+            ("POST", "/gmd_nidd_downlink_data_delivery_notification"),
+            ("POST", "/manage_port_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nidd: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::np_configuration::server::NpConfigurationNotifications for S {}
+        let app = sbi_ext::np_configuration::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "np_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::reporting_network_status::server::ReportingNetworkStatusNotifications for S {}
+        let app =
+            sbi_ext::reporting_network_status::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "reporting_network_status: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_ims_ee::server::NimsasImsEeNotifications for S {}
+        let app = sbi_ext::nimsas_ims_ee::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_ims_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_ims_session_management::server::NimsasImsSessionManagementNotifications for S {}
+        let app =
+            sbi_ext::nimsas_ims_session_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_ims_session_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nimsas_session_event_control::server::NimsasSessionEventControlNotifications for S {}
+        let app =
+            sbi_ext::nimsas_session_event_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ee_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nimsas_session_event_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ndcsf_event_exposure::server::NdcsfEventExposureNotifications for S {}
+        let app = sbi_ext::ndcsf_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ndcsf_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_api_invoker_management_api::server::CapifApiInvokerManagementApiNotifications for S {}
+        let app = sbi_ext::capif_api_invoker_management_api::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_api_invoker_management_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_events_api::server::CapifEventsApiNotifications for S {}
+        let app = sbi_ext::capif_events_api::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_events_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::capif_security_api::server::CapifSecurityApiNotifications for S {}
+        let app = sbi_ext::capif_security_api::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "capif_security_api: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_authentication::server::NafAuthenticationNotifications for S {}
+        let app = sbi_ext::naf_authentication::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/reauth_revoke_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_authentication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_authentication::server::NnefAuthenticationNotifications for S {}
+        let app = sbi_ext::nnef_authentication::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/auth_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_authentication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_c2_operation_mode_management::server::UaeC2OperationModeManagementNotifications for S {}
+        let app = sbi_ext::uae_c2_operation_mode_management::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/c2mode-mngt-completion"),
+            ("POST", "/inform-selec-c2mode"),
+            ("POST", "/inform-c2mode-switch"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_c2_operation_mode_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_change_uss_management::server::UaeChangeUssManagementNotifications for S {}
+        let app =
+            sbi_ext::uae_change_uss_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/uss_change_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_change_uss_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_daa_support::server::UaeDaaSupportNotifications for S {}
+        let app = sbi_ext::uae_daa_support::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/daa-policy"), ("POST", "/daa-events")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_daa_support: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_flight_path_monitoring::server::UaeFlightPathMonitoringNotifications for S {}
+        let app =
+            sbi_ext::uae_flight_path_monitoring::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify-comp"), ("POST", "/notify-events")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_flight_path_monitoring: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_ntz_management::server::UaeNtzManagementNotifications for S {}
+        let app = sbi_ext::uae_ntz_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify-comp"), ("POST", "/notify-events")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_ntz_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_realtime_uav_status::server::UaeRealtimeUavStatusNotifications for S {}
+        let app = sbi_ext::uae_realtime_uav_status::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/uav-status")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_realtime_uav_status: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uae_uav_dynamic_info::server::UaeUavDynamicInfoNotifications for S {}
+        let app = sbi_ext::uae_uav_dynamic_info::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/uav_dyn_info_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uae_uav_dynamic_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nadm_dm::server::NadmDmNotifications for S {}
+        let app = sbi_ext::nadm_dm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/aiotf_deregistration_notification"),
+            ("POST", "/target_af_info_notification"),
+            ("POST", "/af_authorization_data_change_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nadm_dm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_call_control::server::MmTelCallControlNotifications for S {}
+        let app = sbi_ext::mm_tel_call_control::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ims_session_event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_call_control: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_call_event::server::MmTelCallEventNotifications for S {}
+        let app = sbi_ext::mm_tel_call_event::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ims_session_event_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_call_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mm_tel_dc_app_call::server::MmTelDcAppCallNotifications for S {}
+        let app = sbi_ext::mm_tel_dc_app_call::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/dc_media_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mm_tel_dc_app_call: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_fault_diagnosis::server::NsceFaultDiagnosisNotifications for S {}
+        let app = sbi_ext::nsce_fault_diagnosis::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/fault_diag_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_fault_diagnosis: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_info_collection::server::NsceInfoCollectionNotifications for S {}
+        let app = sbi_ext::nsce_info_collection::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/info_collect_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_info_collection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_inter_plmn_continuity::server::NsceInterPlmnContinuityNotifications for S {}
+        let app =
+            sbi_ext::nsce_inter_plmn_continuity::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/inter_plmn_serv_cont_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_inter_plmn_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_management_service_discovery::server::NsceManagementServiceDiscoveryNotifications for S {}
+        let app = sbi_ext::nsce_management_service_discovery::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/management_discovery_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_management_service_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_ns_optimization::server::NsceNsOptimizationNotifications for S {}
+        let app = sbi_ext::nsce_ns_optimization::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/net_slice_opt_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_ns_optimization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_net_slice_life_cycle_mngt::server::NsceNetSliceLifeCycleMngtNotifications for S {}
+        let app = sbi_ext::nsce_net_slice_life_cycle_mngt::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/net_slice_life_cycle_mngt_notif"),
+            ("POST", "/subscribe-qoe"),
+            ("POST", "/recommend"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_net_slice_life_cycle_mngt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_network_slice_adaptation::server::NsceNetworkSliceAdaptationNotifications for S {}
+        let app =
+            sbi_ext::nsce_network_slice_adaptation::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/adapt_status_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_network_slice_adaptation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_perf_monitoring::server::NscePerfMonitoringNotifications for S {}
+        let app = sbi_ext::nsce_perf_monitoring::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/monitoring_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_perf_monitoring: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_policy_management::server::NscePolicyManagementNotifications for S {}
+        let app = sbi_ext::nsce_policy_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/harmonization_notif"),
+            ("POST", "/pol_usage_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_policy_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_service_continuity::server::NsceServiceContinuityNotifications for S {}
+        let app = sbi_ext::nsce_service_continuity::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/edge_sc_requirement_notif"),
+            ("POST", "/edge_sc_negotiation_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_service_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_api_management::server::NsceSliceApiManagementNotifications for S {}
+        let app =
+            sbi_ext::nsce_slice_api_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/slice_api_config_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_api_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsce_slice_req_verify_and_align::server::NsceSliceReqVerifyAndAlignNotifications for S {}
+        let app = sbi_ext::nsce_slice_req_verify_and_align::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/slice_req_ver_align_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsce_slice_req_verify_and_align: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_s_an_management::server::SsSAnManagementNotifications for S {}
+        let app = sbi_ext::ss_s_an_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/spatial_anchors_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_s_an_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_s_an_usage::server::SsSAnUsageNotifications for S {}
+        let app = sbi_ext::ss_s_an_usage::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/spatial_anchors_usage_info_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_s_an_usage: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl
+            sbi_ext::ss_sm_data_source_subscription::server::SsSmDataSourceSubscriptionNotifications
+            for S
+        {
+        }
+        let app = sbi_ext::ss_sm_data_source_subscription::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/spatial_map_data_source_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_data_source_subscription: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sm_management::server::SsSmManagementNotifications for S {}
+        let app = sbi_ext::ss_sm_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/spatial_maps_notif"),
+            ("POST", "/spatial_maps_notif2"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sm_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_aimle_client_selection::server::AimlesAimleClientSelectionNotifications for S {}
+        let app =
+            sbi_ext::aimles_aimle_client_selection::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_aimle_client_selection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_assisted_ml_model_selection::server::AimlesAssistedMlModelSelectionNotifications for S {}
+        let app = sbi_ext::aimles_assisted_ml_model_selection::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_assisted_ml_model_selection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_data_management::server::AimlesDataManagementNotifications for S {}
+        let app = sbi_ext::aimles_data_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/aimle_data_mngt_assist_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_maintenance::server::AimlesMlModelMaintenanceNotifications for S {}
+        let app =
+            sbi_ext::aimles_ml_model_maintenance::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_maintenance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_perf_evaluation::server::AimlesMlModelPerfEvaluationNotifications for S {}
+        let app = sbi_ext::aimles_ml_model_perf_evaluation::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_perf_evaluation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_perf_monitor::server::AimlesMlModelPerfMonitorNotifications for S {}
+        let app =
+            sbi_ext::aimles_ml_model_perf_monitor::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ml_mdl_perf_monit_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_perf_monitor: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_retrieval::server::AimlesMlModelRetrievalNotifications for S {}
+        let app =
+            sbi_ext::aimles_ml_model_retrieval::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_retrieval: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_ml_model_training::server::AimlesMlModelTrainingNotifications for S {}
+        let app =
+            sbi_ext::aimles_ml_model_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_ml_model_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aimles_split_op_event::server::AimlesSplitOpEventNotifications for S {}
+        let app = sbi_ext::aimles_split_op_event::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aimles_split_op_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mlr_fl_events::server::MlrFlEventsNotifications for S {}
+        let app = sbi_ext::mlr_fl_events::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/fl_evts_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mlr_fl_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_application_requirement::server::VaeApplicationRequirementNotifications for S {}
+        let app =
+            sbi_ext::vae_application_requirement::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify_network_resource")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_application_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_dynamic_group::server::VaeDynamicGroupNotifications for S {}
+        let app = sbi_ext::vae_dynamic_group::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify_dynamic_group")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_dynamic_group: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_hd_map_dynamic_info::server::VaeHdMapDynamicInfoNotifications for S {}
+        let app = sbi_ext::vae_hd_map_dynamic_info::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify_hd_map_dynamic_info")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_hd_map_dynamic_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_message_delivery::server::VaeMessageDeliveryNotifications for S {}
+        let app = sbi_ext::vae_message_delivery::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/uplink_message_delivery"),
+            ("POST", "/recept_report_of_downlink_mesage_delivery"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_message_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_pc5_provisioning_requirement::server::VaePc5ProvisioningRequirementNotifications for S {}
+        let app = sbi_ext::vae_pc5_provisioning_requirement::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_resut_of_multi_operation_pc5_provisioning")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_pc5_provisioning_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_service_and_qo_s_control_info::server::VaeServiceAndQoSControlInfoNotifications for S {}
+        let app = sbi_ext::vae_service_and_qo_s_control_info::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/req-qos-adapt"), ("POST", "/qos-change")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_service_and_qo_s_control_info: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_session_oriented_service::server::VaeSessionOrientedServiceNotifications for S {}
+        let app =
+            sbi_ext::vae_session_oriented_service::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notify_resut_of_session_oriented_service")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_session_oriented_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vae_vru_zone_management::server::VaeVruZoneManagementNotifications for S {}
+        let app = sbi_ext::vae_vru_zone_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/enter_leave_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vae_vru_zone_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudr_dr::server::NudrDrNotifications for S {}
+        let app = sbi_ext::nudr_dr::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/restoration_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudr_dr: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudr_group_i_dmap::server::NudrGroupIDmapNotifications for S {}
+        let app = sbi_ext::nudr_group_i_dmap::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/on_group_id_map_change")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudr_group_i_dmap: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::aiot_data::server::AiotDataNotifications for S {}
+        let app = sbi_ext::aiot_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/af_authorization_data_change_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "aiot_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_a_io_t::server::NamfAIoTNotifications for S {}
+        let app = sbi_ext::namf_a_io_t::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/a_io_t_information_notif"),
+            ("POST", "/a_io_tdoa_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_a_io_t: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_mbs_broadcast::server::NamfMbsBroadcastNotifications for S {}
+        let app = sbi_ext::namf_mbs_broadcast::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/context_status_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_mbs_broadcast: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_mbs_communication::server::NamfMbsCommunicationNotifications for S {}
+        let app = sbi_ext::namf_mbs_communication::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_mbs_communication: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::namf_mt::server::NamfMtNotifications for S {}
+        let app = sbi_ext::namf_mt::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/reachability_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "namf_mt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::exposure_data::server::ExposureDataNotifications for S {}
+        let app = sbi_ext::exposure_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/exposure_data_change_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "exposure_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnwdaf_roaming_analytics::server::NnwdafRoamingAnalyticsNotifications for S {}
+        let app =
+            sbi_ext::nnwdaf_roaming_analytics::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_roaming_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnwdaf_roaming_data::server::NnwdafRoamingDataNotifications for S {}
+        let app = sbi_ext::nnwdaf_roaming_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_roaming_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnwdaf_vfl_training::server::NnwdafVflTrainingNotifications for S {}
+        let app = sbi_ext::nnwdaf_vfl_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nwdaf_vfl_training_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnwdaf_vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nbsf_management::server::NbsfManagementNotifications for S {}
+        let app = sbi_ext::nbsf_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/stale_reg_notif"),
+            ("POST", "/my_notification"),
+            ("POST", "/stale_reg_notif2"),
+            ("POST", "/stale_reg_notif3"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nbsf_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::a_io_t::server::AIoTNotifications for S {}
+        let app = sbi_ext::a_io_t::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/a_io_t_operations_notif"),
+            ("POST", "/a_io_t_operations_notif2"),
+            ("POST", "/a_io_t_events_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "a_io_t: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::asti::server::AstiNotifications for S {}
+        let app = sbi_ext::asti::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/asti_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "asti: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::analytics_exposure::server::AnalyticsExposureNotifications for S {}
+        let app = sbi_ext::analytics_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "analytics_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::dnai_mapping::server::DnaiMappingNotifications for S {}
+        let app = sbi_ext::dnai_mapping::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/dnai_map_info_update_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "dnai_mapping: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ims_event_exposure::server::ImsEventExposureNotifications for S {}
+        let app = sbi_ext::ims_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/imsee_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ims_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ims_session_management::server::ImsSessionManagementNotifications for S {}
+        let app = sbi_ext::ims_session_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ims_session_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ims_session_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_group_msg_delivery::server::MbsGroupMsgDeliveryNotifications for S {}
+        let app = sbi_ext::mbs_group_msg_delivery::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/mbs_group_msg_del_status_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_group_msg_delivery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_session::server::MbsSessionNotifications for S {}
+        let app = sbi_ext::mbs_session::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/mbs_session_status_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbstmgi::server::MbstmgiNotifications for S {}
+        let app = sbi_ext::mbstmgi::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/tmgi_timer_expiry_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbstmgi: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::mbs_user_data_ingest_session::server::MbsUserDataIngestSessionNotifications for S {}
+        let app =
+            sbi_ext::mbs_user_data_ingest_session::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/mbs_user_data_ingest_session_status_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "mbs_user_data_ingest_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ms_event_exposure::server::MsEventExposureNotifications for S {}
+        let app = sbi_ext::ms_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ms_event_exposure_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ms_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::member_ue_selection_assistance::server::MemberUeSelectionAssistanceNotifications for S {}
+        let app = sbi_ext::member_ue_selection_assistance::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/member_ue_select_assist_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "member_ue_selection_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pdtq_policy_negotiation::server::PdtqPolicyNegotiationNotifications for S {}
+        let app = sbi_ext::pdtq_policy_negotiation::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/pdtq_warning_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pdtq_policy_negotiation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sensing_service::server::SensingServiceNotifications for S {}
+        let app = sbi_ext::sensing_service::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/sensing_result_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sensing_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::time_sync_exposure::server::TimeSyncExposureNotifications for S {}
+        let app = sbi_ext::time_sync_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/time_sync_subs_notification"),
+            ("POST", "/time_sync_config_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "time_sync_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::uav_flight_assistance::server::UavFlightAssistanceNotifications for S {}
+        let app = sbi_ext::uav_flight_assistance::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/uav_flight_assist_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "uav_flight_assistance: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ue_address::server::UeAddressNotifications for S {}
+        let app = sbi_ext::ue_address::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ue_address: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vfl_inference::server::VflInferenceNotifications for S {}
+        let app = sbi_ext::vfl_inference::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::vfl_training::server::VflTrainingNotifications for S {}
+        let app = sbi_ext::vfl_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/vfl_training_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnssaaf_nssaa::server::NnssaafNssaaNotifications for S {}
+        let app = sbi_ext::nnssaaf_nssaa::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/reauthentication_notification"),
+            ("POST", "/revocation_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnssaaf_nssaa: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_inference::server::NafInferenceNotifications for S {}
+        let app = sbi_ext::naf_inference::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_training::server::NafTrainingNotifications for S {}
+        let app = sbi_ext::naf_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/train_events_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_vfl_inference::server::NafVflInferenceNotifications for S {}
+        let app = sbi_ext::naf_vfl_inference::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_vfl_training::server::NafVflTrainingNotifications for S {}
+        let app = sbi_ext::naf_vfl_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbsmf_mbs_session::server::NmbsmfMbsSessionNotifications for S {}
+        let app = sbi_ext::nmbsmf_mbs_session::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/status_notification"),
+            ("POST", "/context_status_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbsmf_mbs_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naanf_akma::server::NaanfAkmaNotifications for S {}
+        let app = sbi_ext::naanf_akma::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/service_disablement_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naanf_akma: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnsacf_nsac::server::NnsacfNsacNotifications for S {}
+        let app = sbi_ext::nnsacf_nsac::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/eac_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnsacf_nsac: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::msgs_topiclist_event::server::MsgsTopiclistEventNotifications for S {}
+        let app = sbi_ext::msgs_topiclist_event::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/messaging_topic_list_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "msgs_topiclist_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_sm_context::server::NnefSmContextNotifications for S {}
+        let app = sbi_ext::nnef_sm_context::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/status_notify")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_sm_context: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nsenf_sensing_service::server::NsenfSensingServiceNotifications for S {}
+        let app = sbi_ext::nsenf_sensing_service::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/sensing_service_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nsenf_sensing_service: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_bdt::server::SddBdtNotifications for S {}
+        let app = sbi_ext::sdd_bdt::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/bdt_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_bdt: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_dd_context::server::SddDdContextNotifications for S {}
+        let app = sbi_ext::sdd_dd_context::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/inform-acr")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_dd_context: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_data_storage::server::SddDataStorageNotifications for S {}
+        let app = sbi_ext::sdd_data_storage::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/data_mngt_notif"), ("POST", "/data_del_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_data_storage: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_transmission::server::SddTransmissionNotifications for S {}
+        let app = sbi_ext::sdd_transmission::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/conn_status_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_transmission: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::sdd_transmission_quality_measurement::server::SddTransmissionQualityMeasurementNotifications for S {}
+        let app = sbi_ext::sdd_transmission_quality_measurement::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/trans_qual_meas_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "sdd_transmission_quality_measurement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_aadrf_data_management::server::SsAadrfDataManagementNotifications for S {}
+        let app =
+            sbi_ext::ss_aadrf_data_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification"), ("POST", "/del_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_aadrf_data_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_aiml_energy_consumption_analytics::server::SsAdaeAimlEnergyConsumptionAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_aiml_energy_consumption_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_analytics")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_aiml_energy_consumption_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_aiml_member_capability_analytics::server::SsAdaeAimlMemberCapabilityAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_aiml_member_capability_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/pa_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_aiml_member_capability_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_collision_detection_analytics::server::SsAdaeCollisionDetectionAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_collision_detection_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_collision_detection_event")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_collision_detection_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_edge_load_analytics::server::SsAdaeEdgeLoadAnalyticsNotifications for S {}
+        let app =
+            sbi_ext::ss_adae_edge_load_analytics::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notif_uri")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_edge_load_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_location_accuracy_analytics::server::SsAdaeLocationAccuracyAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_location_accuracy_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/laa_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_location_accuracy_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_location_related_ue_group_analytics::server::SsAdaeLocationRelatedUeGroupAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_location_related_ue_group_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_loc_rel_ue_event")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_location_related_ue_group_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_server_to_server_performance_analytics::server::SsAdaeServerToServerPerformanceAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_server_to_server_performance_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_server_to_server_performance")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_server_to_server_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_service_api_analytics::server::SsAdaeServiceApiAnalyticsNotifications for S {}
+        let app =
+            sbi_ext::ss_adae_service_api_analytics::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/saa_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_service_api_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_slice_performance_analytics::server::SsAdaeSlicePerformanceAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_slice_performance_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/sspa_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_slice_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_slice_usage_pattern_analytics::server::SsAdaeSliceUsagePatternAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_slice_usage_pattern_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/sup_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_slice_usage_pattern_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_ue2_ue_performance_analytics::server::SsAdaeUe2UePerformanceAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_ue2_ue_performance_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_u2_u_session_event")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_ue2_ue_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_ue_rat_connectivity_analytics::server::SsAdaeUeRatConnectivityAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_ue_rat_connectivity_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/ue_rat_conn_analytics_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_ue_rat_connectivity_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adae_val_performance_analytics::server::SsAdaeValPerformanceAnalyticsNotifications for S {}
+        let app = sbi_ext::ss_adae_val_performance_analytics::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/pa_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adae_val_performance_analytics: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_adccf_data_collection::server::SsAdccfDataCollectionNotifications for S {}
+        let app =
+            sbi_ext::ss_adccf_data_collection::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/data_collection_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_adccf_data_collection: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_confirm_location::server::SsConfirmLocationNotifications for S {}
+        let app = sbi_ext::ss_confirm_location::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/loc_confirm_usage_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_confirm_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_da_usage_report::server::SsDaUsageReportNotifications for S {}
+        let app = sbi_ext::ss_da_usage_report::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/da_usage_report_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_da_usage_report: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_events::server::SsEventsNotifications for S {}
+        let app = sbi_ext::ss_events::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_location_reporting::server::SsLocationReportingNotifications for S {}
+        let app = sbi_ext::ss_location_reporting::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/notify_location_trigger_event"),
+            ("POST", "/configure"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_location_reporting: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_m_meta_connectivity_requirement::server::SsMMetaConnectivityRequirementNotifications for S {}
+        let app = sbi_ext::ss_m_meta_connectivity_requirement::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_connectivity_requirements_data")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_m_meta_connectivity_requirement: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_network_resource_adaptation::server::SsNetworkResourceAdaptationNotifications for S {}
+        let app = sbi_ext::ss_network_resource_adaptation::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [
+            ("POST", "/user_plane_notification"),
+            ("POST", "/user_plane_notification2"),
+            ("POST", "/user_plane_notification3"),
+            ("POST", "/bdt_notification"),
+            ("POST", "/unf_traffic_upd_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_network_resource_adaptation: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_network_resource_monitoring::server::SsNetworkResourceMonitoringNotifications for S {}
+        let app = sbi_ext::ss_network_resource_monitoring::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_unicast_monitoring_data")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_network_resource_monitoring: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_sl_positioning_management::server::SsSlPositioningManagementNotifications for S {}
+        let app =
+            sbi_ext::ss_sl_positioning_management::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/sl_position_mgmt_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_sl_positioning_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ss_val_service_area_configuration::server::SsValServiceAreaConfigurationNotifications for S {}
+        let app = sbi_ext::ss_val_service_area_configuration::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/notify_val_service_area_change")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ss_val_service_area_configuration: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::neasdf_dns_context::server::NeasdfDnsContextNotifications for S {}
+        let app = sbi_ext::neasdf_dns_context::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/dns_context_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "neasdf_dns_context: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naf_pro_se::server::NafProSeNotifications for S {}
+        let app = sbi_ext::naf_pro_se::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/discovery_authorization_update_notify")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naf_pro_se: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_acr_events::server::EecsAcrEventsNotifications for S {}
+        let app = sbi_ext::eecs_acr_events::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/acr_events_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_acr_events: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_ecs_discovery::server::EecsEcsDiscoveryNotifications for S {}
+        let app = sbi_ext::eecs_ecs_discovery::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ecs_disc_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_ecs_discovery: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eecs_ecs_service_provisioning::server::EecsEcsServiceProvisioningNotifications for S {}
+        let app =
+            sbi_ext::eecs_ecs_service_provisioning::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/serv_prov_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eecs_ecs_service_provisioning: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_acr_management_event::server::EeesAcrManagementEventNotifications for S {}
+        let app =
+            sbi_ext::eees_acr_management_event::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/acr_management_events_notification"),
+            ("POST", "/report-availability"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_acr_management_event: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_app_client_information::server::EeesAppClientInformationNotifications for S {}
+        let app =
+            sbi_ext::eees_app_client_information::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ac_information_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_app_client_information: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_eel_managed_acr::server::EeesEelManagedAcrNotifications for S {}
+        let app = sbi_ext::eees_eel_managed_acr::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/act-status")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_eel_managed_acr: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_session_with_qo_s::server::EeesSessionWithQoSNotifications for S {}
+        let app = sbi_ext::eees_session_with_qo_s::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/notification_destination")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_session_with_qo_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::eees_ue_location::server::EeesUeLocationNotifications for S {}
+        let app = sbi_ext::eees_ue_location::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/location_information_notification"),
+            ("POST", "/user_consent_revocation_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "eees_ue_location: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_gba_sdm::server::NhssGbaSdmNotifications for S {}
+        let app = sbi_ext::nhss_gba_sdm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/datachange_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_gba_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ims_ee::server::NhssImsEeNotifications for S {}
+        let app = sbi_ext::nhss_ims_ee::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ims_monitoring_revocation_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ims_sdm::server::NhssImsSdmNotifications for S {}
+        let app = sbi_ext::nhss_ims_sdm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/ue_reachability_notification"),
+            ("POST", "/datachange_notification"),
+            ("POST", "/datachange_notification2"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ims_uecm::server::NhssImsUecmNotifications for S {}
+        let app = sbi_ext::nhss_ims_uecm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/deregistration_notification"),
+            ("POST", "/imsas_deregistration_notification"),
+            ("POST", "/imsas_reassignment_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ims_uecm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_ee::server::NhssEeNotifications for S {}
+        let app = sbi_ext::nhss_ee::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/event_occurrence_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_ee: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nhss_sdm::server::NhssSdmNotifications for S {}
+        let app = sbi_ext::nhss_sdm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/datachange_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nhss_sdm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ntsctsf_asti::server::NtsctsfAstiNotifications for S {}
+        let app = sbi_ext::ntsctsf_asti::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/asti_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ntsctsf_asti: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::ntsctsf_time_synchronization::server::NtsctsfTimeSynchronizationNotifications for S {}
+        let app =
+            sbi_ext::ntsctsf_time_synchronization::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/subs_event_notification"),
+            ("POST", "/config_event_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ntsctsf_time_synchronization: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::a_io_te_statistical_a_io_t_inventory::server::AIoTeStatisticalAIoTInventoryNotifications for S {}
+        let app = sbi_ext::a_io_te_statistical_a_io_t_inventory::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "a_io_te_statistical_a_io_t_inventory: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::naiotf_a_io_t::server::NaiotfAIoTNotifications for S {}
+        let app = sbi_ext::naiotf_a_io_t::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/a_io_t_operations_notif"),
+            ("POST", "/a_io_t_operations_notif2"),
+            ("POST", "/a_io_t_events_notif"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "naiotf_a_io_t: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nscp_event_exposure::server::NscpEventExposureNotifications for S {}
+        let app = sbi_ext::nscp_event_exposure::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/on_scp_event_exposure_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nscp_event_exposure: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nlmf_broadcast::server::NlmfBroadcastNotifications for S {}
+        let app = sbi_ext::nlmf_broadcast::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/ciphering_key_data")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nlmf_broadcast: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbsf_mbs_user_data_ingest_session::server::NmbsfMbsUserDataIngestSessionNotifications for S {}
+        let app = sbi_ext::nmbsf_mbs_user_data_ingest_session::server::callback_router(
+            std::sync::Arc::new(S),
+        );
+        for (method, uri) in [("POST", "/mbs_user_data_ingest_session_status_notif")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbsf_mbs_user_data_ingest_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nmbstf_dist_session::server::NmbstfDistSessionNotifications for S {}
+        let app = sbi_ext::nmbstf_dist_session::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/status_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nmbstf_dist_session: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pin_as_service_continuity::server::PinAsServiceContinuityNotifications for S {}
+        let app =
+            sbi_ext::pin_as_service_continuity::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/service_continuity_info_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pin_as_service_continuity: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::pin_as_service_switch::server::PinAsServiceSwitchNotifications for S {}
+        let app = sbi_ext::pin_as_service_switch::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/service_switch_info_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "pin_as_service_switch: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_dnai_mapping::server::NnefDnaiMappingNotifications for S {}
+        let app = sbi_ext::nnef_dnai_mapping::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_dnai_mapping: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_ecs_address::server::NnefEcsAddressNotifications for S {}
+        let app = sbi_ext::nnef_ecs_address::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_ecs_address: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_inference::server::NnefInferenceNotifications for S {}
+        let app = sbi_ext::nnef_inference::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_traffic_influence_data::server::NnefTrafficInfluenceDataNotifications for S {}
+        let app =
+            sbi_ext::nnef_traffic_influence_data::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_traffic_influence_data: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_training::server::NnefTrainingNotifications for S {}
+        let app = sbi_ext::nnef_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_vfl_inference::server::NnefVflInferenceNotifications for S {}
+        let app = sbi_ext::nnef_vfl_inference::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_vfl_inference: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nnef_vfl_training::server::NnefVflTrainingNotifications for S {}
+        let app = sbi_ext::nnef_vfl_training::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/nef_vfl_training_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nnef_vfl_training: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudsf_data_repository::server::NudsfDataRepositoryNotifications for S {}
+        let app = sbi_ext::nudsf_data_repository::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/record_expired"),
+            ("POST", "/record_expired2"),
+            ("POST", "/on_data_change"),
+            ("POST", "/subscription_expiry_notification"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudsf_data_repository: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nudsf_timer::server::NudsfTimerNotifications for S {}
+        let app = sbi_ext::nudsf_timer::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/timer_expiry")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nudsf_timer: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_ext::nucmf_uercm::server::NucmfUercmNotifications for S {}
+        let app = sbi_ext::nucmf_uercm::server::callback_router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/my_notification")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nucmf_uercm: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    assert_eq!(sent, 230);
+}

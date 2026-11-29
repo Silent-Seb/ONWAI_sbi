@@ -42,3 +42,188 @@ fn every_router_builds() {
     }
     assert_eq!(built, 6);
 }
+
+#[tokio::test]
+async fn every_operation_is_reachable_at_its_spec_path() {
+    use tower::ServiceExt;
+    let mut sent = 0;
+    {
+        struct S;
+        impl sbi_mgmt::fault_notifications::server::FaultNotificationsService for S {}
+        let app = sbi_mgmt::fault_notifications::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [("POST", "/")] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "fault_notifications: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_mgmt::ns_prov_mn_s::server::NsProvMnSService for S {}
+        let app = sbi_mgmt::ns_prov_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/NSProvMnS/x1/ServiceProfiles"),
+            ("DELETE", "/NSProvMnS/x1/ServiceProfiles/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "ns_prov_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_mgmt::nss_prov_mn_s::server::NssProvMnSService for S {}
+        let app = sbi_mgmt::nss_prov_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/NSSProvMnS/x1/SliceProfiles"),
+            ("DELETE", "/NSSProvMnS/x1/SliceProfiles/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "nss_prov_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_mgmt::streaming_data_mn_s::server::StreamingDataMnSService for S {}
+        let app = sbi_mgmt::streaming_data_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/StreamingDataReportingMnS/x1/connections"),
+            ("GET", "/StreamingDataReportingMnS/x1/connections"),
+            ("GET", "/StreamingDataReportingMnS/x1/connections/x1"),
+            (
+                "POST",
+                "/StreamingDataReportingMnS/x1/connections/x1/streams",
+            ),
+            (
+                "DELETE",
+                "/StreamingDataReportingMnS/x1/connections/x1/streams",
+            ),
+            (
+                "GET",
+                "/StreamingDataReportingMnS/x1/connections/x1/streams",
+            ),
+            (
+                "GET",
+                "/StreamingDataReportingMnS/x1/connections/x1/streams/x1",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "streaming_data_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_mgmt::perf_meas_job_ctrl_mn_s::server::PerfMeasJobCtrlMnSService for S {}
+        let app = sbi_mgmt::perf_meas_job_ctrl_mn_s::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/PerfMeasJobCtrlMnS/x1/measJobs"),
+            ("GET", "/PerfMeasJobCtrlMnS/x1/measJobs"),
+            ("GET", "/PerfMeasJobCtrlMnS/x1/measJobs/x1"),
+            ("DELETE", "/PerfMeasJobCtrlMnS/x1/measJobs/x1"),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "perf_meas_job_ctrl_mn_s: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    {
+        struct S;
+        impl sbi_mgmt::plan_management::server::PlanManagementService for S {}
+        let app = sbi_mgmt::plan_management::server::router(std::sync::Arc::new(S));
+        for (method, uri) in [
+            ("POST", "/plan-management/x1/plan-descriptors"),
+            ("GET", "/plan-management/x1/plan-descriptors"),
+            ("GET", "/plan-management/x1/plan-descriptors/x1"),
+            ("PUT", "/plan-management/x1/plan-descriptors/x1"),
+            ("DELETE", "/plan-management/x1/plan-descriptors/x1"),
+            ("POST", "/plan-management/x1/plan-group-descriptors"),
+            ("GET", "/plan-management/x1/plan-group-descriptors"),
+            ("GET", "/plan-management/x1/plan-group-descriptors/x1"),
+            ("PUT", "/plan-management/x1/plan-group-descriptors/x1"),
+            ("DELETE", "/plan-management/x1/plan-group-descriptors/x1"),
+            ("GET", "/plan-management/x1/fallback-descriptors"),
+            ("GET", "/plan-management/x1/fallback-descriptors/x1"),
+            ("DELETE", "/plan-management/x1/fallback-descriptors/x1"),
+            ("POST", "/plan-management/x1/trigger-descriptors"),
+            ("GET", "/plan-management/x1/trigger-descriptors"),
+            ("GET", "/plan-management/x1/trigger-descriptors/x1"),
+            ("PUT", "/plan-management/x1/trigger-descriptors/x1"),
+            ("DELETE", "/plan-management/x1/trigger-descriptors/x1"),
+            ("POST", "/plan-management/x1/plan-activation-jobs"),
+            ("GET", "/plan-management/x1/plan-activation-jobs"),
+            ("GET", "/plan-management/x1/plan-activation-jobs/x1"),
+            ("DELETE", "/plan-management/x1/plan-activation-jobs/x1"),
+            ("PATCH", "/plan-management/x1/plan-activation-jobs/x1"),
+            ("GET", "/plan-management/x1/plan-activation-jobs/x1/status"),
+            (
+                "GET",
+                "/plan-management/x1/plan-activation-jobs/x1/activation-details",
+            ),
+            ("POST", "/plan-management/x1/plan-validation-jobs"),
+            ("GET", "/plan-management/x1/plan-validation-jobs"),
+            ("GET", "/plan-management/x1/plan-validation-jobs/x1"),
+            ("DELETE", "/plan-management/x1/plan-validation-jobs/x1"),
+            ("PATCH", "/plan-management/x1/plan-validation-jobs/x1"),
+            ("GET", "/plan-management/x1/plan-validation-jobs/x1/status"),
+            (
+                "GET",
+                "/plan-management/x1/plan-validation-jobs/x1/validation-details",
+            ),
+        ] {
+            let req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(uri)
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let status = app.clone().oneshot(req).await.unwrap().status();
+            assert!(
+                status != 404 && status != 405,
+                "plan_management: {method} {uri} -> {status}"
+            );
+            sent += 1;
+        }
+    }
+    assert_eq!(sent, 48);
+}

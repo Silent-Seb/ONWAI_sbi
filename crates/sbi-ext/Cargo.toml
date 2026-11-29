@@ -381,6 +381,7 @@ sbi-core = { path = "../sbi-core", features = ["reqwest", "axum"] }
 tokio.workspace = true
 axum.workspace = true
 serde_yaml_ng.workspace = true
+tower.workspace = true
 
 [[test]]
 name = "all_routers"
