@@ -663,3 +663,46 @@ fn union_members_are_ordered_array_integer_other_number_and_tied_ones_are_ranked
     // members told apart by what they require keep the plain untagged order
     assert!(union("Distinct").iter().all(|v| v.props.is_none()));
 }
+
+const REMOVABLE_ENUM: &str = r##"
+openapi: 3.0.0
+info: {title: RemovableEnum, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    NullValue:
+      type: string
+      enum: [null]
+      nullable: true
+    Protocol:
+      anyOf:
+        - {type: string, enum: [NO_INFORMATION, SIP]}
+        - {$ref: '#/components/schemas/NullValue'}
+        - {type: string}
+    Rule:
+      type: object
+      properties:
+        protocol: {$ref: '#/components/schemas/Protocol'}
+"##;
+
+#[test]
+fn an_extensible_enum_that_allows_null_is_a_removable_extensible_enum() {
+    use sbi_codegen::ir::Kind;
+    let corpus = Corpus::from_strs(&[("TS99994_Removable.yaml", REMOVABLE_ENUM)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let item = b.modules[0]
+        .items
+        .iter()
+        .find(|i| i.name == "Protocol")
+        .unwrap();
+    // `Nullable<ExtEnum<ProtocolKnown>>`: absent, `null` (remove) and a value, known or not, stay apart
+    match &item.kind {
+        Kind::Alias(Ty::Nullable(inner)) => assert!(matches!(**inner, Ty::Ext(_)), "{inner:?}"),
+        other => panic!("{other:?}"),
+    }
+}

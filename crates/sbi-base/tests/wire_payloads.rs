@@ -7,6 +7,7 @@
 //! slice-roots: nnrf_nf_management::NotificationData, nudm_ueau::AuthenticationInfoResult
 //! slice-roots: nsmf_pdu_session::SmContextCreateData, nudm_sdm::AccessAndMobilitySubscriptionData
 //! slice-roots: ts29571_common_data::ProblemDetails, nnrf_nf_management::SelectionConditions
+//! slice-roots: npcf_sm_policy_control::PccRule, npcf_sm_policy_control::ChargingData
 //! slice-roots: generic_nrm::NrmRoot, nudm_sdm::ImmediateReport, ts26532_common_data::DataReportingCondition
 
 use serde::{Serialize, de::DeserializeOwned};
@@ -245,4 +246,18 @@ fn an_integer_threshold_stays_an_integer() {
             "threshold": threshold
         }));
     }
+}
+
+#[test]
+fn a_removable_extensible_enum_keeps_null_known_and_unknown_values() {
+    use sbi_base::npcf_sm_policy_control::types::{ChargingData, PccRule};
+    // TS 29.512 `afSigProtocol`, `meteringMethod`, `reportingLevel`: anyOf [enum, NullValue, string]. A `null`
+    // removes the attribute and must not come back as an absent one.
+    let _: PccRule = roundtrip(json!({"pccRuleId": "r1", "afSigProtocol": null}));
+    let _: PccRule = roundtrip(json!({"pccRuleId": "r1", "afSigProtocol": "SIP"}));
+    let _: PccRule = roundtrip(json!({"pccRuleId": "r1", "afSigProtocol": "A_FUTURE_PROTOCOL"}));
+    let _: PccRule = roundtrip(json!({"pccRuleId": "r1"}));
+    let _: ChargingData = roundtrip(json!({
+        "chgId": "c1", "meteringMethod": null, "reportingLevel": null
+    }));
 }

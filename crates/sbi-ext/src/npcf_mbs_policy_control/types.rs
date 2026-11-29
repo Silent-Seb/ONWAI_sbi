@@ -294,7 +294,8 @@ pub struct MbsChargingData {
     #[serde(
         rename = "meteringMethod",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub metering_method:
         ::std::option::Option<::sbi_base::npcf_sm_policy_control::types::MeteringMethod>,

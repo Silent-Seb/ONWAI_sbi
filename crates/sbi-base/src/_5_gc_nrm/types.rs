@@ -1732,7 +1732,8 @@ pub struct PccRule {
     #[serde(
         rename = "afSigProtocol",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub af_sig_protocol: ::std::option::Option<crate::npcf_sm_policy_control::types::AfSigProtocol>,
     #[serde(

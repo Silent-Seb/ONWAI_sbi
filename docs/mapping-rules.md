@@ -54,6 +54,7 @@ called `Option` or `Serialize` cannot shadow anything.
 | Idiom | Rust |
 |---|---|
 | `XxxRm`: `anyOf: [T, NullValue]` | `sbi_core::Nullable<T>`; fields use `Option<…>` + `with = "sbi_core::nullable::field"` so *absent*, *null* and *value* stay distinguishable |
+| `anyOf: [string enum, NullValue, string]` (TS 29.512 `AfSigProtocol`, `MeteringMethod`, `ReportingLevel`) | `Nullable<ExtEnum<…Known>>`: removable *and* extensible (these were `Option<enum-or-unit-or-string union>`, where `null` became an absent field) |
 | `XxxRm`: primitive with `nullable: true` (top-level schema) | `Nullable<primitive>` (same field treatment) |
 | Extensible enum: `anyOf: [ {enum…}, {type: string} ]` | `sbi_core::ExtEnum<E>` — `Known(E)` or `Other(String)`; unknown values never fail to parse |
 | `oneOf` / `anyOf` of schemas | `#[serde(untagged)] enum`, variants named after their types; spec order, except that a member whose `required` properties are a strict subset of a later member's is moved after it (serde takes the first member that parses and ignores unknown keys, so `NfTypeCond {nfType}` would otherwise swallow `NfGroupCond {nfType, nfGroupId}`; the specs separate them with `not: required`, which is not modelled; 18 files in Rel-20) |

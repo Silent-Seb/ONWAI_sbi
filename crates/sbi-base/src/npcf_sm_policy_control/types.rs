@@ -751,7 +751,8 @@ pub struct PccRule {
     #[serde(
         rename = "afSigProtocol",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub af_sig_protocol: ::std::option::Option<crate::npcf_sm_policy_control::types::AfSigProtocol>,
     /// Indication of application relocation possibility.
@@ -1414,7 +1415,8 @@ pub struct ChargingData {
     #[serde(
         rename = "meteringMethod",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub metering_method:
         ::std::option::Option<crate::npcf_sm_policy_control::types::MeteringMethod>,
@@ -1440,7 +1442,8 @@ pub struct ChargingData {
     #[serde(
         rename = "reportingLevel",
         default,
-        skip_serializing_if = "::std::option::Option::is_none"
+        skip_serializing_if = "::std::option::Option::is_none",
+        with = "::sbi_core::nullable::field"
     )]
     pub reporting_level:
         ::std::option::Option<crate::npcf_sm_policy_control::types::ReportingLevel>,
@@ -3766,7 +3769,7 @@ pub type FlowDirectionRm =
     ::sbi_core::Nullable<crate::npcf_sm_policy_control::types::FlowDirection>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ReportingLevel1 {
+pub enum ReportingLevelKnown {
     #[serde(rename = "SER_ID_LEVEL")]
     SerIdLevel,
     #[serde(rename = "RAT_GR_LEVEL")]
@@ -3782,16 +3785,12 @@ pub enum ReportingLevel1 {
 /// - RAT_GR_LEVEL: Indicates that the usage shall be reported on rating group level.
 /// - SPON_CON_LEVEL: Indicates that the usage shall be reported on sponsor identity and rating
 /// group combination level.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum ReportingLevel {
-    ReportingLevel1(crate::npcf_sm_policy_control::types::ReportingLevel1),
-    NullValue(crate::ts29571_common_data::types::NullValue),
-    String(::std::string::String),
-}
+pub type ReportingLevel = ::sbi_core::Nullable<
+    ::sbi_core::ExtEnum<crate::npcf_sm_policy_control::types::ReportingLevelKnown>,
+>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum MeteringMethod1 {
+pub enum MeteringMethodKnown {
     #[serde(rename = "DURATION")]
     Duration,
     #[serde(rename = "VOLUME")]
@@ -3809,13 +3808,9 @@ pub enum MeteringMethod1 {
 /// - DURATION_VOLUME: Indicates that the duration and the volume of the service data flow
 /// traffic shall be metered.
 /// - EVENT: Indicates that events of the service data flow traffic shall be metered.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum MeteringMethod {
-    MeteringMethod1(crate::npcf_sm_policy_control::types::MeteringMethod1),
-    NullValue(crate::ts29571_common_data::types::NullValue),
-    String(::std::string::String),
-}
+pub type MeteringMethod = ::sbi_core::Nullable<
+    ::sbi_core::ExtEnum<crate::npcf_sm_policy_control::types::MeteringMethodKnown>,
+>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum PolicyControlRequestTriggerKnown {
@@ -4231,7 +4226,7 @@ pub enum FailureCodeKnown {
 pub type FailureCode = ::sbi_core::ExtEnum<crate::npcf_sm_policy_control::types::FailureCodeKnown>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum AfSigProtocol1 {
+pub enum AfSigProtocolKnown {
     #[serde(rename = "NO_INFORMATION")]
     NoInformation,
     #[serde(rename = "SIP")]
@@ -4243,13 +4238,9 @@ pub enum AfSigProtocol1 {
 /// - NO_INFORMATION: Indicate that no information about the AF signalling protocol is being
 /// provided.
 /// - SIP: Indicate that the signalling protocol is Session Initiation Protocol.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(untagged)]
-pub enum AfSigProtocol {
-    AfSigProtocol1(crate::npcf_sm_policy_control::types::AfSigProtocol1),
-    NullValue(crate::ts29571_common_data::types::NullValue),
-    String(::std::string::String),
-}
+pub type AfSigProtocol = ::sbi_core::Nullable<
+    ::sbi_core::ExtEnum<crate::npcf_sm_policy_control::types::AfSigProtocolKnown>,
+>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
 pub enum RuleOperationKnown {

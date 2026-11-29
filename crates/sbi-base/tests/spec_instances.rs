@@ -54,6 +54,8 @@ struct Synth {
     enum_pick: usize,
     /// `SYNTH_MIN=1`: only the required properties of every object.
     minimal: bool,
+    /// `SYNTH_NULL=1`: a removable attribute (`anyOf` with `NullValue`) is `null`, as in a merge patch that removes it.
+    null: bool,
 }
 
 impl Synth {
@@ -71,6 +73,7 @@ impl Synth {
             branch: num("SYNTH_BRANCH"),
             enum_pick: num("SYNTH_ENUM"),
             minimal: num("SYNTH_MIN") != 0,
+            null: num("SYNTH_NULL") != 0,
         }
     }
 
@@ -150,6 +153,9 @@ impl Synth {
             if let Some(branches) = s.get(key).and_then(Value::as_array) {
                 // an object with `properties` and a validation-only anyOf/oneOf is a plain object
                 if s.get("properties").is_none() {
+                    if self.null && branches.iter().any(is_null_branch) {
+                        return Value::Null;
+                    }
                     let real: Vec<&Value> =
                         branches.iter().filter(|b| !is_null_branch(b)).collect();
                     let pick = real

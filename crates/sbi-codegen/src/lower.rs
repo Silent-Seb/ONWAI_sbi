@@ -199,6 +199,9 @@ enum Shape<'a> {
     Rm(&'a Value),
     /// `anyOf: [string enum, string]` — payload is the enum member.
     Ext(&'a Value),
+    /// `anyOf: [string enum, NullValue, string]` — a removable extensible enum (TS 29.512 `AfSigProtocol`,
+    /// `MeteringMethod`, `ReportingLevel`); payload is the enum member.
+    RmExt(&'a Value),
     Union(&'a Vec<Value>),
     StringEnum(Vec<String>),
     Prim(Prim),
@@ -395,6 +398,17 @@ impl<'a> Resolver<'a> {
             }
             if a.len() == 1 {
                 return Shape::Single(&a[0]);
+            }
+            if a.len() == 3
+                && let Some(i) = a.iter().position(|e| self.is_null_value_ref(e))
+            {
+                // the null member next to an extensible enum: removable, and still extensible
+                let rest: Vec<&Value> = (0..3).filter(|&j| j != i).map(|j| &a[j]).collect();
+                for k in 0..2 {
+                    if Self::is_plain_string(rest[k]) && self.is_string_enum(rest[1 - k], 0) {
+                        return Shape::RmExt(rest[1 - k]);
+                    }
+                }
             }
             if a.len() == 2 {
                 if let Some(i) = a.iter().position(|e| self.is_null_value_ref(e)) {
@@ -687,6 +701,9 @@ impl<'a> Cx<'a> {
             })),
             Shape::Rm(e) => Ty::Nullable(Box::new(self.lower_ty(hint, e))),
             Shape::Ext(e) => Ty::Ext(Box::new(self.lower_ty(&format!("{hint}Known"), e))),
+            Shape::RmExt(e) => Ty::Nullable(Box::new(Ty::Ext(Box::new(
+                self.lower_ty(&format!("{hint}Known"), e),
+            )))),
             Shape::Object | Shape::AllOf(_) | Shape::Union(_) | Shape::StringEnum(_) => {
                 let name = self.reg.alloc(&pascal(hint));
                 let kind = self.kind_for(&name, v);
