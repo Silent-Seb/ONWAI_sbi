@@ -327,7 +327,7 @@ generated output.
 1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. Crate grouping frozen in
    `codegen/crates.toml` and validated (acyclic) by `cargo xtask crates`.
 2. ✅ `sbi-core` runtime (Nullable, ExtEnum, multipart/related, headers, URI/query, client transport, auth seam,
-   axum helpers; 38 unit tests + 6 loopback tests + 2 parser-robustness tests). Deferred until the generator needs them: `validation`
+   axum helpers; unit, loopback and parser-robustness tests). Deferred until the generator needs them: `validation`
    (newtype `validate()`), and callback helpers (generated per API on top of `SbiClient`).
 3. ✅ Type generation for all 7,356 schemas (`cargo xtask gen`): 9,308 items in 3 crates, rustfmt-clean and
    reproducible (`cargo xtask check`). Verified by compiling every item (`cargo xtask verify`, 24 memory-sized
