@@ -126,11 +126,17 @@ fn parse_template(path: &str) -> Vec<Vec<Piece>> {
             let mut rest = seg;
             while !rest.is_empty() {
                 match rest.find('{') {
-                    Some(0) => {
-                        let end = rest.find('}').unwrap_or(rest.len() - 1);
-                        pieces.push(Piece::Param(rest[1..end].to_string()));
-                        rest = &rest[end + 1..];
-                    }
+                    Some(0) => match rest.find('}') {
+                        Some(end) => {
+                            pieces.push(Piece::Param(rest[1..end].to_string()));
+                            rest = &rest[end + 1..];
+                        }
+                        // an unclosed `{` is plain text, not a placeholder
+                        None => {
+                            pieces.push(Piece::Lit(rest.to_string()));
+                            rest = "";
+                        }
+                    },
                     Some(i) => {
                         pieces.push(Piece::Lit(rest[..i].to_string()));
                         rest = &rest[i..];
@@ -415,6 +421,18 @@ mod tests {
             "/ue-contexts/{sbi_seg1}/assign-ebi"
         );
         assert_eq!(axum_path(&parse_template("/")), "/");
+    }
+
+    #[test]
+    fn a_malformed_template_does_not_panic() {
+        for path in ["/a/{", "/{", "/a/{x", "/{}/x", "/a/}{", "/{{x}}"] {
+            let template = parse_template(path);
+            let _ = axum_path(&template);
+        }
+        assert_eq!(
+            parse_template("/a/{x"),
+            vec![vec![Piece::Lit("a".into())], vec![Piece::Lit("{x".into())]]
+        );
     }
 
     #[test]
