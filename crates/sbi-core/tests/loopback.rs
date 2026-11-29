@@ -8,7 +8,7 @@ use bytes::Bytes;
 use http::header::{AUTHORIZATION, CONTENT_TYPE, LOCATION};
 use http::{HeaderMap, Method, StatusCode};
 use sbi_core::auth::StaticToken;
-use sbi_core::client::{Request, ReqwestTransport, SbiClient};
+use sbi_core::client::{Request, ReqwestTransport, SbiClient, Transport};
 use sbi_core::multipart_related::{MultipartRelated, Part};
 use sbi_core::problem::GenericProblem;
 use sbi_core::server::{ProblemResponse, decode_json, json_ok};
@@ -181,4 +181,43 @@ async fn a_peer_that_never_answers_ends_in_a_transport_error() {
     assert!(started.elapsed() < std::time::Duration::from_secs(5));
     // the defaults exist and are finite
     assert!(ReqwestTransport::DEFAULT_TIMEOUT.as_secs() > 0);
+}
+
+#[tokio::test]
+async fn a_response_over_the_limit_is_refused_not_buffered() {
+    use axum::{Router, routing::get};
+    // 3 MiB answered with and without a Content-Length (the second is streamed in chunks)
+    let sized = || async { vec![b'x'; 3 << 20] };
+    let streamed = || async {
+        let chunks = (0..3 << 10).map(|_| Ok::<_, std::convert::Infallible>(vec![b'x'; 1 << 10]));
+        axum::body::Body::from_stream(futures_util::stream::iter(chunks))
+    };
+    let app = Router::new()
+        .route("/sized", get(sized))
+        .route("/streamed", get(streamed));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+    let small = ReqwestTransport::new()
+        .unwrap()
+        .with_max_response_body(1 << 20);
+    for path in ["sized", "streamed"] {
+        let url = format!("http://{addr}/{path}");
+        let err = small
+            .send(Request::new(sbi_core::http::Method::GET, url.clone()))
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(err, sbi_core::Error::ResponseTooLarge { limit: 1_048_576 }),
+            "{path}: {err}"
+        );
+        // under the default limit the same answer arrives whole
+        let ok = ReqwestTransport::new()
+            .unwrap()
+            .send(Request::new(sbi_core::http::Method::GET, url))
+            .await
+            .unwrap();
+        assert_eq!(ok.body.len(), 3 << 20, "{path}");
+    }
 }

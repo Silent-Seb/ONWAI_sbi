@@ -9,6 +9,10 @@ pub enum Error {
     /// The HTTP exchange itself failed (connect, TLS, timeout, protocol).
     #[error("transport error: {0}")]
     Transport(#[source] Box<dyn std::error::Error + Send + Sync>),
+    /// A response body is larger than the transport accepts (a peer that never stops sending would
+    /// otherwise fill the memory); see `ReqwestTransport::with_max_response_body`.
+    #[error("the response body is over the limit of {limit} bytes")]
+    ResponseTooLarge { limit: usize },
     /// A URL could not be built or parsed.
     #[error("invalid URL: {0}")]
     Url(String),

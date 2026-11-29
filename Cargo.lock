@@ -1229,6 +1229,7 @@ version = "0.0.1"
 dependencies = [
  "axum",
  "bytes",
+ "futures-util",
  "http",
  "percent-encoding",
  "reqwest",

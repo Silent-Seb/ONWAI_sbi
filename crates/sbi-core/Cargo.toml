@@ -13,7 +13,7 @@ default = []
 # reqwest-based HTTP/2 client transport
 reqwest = ["dep:reqwest"]
 # axum helpers for generated server routers
-axum = ["dep:axum"]
+axum = ["dep:axum", "dep:tower"]
 
 [dependencies]
 serde.workspace = true
@@ -24,12 +24,16 @@ http.workspace = true
 percent-encoding.workspace = true
 reqwest = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
+# calls the inner router from the `{base}/` alias (already in the tree through axum)
+tower = { version = "0.5", default-features = false, features = ["util"], optional = true }
 
 [dev-dependencies]
 serde_yaml_ng.workspace = true
 tokio.workspace = true
 # `oneshot` for in-process router tests (already in the tree through axum)
 tower = { version = "0.5", default-features = false, features = ["util"] }
+# a chunked body without Content-Length for the response-size test (already in the tree through axum)
+futures-util = { version = "0.3", default-features = false }
 
 [lints]
 workspace = true

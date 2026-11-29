@@ -265,6 +265,7 @@ impl<T: Transport, A: TokenProvider> SbiClient<T, A> {
 #[derive(Debug, Clone)]
 pub struct ReqwestTransport {
     client: reqwest::Client,
+    max_response_body: usize,
 }
 
 #[cfg(feature = "reqwest")]
@@ -274,6 +275,10 @@ impl ReqwestTransport {
     /// Timeout for a whole request (connect, send, receive the body) of `new` and `h2c`. reqwest has
     /// none by default, so a peer that stops answering would block the caller for ever.
     pub const DEFAULT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+
+    /// Largest response body [`ReqwestTransport`] reads (16 MiB, the size the generated routers accept
+    /// for a request). A bigger one ends the call with [`Error::ResponseTooLarge`].
+    pub const DEFAULT_MAX_RESPONSE_BODY: usize = 16 << 20;
 
     fn default_builder() -> reqwest::ClientBuilder {
         reqwest::Client::builder()
@@ -298,7 +303,17 @@ impl ReqwestTransport {
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| Error::Transport(Box::new(e)))?;
-        Ok(ReqwestTransport { client })
+        Ok(ReqwestTransport {
+            client,
+            max_response_body: Self::DEFAULT_MAX_RESPONSE_BODY,
+        })
+    }
+
+    /// Changes the largest response body read (default [`Self::DEFAULT_MAX_RESPONSE_BODY`]).
+    #[must_use]
+    pub fn with_max_response_body(mut self, bytes: usize) -> Self {
+        self.max_response_body = bytes;
+        self
     }
 }
 
@@ -312,13 +327,25 @@ impl Transport for ReqwestTransport {
         if let Some(body) = request.body {
             rb = rb.body(body);
         }
-        let resp = rb.send().await.map_err(|e| Error::Transport(Box::new(e)))?;
+        let mut resp = rb.send().await.map_err(|e| Error::Transport(Box::new(e)))?;
         let status = resp.status();
         let headers = resp.headers().clone();
-        let body = resp
-            .bytes()
+        let limit = self.max_response_body;
+        if resp.content_length().is_some_and(|n| n > limit as u64) {
+            return Err(Error::ResponseTooLarge { limit });
+        }
+        let mut collected = bytes::BytesMut::new();
+        while let Some(chunk) = resp
+            .chunk()
             .await
-            .map_err(|e| Error::Transport(Box::new(e)))?;
+            .map_err(|e| Error::Transport(Box::new(e)))?
+        {
+            if collected.len() + chunk.len() > limit {
+                return Err(Error::ResponseTooLarge { limit });
+            }
+            collected.extend_from_slice(&chunk);
+        }
+        let body = collected.freeze();
         Ok(Response {
             status,
             headers,
