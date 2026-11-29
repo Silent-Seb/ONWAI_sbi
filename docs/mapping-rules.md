@@ -85,7 +85,7 @@ takes the `BASE_PATH` of the file that lists its paths (`/nudr-dr/v2` from TS 29
 | parameter with `content: application/json` | compact JSON text |
 | request body | `body: &T`; several media types → `<Op>Body` enum (`Json`, `JsonPatch`, `MergePatch`, `Multipart`, `Binary`); optional body → `Option<…>` |
 | `multipart/related` | `&sbi_core::multipart_related::MultipartRelated` (JSON root part + binary parts) |
-| other media types (`octet-stream`, `x-pem-file`, forms, `*/*`) | `&[u8]` / `Vec<u8>` |
+| other media types (`octet-stream`, `x-pem-file`, forms, `*/*`) | `&[u8]` / `Vec<u8>`; the caller encodes. For the six `application/x-www-form-urlencoded` operations (TS 26.510 cache purge, …) `uri::Query::new().push("pattern", "…").encode().into_bytes()` produces the body |
 | response | `<Op>Response` enum, one variant per declared 1xx–3xx status and per 4xx/5xx status that has its own (non-problem) body, e.g. `Ok200`, `Created201`, `TemporaryRedirect307`; each holds `Reply<B>` (headers + typed body) |
 | several media types for one status | `<Op><Variant>Body` enum chosen by the response `Content-Type` |
 | standard 4xx/5xx with `application/problem+json` | **collapsed** into one `Problem(ProblemReply<ProblemDetails>)` variant (decoded problem details + raw body); 25,451 repeated `$ref`s to the shared responses would otherwise bloat every operation |
