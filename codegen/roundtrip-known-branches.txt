@@ -1,9 +1,11 @@
-# Known failures of the deeper round-trip passes: `SYNTH_BRANCH=n cargo xtask verify-roundtrip --known
-# codegen/roundtrip-known-branches.txt` (n = 1, 2, 3) builds the n-th member of every `oneOf`/`anyOf` instead of
-# the first, which finds union members that an earlier member shadows. This file is `roundtrip-known.txt` plus the
-# schemas below; every one is a TS 28 management schema (TS 29 / 26 / 32 have none). Causes seen: unions whose
-# members declare the same keys (`Resources*Nrm`: ten `*Single` wrappers of identical shape), inline `oneOf`s of
-# enums, and the `allOf` members that are dropped. Management plane, deferred like TS 28.572.
+# Known failures of the deeper round-trip passes: `SYNTH_BRANCH=n` (n = 1, 2, 3: the n-th member of every
+# `oneOf`/`anyOf`), `SYNTH_ENUM=n` (the n-th value of every enumeration) and `SYNTH_MIN=1` (only the required
+# properties), each run as `cargo xtask verify-roundtrip --known codegen/roundtrip-known-branches.txt`. They find
+# union members that an earlier member shadows, wrong enum renames and optional-field handling. This file is
+# `roundtrip-known.txt` plus the schemas below, all TS 28 management schemas or schemas whose `allOf` member is not
+# an object. Causes: unions whose members declare the same keys (`Resources*Nrm`: ten `*Single` wrappers of
+# identical shape), inline `oneOf`s of enums, dropped `allOf` members, and (`SYNTH_MIN`) a property that is required
+# by an `allOf` sibling, which the synthesiser does not carry across members. Management plane, deferred.
 
 # Schemas that `cargo xtask verify-roundtrip` knows do not round-trip yet. One `module::Type` per line, `#` starts a
 # comment. A new failure that is not listed here fails the run; an entry that now passes is reported ("NOW-PASSES")
@@ -76,3 +78,12 @@ msac_nrm::ResourcesMsacNrm
 prov_mn_s::Resource
 slice_nrm::ResourcesSliceNrm
 subscription_control_nrm::ResourcesSubscriptionControlNrm
+
+# found only by SYNTH_MIN=1 (synthesiser limits and dropped allOf members)
+intent_nrm::IntentReportSingle
+intent_nrm::IntentUtilityFormulaSingle
+intent_nrm::IntentReportMultiple
+intent_nrm::IntentUtilityFormulaMultiple
+ngmlc_location::LocationDataExt
+capif_events_api::AccessControlPolicyListExt
+nsce_network_slice_adaptation::ProblemDetailsSliceAdapt

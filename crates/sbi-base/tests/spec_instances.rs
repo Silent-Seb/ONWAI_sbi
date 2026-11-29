@@ -50,9 +50,30 @@ struct Synth {
     /// past the last one builds the last. Untagged unions are tried in order, so a member that an earlier
     /// member also accepts is only caught by building *that* member.
     branch: usize,
+    /// `SYNTH_ENUM=n`: use the n-th value of every enumeration (default the first; past the last: the last).
+    enum_pick: usize,
+    /// `SYNTH_MIN=1`: only the required properties of every object.
+    minimal: bool,
 }
 
 impl Synth {
+    /// The variation of the instances comes from `SYNTH_BRANCH`, `SYNTH_ENUM` and `SYNTH_MIN`.
+    fn from_env(dir: PathBuf) -> Self {
+        let num = |name: &str| {
+            std::env::var(name)
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(0)
+        };
+        Synth {
+            dir,
+            docs: Docs::new(),
+            branch: num("SYNTH_BRANCH"),
+            enum_pick: num("SYNTH_ENUM"),
+            minimal: num("SYNTH_MIN") != 0,
+        }
+    }
+
     fn doc(&mut self, file: &str) -> &Value {
         let dir = self.dir.clone();
         self.docs.entry(file.to_string()).or_insert_with(|| {
@@ -141,10 +162,11 @@ impl Synth {
             }
         }
         if let Some(e) = s.get("enum").and_then(Value::as_array) {
-            let first = e
-                .iter()
-                .find(|v| !v.is_null())
-                .cloned()
+            let real: Vec<&Value> = e.iter().filter(|v| !v.is_null()).collect();
+            let first = real
+                .get(self.enum_pick)
+                .or(real.last())
+                .map(|v| (*v).clone())
                 .unwrap_or(Value::Null);
             // in a `type: string` enum, unquoted `TRUE` / `1` stand for the strings "TRUE" / "1"
             let is_text = s.get("type").and_then(Value::as_str) == Some("string");
@@ -172,6 +194,9 @@ impl Synth {
                         if (recursive || depth > 5) && !required.contains(&name.as_str()) {
                             continue;
                         }
+                        if self.minimal && !required.contains(&name.as_str()) {
+                            continue;
+                        }
                         if recursive {
                             // a required recursive member cannot be finite; give up on this branch
                             continue;
@@ -181,7 +206,7 @@ impl Synth {
                 }
                 if let Some(ap) = s.get("additionalProperties").filter(|v| v.is_object()) {
                     let ap = ap.clone();
-                    if depth <= 5 {
+                    if depth <= 5 && !self.minimal {
                         o.insert("k".into(), self.make(file, &ap, seen, depth + 1));
                     }
                 }
@@ -314,14 +339,7 @@ fn json_diff(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
 
 fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
     let Some(dir) = spec_dir() else { return };
-    let mut synth = Synth {
-        dir,
-        docs: Docs::new(),
-        branch: std::env::var("SYNTH_BRANCH")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(0),
-    };
+    let mut synth = Synth::from_env(dir);
     check_with::<T>(&mut synth, file, schema);
 }
 

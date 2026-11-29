@@ -467,7 +467,16 @@ fn main() -> Result<()> {
             if plan_only {
                 return Ok(());
             }
-            let known = known.unwrap_or_else(|| root.join("codegen/roundtrip-known.txt"));
+            // the slice test runs from another directory: hand it an absolute path (and fail early on a typo)
+            let known = match known {
+                Some(p) => std::path::absolute(&p)?,
+                None => root.join("codegen/roundtrip-known.txt"),
+            };
+            anyhow::ensure!(
+                known.is_file(),
+                "no known-failures file {}",
+                known.display()
+            );
             let spec_instances = include_str!("../../sbi-base/tests/spec_instances.rs");
             let prefix = spec_instances
                 .split("\n#[test]")
