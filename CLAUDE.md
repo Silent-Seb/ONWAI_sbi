@@ -51,6 +51,11 @@ of the three spec paths that have one (our own client got 404 from our own route
 at `<base>` and `<base>/`; unrouted paths / wrong methods are `problem+json` (`server::with_problem_errors`, applied by the generated
 routers); `ReqwestTransport` reads at most 16 MiB of a response (`Error::ResponseTooLarge`). Realistic wire payloads of an AMF/SMF/UDM/NRF
 exchange round-trip (`sbi-base/tests/wire_payloads.rs`). Open: 6 `application/x-www-form-urlencoded` request bodies are raw `&[u8]`.
+Later the same day: 8 operations whose path placeholder the spec does not declare (or names differently, TS 29.505 `{ueGroupId}` vs
+`externalGroupId`) had a client that failed on every call and a router that answered 400; the generator now binds/declares them
+(`lower_ops`, test `every_operation_has_exactly_the_path_parameters_its_path_names`). Redirects with an empty body and typed error
+answers with an unusable body are answers, not decode errors (`Response::json_or_empty`). `xtask gen` refuses an empty or non-git spec
+directory and a mass removal (`--force`). Debug redaction list is 31 names. `cargo xtask verify-roundtrip`: 39/39 slices, 0 new failures.
 
 `cargo deny check` (`deny.toml`) passes (advisories, licences, bans, sources); not in CI.
 
