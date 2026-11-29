@@ -4,6 +4,8 @@
 //! (the spec keeps them apart with `not: required: [nfGroupId]`, which is not modelled). An untagged enum
 //! that tried `NfTypeCond` first would turn a group subscription into a subscription to every NF of that
 //! type and drop `nfGroupId`.
+//!
+//! slice-roots: nnrf_nf_management::SubscrCond
 
 use sbi_base::nnrf_nf_management::types::SubscrCond;
 use serde_json::json;

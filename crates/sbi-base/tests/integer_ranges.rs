@@ -1,4 +1,7 @@
 //! Integer schemas whose declared range is wider than their Rust type would suggest.
+//!
+//! slice-roots: ts29571_common_data::Uint32, ts29571_common_data::Uint32Rm
+//! slice-roots: ts29571_common_data::Uint64, ts29571_common_data::Uint64Rm
 
 use sbi_base::ts29571_common_data::types::{Uint32, Uint32Rm, Uint64, Uint64Rm};
 use sbi_core::Nullable;
