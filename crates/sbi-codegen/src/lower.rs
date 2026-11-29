@@ -306,6 +306,20 @@ impl<'a> Resolver<'a> {
         out
     }
 
+    /// The `type` of `v`, following `$ref`.
+    fn json_type(&self, v: &'a Value, depth: u8) -> Option<&'a str> {
+        if depth > 16 {
+            return None;
+        }
+        if let Some(r) = v.get("$ref").and_then(Value::as_str) {
+            return self
+                .parse_ref(r)
+                .and_then(|(f, n)| self.schema(f, &n).map(|t| (f, t)))
+                .and_then(|(f, t)| self.in_file(f).json_type(t, depth + 1));
+        }
+        v.get("type").and_then(Value::as_str)
+    }
+
     /// Every property name `v` declares, directly or through `$ref` and `allOf` members.
     fn property_names(&self, v: &'a Value, depth: u8) -> HashSet<String> {
         let mut out = HashSet::new();
@@ -647,6 +661,7 @@ impl<'a> Cx<'a> {
                             ident: reg.alloc(&variant(&j)),
                             json: j,
                             ty: None,
+                            props: None,
                         })
                         .collect(),
                 )
@@ -916,12 +931,38 @@ impl<'a> Cx<'a> {
         if shadowed {
             order.sort_by_key(|&i| std::cmp::Reverse(req[i].len()));
         }
+        // serde reads a JSON array into a struct too (field by field), so an all-optional object member
+        // tried first would swallow an array instance: arrays go first (`ImmediateReport`)
+        // a JSON integer also reads as a float, and would come back as `100.0`: integers before floats
+        order.sort_by_key(|&i| match self.res.json_type(&members[i], 0) {
+            Some("array") => 0,
+            Some("integer") => 1,
+            Some("number") => 3,
+            _ => 2,
+        });
         order.into_iter().map(|i| &members[i]).collect()
     }
 
     fn union_variants(&mut self, name: &str, members: &'a [Value]) -> Vec<Variant> {
         let mut reg = Registry::new();
         let ordered = self.union_order(members);
+        // Members that share their required set (often: none) are not told apart by the order they are
+        // tried in; the generated `Deserialize` then ranks them by the keys of the instance instead.
+        let props: Vec<Vec<String>> = ordered
+            .iter()
+            .map(|m| {
+                let mut p: Vec<String> = self.res.property_names(m, 0).into_iter().collect();
+                p.sort();
+                p
+            })
+            .collect();
+        let req: Vec<std::collections::BTreeSet<String>> = ordered
+            .iter()
+            .map(|m| self.res.required_names(m, 0).into_iter().collect())
+            .collect();
+        let tied = (0..req.len()).any(|i| (i + 1..req.len()).any(|j| req[i] == req[j]));
+        // members without properties (an array, a string) simply score nothing for an object
+        let rank_by_keys = tied && props.iter().filter(|p| !p.is_empty()).count() >= 2;
         ordered
             .into_iter()
             .enumerate()
@@ -931,6 +972,7 @@ impl<'a> Cx<'a> {
                     ident: reg.alloc(&pascal(&variant_ident(&ty))),
                     json: String::new(),
                     ty: Some(ty),
+                    props: rank_by_keys.then(|| props[i].clone()),
                 }
             })
             .collect()

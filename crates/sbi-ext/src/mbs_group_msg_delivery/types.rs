@@ -105,9 +105,43 @@ pub struct MbsGroupMsgDelStatusNotif {
 }
 
 /// Represents an MBS Service Area.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum MbsServArea {
     MbsServiceArea(::sbi_base::ts29571_common_data::types::MbsServiceArea),
     ExternalMbsServiceArea(::sbi_base::ts29571_common_data::types::ExternalMbsServiceArea),
+}
+
+impl<'de> ::serde::Deserialize<'de> for MbsServArea {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["intendedServAreaList", "ncgiList", "taiList"],
+            &["civicAddressList", "geographicAreaList"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MbsServiceArea(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalMbsServiceArea(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of MbsServArea",
+        ))
+    }
 }

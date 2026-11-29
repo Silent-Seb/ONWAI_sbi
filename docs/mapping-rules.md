@@ -145,7 +145,7 @@ unit test and will engage if a later release introduces one.
 - String formats are not mapped to richer types (`chrono`, `uuid`, URI newtypes): they stay `String`.
 - Constraints (`pattern`, `minimum`, `maxLength`, …) are documentation only; there is no validation yet.
 - Integer enums lose their allowed-values list (6 in Rel-20).
-- Untagged unions try variants most-specific-first (see above). Members with the *same* required properties (many TS 28 NRM unions, whose members are all-optional wrappers) cannot be told apart this way: the first one that parses wins and unknown keys are dropped.
+- Untagged unions try variants most-specific-first (members with more required properties before members they contain, see above). When two members share their required set (often none: TS 29.510 `ConditionItem` / `ConditionGroup`, the TS 28 NRM wrappers) the order cannot tell them apart, and an all-optional member accepts every object. Such a union (62 in Rel-20) gets a hand-rolled `Deserialize` that tries the member declaring most of the instance's keys first, ties in spec order (`sbi_core::union_support::by_overlap`). Remaining limit: two members that declare the same keys (identical shapes, e.g. the ten `*Single` wrappers of `ResourcesGenericNrm`) are still told apart only by spec order, and an instance with keys no member declares goes to the first member.
 
 ### Provider side (generated axum routers)
 

@@ -282,7 +282,8 @@ fn composition_and_unions() {
         panic!()
     };
     let names: Vec<&str> = vs.iter().map(|v| v.ident.as_str()).collect();
-    assert_eq!(names, ["Point", "Base", "StringList"]);
+    // the array first: serde would read it into a struct member (see `union_members_are_ordered_…`)
+    assert_eq!(names, ["StringList", "Point", "Base"]);
 
     assert!(matches!(kind(&b, "Wrapped"), Kind::Alias(Ty::Named(id)) if id.name == "Base"));
 }
@@ -587,4 +588,78 @@ fn every_placeholder_of_a_path_gets_a_parameter_the_url_can_be_built_from() {
         "{:?}",
         b.warnings
     );
+}
+
+const UNIONS: &str = r##"
+openapi: 3.0.0
+info: {title: Unions, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    Item:
+      type: object
+      properties: {consumerNfType: {type: string}}
+    Group:
+      type: object
+      properties: {and: {type: array, items: {type: string}}}
+    Mixed:
+      oneOf:
+        - {$ref: '#/components/schemas/Item'}
+        - {type: number}
+        - {type: array, items: {type: string}}
+        - {type: integer}
+    Conditions:
+      oneOf:
+        - {$ref: '#/components/schemas/Item'}
+        - {$ref: '#/components/schemas/Group'}
+    Distinct:
+      oneOf:
+        - type: object
+          required: [a]
+          properties: {a: {type: string}}
+        - type: object
+          required: [b]
+          properties: {b: {type: string}}
+"##;
+
+#[test]
+fn union_members_are_ordered_array_integer_other_number_and_tied_ones_are_ranked_by_keys() {
+    use sbi_codegen::ir::Kind;
+    let corpus = Corpus::from_strs(&[("TS99993_Unions.yaml", UNIONS)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let union = |name: &str| match &b.modules[0]
+        .items
+        .iter()
+        .find(|i| i.name == name)
+        .unwrap()
+        .kind
+    {
+        Kind::Union(vs) => vs.clone(),
+        other => panic!("{other:?}"),
+    };
+    // serde reads an array into a struct and an integer into a float: array, integer, the rest, number
+    let kinds: Vec<String> = union("Mixed")
+        .iter()
+        .map(|v| format!("{:?}", v.ty.as_ref().unwrap()))
+        .collect();
+    assert!(kinds[0].starts_with("Vec"), "{kinds:?}");
+    assert!(
+        kinds[1].contains("I64") || kinds[1].contains("I32"),
+        "{kinds:?}"
+    );
+    assert!(kinds[2].starts_with("Named"), "{kinds:?}");
+    assert!(kinds[3].contains("F64"), "{kinds:?}");
+    // two all-optional objects cannot be told apart by their required properties: ranked by keys
+    assert!(union("Conditions").iter().all(|v| v.props.is_some()));
+    assert_eq!(
+        union("Conditions")[1].props.as_deref(),
+        Some(&["and".to_string()][..])
+    );
+    // members told apart by what they require keep the plain untagged order
+    assert!(union("Distinct").iter().all(|v| v.props.is_none()));
 }

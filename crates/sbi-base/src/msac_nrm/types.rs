@@ -176,11 +176,87 @@ pub struct NotificationAccessRuleSingle {
         ::std::option::Option<crate::msac_nrm::types::NotificationAccessRuleSingleAttributes>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesMsacNrm {
     IdentitySingle(crate::msac_nrm::types::IdentitySingle),
     RoleSingle(crate::msac_nrm::types::RoleSingle),
     AccessRuleSingle(crate::msac_nrm::types::AccessRuleSingle),
     NotificationAccessRuleSingle(crate::msac_nrm::types::NotificationAccessRuleSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesMsacNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::IdentitySingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RoleSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AccessRuleSingle(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NotificationAccessRuleSingle(
+                            member,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesMsacNrm",
+        ))
+    }
 }

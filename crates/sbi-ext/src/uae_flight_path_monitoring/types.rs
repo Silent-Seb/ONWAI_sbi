@@ -61,7 +61,7 @@ pub struct FlightPathMonConfig {
         ::std::option::Option<crate::uae_flight_path_monitoring::types::FlightPathMonConfigParams>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum FlightPathMonConfigPatchParamsUuPc5 {
     FlightPathMonConfigParamsRm(
@@ -72,7 +72,60 @@ pub enum FlightPathMonConfigPatchParamsUuPc5 {
     ),
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+impl<'de> ::serde::Deserialize<'de> for FlightPathMonConfigPatchParamsUuPc5 {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "area",
+                "endOfSessRepInd",
+                "qosParams",
+                "repReqs",
+                "validity",
+                "waypointsList",
+            ],
+            &[
+                "area",
+                "endOfSessRepInd",
+                "qoeParams",
+                "qosParams",
+                "repReqs",
+                "validity",
+                "waypointsList",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::FlightPathMonConfigParamsRm(
+                            member,
+                        ));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::FlightPathMonConfigParamsEnhRm(
+                            member,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of FlightPathMonConfigPatchParamsUuPc5",
+        ))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum FlightPathMonConfigPatchParamsPc5 {
     FlightPathMonConfigParamsRm(
@@ -81,6 +134,59 @@ pub enum FlightPathMonConfigPatchParamsPc5 {
     FlightPathMonConfigParamsEnhRm(
         crate::uae_flight_path_monitoring::types::FlightPathMonConfigParamsEnhRm,
     ),
+}
+
+impl<'de> ::serde::Deserialize<'de> for FlightPathMonConfigPatchParamsPc5 {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "area",
+                "endOfSessRepInd",
+                "qosParams",
+                "repReqs",
+                "validity",
+                "waypointsList",
+            ],
+            &[
+                "area",
+                "endOfSessRepInd",
+                "qoeParams",
+                "qosParams",
+                "repReqs",
+                "validity",
+                "waypointsList",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::FlightPathMonConfigParamsRm(
+                            member,
+                        ));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::FlightPathMonConfigParamsEnhRm(
+                            member,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of FlightPathMonConfigPatchParamsPc5",
+        ))
+    }
 }
 
 /// Represents the parameters to request the modification of a Flight Path Monitoring Configuration.

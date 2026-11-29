@@ -963,8 +963,8 @@ pub struct ThresholdCond {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ExtNotificationData {
-    NotificationData(crate::nupf_event_exposure::types::NotificationData),
     NotificationDataList(::std::vec::Vec<crate::nupf_event_exposure::types::NotificationData>),
+    NotificationData(crate::nupf_event_exposure::types::NotificationData),
 }
 
 /// Redundant transmission info when redundant N3/N9 is used

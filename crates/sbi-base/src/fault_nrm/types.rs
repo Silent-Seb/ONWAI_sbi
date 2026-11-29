@@ -32,7 +32,7 @@ pub enum AlarmType {
 
 /// Values are from the (informative) Annex B of 3GPP TS 28.111.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
-pub enum ProbableCause1Known {
+pub enum ProbableCause2Known {
     #[serde(rename = "INDETERMINATE")]
     Indeterminate,
     #[serde(rename = "ALARM_INDICATION_SIGNAL")]
@@ -451,15 +451,15 @@ pub enum ProbableCause1Known {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProbableCause {
-    ProbableCause1Known(::sbi_core::ExtEnum<crate::fault_nrm::types::ProbableCause1Known>),
     Integer(i64),
+    ProbableCause2Known(::sbi_core::ExtEnum<crate::fault_nrm::types::ProbableCause2Known>),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum SpecificProblem {
-    String(::std::string::String),
     Integer(i64),
+    String(::std::string::String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -514,11 +514,42 @@ pub struct ThresholdLevelInd2 {
     pub down: ::std::option::Option<crate::fault_nrm::types::ThresholdHysteresis>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ThresholdLevelInd {
     ThresholdLevelInd1(crate::fault_nrm::types::ThresholdLevelInd1),
     ThresholdLevelInd2(crate::fault_nrm::types::ThresholdLevelInd2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ThresholdLevelInd {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["up"], &["down"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ThresholdLevelInd1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ThresholdLevelInd2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ThresholdLevelInd",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

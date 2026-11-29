@@ -318,10 +318,74 @@ pub type AssuranceClosedControlLoopMultiple =
 
 pub type AssuranceGoalMultiple = ::std::vec::Vec<crate::cosla_nrm::types::AssuranceGoalSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesCoslaNrm {
     AssuranceClosedControlLoopSingle(crate::cosla_nrm::types::AssuranceClosedControlLoopSingle),
     AssuranceGoalSingle(crate::cosla_nrm::types::AssuranceGoalSingle),
     AssuranceReportSingle(crate::cosla_nrm::types::AssuranceReportSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesCoslaNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "AssuranceGoal",
+                "AssuranceReport",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AssuranceClosedControlLoopSingle(
+                            member,
+                        ));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AssuranceGoalSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AssuranceReportSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesCoslaNrm",
+        ))
+    }
 }

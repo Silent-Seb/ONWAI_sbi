@@ -46,6 +46,10 @@ fn spec_dir() -> Option<PathBuf> {
 struct Synth {
     dir: PathBuf,
     docs: Docs,
+    /// Which non-null branch of every `oneOf`/`anyOf` to build (`SYNTH_BRANCH`, default the first); a branch
+    /// past the last one builds the last. Untagged unions are tried in order, so a member that an earlier
+    /// member also accepts is only caught by building *that* member.
+    branch: usize,
 }
 
 impl Synth {
@@ -125,9 +129,12 @@ impl Synth {
             if let Some(branches) = s.get(key).and_then(Value::as_array) {
                 // an object with `properties` and a validation-only anyOf/oneOf is a plain object
                 if s.get("properties").is_none() {
-                    let pick = branches
-                        .iter()
-                        .find(|b| !is_null_branch(b))
+                    let real: Vec<&Value> =
+                        branches.iter().filter(|b| !is_null_branch(b)).collect();
+                    let pick = real
+                        .get(self.branch)
+                        .or(real.last())
+                        .copied()
                         .unwrap_or(&branches[0]);
                     return self.make(file, pick, seen, depth);
                 }
@@ -261,10 +268,48 @@ fn check_with<T: Serialize + DeserializeOwned>(synth: &mut Synth, file: &str, sc
         panic!("{schema}: cannot deserialise the instance built from the spec: {e}\n{instance:#}")
     });
     let back = serde_json::to_value(&typed).unwrap();
-    assert_eq!(
-        back, instance,
-        "{schema}: the instance does not survive deserialise -> serialise"
-    );
+    if back != instance {
+        let mut diffs = Vec::new();
+        json_diff(&instance, &back, "", &mut diffs);
+        panic!(
+            "{schema}: the instance does not survive deserialise -> serialise; first differences (instance -> after):\n  {}",
+            diffs.into_iter().take(12).collect::<Vec<_>>().join("\n  ")
+        );
+    }
+}
+
+/// Paths where `a` and `b` differ.
+fn json_diff(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
+    let show = |v: &Value| {
+        let t = v.to_string();
+        if t.len() > 80 {
+            format!("{}…", &t[..80])
+        } else {
+            t
+        }
+    };
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            for (k, v) in x {
+                match y.get(k) {
+                    Some(w) => json_diff(v, w, &format!("{path}/{k}"), out),
+                    None => out.push(format!("{path}/{k}: {} -> (dropped)", show(v))),
+                }
+            }
+            for (k, w) in y {
+                if !x.contains_key(k) {
+                    out.push(format!("{path}/{k}: (absent) -> {}", show(w)));
+                }
+            }
+        }
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            for (i, (v, w)) in x.iter().zip(y).enumerate() {
+                json_diff(v, w, &format!("{path}[{i}]"), out);
+            }
+        }
+        _ if a != b => out.push(format!("{path}: {} -> {}", show(a), show(b))),
+        _ => {}
+    }
 }
 
 fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
@@ -272,6 +317,10 @@ fn check<T: Serialize + DeserializeOwned>(file: &str, schema: &str) {
     let mut synth = Synth {
         dir,
         docs: Docs::new(),
+        branch: std::env::var("SYNTH_BRANCH")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0),
     };
     check_with::<T>(&mut synth, file, schema);
 }

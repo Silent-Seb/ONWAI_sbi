@@ -120,9 +120,67 @@ pub type OutageAndRecoveryInfoMultiple =
 pub type DsoThresholdMonitorMultiple =
     ::std::vec::Vec<crate::dso_nrm::types::DsoThresholdMonitorSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesDSORecovery {
     OutageAndRecoveryInfoSingle(crate::dso_nrm::types::OutageAndRecoveryInfoSingle),
     DsoThresholdMonitorSingle(crate::dso_nrm::types::DsoThresholdMonitorSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesDSORecovery {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "VsDataContainer",
+                "actualOutageEndTime",
+                "affectedArea",
+                "dsoRapidInterventionDuration",
+                "dsoRapidInterventionTime",
+                "expectedOutageEndTime",
+                "id",
+                "isAffectedAreaPriority",
+                "mnoInterventionDuration",
+                "mnoInterventionTime",
+                "mnoMaxServiceDuration",
+                "objectClass",
+                "objectInstance",
+                "outageStartTime",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+                "targetThresholdLocation",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::OutageAndRecoveryInfoSingle(
+                            member,
+                        ));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DsoThresholdMonitorSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesDSORecovery",
+        ))
+    }
 }

@@ -752,7 +752,7 @@ pub type HistoricalCCLInfoMultiple =
 pub type ConflictManagementAndCoordinationEntityMultiple =
     ::std::vec::Vec<crate::ccl_nrm::types::ConflictManagementAndCoordinationEntitySingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesCCLNrm {
     ClosedControlLoopSingle(crate::ccl_nrm::types::ClosedControlLoopSingle),
@@ -763,4 +763,129 @@ pub enum ResourcesCCLNrm {
     ConflictManagementAndCoordinationEntitySingle(
         crate::ccl_nrm::types::ConflictManagementAndCoordinationEntitySingle,
     ),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesCCLNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "VsDataContainer",
+                "administrativeState",
+                "cCLActionTrigger",
+                "cCLComponentList",
+                "cCLComponentsInfo",
+                "cCLPriority",
+                "cCLPurposeRefList",
+                "cCLType",
+                "desiredBehavior",
+                "id",
+                "includeTraceInfo",
+                "objectClass",
+                "objectInstance",
+                "operationalState",
+                "task",
+                "triggeringEntity",
+            ],
+            &[
+                "ScopeDescription",
+                "VsDataContainer",
+                "id",
+                "objectClass",
+                "objectInstance",
+                "objectParameters",
+                "scopeOutcomes",
+                "scopeType",
+            ],
+            &[
+                "VsDataContainer",
+                "faultManagementCCLReport",
+                "id",
+                "networkMaintenanceCCLReport",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "cCLCompositionTrigger",
+                "cCLInstantiationTrigger",
+                "closedControlLoopRef",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "cCLInstanceIdentifier",
+                "id",
+                "metricBreachInformation",
+                "objectClass",
+                "objectInstance",
+                "satisfactionScore",
+            ],
+            &[
+                "VsDataContainer",
+                "cCLActionConflictsHandling",
+                "cCLScopecoordinationCapability",
+                "coordinatedCCLsScopes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ClosedControlLoopSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CCLScopeSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CCLReportSingle(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CCLTriggerSingle(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::HistoricalCCLInfoSingle(member));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::ConflictManagementAndCoordinationEntitySingle(member),
+                        );
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesCCLNrm",
+        ))
+    }
 }

@@ -202,12 +202,50 @@ pub struct MnsScope3 {
 }
 
 /// -> It defines the information about the management scope of the Management Service.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum MnsScope {
     MnsScope1(crate::mn_s_registry_nrm::types::MnsScope1),
     MnsScope2(crate::mn_s_registry_nrm::types::MnsScope2),
     MnsScope3(crate::mn_s_registry_nrm::types::MnsScope3),
+}
+
+impl<'de> ::serde::Deserialize<'de> for MnsScope {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["objectInstanceList"], &["geoAreasList"], &["taiList"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MnsScope1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MnsScope2(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MnsScope3(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of MnsScope",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -307,10 +345,84 @@ pub type MnsInfoMultiple = ::std::vec::Vec<crate::mn_s_registry_nrm::types::MnsI
 pub type MgmtDataInfoMultiple =
     ::std::vec::Vec<crate::mn_s_registry_nrm::types::MgmtDataInfoSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesMnSRegistryNrm {
     MnsInfoSingle(crate::mn_s_registry_nrm::types::MnsInfoSingle),
     MnsRegistrySingle(crate::mn_s_registry_nrm::types::MnsRegistrySingle),
     MgmtDataInfoSingle(crate::mn_s_registry_nrm::types::MgmtDataInfoSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesMnSRegistryNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "VsDataContainer",
+                "id",
+                "mgmtDataInfoRef",
+                "mnsAddress",
+                "mnsCapability",
+                "mnsLabel",
+                "mnsScope",
+                "mnsType",
+                "mnsVersion",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "MgmtDataInfo",
+                "MnsInfo",
+                "VsDataContainer",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "historicalDataPeriod",
+                "id",
+                "objectClass",
+                "objectInstance",
+                "supportedDataReportingMnSRef",
+                "supportedDataRequestMnSRef",
+                "supportedDataScope",
+                "supportedGranularityPeriods",
+                "supportedManagementData",
+                "supportedReportingMethod",
+                "supportedReportingPeriods",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MnsInfoSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MnsRegistrySingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MgmtDataInfoSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesMnSRegistryNrm",
+        ))
+    }
 }

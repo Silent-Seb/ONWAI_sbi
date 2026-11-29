@@ -82,11 +82,42 @@ pub struct AnalyticsScopeType2 {
     pub area_scope: ::std::option::Option<::std::vec::Vec<crate::com_defs::types::GeoArea>>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum AnalyticsScopeType {
     AnalyticsScopeType1(crate::mda_nrm::types::AnalyticsScopeType1),
     AnalyticsScopeType2(crate::mda_nrm::types::AnalyticsScopeType2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for AnalyticsScopeType {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["managedEntitiesScope"], &["areaScope"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalyticsScopeType1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalyticsScopeType2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of AnalyticsScopeType",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -168,11 +199,42 @@ pub struct AnalyticsSchedule2 {
     pub granularity_period: ::std::option::Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum AnalyticsSchedule {
     AnalyticsSchedule1(crate::mda_nrm::types::AnalyticsSchedule1),
     AnalyticsSchedule2(crate::mda_nrm::types::AnalyticsSchedule2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for AnalyticsSchedule {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["timeDurations"], &["granularityPeriod"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalyticsSchedule1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalyticsSchedule2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of AnalyticsSchedule",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -244,11 +306,42 @@ pub struct AnalysisRequirement2 {
     pub resource_constraint: ::std::option::Option<::std::string::String>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum AnalysisRequirement {
     AnalysisRequirement1(crate::mda_nrm::types::AnalysisRequirement1),
     AnalysisRequirement2(crate::mda_nrm::types::AnalysisRequirement2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for AnalysisRequirement {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["timeConstraint"], &["resourceConstraint"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalysisRequirement1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalysisRequirement2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of AnalysisRequirement",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -420,10 +513,75 @@ pub type MDARequestMultiple = ::std::vec::Vec<crate::mda_nrm::types::MDARequestS
 
 pub type MDAReportMultiple = ::std::vec::Vec<crate::mda_nrm::types::MDAReportSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesMdaNrm {
     MDAFunctionSingle(crate::mda_nrm::types::MDAFunctionSingle),
     MDARequestSingle(crate::mda_nrm::types::MDARequestSingle),
     MDAReportSingle(crate::mda_nrm::types::MDAReportSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesMdaNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "MDAReport",
+                "MDARequest",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MDAFunctionSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MDARequestSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MDAReportSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesMdaNrm",
+        ))
+    }
 }

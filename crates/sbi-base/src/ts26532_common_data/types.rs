@@ -24,14 +24,14 @@ pub struct DataSamplingRule {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum DataReportingConditionThreshold {
-    Double(crate::ts29571_common_data::types::Double),
-    Float(crate::ts29571_common_data::types::Float),
     Int32(crate::ts29571_common_data::types::Int32),
     Int64(crate::ts29571_common_data::types::Int64),
     Uint16(crate::ts29571_common_data::types::Uint16),
     Uint32(crate::ts29571_common_data::types::Uint32),
     Uint64(crate::ts29571_common_data::types::Uint64),
     Uinteger(crate::ts29571_common_data::types::Uinteger),
+    Double(crate::ts29571_common_data::types::Double),
+    Float(crate::ts29571_common_data::types::Float),
 }
 
 /// A condition that triggers data reporting by a data collection client to the Data Collection AF.

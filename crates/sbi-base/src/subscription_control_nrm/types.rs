@@ -72,11 +72,42 @@ pub struct Scope2 {
         ::std::option::Option<crate::subscription_control_nrm::types::Scope2DataNodeSelector>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum Scope {
     Scope1(crate::subscription_control_nrm::types::Scope1),
     Scope2(crate::subscription_control_nrm::types::Scope2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for Scope {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["scopeLevel", "scopeType"], &["dataNodeSelector"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::Scope1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::Scope2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of Scope",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -150,11 +181,60 @@ pub struct HeartbeatControlSingle {
 pub type NtfSubscriptionControlMultiple =
     ::std::vec::Vec<crate::subscription_control_nrm::types::NtfSubscriptionControlSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesSubscriptionControlNrm {
     NtfSubscriptionControlSingle(
         crate::subscription_control_nrm::types::NtfSubscriptionControlSingle,
     ),
     HeartbeatControlSingle(crate::subscription_control_nrm::types::HeartbeatControlSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesSubscriptionControlNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "HeartbeatControl",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NtfSubscriptionControlSingle(
+                            member,
+                        ));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::HeartbeatControlSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesSubscriptionControlNrm",
+        ))
+    }
 }

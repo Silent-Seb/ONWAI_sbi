@@ -860,7 +860,7 @@ pub struct ProblemDetailsMBS {
         crate::nmbsf_mbs_user_data_ingest_session::types::MbsDistSessFailureSets,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ModifyIndMbsUserDataIngSessionRequestMergePatch {
     MBSUserDataIngSessionPatch(
@@ -869,4 +869,40 @@ pub enum ModifyIndMbsUserDataIngSessionRequestMergePatch {
     MBSUserDataIngSessionPatchEnh(
         crate::nmbsf_mbs_user_data_ingest_session::types::MBSUserDataIngSessionPatchEnh,
     ),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ModifyIndMbsUserDataIngSessionRequestMergePatch {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["actPeriods", "actPeriodsRepRule", "mbsDisSessInfos"],
+            &["actPeriods", "actPeriodsRepRule", "mbsDisSessInfos"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MBSUserDataIngSessionPatch(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MBSUserDataIngSessionPatchEnh(
+                            member,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ModifyIndMbsUserDataIngSessionRequestMergePatch",
+        ))
+    }
 }

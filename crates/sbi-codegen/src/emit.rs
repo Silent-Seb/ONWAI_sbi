@@ -246,9 +246,11 @@ fn item(out: &mut String, it: &Item, ctx: &EmitCtx) {
             let _ = writeln!(out, "pub type {} = ::serde_json::Value;\n", it.name);
         }
         Kind::Union(vs) => {
+            let ranked = vs.iter().all(|v| v.props.is_some());
             let _ = writeln!(
                 out,
-                "#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]"
+                "#[derive(Debug, Clone, PartialEq, ::serde::Serialize{})]",
+                if ranked { "" } else { ", ::serde::Deserialize" }
             );
             let _ = writeln!(out, "#[serde(untagged)]");
             let _ = writeln!(out, "pub enum {} {{", it.name);
@@ -260,11 +262,42 @@ fn item(out: &mut String, it: &Item, ctx: &EmitCtx) {
                 );
             }
             let _ = writeln!(out, "}}\n");
+            if ranked {
+                ranked_union_deserialize(out, &it.name, vs);
+            }
         }
         Kind::Alias(t) => {
             let _ = writeln!(out, "pub type {} = {};\n", it.name, ctx.ty(t));
         }
     }
+}
+
+/// `Deserialize` of a union whose members share their required set: they are tried in the order of
+/// `sbi_core::union_support::by_overlap` (most of the instance's keys declared first) instead of the spec order.
+fn ranked_union_deserialize(out: &mut String, name: &str, vs: &[Variant]) {
+    let props: Vec<String> = vs
+        .iter()
+        .map(|v| {
+            let names: Vec<String> = v.props.iter().flatten().map(|p| format!("{p:?}")).collect();
+            format!("&[{}]", names.join(", "))
+        })
+        .collect();
+    let _ = writeln!(
+        out,
+        "impl<'de> ::serde::Deserialize<'de> for {name} {{\n    fn deserialize<D: ::serde::Deserializer<'de>>(deserializer: D) -> ::std::result::Result<Self, D::Error> {{\n        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;\n        const MEMBERS: &[&[&str]] = &[{}];\n        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {{\n            match i {{",
+        props.join(", ")
+    );
+    for (i, v) in vs.iter().enumerate() {
+        let _ = writeln!(
+            out,
+            "                {i} => {{\n                    if let ::std::result::Result::Ok(member) = ::serde::Deserialize::deserialize(&value) {{\n                        return ::std::result::Result::Ok(Self::{}(member));\n                    }}\n                }}",
+            v.ident
+        );
+    }
+    let _ = writeln!(
+        out,
+        "                _ => {{}}\n            }}\n        }}\n        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(\"data did not match any variant of {name}\"))\n    }}\n}}\n"
+    );
 }
 
 /// Source of `<module>/types.rs`. Parsed with `syn` so that a syntax error in generated code fails here,

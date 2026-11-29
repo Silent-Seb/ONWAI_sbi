@@ -429,12 +429,54 @@ pub struct MIoTEEPerfReq {
     pub req: ::std::option::Option<f64>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum EEPerfReq {
     EmbbEEPerfReq(crate::slice_nrm::types::EmbbEEPerfReq),
     UrllcEEPerfReq(crate::slice_nrm::types::UrllcEEPerfReq),
     MIoTEEPerfReq(crate::slice_nrm::types::MIoTEEPerfReq),
+}
+
+impl<'de> ::serde::Deserialize<'de> for EEPerfReq {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["kpiType", "req"],
+            &["kpiType", "req"],
+            &["kpiType", "req"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EmbbEEPerfReq(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::UrllcEEPerfReq(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MIoTEEPerfReq(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of EEPerfReq",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -2034,11 +2076,98 @@ pub struct NetworkSliceSubnetProviderCapabilitiesSingle {
     >,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum FeasibilityCheckAndReservationJobSingleAttributesProfile {
     SliceProfile(crate::slice_nrm::types::SliceProfile),
     ServiceProfile(crate::slice_nrm::types::ServiceProfile),
+}
+
+impl<'de> ::serde::Deserialize<'de> for FeasibilityCheckAndReservationJobSingleAttributesProfile {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "cNSliceSubnetProfile",
+                "plmnInfoList",
+                "rANSliceSubnetProfile",
+                "sliceProfileId",
+                "topSliceSubnetProfile",
+            ],
+            &[
+                "activityFactor",
+                "availability",
+                "coverageArea",
+                "dLDeterministicComm",
+                "dLLatency",
+                "dLMaxPktSize",
+                "dLPktDelayVariation",
+                "dLReliability",
+                "dLThptPerSlice",
+                "dLThptPerUE",
+                "dataNetworkAccess",
+                "delayTolerance",
+                "energyEfficiency",
+                "kPIMonitoring",
+                "maxDLDataVolume",
+                "maxNumberofPDUSessions",
+                "maxNumberofUEs",
+                "maxULDataVolume",
+                "n6Protection",
+                "nBIoT",
+                "networkSliceSharingIndicator",
+                "nonIPSupport",
+                "nssaaSupport",
+                "plmnInfoList",
+                "positioning",
+                "radioSpectrum",
+                "renewableEnergyPct",
+                "serviceProfileId",
+                "sliceAvailability",
+                "sliceSimultaneousUse",
+                "sst",
+                "supportedDataNetworks",
+                "survivalTime",
+                "synchronicity",
+                "termDensity",
+                "uEMobilityLevel",
+                "uESpeed",
+                "uLDeterministicComm",
+                "uLLatency",
+                "uLMaxPktSize",
+                "uLPktDelayVariation",
+                "uLReliability",
+                "uLThptPerSlice",
+                "uLThptPerUE",
+                "userMgmtOpen",
+                "v2XCommModels",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SliceProfile(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ServiceProfile(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of FeasibilityCheckAndReservationJobSingleAttributesProfile",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -2303,7 +2432,7 @@ pub type NetworkSliceSubnetControllerMultiple =
 pub type IsolationProfileMultiple =
     ::std::vec::Vec<crate::slice_nrm::types::IsolationProfileSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesSliceNrm {
     NetworkSliceSingle(crate::slice_nrm::types::NetworkSliceSingle),
@@ -2318,4 +2447,142 @@ pub enum ResourcesSliceNrm {
     NetworkSliceControllerSingle(crate::slice_nrm::types::NetworkSliceControllerSingle),
     NetworkSliceSubnetControllerSingle(crate::slice_nrm::types::NetworkSliceSubnetControllerSingle),
     IsolationProfileSingle(crate::slice_nrm::types::IsolationProfileSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesSliceNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NetworkSliceSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NetworkSliceSubnetSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPTransportSingle(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::NetworkSliceSubnetProviderCapabilitiesSingle(member),
+                        );
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::FeasibilityCheckAndReservationJobSingle(member),
+                        );
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NetworkSliceControllerSingle(
+                            member,
+                        ));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::NetworkSliceSubnetControllerSingle(member),
+                        );
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::IsolationProfileSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesSliceNrm",
+        ))
+    }
 }

@@ -487,10 +487,88 @@ pub type NDTReportMultiple = ::std::vec::Vec<crate::ndt_nrm::types::NDTReportSin
 
 pub type NDTFunctionMultiple = ::std::vec::Vec<crate::ndt_nrm::types::NDTFunctionSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesNdtNrm {
     NDTFunctionSingle(crate::ndt_nrm::types::NDTFunctionSingle),
     NDTJobSingle(crate::ndt_nrm::types::NDTJobSingle),
     NDTReportSingle(crate::ndt_nrm::types::NDTReportSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesNdtNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "VsDataContainer",
+                "collaborationSupport",
+                "genericModellingCapabilities",
+                "id",
+                "nDTFunctionRefList",
+                "nDTFunctionScope",
+                "objectClass",
+                "objectInstance",
+                "supportedExternalDataList",
+                "supportedNDTCapabilities",
+            ],
+            &[
+                "VsDataContainer",
+                "administrativeState",
+                "externalDataTypeRefList",
+                "id",
+                "nDTCapability",
+                "nDTDataGeneration",
+                "nDTJobExecutionRequirements",
+                "nDTJobRefList",
+                "nDTJobScenario",
+                "nDTJobStatus",
+                "nDTJobSynchScope",
+                "nDTReportRefList",
+                "objectClass",
+                "objectInstance",
+                "reportingMethod",
+            ],
+            &[
+                "VsDataContainer",
+                "id",
+                "nDTCollaborationInfoList",
+                "nDTDataGenEnaInfo",
+                "nDTJobOutputData",
+                "nDTJobRef",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NDTFunctionSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NDTJobSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NDTReportSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesNdtNrm",
+        ))
+    }
 }

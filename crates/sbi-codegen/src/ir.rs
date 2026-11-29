@@ -60,6 +60,9 @@ pub struct Variant {
     pub json: String,
     /// Payload (unions) — `None` for string enums.
     pub ty: Option<Ty>,
+    /// Property names the member declares, set on every variant of a union whose members share their
+    /// required set (see `sbi_core::union_support`); `None` otherwise.
+    pub props: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

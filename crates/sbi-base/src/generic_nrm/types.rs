@@ -214,7 +214,7 @@ pub struct ReportingCtrl5 {
     pub m_bus_location: ::std::option::Option<crate::generic_nrm::types::MBusLocation>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ReportingCtrl {
     ReportingCtrl1(crate::generic_nrm::types::ReportingCtrl1),
@@ -222,6 +222,64 @@ pub enum ReportingCtrl {
     ReportingCtrl3(crate::generic_nrm::types::ReportingCtrl3),
     ReportingCtrl4(crate::generic_nrm::types::ReportingCtrl4),
     ReportingCtrl5(crate::generic_nrm::types::ReportingCtrl5),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ReportingCtrl {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["fileReportingPeriod"],
+            &["fileReportingPeriod", "notificationRecipientAddress"],
+            &["fileLocation", "fileReportingPeriod"],
+            &["streamTarget"],
+            &["mBusLocation"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ReportingCtrl1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ReportingCtrl2(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ReportingCtrl3(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ReportingCtrl4(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ReportingCtrl5(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ReportingCtrl",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -373,13 +431,63 @@ pub struct SchedulingTime4 {
     pub days_of_month: ::std::option::Option<::std::vec::Vec<i64>>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum SchedulingTime {
     TimeWindow(crate::com_defs::types::TimeWindow),
     SchedulingTime2(crate::generic_nrm::types::SchedulingTime2),
     SchedulingTime3(crate::generic_nrm::types::SchedulingTime3),
     SchedulingTime4(crate::generic_nrm::types::SchedulingTime4),
+}
+
+impl<'de> ::serde::Deserialize<'de> for SchedulingTime {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["endTime", "startTime"],
+            &["timeIntervals"],
+            &["daysOfWeek", "timeIntervals"],
+            &["daysOfMonth", "timeIntervals"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::TimeWindow(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SchedulingTime2(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SchedulingTime3(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SchedulingTime4(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of SchedulingTime",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1592,11 +1700,42 @@ pub struct NrmRoot2 {
     pub managed_element: ::std::option::Option<crate::generic_nrm::types::ManagedElementMultiple>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum NrmRoot {
     NrmRoot1(crate::generic_nrm::types::NrmRoot1),
     NrmRoot2(crate::generic_nrm::types::NrmRoot2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for NrmRoot {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["SubNetwork"], &["ManagedElement"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NrmRoot1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NrmRoot2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of NrmRoot",
+        ))
+    }
 }
 
 pub type VsDataContainerMultiple =
@@ -1617,7 +1756,7 @@ pub type SubNetworkMultiple = ::std::vec::Vec<crate::generic_nrm::types::SubNetw
 
 pub type ManagedElementMultiple = ::std::vec::Vec<crate::generic_nrm::types::ManagedElementSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesGenericNrm {
     ManagementNodeSingle(crate::generic_nrm::types::ManagementNodeSingle),
@@ -1630,4 +1769,320 @@ pub enum ResourcesGenericNrm {
     ManagedElementSingle(crate::generic_nrm::types::ManagedElementSingle),
     NrmRoot(crate::generic_nrm::types::NrmRoot),
     VsDataContainerSingle(crate::generic_nrm::types::VsDataContainerSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesGenericNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "MnsAgent",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "AIMLInferenceEmulationFunction",
+                "AIMLInferenceFunction",
+                "AlarmList",
+                "AmfRegion",
+                "AmfSet",
+                "AssuranceClosedControlLoop",
+                "CCOFunction",
+                "CESManagementFunction",
+                "CPCIConfigurationFunction",
+                "ClosedControlLoop",
+                "ConditionMonitor",
+                "Configurable5QISet",
+                "DESManagementFunction",
+                "DLBOFunction",
+                "DMROFunction",
+                "DPCIConfigurationFunction",
+                "DRACHOptimizationFunction",
+                "DsoThresholdMonitor",
+                "Dynamic5QISet",
+                "EASBundle",
+                "ECSFunction",
+                "EP_Transport",
+                "EUtranFrequency",
+                "EcmConnectionInfo",
+                "EdgeDataNetwork",
+                "EnergyInfoGroup",
+                "EnergySupplyInfo",
+                "ExternalAmfFunction",
+                "ExternalDataType",
+                "ExternalENBFunction",
+                "ExternalGNBCUCPFunction",
+                "ExternalGNBCUUPFunction",
+                "ExternalGNBDUFunction",
+                "ExternalNrfFunction",
+                "ExternalNssfFunction",
+                "FeasibilityCheckAndReservationJob",
+                "FileDownloadJob",
+                "Files",
+                "IAB",
+                "IntentHandlingFunction",
+                "IsolationProfile",
+                "MDAFunction",
+                "MDAReport",
+                "MLModelRepository",
+                "MLTestingFunction",
+                "MLTrainingFunction",
+                "MLUpdateFunction",
+                "MWAB",
+                "ManagedElement",
+                "ManagementDataCollection",
+                "ManagementNode",
+                "MeContext",
+                "MnsAgent",
+                "MnsRegistry",
+                "NDTFunction",
+                "NRECMappingRule",
+                "NRFemtoGW",
+                "NRFrequency",
+                "NTNFunction",
+                "NetworkSlice",
+                "NetworkSliceController",
+                "NetworkSliceSubnet",
+                "NetworkSliceSubnetController",
+                "NetworkSliceSubnetProviderCapabilities",
+                "NtfSubscriptionControl",
+                "OutageAndRecoveryInfo",
+                "PerfMetricJob",
+                "QMCJobs",
+                "RedCapAccessCriteria",
+                "RimRSGlobal",
+                "ScMgmtProfile",
+                "Sc_Process",
+                "Scheduler",
+                "SubNetwork",
+                "SupportedNotifications",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "dnPrefix",
+                "id",
+                "objectClass",
+                "objectInstance",
+                "priorityLabel",
+                "setOfMcc",
+                "supportedPerfMetricGroups",
+                "supportedTraceMetrics",
+                "userDefinedNetworkType",
+                "userLabel",
+            ],
+            &[
+                "AANFFunction",
+                "AFFunction",
+                "AIMLInferenceEmulationFunction",
+                "AIMLInferenceFunction",
+                "AdmFunction",
+                "AiotfFunction",
+                "AlarmList",
+                "AmfFunction",
+                "AntennaFunction",
+                "AssuranceClosedControlLoop",
+                "AusfFunction",
+                "BSFFunction",
+                "CESManagementFunction",
+                "CPCIConfigurationFunction",
+                "ChfFunction",
+                "ConditionMonitor",
+                "Configurable5QISet",
+                "DCCFFunction",
+                "DESManagementFunction",
+                "DLBOFunction",
+                "DMROFunction",
+                "DPCIConfigurationFunction",
+                "DRACHOptimizationFunction",
+                "Dynamic5QISet",
+                "EASDFFunction",
+                "EcmConnectionInfo",
+                "FileDownloadJob",
+                "Files",
+                "GMLCFunction",
+                "GNBCUCPFunction",
+                "GNBCUUPFunction",
+                "GNBDUFunction",
+                "IAB",
+                "LmfFunction",
+                "MBSMFFunction",
+                "MBUPFFunction",
+                "MDAFunction",
+                "MFAFFunction",
+                "MLModelRepository",
+                "MLTestingFunction",
+                "MLTrainingFunction",
+                "MLUpdateFunction",
+                "MNPFFunction",
+                "MWAB",
+                "MnsAgent",
+                "N3iwfFunction",
+                "NRECMappingRule",
+                "NRFemtoGW",
+                "NSSAAFFunction",
+                "NTNFunction",
+                "NefFunction",
+                "NgeirFunction",
+                "NrfFunction",
+                "NssfFunction",
+                "NtfSubscriptionControl",
+                "NwdafFunction",
+                "PcfFunction",
+                "PerfMetricJob",
+                "QMCJobs",
+                "RedCapAccessCriteria",
+                "Scheduler",
+                "ScpFunction",
+                "SectorEquipmentFunction",
+                "SeppFunction",
+                "SmfFunction",
+                "SmsfFunction",
+                "SupportedNotifications",
+                "TSCTSFFunction",
+                "ThresholdMonitor",
+                "TraceJob",
+                "UdmFunction",
+                "UdrFunction",
+                "UdsfFunction",
+                "UpfFunction",
+                "VsDataContainer",
+                "dnPrefix",
+                "id",
+                "locationName",
+                "managedBy",
+                "managedElementTypeList",
+                "objectClass",
+                "objectInstance",
+                "priorityLabel",
+                "supportedPerfMetricGroups",
+                "supportedTraceMetrics",
+                "swVersion",
+                "userDefinedState",
+                "userLabel",
+                "vendorName",
+            ],
+            &[],
+            &["VsDataContainer", "attributes", "id"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ManagementNodeSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MnsAgentSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MeContextSingle(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SchedulerSingle(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ConditionMonitorSingle(member));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SupportedNotificationsSingle(
+                            member,
+                        ));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SubNetworkSingle(member));
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ManagedElementSingle(member));
+                    }
+                }
+                8 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NrmRoot(member));
+                    }
+                }
+                9 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::VsDataContainerSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesGenericNrm",
+        ))
+    }
 }

@@ -1421,8 +1421,8 @@ pub struct AdditionalEeSubsInfo {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum ImmediateReport {
-    ProvisionedDataSets(crate::subscription_data::types::ProvisionedDataSets),
     SharedDataList(::std::vec::Vec<crate::nudm_sdm::types::SharedData>),
+    ProvisionedDataSets(crate::subscription_data::types::ProvisionedDataSets),
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

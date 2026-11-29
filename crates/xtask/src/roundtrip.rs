@@ -35,7 +35,8 @@ fn every_schema_round_trips() {
         })
         .unwrap_or_default();
     std::panic::set_hook(Box::new(|_| {}));
-    let mut synth = Synth { dir, docs: Docs::new() };
+    let branch = std::env::var("SYNTH_BRANCH").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    let mut synth = Synth { dir, docs: Docs::new(), branch };
     let cases: Vec<(&str, fn(&mut Synth))> = vec![
 "#,
     );

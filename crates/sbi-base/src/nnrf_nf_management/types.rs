@@ -1450,7 +1450,7 @@ pub struct SubscriptionData {
 }
 
 /// Condition to determine the set of NFs to monitor under a certain subscription in NRF
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum SubscrCond {
     NfGroupListCond(crate::nnrf_nf_management::types::NfGroupListCond),
@@ -1471,6 +1471,191 @@ pub enum SubscrCond {
     DccfCond(crate::nnrf_nf_management::types::DccfCond),
     BsfInfoCond(crate::nnrf_nf_management::types::BsfInfoCond),
     AmfCond(crate::nnrf_nf_management::types::AmfCond),
+}
+
+impl<'de> ::serde::Deserialize<'de> for SubscrCond {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["conditionType", "nfGroupIdList", "nfType"],
+            &["conditionType", "serviceNameList"],
+            &["nfGroupId", "nfType"],
+            &["nfInstanceId"],
+            &["nfInstanceIdList"],
+            &["nfType"],
+            &["serviceName"],
+            &["guamiList"],
+            &["nsiList", "snssaiList"],
+            &["nfSetId"],
+            &["nfServiceSetId", "nfSetId"],
+            &["conditionType", "smfServingArea", "taiList"],
+            &["nfTypeList", "scpDomains"],
+            &[
+                "analyticsIds",
+                "conditionType",
+                "mlAnalyticsList",
+                "servingNfSetIdList",
+                "servingNfTypeList",
+                "snssaiList",
+                "taiList",
+                "taiRangeList",
+            ],
+            &[
+                "afEvents",
+                "conditionType",
+                "externalGroupIdentifiersRanges",
+                "gpsiRanges",
+                "pfdData",
+                "servedFqdnList",
+                "snssaiList",
+            ],
+            &[
+                "conditionType",
+                "servingNfSetIdList",
+                "servingNfTypeList",
+                "taiList",
+                "taiRangeList",
+            ],
+            &["reqServiceScenarioInds"],
+            &["amfRegionId", "amfSetId"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfGroupListCond(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ServiceNameListCond(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfGroupCond(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfInstanceIdCond(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfInstanceIdListCond(member));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfTypeCond(member));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ServiceNameCond(member));
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::GuamiListCond(member));
+                    }
+                }
+                8 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NetworkSliceCond(member));
+                    }
+                }
+                9 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfSetCond(member));
+                    }
+                }
+                10 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NfServiceSetCond(member));
+                    }
+                }
+                11 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::UpfCond(member));
+                    }
+                }
+                12 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ScpDomainCond(member));
+                    }
+                }
+                13 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NwdafCond(member));
+                    }
+                }
+                14 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NefCond(member));
+                    }
+                }
+                15 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DccfCond(member));
+                    }
+                }
+                16 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::BsfInfoCond(member));
+                    }
+                }
+                17 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AmfCond(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of SubscrCond",
+        ))
+    }
 }
 
 /// Subscription to a given NF Instance Id
@@ -7573,11 +7758,56 @@ pub struct AdrfInfo {
 }
 
 /// It contains the set of conditions that shall be evaluated to determine whether a consumer shall select a given producer. The producer shall only be selected if the evaluation of the conditions is \<true>. The set of conditions can be represented by a single  ConditionItem or by a ConditionGroup, where the latter contains a (recursive) list of conditions joined by the "and" or "or" logical relationships.
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum SelectionConditions {
     ConditionItem(crate::nnrf_nf_management::types::ConditionItem),
     ConditionGroup(crate::nnrf_nf_management::types::ConditionGroup),
+}
+
+impl<'de> ::serde::Deserialize<'de> for SelectionConditions {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "consumerNfTypes",
+                "dnnList",
+                "gpsiRangeList",
+                "impiRangeList",
+                "impuRangeList",
+                "peiList",
+                "serviceFeature",
+                "supiRangeList",
+                "taiRangeList",
+                "vsServiceFeature",
+            ],
+            &["and", "or"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ConditionItem(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ConditionGroup(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of SelectionConditions",
+        ))
+    }
 }
 
 /// List (array) of conditions (joined by the "and" or "or" logical relationship), under which an NF Instance with an NFStatus or NFServiceStatus value set to, "CANARY_RELEASE", or with a "canaryRelease" attribute set to true, shall be selected by an NF Service Consumer.

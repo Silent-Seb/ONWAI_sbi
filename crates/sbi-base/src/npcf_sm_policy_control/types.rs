@@ -4814,11 +4814,11 @@ pub type PolChangeReason =
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum SmPolicyUpdateNotificationResponse200Json {
-    UeCampingRep(crate::npcf_sm_policy_control::types::UeCampingRep),
     PartialSuccessReportList(
         ::std::vec::Vec<crate::npcf_sm_policy_control::types::PartialSuccessReport>,
     ),
     PolicyDecisionFailureCodeList(
         ::std::vec::Vec<crate::npcf_sm_policy_control::types::PolicyDecisionFailureCode>,
     ),
+    UeCampingRep(crate::npcf_sm_policy_control::types::UeCampingRep),
 }

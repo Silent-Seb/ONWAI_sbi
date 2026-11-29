@@ -4609,7 +4609,7 @@ pub type AIOTReaderMultiple = ::std::vec::Vec<crate::nr_nrm::types::AIOTReaderSi
 
 pub type IABMultiple = ::std::vec::Vec<crate::nr_nrm::types::IABSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesNrNrm {
     GNBDUFunctionSingle(crate::nr_nrm::types::GNBDUFunctionSingle),
@@ -4673,4 +4673,996 @@ pub enum ResourcesNrNrm {
     RedCapAccessCriteriaSingle(crate::nr_nrm::types::RedCapAccessCriteriaSingle),
     AIOTReaderSingle(crate::nr_nrm::types::AIOTReaderSingle),
     IABSingle(crate::nr_nrm::types::IABSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesNrNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "AIOTReader",
+                "BWP-Multiple",
+                "BWPSet",
+                "Configurable5QISet",
+                "DRACHOptimizationFunction",
+                "Dynamic5QISet",
+                "EP_F1C",
+                "EP_F1U",
+                "NRCellDU",
+                "NRSectorCarrier-Multiple",
+                "OperatorDU",
+                "PerfMetricJob",
+                "RRMPolicyRatio",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "Configurable5QISet",
+                "Dynamic5QISet",
+                "EP_E1",
+                "EP_F1U",
+                "EP_NgU",
+                "EP_S1U",
+                "EP_X2U",
+                "EP_XnU",
+                "PerfMetricJob",
+                "RRMPolicyRatio",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "Configurable5QISet",
+                "DANRManagementFunction",
+                "DESManagementFunction",
+                "DLBOFunction",
+                "DMROFunction",
+                "Dynamic5QISet",
+                "EP_E1",
+                "EP_F1C",
+                "EP_NgC",
+                "EP_X2C",
+                "EP_XnC",
+                "EUtranNetwork",
+                "NRCellCU",
+                "NRNetwork",
+                "PerfMetricJob",
+                "RRMPolicyRatio",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EP_F1C",
+                "EP_F1U",
+                "NROperatorCellDU",
+                "VsDataContainer",
+                "configurable5QISetRef",
+                "dynamic5QISetRef",
+                "gnbId",
+                "gnbIdLength",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "CESManagementFunction",
+                "DESManagementFunction",
+                "DLBOFunction",
+                "DMROFunction",
+                "DPCIConfigurationFunction",
+                "EUtranCellRelation",
+                "EUtranFreqRelation",
+                "NRCellRelation",
+                "NRFreqRelation",
+                "PerfMetricJob",
+                "RRMPolicyRatio",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "CPCIConfigurationFunction",
+                "DRACHOptimizationFunction",
+                "PerfMetricJob",
+                "RRMPolicyRatio",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "administrativeState",
+                "cellLocalId",
+                "id",
+                "nRTAC",
+                "objectClass",
+                "objectInstance",
+                "plmnInfoList",
+            ],
+            &[
+                "ExternalGNBCUCPFunction",
+                "ExternalGNBCUUPFunction",
+                "ExternalGNBDUFunction",
+                "NRFrequency",
+                "VsDataContainer",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EUtranFrequency",
+                "ExternalENBFunction",
+                "VsDataContainer",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "CommonBeamformingFunction",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "bWPList",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "Beam",
+                "CCOOvershootCoverageParameters",
+                "CCOPilotPollutionParameters",
+                "CCOWeakCoverageParameters",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "RimRSSet",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EP_F1C",
+                "EP_F1U",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EP_E1",
+                "EP_F1U",
+                "EP_XnU",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EP_E1",
+                "EP_F1C",
+                "EP_XnC",
+                "ExternalNRCellCU",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "ExternalEUTranCell",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EphemerisInfoSet",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "nTNTimeBasedConfig",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::GNBDUFunctionSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::GNBCUUPFunctionSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::GNBCUCPFunctionSingle(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::OperatorDUSingle(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRCellCUSingle(member));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRCellDUSingle(member));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NROperatorCellDUSingle(member));
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRNetworkSingle(member));
+                    }
+                }
+                8 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EUtraNetworkSingle(member));
+                    }
+                }
+                9 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRFrequencySingle(member));
+                    }
+                }
+                10 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EUtranFrequencySingle(member));
+                    }
+                }
+                11 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRSectorCarrierSingle(member));
+                    }
+                }
+                12 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::BWPSingle(member));
+                    }
+                }
+                13 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::BWPSetSingle(member));
+                    }
+                }
+                14 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CommonBeamformingFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                15 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::BeamSingle(member));
+                    }
+                }
+                16 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RRMPolicyRatioSingle(member));
+                    }
+                }
+                17 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRCellRelationSingle(member));
+                    }
+                }
+                18 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EUtranCellRelationSingle(member));
+                    }
+                }
+                19 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRFreqRelationSingle(member));
+                    }
+                }
+                20 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EUtranFreqRelationSingle(member));
+                    }
+                }
+                21 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DANRManagementFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                22 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DESManagementFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                23 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DRACHOptimizationFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                24 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DMROFunctionSingle(member));
+                    }
+                }
+                25 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DLBOFunctionSingle(member));
+                    }
+                }
+                26 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DPCIConfigurationFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                27 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CPCIConfigurationFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                28 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CESManagementFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                29 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RimRSGlobalSingle(member));
+                    }
+                }
+                30 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RimRSSetSingle(member));
+                    }
+                }
+                31 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalGNBDUFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                32 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalGNBCUUPFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                33 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalGNBCUCPFunctionSingle(
+                            member,
+                        ));
+                    }
+                }
+                34 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalNRCellCUSingle(member));
+                    }
+                }
+                35 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalENBFunctionSingle(member));
+                    }
+                }
+                36 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ExternalEUTranCellSingle(member));
+                    }
+                }
+                37 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPXnCSingle(member));
+                    }
+                }
+                38 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPE1Single(member));
+                    }
+                }
+                39 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPF1CSingle(member));
+                    }
+                }
+                40 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPNgCSingle(member));
+                    }
+                }
+                41 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPX2CSingle(member));
+                    }
+                }
+                42 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPXnUSingle(member));
+                    }
+                }
+                43 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPF1USingle(member));
+                    }
+                }
+                44 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPNgUSingle(member));
+                    }
+                }
+                45 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPX2USingle(member));
+                    }
+                }
+                46 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EPS1USingle(member));
+                    }
+                }
+                47 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CCOFunctionSingle(member));
+                    }
+                }
+                48 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CCOWeakCoverageParametersSingle(
+                            member,
+                        ));
+                    }
+                }
+                49 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CCOPilotPollutionParametersSingle(
+                            member,
+                        ));
+                    }
+                }
+                50 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::CCOOvershootCoverageParametersSingle(member),
+                        );
+                    }
+                }
+                51 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NTNFunctionSingle(member));
+                    }
+                }
+                52 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EphemerisInfoSetSingle(member));
+                    }
+                }
+                53 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MWABSingle(member));
+                    }
+                }
+                54 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NRECMappingRuleSingle(member));
+                    }
+                }
+                55 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NTNTimeBasedConfigSingle(member));
+                    }
+                }
+                56 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RedCapAccessCriteriaSingle(member));
+                    }
+                }
+                57 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AIOTReaderSingle(member));
+                    }
+                }
+                58 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::IABSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesNrNrm",
+        ))
+    }
 }

@@ -1,0 +1,78 @@
+# Known failures of the deeper round-trip passes: `SYNTH_BRANCH=n cargo xtask verify-roundtrip --known
+# codegen/roundtrip-known-branches.txt` (n = 1, 2, 3) builds the n-th member of every `oneOf`/`anyOf` instead of
+# the first, which finds union members that an earlier member shadows. This file is `roundtrip-known.txt` plus the
+# schemas below; every one is a TS 28 management schema (TS 29 / 26 / 32 have none). Causes seen: unions whose
+# members declare the same keys (`Resources*Nrm`: ten `*Single` wrappers of identical shape), inline `oneOf`s of
+# enums, and the `allOf` members that are dropped. Management plane, deferred like TS 28.572.
+
+# Schemas that `cargo xtask verify-roundtrip` knows do not round-trip yet. One `module::Type` per line, `#` starts a
+# comment. A new failure that is not listed here fails the run; an entry that now passes is reported ("NOW-PASSES")
+# so it can be deleted. Fixing the cause of a group means deleting its lines.
+
+# TS 28.572: `properties` next to a `oneOf`/`anyOf` whose members are real schemas; the generator keeps only the
+# alternatives or only the properties (docs/mapping-rules.md, "Known limitations"), and schemas that embed them inherit it.
+plan_management::ActivationJobWritableProperties
+plan_management::FallbackConfigurationDescriptor
+plan_management::MemberOp
+plan_management::Result
+plan_management::ValidationJobBaseProperties
+plan_management::ActivationJob
+plan_management::ExecutionDetails
+plan_management::FallbackConfigurationDescriptorResponse
+plan_management::MemberConflict
+plan_management::ValidationJob
+plan_management::ValidationJobRequest
+
+# `allOf` members that are not objects are dropped with a generator warning (TS 28.623 SubNetwork-Multiple /
+# ManagedElement-Multiple, TS 29.598 ProblemDetailsExtension); the schemas lose those members.
+generic_nrm::SubNetworkNcO
+generic_nrm::SubNetworkSingle
+nudsf_data_repository::ExtendedProblemDetails
+
+# TS 28.312 intent expectations (analysed for radio_network_expectation, the others have the same shape): a union
+# of `Context` specialisations. The generic `Context` has 3 required properties, the specialisations (`CellContext`,
+# `PLMNContext`, ...) none, so union_order puts `Context` first and it swallows every specialisation. The specs tell
+# them apart by the enum value of `contextAttribute`, which is not modelled. Fix: try a member that restricts a
+# property to an enum before one that does not. Management plane, deferred.
+radio_network_expectation::RadioNetworkExpectation
+radio_network_expectation::RadioNetworkExpectationObject
+radio_service_expectation::RadioServiceExpectation
+radio_service_expectation::RadioServiceExpectationObject
+
+# `NrmRoot` and `ResourcesGenericNrm` embed `SubNetworkSingle` / `SubNetwork-Multiple`, which lose their dropped
+# `allOf` members (see above); with the ManagedElement branch (`SYNTH_BRANCH=1`) `NrmRoot` round-trips.
+generic_nrm::NrmRoot
+generic_nrm::ResourcesGenericNrm
+
+# found only by SYNTH_BRANCH >= 1 (TS 28)
+_5_gc_network_expectation::_5GCNetworkExpectation
+_5_gc_network_expectation::_5GCNetworkExpectationObject
+_5_gc_nrm::Resources5gcNrm
+ai_ml_nrm::ResourcesAiMlNrm
+com_defs::AreaOfInterest
+cosla_nrm::ResourcesCoslaNrm
+dso_nrm::DsoThresholdMonitorMultiple
+dso_nrm::DsoThresholdMonitorSingle
+dso_nrm::EnergyServiceLocation
+dso_nrm::OutageAndRecoveryInfoMultiple
+dso_nrm::OutageAndRecoveryInfoSingle
+dso_nrm::ResourcesDSORecovery
+dso_nrm::SubNetworkNcODsoNrm
+edge_nrm::ResourcesEdgeNrm
+energy_information_nrm::ResourcesEnergyInformationNrm
+feature_nrm::ResourcesFeature
+file_management_nrm::ResourcesFileMgmtNrm
+generic_nrm::SubNetworkMultiple
+intent_nrm::IntentHandlingFunctionSingle
+intent_nrm::IntentMultiple
+intent_nrm::IntentSingle
+intent_nrm::ResourcesIntentNrm
+management_data_collection_nrm::ManagementDataCollectionMultiple
+management_data_collection_nrm::ManagementDataCollectionSingle
+management_data_collection_nrm::NodeFilter
+management_data_collection_nrm::ResourcesMgmtDataCollectionNrm
+mda_nrm::ResourcesMdaNrm
+msac_nrm::ResourcesMsacNrm
+prov_mn_s::Resource
+slice_nrm::ResourcesSliceNrm
+subscription_control_nrm::ResourcesSubscriptionControlNrm

@@ -6,7 +6,8 @@
 //! slice-roots: nnrf_nf_management::NFProfile, nnrf_nf_management::SubscriptionData
 //! slice-roots: nnrf_nf_management::NotificationData, nudm_ueau::AuthenticationInfoResult
 //! slice-roots: nsmf_pdu_session::SmContextCreateData, nudm_sdm::AccessAndMobilitySubscriptionData
-//! slice-roots: ts29571_common_data::ProblemDetails
+//! slice-roots: ts29571_common_data::ProblemDetails, nnrf_nf_management::SelectionConditions
+//! slice-roots: generic_nrm::NrmRoot, nudm_sdm::ImmediateReport, ts26532_common_data::DataReportingCondition
 
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
@@ -181,4 +182,67 @@ fn unknown_properties_are_ignored_and_unknown_enum_values_survive() {
     assert_eq!(back["nfType"], "NF_FROM_A_FUTURE_RELEASE");
     assert!(back.get("aPropertyOfAFutureRelease").is_none());
     let _: NFType = serde_json::from_value(json!("NF_FROM_A_FUTURE_RELEASE")).unwrap();
+}
+
+#[test]
+fn selection_conditions_of_a_canary_release_keep_their_and_or_groups() {
+    use sbi_base::nnrf_nf_management::types::{NFProfile, SelectionConditions};
+    // a ConditionGroup carries only `and` / `or`; the all-optional ConditionItem would accept (and empty) it
+    let group: SelectionConditions = roundtrip(json!({
+        "and": [
+            {"consumerNfTypes": ["AMF"]},
+            {"or": [{"supiRangeList": [{"start": "100", "end": "199"}]}, {"consumerNfTypes": ["SMF"]}]}
+        ]
+    }));
+    assert!(
+        matches!(group, SelectionConditions::ConditionGroup(_)),
+        "{group:?}"
+    );
+    let item: SelectionConditions = roundtrip(json!({"consumerNfTypes": ["AMF"]}));
+    assert!(
+        matches!(item, SelectionConditions::ConditionItem(_)),
+        "{item:?}"
+    );
+    // inside a profile
+    let _: NFProfile = roundtrip(json!({
+        "nfInstanceId": "a9f2c1a2-5b6e-41ee-9a53-a7f8c9d3e001",
+        "nfType": "AMF",
+        "nfStatus": "CANARY_RELEASE",
+        "selectionConditions": {"or": [{"consumerNfTypes": ["SMF"]}, {"consumerNfTypes": ["AUSF"]}]}
+    }));
+}
+
+#[test]
+fn the_root_of_the_generic_nrm_keeps_the_branch_it_carries() {
+    use sbi_base::generic_nrm::types::NrmRoot;
+    let _: NrmRoot = roundtrip(json!({"ManagedElement": []}));
+    let _: NrmRoot = roundtrip(json!({"SubNetwork": []}));
+}
+
+#[test]
+fn an_array_is_not_read_as_the_all_optional_struct_next_to_it() {
+    use sbi_base::nudm_sdm::types::ImmediateReport;
+    // serde reads a JSON array into a struct field by field: `SubscriptionDataSets` (all optional) would take
+    // `[]` and answer `{}`
+    let r: ImmediateReport = roundtrip(json!([]));
+    assert!(matches!(r, ImmediateReport::SharedDataList(_)), "{r:?}");
+    let r: ImmediateReport = roundtrip(json!({}));
+    assert!(
+        matches!(r, ImmediateReport::SubscriptionDataSets(_)),
+        "{r:?}"
+    );
+}
+
+#[test]
+fn an_integer_threshold_stays_an_integer() {
+    use sbi_base::ts26532_common_data::types::DataReportingCondition;
+    // `anyOf` of Double, Float, Int32, ...: the float member first would turn 100 into 100.0, which a strict
+    // peer rejects for an integer
+    for threshold in [json!(100), json!(-7), json!(3_000_000_000_i64), json!(1.5)] {
+        let _: DataReportingCondition = roundtrip(json!({
+            "contextIds": ["c1"],
+            "type": "THRESHOLD",
+            "threshold": threshold
+        }));
+    }
 }

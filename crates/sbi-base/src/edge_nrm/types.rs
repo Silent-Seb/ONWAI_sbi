@@ -1027,7 +1027,7 @@ pub type EASBundleMultiple = ::std::vec::Vec<crate::edge_nrm::types::EASBundleSi
 pub type ManagedEdgeNFServiceMultiple =
     ::std::vec::Vec<crate::edge_nrm::types::ManagedEdgeNFServiceSingle>;
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ResourcesEdgeNrm {
     EASFunctionSingle(crate::edge_nrm::types::EASFunctionSingle),
@@ -1042,4 +1042,249 @@ pub enum ResourcesEdgeNrm {
     EASResourceReservationJobSingle(crate::edge_nrm::types::EASResourceReservationJobSingle),
     EASBundleSingle(crate::edge_nrm::types::EASBundleSingle),
     ManagedEdgeNFServiceSingle(crate::edge_nrm::types::ManagedEdgeNFServiceSingle),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ResourcesEdgeNrm {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "ManagedEdgeNFService",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "ManagedEdgeNFService",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "ManagedEdgeNFService",
+                "PerfMetricJob",
+                "ThresholdMonitor",
+                "TraceJob",
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "EASFunction",
+                "EESFunction",
+                "VsDataContainer",
+                "availableEdgeVirtualResources",
+                "eDNConnectionInfo",
+                "ednIdentifier",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "affinityAntiAffinity",
+                "eASDeploymentMonitor",
+                "eASFeature",
+                "eASSchedule",
+                "federationID",
+                "id",
+                "objectClass",
+                "objectInstance",
+                "relocationPolicy",
+                "requiredEASservingLocation",
+                "reservationJobRef",
+                "serviceContinuity",
+                "softwareImageInfo",
+                "virtualResource",
+            ],
+            &[
+                "VsDataContainer",
+                "aCID",
+                "eASAvailabilityReportingPeriod",
+                "eASDNAI",
+                "eASFeature",
+                "eASGeographicalServiceArea",
+                "eASProvider",
+                "eASSchedule",
+                "eASServiceContinuitySupport",
+                "eASServicePermissionLevel",
+                "eASStatus",
+                "eASTopologicalServiceArea",
+                "eASdescription",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "federatedECSInfo",
+                "id",
+                "leadingOPiD",
+                "objectClass",
+                "objectInstance",
+                "participatingOPiD",
+            ],
+            &[
+                "VsDataContainer",
+                "acceptedEDN",
+                "availableEDNList",
+                "federationExpiry",
+                "federationID",
+                "id",
+                "leadingOPiD",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "availableEASResource",
+                "edgeDataNetworkRef",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "id",
+                "objectClass",
+                "objectInstance",
+                "requestedReservationExpiration",
+                "reservationLocation",
+                "resourceReservationRequirement",
+                "resourceReservationStatus",
+            ],
+            &[
+                "VsDataContainer",
+                "bundleIdentifier",
+                "bundleType",
+                "bundledEASIdentifier",
+                "coordinatedACR",
+                "coordinatedEASDiscovery",
+                "eDNAffinity",
+                "id",
+                "mainEASIdentifier",
+                "objectClass",
+                "objectInstance",
+            ],
+            &[
+                "VsDataContainer",
+                "attributes",
+                "id",
+                "objectClass",
+                "objectInstance",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EASFunctionSingle(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ECSFunctionSingle(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EESFunctionSingle(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EdgeDataNetworkSingle(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EASRequirementsSingle(member));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EASProfileSingle(member));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EdgeFederationSingle(member));
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::OperatorEdgeFederationSingle(
+                            member,
+                        ));
+                    }
+                }
+                8 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::OperatorEdgeDataNetworkSingle(
+                            member,
+                        ));
+                    }
+                }
+                9 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EASResourceReservationJobSingle(
+                            member,
+                        ));
+                    }
+                }
+                10 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EASBundleSingle(member));
+                    }
+                }
+                11 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ManagedEdgeNFServiceSingle(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ResourcesEdgeNrm",
+        ))
+    }
 }

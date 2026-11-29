@@ -13,7 +13,7 @@ pub struct SubNetworkNcOIntentNrm {
         ::std::option::Option<crate::intent_nrm::types::IntentHandlingFunctionMultiple>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum IntentSingleIntentExpectationsItem {
     IntentExpectation(crate::intent_nrm::types::IntentExpectation),
@@ -26,6 +26,115 @@ pub enum IntentSingleIntentExpectationsItem {
         crate::network_maintenance_expectation::types::NetworkMaintenanceExpectation,
     ),
     _5GCNetworkExpectation(crate::_5_gc_network_expectation::types::_5GCNetworkExpectation),
+}
+
+impl<'de> ::serde::Deserialize<'de> for IntentSingleIntentExpectationsItem {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "contextSelectivity",
+                "expectationContexts",
+                "expectationId",
+                "expectationObject",
+                "expectationTargets",
+                "expectationVerb",
+                "guaranteePeriods",
+                "preferenceWeight",
+            ],
+            &[
+                "expectationContexts",
+                "expectationId",
+                "expectationObject",
+                "expectationTargets",
+                "expectationVerb",
+            ],
+            &[
+                "expectationContexts",
+                "expectationId",
+                "expectationObject",
+                "expectationTargets",
+                "expectationVerb",
+            ],
+            &[
+                "expectationContexts",
+                "expectationId",
+                "expectationObject",
+                "expectationTargets",
+                "expectationVerb",
+            ],
+            &[
+                "expectationContexts",
+                "expectationId",
+                "expectationObject",
+                "expectationTargets",
+                "expectationVerb",
+            ],
+            &[
+                "expectationContexts",
+                "expectationId",
+                "expectationObject",
+                "expectationTargets",
+                "expectationVerb",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::IntentExpectation(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RadioNetworkExpectation(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::EdgeServiceSupportExpectation(
+                            member,
+                        ));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RadioServiceExpectation(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::NetworkMaintenanceExpectation(
+                            member,
+                        ));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::_5GCNetworkExpectation(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of IntentSingleIntentExpectationsItem",
+        ))
+    }
 }
 
 /// It describes the intent administrative state.  This attribute is used when MnS consumer-suspension mechanism is supported
@@ -492,13 +601,12 @@ pub struct Frequency {
     pub freqband: ::std::option::Option<::std::string::String>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ValueRangeType {
-    Number(f64),
+    Integer(i64),
     String(::std::string::String),
     Boolean(bool),
-    Integer(i64),
     TimeWindow(crate::com_defs::types::TimeWindow),
     DateTime(crate::com_defs::types::DateTime),
     GeoArea(crate::com_defs::types::GeoArea),
@@ -508,6 +616,129 @@ pub enum ValueRangeType {
     Frequency(crate::intent_nrm::types::Frequency),
     SchedulingTime(crate::generic_nrm::types::SchedulingTime),
     CivicArea(crate::intent_nrm::types::CivicArea),
+    Number(f64),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ValueRangeType {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[],
+            &[],
+            &[],
+            &["endTime", "startTime"],
+            &[],
+            &[],
+            &["mcc", "mnc"],
+            &["altitude", "latitude", "longitude"],
+            &["pLMNId", "qOSId", "sNSSAI", "uEType"],
+            &["arfcn", "freqband"],
+            &[],
+            &[],
+            &[],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::Integer(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::String(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::Boolean(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::TimeWindow(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::DateTime(member));
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::GeoArea(member));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::PlmnId(member));
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::GeoCoordinate(member));
+                    }
+                }
+                8 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::UEGroup(member));
+                    }
+                }
+                9 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::Frequency(member));
+                    }
+                }
+                10 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::SchedulingTime(member));
+                    }
+                }
+                11 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CivicArea(member));
+                    }
+                }
+                12 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::Number(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ValueRangeType",
+        ))
+    }
 }
 
 /// It describes the information of a UE Type defined in TS 38.331
@@ -571,11 +802,42 @@ pub struct QoSId2 {
     pub five_qi: ::std::option::Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum QoSId {
     QoSId1(crate::intent_nrm::types::QoSId1),
     QoSId2(crate::intent_nrm::types::QoSId2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for QoSId {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["qCI"], &["fiveQI"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::QoSId1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::QoSId2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of QoSId",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ::serde::Serialize, ::serde::Deserialize)]
@@ -618,11 +880,42 @@ pub struct CivicArea2 {
 }
 
 /// It describes civic area, which is represented by civic address (e.g. streets, districts, seats, etc.) or  location label (e.g. hotel name, school name).
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum CivicArea {
     CivicArea1(crate::intent_nrm::types::CivicArea1),
     CivicArea2(crate::intent_nrm::types::CivicArea2),
+}
+
+impl<'de> ::serde::Deserialize<'de> for CivicArea {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[&["civicAddress"], &["locationLabel"]];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CivicArea1(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CivicArea2(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of CivicArea",
+        ))
+    }
 }
 
 /// Indicates a Civic address.

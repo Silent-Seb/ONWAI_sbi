@@ -6493,11 +6493,59 @@ pub enum PostChargingdataResponse404Problem {
     ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum ChargingNotificationResponse400Problem {
     ProblemDetails(crate::ts29571_common_data::types::ProblemDetails),
     ChargingNotifyResponse(crate::nchf_converged_charging::types::ChargingNotifyResponse),
+}
+
+impl<'de> ::serde::Deserialize<'de> for ChargingNotificationResponse400Problem {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[
+                "accessTokenError",
+                "accessTokenRequest",
+                "cause",
+                "detail",
+                "instance",
+                "invalidParams",
+                "noProfileMatchInfo",
+                "nrfId",
+                "status",
+                "supportedApiVersions",
+                "supportedFeatures",
+                "title",
+                "type",
+            ],
+            &["invocationResult"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ProblemDetails(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::ChargingNotifyResponse(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of ChargingNotificationResponse400Problem",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

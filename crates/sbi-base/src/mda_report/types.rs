@@ -41,9 +41,10 @@ pub struct PagingOptimizationAnalysisOutput {
     pub o_oc_map: ::std::option::Option<::std::vec::Vec<crate::com_defs::types::GeoArea>>,
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum MDAOutputsMDAOutputList {
+    MDAOutputEntryList(::std::vec::Vec<crate::mda_report::types::MDAOutputEntry>),
     CoverageProblemAnalysisOutput(crate::mda_report::types::CoverageProblemAnalysisOutput),
     MobilityPerformanceAnalysisOutput(crate::mda_report::types::MobilityPerformanceAnalysisOutput),
     TrainingDataAnalysisOutput(crate::mda_report::types::TrainingDataAnalysisOutput),
@@ -57,7 +58,160 @@ pub enum MDAOutputsMDAOutputList {
         crate::mda_report::types::TrafficCongestionProblemAnalysisOutput,
     ),
     RETTPAnalyticsAnalysisOutput(crate::mda_report::types::RETTPAnalyticsAnalysisOutput),
-    MDAOutputEntryList(::std::vec::Vec<crate::mda_report::types::MDAOutputEntry>),
+}
+
+impl<'de> ::serde::Deserialize<'de> for MDAOutputsMDAOutputList {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &[],
+            &[
+                "cellConfigurations",
+                "coverageProblemAreas",
+                "coverageProblemId",
+                "coverageProblemType",
+                "problematicCells",
+                "radioEnvironmentMap",
+                "recommendedActions",
+            ],
+            &[
+                "mobilityPerformanceIssue",
+                "mobilityPerformanceIssueIdentifier",
+                "mobilityPerformanceIssueLocation",
+                "mobilityPerformanceIssueRootCause",
+                "mobilityPerformanceIssueType",
+                "recommendedActions",
+            ],
+            &["measurementDataCorrelationRecommendation"],
+            &["recommendedActions"],
+            &[
+                "pmPredictions",
+                "thresholdAdjustmentRecommendations",
+                "thresholdAssessment",
+            ],
+            &[
+                "eventTime",
+                "failurePredictionObject",
+                "issueDomain",
+                "issueID",
+                "managementDataCollectionRecommendations",
+                "perceivedSeverity",
+                "potentialFailureCause",
+                "potentialFailureType",
+                "predictedFailureEndTime",
+                "recommendedActions",
+                "statisticsInfoList",
+                "trendIndication",
+            ],
+            &["oOCDuration", "oOCLocation", "oOCMap"],
+            &[
+                "recommendedActions",
+                "severityLevel",
+                "timeDuration",
+                "trafficCongestionAreas",
+                "trafficCongestionId",
+                "trafficCongestionType",
+            ],
+            &[
+                "RecommendedTilt",
+                "RecommendedTxPower",
+                "isTPChangeRequired",
+                "isTiltChangeRequired",
+            ],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MDAOutputEntryList(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::CoverageProblemAnalysisOutput(
+                            member,
+                        ));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::MobilityPerformanceAnalysisOutput(
+                            member,
+                        ));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::TrainingDataAnalysisOutput(member));
+                    }
+                }
+                4 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::NFScalingDimensioningDataAnalysisOutput(member),
+                        );
+                    }
+                }
+                5 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::PMDataOutput(member));
+                    }
+                }
+                6 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::FailurePredictionOutput(member));
+                    }
+                }
+                7 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::PagingOptimizationAnalysisOutput(
+                            member,
+                        ));
+                    }
+                }
+                8 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(
+                            Self::TrafficCongestionProblemAnalysisOutput(member),
+                        );
+                    }
+                }
+                9 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::RETTPAnalyticsAnalysisOutput(
+                            member,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of MDAOutputsMDAOutputList",
+        ))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

@@ -27,16 +27,12 @@ nudsf_data_repository::ExtendedProblemDetails
 # `PLMNContext`, ...) none, so union_order puts `Context` first and it swallows every specialisation. The specs tell
 # them apart by the enum value of `contextAttribute`, which is not modelled. Fix: try a member that restricts a
 # property to an enum before one that does not. Management plane, deferred.
-edge_service_support_expectation::EdgeServiceSupportExpectation
 radio_network_expectation::RadioNetworkExpectation
 radio_network_expectation::RadioNetworkExpectationObject
 radio_service_expectation::RadioServiceExpectation
 radio_service_expectation::RadioServiceExpectationObject
 
-# Same-required-set unions (docs/mapping-rules.md, "Known limitations"): the members share their (empty) required
-# set, so the first member that parses wins and the other members' keys are dropped. NrmRoot is a oneOf of
-# {SubNetwork} and {ManagedElement}, so a ManagedElement-only instance reads as the first member and loses its
-# data; ResourcesGenericNrm is a union of ten `*Single` types with the same shape. Only TS 28 NRM files have
-# these (15 unions; the TS 29 schemas whose anyOf lists only `required` sets are validation-only and handled).
+# `NrmRoot` and `ResourcesGenericNrm` embed `SubNetworkSingle` / `SubNetwork-Multiple`, which lose their dropped
+# `allOf` members (see above); with the ManagedElement branch (`SYNTH_BRANCH=1`) `NrmRoot` round-trips.
 generic_nrm::NrmRoot
 generic_nrm::ResourcesGenericNrm

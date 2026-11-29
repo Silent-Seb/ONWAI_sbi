@@ -60,7 +60,7 @@ directory and a mass removal (`--force`). Debug redaction list is 31 names. `car
 `cargo deny check` (`deny.toml`) passes (advisories, licences, bans, sources); not in CI.
 
 Method that worked: write a throwaway script over the YAML for one suspicious pattern, count the hits, then reproduce
-one in a test before fixing. Not fixed: unions whose members have identical required sets (first parse wins), and
+one in a test before fixing. Unions whose members tie on required properties are ranked by the keys of the instance (`union_support`, 62 unions); still not fixed: members with identical shapes, and
 form-exploded object/map query parameters (11, sent as one JSON value, the specs do not say how).
 
 Also checked: `cargo check --no-default-features` passes for every crate (cargo prints an "unused dependency

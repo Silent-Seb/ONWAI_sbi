@@ -185,8 +185,8 @@ impl ::std::fmt::Debug for AccessTokenRsp {
 #[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(untagged)]
 pub enum AccessTokenClaimsAud {
-    NFType(crate::nnrf_nf_management::types::NFType),
     NfInstanceIdList(::std::vec::Vec<crate::ts29571_common_data::types::NfInstanceId>),
+    NFType(crate::nnrf_nf_management::types::NFType),
 }
 
 /// The claims data structure for the access token

@@ -117,13 +117,77 @@ pub enum StreamInfoTypeStreamId {
     TraceReferenceType(crate::streaming_data_mn_s::types::TraceReferenceType),
 }
 
-#[derive(Debug, Clone, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, ::serde::Serialize)]
 #[serde(untagged)]
 pub enum StreamInfoTypeAdditionalInfo {
     PerformanceInfoType(crate::streaming_data_mn_s::types::PerformanceInfoType),
     TraceInfoType(crate::streaming_data_mn_s::types::TraceInfoType),
     AnalyticsInfoType(crate::streaming_data_mn_s::types::AnalyticsInfoType),
     VsDataContainerType(crate::streaming_data_mn_s::types::VsDataContainerType),
+}
+
+impl<'de> ::serde::Deserialize<'de> for StreamInfoTypeAdditionalInfo {
+    fn deserialize<D: ::serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> ::std::result::Result<Self, D::Error> {
+        let value = <::serde_json::Value as ::serde::Deserialize>::deserialize(deserializer)?;
+        const MEMBERS: &[&[&str]] = &[
+            &["jobId", "measObjDn", "performanceMetrics"],
+            &[
+                "jobId",
+                "jobType",
+                "listOfTraceMetrics",
+                "mdtConfig",
+                "nPNTarget",
+                "plmnTarget",
+                "traceCollectionEntityIpAddress",
+                "traceConfig",
+                "traceReference",
+                "traceReportingConsumerUri",
+                "traceReportingFormat",
+                "traceTarget",
+                "ueCoreMeasConfig",
+            ],
+            &["activityDetails"],
+            &["vsData", "vsDataFormatVersion", "vsDataType"],
+        ];
+        for i in ::sbi_core::union_support::by_overlap(&value, MEMBERS) {
+            match i {
+                0 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::PerformanceInfoType(member));
+                    }
+                }
+                1 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::TraceInfoType(member));
+                    }
+                }
+                2 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::AnalyticsInfoType(member));
+                    }
+                }
+                3 => {
+                    if let ::std::result::Result::Ok(member) =
+                        ::serde::Deserialize::deserialize(&value)
+                    {
+                        return ::std::result::Result::Ok(Self::VsDataContainerType(member));
+                    }
+                }
+                _ => {}
+            }
+        }
+        ::std::result::Result::Err(<D::Error as ::serde::de::Error>::custom(
+            "data did not match any variant of StreamInfoTypeAdditionalInfo",
+        ))
+    }
 }
 
 /// Reporting stream meta-data.

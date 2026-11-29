@@ -26,6 +26,7 @@ pub mod redact;
 pub mod serve;
 #[cfg(feature = "axum")]
 pub mod server;
+pub mod union_support;
 pub mod uri;
 
 /// Re-exported so generated code can name `http::Method` without depending on `http` itself.
