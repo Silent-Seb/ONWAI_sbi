@@ -46,7 +46,7 @@ strongly connected group of files must live in one crate (`cargo xtask crates` p
 | removable attributes | `Nullable<T>` + `nullable::field` | `…Rm` aliases and `Option<Rm>` fields |
 | extensible enums | `ExtEnum<E>` | `type X = ExtEnum<XKnown>` |
 | consumer | `Transport`, `SbiClient`, `Request`/`Response`, `Reply`, `ProblemReply`, `TokenProvider` | `<Module>Client`, `<Module>Notifier` |
-| provider | `serve::{Incoming, QueryParams, *_reply}`, `server::{add_route, nest_base, BodyLimit}` | `<Module>Service`, `<Module>Notifications`, `router()`, `callback_router()` |
+| provider | `serve::{Incoming, QueryParams, *_reply}`, `server::{add_route, nest_base, with_problem_errors, BodyLimit}` | `<Module>Service`, `<Module>Notifications`, `router()`, `callback_router()` |
 | wire formats | `multipart_related`, `headers`, `uri` | body enums, parameter encoding |
 
 A handler returns the same `<Op>Response` enum a client receives; this symmetry is what the round-trip tests rely on.
@@ -63,5 +63,10 @@ undeclared statuses become `Other`, so a producer adding a status never breaks a
 2. `spec_coverage`: every file generated exactly once.
 3. `xtask check`: committed code equals generator output.
 4. `xtask verify`: every generated item compiles (slices, because the kernel needs ~11 GB of RAM to compile at once).
-5. `crates/sbi-base/tests/`: runtime semantics on real 3GPP types, generated client ↔ generated server, notifier ↔ receiver
-   (run by plain `cargo test` in CI, and by `xtask verify-tests` on small hosts).
+5. `crates/*/tests/`: runtime semantics on real 3GPP types, realistic wire payloads, generated client ↔ generated server,
+   notifier ↔ receiver (`cargo test --workspace --all-features` in CI, `xtask verify-tests` on small hosts).
+6. `crates/*/tests/all_routers.rs` (generated): every router builds and every operation and callback answers at its spec
+   path through its generated router.
+7. `xtask verify-roundtrip` (not in CI): an instance of every one of the 7,356 schemas survives deserialise → serialise.
+8. CI also builds the docs with warnings as errors (spec text becomes doc comments) and uses `--locked`; `cargo deny
+   check` is run by hand.
