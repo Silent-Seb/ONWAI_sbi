@@ -151,9 +151,12 @@ unit test and will engage if a later release introduces one.
 
 - `router()` performs **no authentication** (it uses `AllowAll`); use `router_with` and a `ScopeAuthorizer` that
   validates the bearer token. The spec's scope sets are passed in, token validation is yours.
-- Requests are limited by axum's default body limit (2 MB). Larger bodies, unknown paths and unsupported methods
-  are answered by axum itself (plain `413`/`404`/`405`), not with `application/problem+json` as TS 29.500
-  expects. Wrap the router in your own layer if you need that.
+- Request bodies are limited to 16 MiB (`server::BodyLimit` changes it); a larger one is answered with a `413`
+  `application/problem+json`. A path nobody serves (`404`) and a method the path does not support (`405`, with
+  `Allow`) are answered with `application/problem+json` too (`server::with_problem_errors`, which `router()`
+  and `callback_router()` apply).
+- The service root (spec path `/`, only `TS29522_MoLcsNotify` has one under a base path) answers at
+  `<base>` and at `<base>/`; the spec appends `/` to the base path, axum nests it without.
 
 ### Client side (`sbi-core`)
 
@@ -162,8 +165,12 @@ unit test and will engage if a later release introduces one.
   `with_variable("MnSVersion", "v1")`; a request is refused with an error naming the missing variable instead of
   being sent to a URL containing `{MnSVersion}`.
 
-- `ReqwestTransport::new()` sets **no timeouts** and reads the whole response body into memory. Build your own
-  `reqwest::ClientBuilder` (`timeout`, `connect_timeout`, TLS roots) and pass it to `ReqwestTransport::from_builder`.
+- `ReqwestTransport` reads a response body into memory, at most 16 MiB (`DEFAULT_MAX_RESPONSE_BODY`; change it with
+  `with_max_response_body`): a longer one ends the call with `Error::ResponseTooLarge` instead of filling the
+  memory (a callback URI is chosen by the peer). For TLS roots or client certificates build your own
+  `reqwest::ClientBuilder` and pass it to `ReqwestTransport::from_builder` (timeouts: see above).
+- A path that ends in `/` in the spec (`…/network-assistance-sessions/`, three TS 26 paths) is sent with that
+  slash; every other path is sent without a trailing one.
 - A `Notifier` posts to a callback URI taken from a message body, i.e. a value the peer chose. It calls the
   `TokenProvider` with the scope `""`, so a provider that returns a token for every scope would send that token to
   whatever URI the peer supplied. Return `None` for the empty scope, or check the URI first.

@@ -327,7 +327,7 @@ generated output.
 1. ✅ Spec analysis: all 495 files load; all `$ref`s resolve; ref graph and cycles measured. Crate grouping frozen in
    `codegen/crates.toml` and validated (acyclic) by `cargo xtask crates`.
 2. ✅ `sbi-core` runtime (Nullable, ExtEnum, multipart/related, headers, URI/query, client transport, auth seam,
-   axum helpers; 35 unit tests + 6 loopback tests). Deferred until the generator needs them: `validation`
+   axum helpers; 38 unit tests + 6 loopback tests + 2 parser-robustness tests). Deferred until the generator needs them: `validation`
    (newtype `validate()`), and callback helpers (generated per API on top of `SbiClient`).
 3. ✅ Type generation for all 7,356 schemas (`cargo xtask gen`): 9,308 items in 3 crates, rustfmt-clean and
    reproducible (`cargo xtask check`). Verified by compiling every item (`cargo xtask verify`, 24 memory-sized
@@ -348,8 +348,8 @@ that combine `properties` with a `oneOf`/`anyOf` of real alternatives. The gener
 11 schemas do not round-trip (listed in `codegen/roundtrip-known.txt`). The fix is a struct for the properties with a
 `#[serde(flatten)]` union for the alternatives. The core-network interfaces (TS 29.xxx) are not affected.
 
-What has actually been run is listed under [Verification](#verification). Not yet run: a full (non-sliced) compile
-of `sbi-base --all-features` and the GitHub Actions workflow.
+What has actually been run is listed under [Verification](#verification). The full (non-sliced) workspace compile,
+clippy and the whole test suite run in GitHub Actions (`.github/workflows/ci.yml`) on every push.
 
 ---
 
