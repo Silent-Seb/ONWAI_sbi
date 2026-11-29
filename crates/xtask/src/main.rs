@@ -28,7 +28,13 @@ enum Command {
     /// List the YAML files found in the spec directory.
     List,
     /// Generate the Rust crates from the specs (writes `crates/sbi-base`, `sbi-ext`, `sbi-mgmt`).
-    Gen,
+    Gen {
+        /// Write even if the spec directory is not a git checkout (the source commit is then recorded as
+        /// `unknown` in 1,800 files) or if more than a quarter of the existing generated files would be
+        /// removed (a spec directory with only some of the files).
+        #[arg(long)]
+        force: bool,
+    },
     /// Compile-check the generated types in memory-sized slices (for hosts that cannot compile a whole
     /// crate at once). Each slice = some items + everything they reference; slices cover all items.
     Verify {
@@ -105,8 +111,10 @@ fn sync_files(
     plan: &sbi_codegen::partition::Plan,
     files: &std::collections::BTreeMap<String, String>,
     check: bool,
+    force: bool,
 ) -> Result<()> {
     let mut stale = Vec::new();
+    let mut existing_total = 0usize;
     for (c, fs) in &plan.crates {
         if fs.is_empty() {
             continue;
@@ -117,12 +125,23 @@ fn sync_files(
         if dir.join("Cargo.toml").exists() {
             existing.push(dir.join("Cargo.toml"));
         }
+        existing_total += existing.len();
         for p in existing {
             let rel = p.strip_prefix(root)?.to_string_lossy().replace('\\', "/");
             if !files.contains_key(&rel) {
                 stale.push(rel);
             }
         }
+    }
+    // a spec directory that holds only some of the files would turn the generated code of the others into
+    // "stale" files and delete it
+    if !check && !force && stale.len() * 4 > existing_total {
+        anyhow::bail!(
+            "{} of {} generated files would be removed as stale: is the spec directory complete? \
+             (`--force` to remove them)",
+            stale.len(),
+            existing_total
+        );
     }
     let mut changed = Vec::new();
     for (rel, text) in files {
@@ -518,8 +537,15 @@ fn main() -> Result<()> {
                 std::process::exit(1);
             }
         }
-        Command::Gen | Command::Check => {
+        Command::Gen { .. } | Command::Check => {
             let check = matches!(cli.command, Command::Check);
+            let force = matches!(cli.command, Command::Gen { force: true });
+            if corpus.files.is_empty() {
+                anyhow::bail!(
+                    "no *.yaml files in {}: wrong --specs / $SBI_SPECS?",
+                    specs.display()
+                );
+            }
             let root = workspace_root();
             let cfg = sbi_codegen::partition::Config::parse(&std::fs::read_to_string(
                 root.join("codegen/crates.toml"),
@@ -535,6 +561,13 @@ fn main() -> Result<()> {
                 std::process::exit(1);
             }
             let commit = spec_commit(&specs);
+            if !check && !force && commit == "unknown" {
+                anyhow::bail!(
+                    "{} is not a git checkout, so the source commit cannot be recorded in the generated files \
+                     (use `--force` to write `unknown`)",
+                    specs.display()
+                );
+            }
             let out = sbi_codegen::generate::generate(&corpus, &plan, &commit, &root)?;
             for w in &out.warnings {
                 eprintln!("warning: {w}");
@@ -550,7 +583,7 @@ fn main() -> Result<()> {
                 out.warnings.len(),
                 out.files.len()
             );
-            sync_files(&root, &plan, &out.files, check)?;
+            sync_files(&root, &plan, &out.files, check, force)?;
         }
         Command::List => {
             for (name, f) in &corpus.files {

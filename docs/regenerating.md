@@ -14,6 +14,11 @@ cargo xtask crates [--files]                 # show/validate the file → crate 
 cargo xtask stats                            # constructs, $ref graph, cycles, collisions in the specs
 ```
 
+`gen` refuses to run when the spec directory has no YAML files, when it is not a git checkout (the source commit is
+written into ~1,800 generated files; a tarball would record `unknown`), and when more than a quarter of the
+existing generated files would be removed as stale (a directory with only some of the specs); `--force` overrides
+the last two.
+
 ## Verifying the generated code
 
 | Command | What it proves | Needs |
