@@ -17,7 +17,8 @@ The generated crates in this repository are derived from the OpenAPI specificati
 
 The specification files are not covered by this repository's Apache-2.0 licence. They remain subject to
 the terms stated by 3GPP in the upstream repository. Rust code and documentation generated from them
-(`@generated` files) carry this notice and the 3GPP attribution. The normative definitions are the 3GPP
+carry the 3GPP attribution: the crate root and the `mod.rs` of every generated module name the source file, the pinned
+commit and the copyright holders, and every other generated file names its source file and commit. The normative definitions are the 3GPP
 Technical Specifications referenced by each file's `externalDocs` entry; where this software and a
 specification disagree, the specification prevails.
 
