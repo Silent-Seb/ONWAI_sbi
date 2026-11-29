@@ -25,6 +25,7 @@ pub enum InventoryRequestResponse {
 
 impl InventoryRequestResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -92,6 +93,7 @@ pub enum CommandRequestResponse {
 
 impl CommandRequestResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -159,6 +161,7 @@ pub enum GetAIoTSubscsResponse {
 
 impl GetAIoTSubscsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -220,6 +223,7 @@ pub enum CreateAIoTSubscResponse {
 
 impl CreateAIoTSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -272,6 +276,7 @@ pub enum GetIndAIoTSubscResponse {
 
 impl GetIndAIoTSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -341,6 +346,7 @@ pub enum UpdateIndAIoTSubscResponse {
 
 impl UpdateIndAIoTSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -419,6 +425,7 @@ pub enum ModifyIndAIoTSubscResponse {
 
 impl ModifyIndAIoTSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -495,6 +502,7 @@ pub enum DeleteIndAIoTSubscResponse {
 
 impl DeleteIndAIoTSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -563,6 +571,7 @@ pub enum AIoTOperationsNotifResponse {
 
 impl AIoTOperationsNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -631,6 +640,7 @@ pub enum AIoTOperationsNotif2Response {
 
 impl AIoTOperationsNotif2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -699,6 +709,7 @@ pub enum AIoTEventsNotifResponse {
 
 impl AIoTEventsNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

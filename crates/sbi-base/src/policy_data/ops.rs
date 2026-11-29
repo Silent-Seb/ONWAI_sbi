@@ -25,6 +25,7 @@ pub enum ReadPolicyDataResponse {
 
 impl ReadPolicyDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -71,6 +72,7 @@ pub enum ReadAccessAndMobilityPolicyDataResponse {
 
 impl ReadAccessAndMobilityPolicyDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -112,6 +114,7 @@ pub enum UpdateAccessAndMobilityPolicyDataResponse {
 
 impl UpdateAccessAndMobilityPolicyDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -167,6 +170,7 @@ pub enum ReadUePolicySetResponse {
 
 impl ReadUePolicySetResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -212,6 +216,7 @@ pub enum CreateOrReplaceUePolicySetResponse {
 
 impl CreateOrReplaceUePolicySetResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -273,6 +278,7 @@ pub enum UpdateUePolicySetResponse {
 
 impl UpdateUePolicySetResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -334,6 +340,7 @@ pub enum ReadSessionManagementPolicyDataResponse {
 
 impl ReadSessionManagementPolicyDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -375,6 +382,7 @@ pub enum UpdateSessionManagementPolicyDataResponse {
 
 impl UpdateSessionManagementPolicyDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -432,6 +440,7 @@ pub enum ReadUsageMonitoringInformationResponse {
 
 impl ReadUsageMonitoringInformationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -482,6 +491,7 @@ pub enum CreateUsageMonitoringResourceResponse {
 
 impl CreateUsageMonitoringResourceResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -524,6 +534,7 @@ pub enum DeleteUsageMonitoringInformationResponse {
 
 impl DeleteUsageMonitoringInformationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -573,6 +584,7 @@ pub enum ReadSponsorConnectivityDataResponse {
 
 impl ReadSponsorConnectivityDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -631,6 +643,7 @@ pub enum ReadBdtDataResponse {
 
 impl ReadBdtDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -677,6 +690,7 @@ pub enum ReadIndividualBdtDataResponse {
 
 impl ReadIndividualBdtDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -718,6 +732,7 @@ pub enum CreateIndividualBdtDataResponse {
 
 impl CreateIndividualBdtDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -762,6 +777,7 @@ pub enum UpdateIndividualBdtDataResponse {
 
 impl UpdateIndividualBdtDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -810,6 +826,7 @@ pub enum DeleteIndividualBdtDataResponse {
 
 impl DeleteIndividualBdtDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -865,6 +882,7 @@ pub enum ReadPolicyDataSubscriptionsResponse {
 
 impl ReadPolicyDataSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -906,6 +924,7 @@ pub enum CreateIndividualPolicyDataSubscriptionResponse {
 
 impl CreateIndividualPolicyDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -948,6 +967,7 @@ pub enum ReadIndividualPolicySubscriptionDataResponse {
 
 impl ReadIndividualPolicySubscriptionDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -989,6 +1009,7 @@ pub enum ReplaceIndividualPolicyDataSubscriptionResponse {
 
 impl ReplaceIndividualPolicyDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1037,6 +1058,7 @@ pub enum DeleteIndividualPolicyDataSubscriptionResponse {
 
 impl DeleteIndividualPolicyDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1093,6 +1115,7 @@ pub enum ReadOperatorSpecificDataResponse {
 
 impl ReadOperatorSpecificDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1134,6 +1157,7 @@ pub enum UpdateOperatorSpecificDataResponse {
 
 impl UpdateOperatorSpecificDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1202,6 +1226,7 @@ pub enum ReplaceOperatorSpecificDataResponse {
 
 impl ReplaceOperatorSpecificDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1261,6 +1286,7 @@ pub enum DeleteOperatorSpecificDataResponse {
 
 impl DeleteOperatorSpecificDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1308,6 +1334,7 @@ pub enum ReadPlmnUePolicySetResponse {
 
 impl ReadPlmnUePolicySetResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1354,6 +1381,7 @@ pub enum ReadSlicePolicyControlDataResponse {
 
 impl ReadSlicePolicyControlDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1395,6 +1423,7 @@ pub enum UpdateSlicePolicyControlDataResponse {
 
 impl UpdateSlicePolicyControlDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1443,6 +1472,7 @@ pub enum GetMbsSessPolCtrlDataResponse {
 
 impl GetMbsSessPolCtrlDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1493,6 +1523,7 @@ pub enum ReadPdtqDataResponse {
 
 impl ReadPdtqDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1539,6 +1570,7 @@ pub enum ReadIndividualPdtqDataResponse {
 
 impl ReadIndividualPdtqDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1580,6 +1612,7 @@ pub enum CreateIndividualPdtqDataResponse {
 
 impl CreateIndividualPdtqDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -1624,6 +1657,7 @@ pub enum UpdateIndividualPdtqDataResponse {
 
 impl UpdateIndividualPdtqDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1672,6 +1706,7 @@ pub enum DeleteIndividualPdtqDataResponse {
 
 impl DeleteIndividualPdtqDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1719,6 +1754,7 @@ pub enum ReadGroupPolCtrlDataResponse {
 
 impl ReadGroupPolCtrlDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1760,6 +1796,7 @@ pub enum ModifyGroupPolCtrlDataResponse {
 
 impl ModifyGroupPolCtrlDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1808,6 +1845,7 @@ pub enum PolicyDataChangeNotificationResponse {
 
 impl PolicyDataChangeNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

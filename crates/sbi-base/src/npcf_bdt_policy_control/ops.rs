@@ -21,6 +21,7 @@ pub enum CreateBdtPolicyResponse {
 
 impl CreateBdtPolicyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -84,6 +85,7 @@ pub enum GetBdtPolicyResponse {
 
 impl GetBdtPolicyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -93,7 +95,7 @@ impl GetBdtPolicyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -101,7 +103,7 @@ impl GetBdtPolicyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -159,6 +161,7 @@ pub enum UpdateBdtPolicyResponse {
 
 impl UpdateBdtPolicyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -176,7 +179,7 @@ impl UpdateBdtPolicyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -184,7 +187,7 @@ impl UpdateBdtPolicyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -241,6 +244,7 @@ pub enum DeleteBdtPolicyResponse {
 
 impl DeleteBdtPolicyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -253,7 +257,7 @@ impl DeleteBdtPolicyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -261,7 +265,7 @@ impl DeleteBdtPolicyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -315,6 +319,7 @@ pub enum BdtNotificationResponse {
 
 impl BdtNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -327,7 +332,7 @@ impl BdtNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -335,7 +340,7 @@ impl BdtNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,

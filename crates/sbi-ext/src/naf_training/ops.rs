@@ -19,6 +19,7 @@ pub enum CreateTrainSubscResponse {
 
 impl CreateTrainSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -75,6 +76,7 @@ pub enum GetIndTrainSubscResponse {
 
 impl GetIndTrainSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -84,7 +86,7 @@ impl GetIndTrainSubscResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -92,7 +94,7 @@ impl GetIndTrainSubscResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -152,6 +154,7 @@ pub enum UpdateIndTrainSubscResponse {
 
 impl UpdateIndTrainSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -169,7 +172,7 @@ impl UpdateIndTrainSubscResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -177,7 +180,7 @@ impl UpdateIndTrainSubscResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -238,6 +241,7 @@ pub enum ModifyIndTrainSubscResponse {
 
 impl ModifyIndTrainSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -255,7 +259,7 @@ impl ModifyIndTrainSubscResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -263,7 +267,7 @@ impl ModifyIndTrainSubscResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -322,6 +326,7 @@ pub enum DeleteIndTrainSubscResponse {
 
 impl DeleteIndTrainSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -334,7 +339,7 @@ impl DeleteIndTrainSubscResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -342,7 +347,7 @@ impl DeleteIndTrainSubscResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -398,6 +403,7 @@ pub enum TrainEventsNotifResponse {
 
 impl TrainEventsNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -410,7 +416,7 @@ impl TrainEventsNotifResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -418,7 +424,7 @@ impl TrainEventsNotifResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,

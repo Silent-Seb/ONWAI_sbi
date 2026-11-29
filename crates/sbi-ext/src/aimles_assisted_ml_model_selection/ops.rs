@@ -23,6 +23,7 @@ pub enum CreateAimleAssistMlMdlSelSubscriptionResponse {
 
 impl CreateAimleAssistMlMdlSelSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -79,6 +80,7 @@ pub enum GetAimleAssistMlMdlSelSubscriptionResponse {
 
 impl GetAimleAssistMlMdlSelSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -152,6 +154,7 @@ pub enum UpdateAimleAssistMlMdlSelSubscriptionResponse {
 
 impl UpdateAimleAssistMlMdlSelSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -234,6 +237,7 @@ pub enum ModifyAimleAssistMlMdlSelSubscriptionResponse {
 
 impl ModifyAimleAssistMlMdlSelSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -310,6 +314,7 @@ pub enum UnsubscribeAimleAssistMlMdlSelSubscriptionResponse {
 
 impl UnsubscribeAimleAssistMlMdlSelSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -378,6 +383,7 @@ pub enum MyNotificationResponse {
 
 impl MyNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

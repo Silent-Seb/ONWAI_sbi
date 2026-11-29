@@ -29,6 +29,7 @@ pub enum FetchAllxMbServicesResponse {
 
 impl FetchAllxMbServicesResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -90,6 +91,7 @@ pub enum CreatexMbServiceResponse {
 
 impl CreatexMbServiceResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -142,6 +144,7 @@ pub enum FetchIndxMbServiceResponse {
 
 impl FetchIndxMbServiceResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -209,6 +212,7 @@ pub enum DeletexMbServiceResponse {
 
 impl DeletexMbServiceResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -281,6 +285,7 @@ pub enum FetchAllGmdViaMbmsResponse {
 
 impl FetchAllGmdViaMbmsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -350,6 +355,7 @@ pub enum CreateGmdViaMbmsResponse {
 
 impl CreateGmdViaMbmsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -420,6 +426,7 @@ pub enum FetchIndGmdViaMbmsResponse {
 
 impl FetchIndGmdViaMbmsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -489,6 +496,7 @@ pub enum UpdateIndGmdViaMbmsResponse {
 
 impl UpdateIndGmdViaMbmsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -568,6 +576,7 @@ pub enum ModifyIndGmdViaMbmsResponse {
 
 impl ModifyIndGmdViaMbmsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -644,6 +653,7 @@ pub enum DeleteIndGmdViaMbmsResponse {
 
 impl DeleteIndGmdViaMbmsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -714,6 +724,7 @@ pub enum GMdByxMbNotificationResponse {
 
 impl GMdByxMbNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {

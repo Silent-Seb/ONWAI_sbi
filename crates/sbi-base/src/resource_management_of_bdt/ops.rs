@@ -25,6 +25,7 @@ pub enum FetchAllActiveBdtSubscriptionsResponse {
 
 impl FetchAllActiveBdtSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -84,6 +85,7 @@ pub enum CreateBdtSubscriptionResponse {
 
 impl CreateBdtSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -134,6 +136,7 @@ pub enum FetchIndBdtSubscriptionResponse {
 
 impl FetchIndBdtSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -201,6 +204,7 @@ pub enum UpdateBdtSubscriptionResponse {
 
 impl UpdateBdtSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -277,6 +281,7 @@ pub enum ModifyBdtSubscriptionResponse {
 
 impl ModifyBdtSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -351,6 +356,7 @@ pub enum DeleteBdtSubscriptionResponse {
 
 impl DeleteBdtSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -417,6 +423,7 @@ pub enum BDtWarningNotificationResponse {
 
 impl BDtWarningNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

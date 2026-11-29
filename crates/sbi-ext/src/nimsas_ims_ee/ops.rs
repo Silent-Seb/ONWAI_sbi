@@ -33,6 +33,7 @@ pub enum ImsEventSubscribeResponse {
 
 impl ImsEventSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -45,7 +46,7 @@ impl ImsEventSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -53,7 +54,7 @@ impl ImsEventSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -111,6 +112,7 @@ pub enum GetSubscriptionInfoResponse {
 
 impl GetSubscriptionInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -120,7 +122,7 @@ impl GetSubscriptionInfoResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -128,7 +130,7 @@ impl GetSubscriptionInfoResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -188,6 +190,7 @@ pub enum ImsEventSubsModifyResponse {
 
 impl ImsEventSubsModifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -205,7 +208,7 @@ impl ImsEventSubsModifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -213,7 +216,7 @@ impl ImsEventSubsModifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -274,6 +277,7 @@ pub enum ImsEventSubsPartialModifyResponse {
 
 impl ImsEventSubsPartialModifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -291,7 +295,7 @@ impl ImsEventSubsPartialModifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -299,7 +303,7 @@ impl ImsEventSubsPartialModifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -358,6 +362,7 @@ pub enum ImsEventSubsDeleteResponse {
 
 impl ImsEventSubsDeleteResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -370,7 +375,7 @@ impl ImsEventSubsDeleteResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -378,7 +383,7 @@ impl ImsEventSubsDeleteResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -434,6 +439,7 @@ pub enum EventNotificationResponse {
 
 impl EventNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -446,7 +452,7 @@ impl EventNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -454,7 +460,7 @@ impl EventNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,

@@ -24,6 +24,7 @@ pub enum GetRegistrationsResponse {
 
 impl GetRegistrationsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -63,6 +64,7 @@ pub enum SendRoutingInfoSmResponse {
 
 impl SendRoutingInfoSmResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -108,6 +110,7 @@ pub enum _3GppRegistrationResponse {
 
 impl _3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -177,6 +180,7 @@ pub enum Update3GppRegistrationResponse {
 
 impl Update3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -232,6 +236,7 @@ pub enum Get3GppRegistrationResponse {
 
 impl Get3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -271,6 +276,7 @@ pub enum DeregAmfResponse {
 
 impl DeregAmfResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -311,6 +317,7 @@ pub enum PeiUpdateResponse {
 
 impl PeiUpdateResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -355,6 +362,7 @@ pub enum UpdateRoamingInformationResponse {
 
 impl UpdateRoamingInformationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -412,6 +420,7 @@ pub enum Non3GppRegistrationResponse {
 
 impl Non3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -481,6 +490,7 @@ pub enum UpdateNon3GppRegistrationResponse {
 
 impl UpdateNon3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -536,6 +546,7 @@ pub enum GetNon3GppRegistrationResponse {
 
 impl GetNon3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -584,6 +595,7 @@ pub enum GetSmfRegistrationResponse {
 
 impl GetSmfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -629,6 +641,7 @@ pub enum RegistrationResponse {
 
 impl RegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -699,6 +712,7 @@ pub enum SmfDeregistrationResponse {
 
 impl SmfDeregistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -747,6 +761,7 @@ pub enum RetrieveSmfRegistrationResponse {
 
 impl RetrieveSmfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -796,6 +811,7 @@ pub enum UpdateSmfRegistrationResponse {
 
 impl UpdateSmfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -854,6 +870,7 @@ pub enum _3GppSmsfRegistrationResponse {
 
 impl _3GppSmsfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -921,6 +938,7 @@ pub enum _3GppSmsfDeregistrationResponse {
 
 impl _3GppSmsfDeregistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -968,6 +986,7 @@ pub enum Get3GppSmsfRegistrationResponse {
 
 impl Get3GppSmsfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1017,6 +1036,7 @@ pub enum UpdateSmsf3GppRegistrationResponse {
 
 impl UpdateSmsf3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1075,6 +1095,7 @@ pub enum Non3GppSmsfRegistrationResponse {
 
 impl Non3GppSmsfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1142,6 +1163,7 @@ pub enum Non3GppSmsfDeregistrationResponse {
 
 impl Non3GppSmsfDeregistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1189,6 +1211,7 @@ pub enum GetNon3GppSmsfRegistrationResponse {
 
 impl GetNon3GppSmsfRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1238,6 +1261,7 @@ pub enum UpdateSmsfNon3GppRegistrationResponse {
 
 impl UpdateSmsfNon3GppRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1292,6 +1316,7 @@ pub enum IpSmGwRegistrationResponse {
 
 impl IpSmGwRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1351,6 +1376,7 @@ pub enum IpSmGwDeregistrationResponse {
 
 impl IpSmGwDeregistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1391,6 +1417,7 @@ pub enum GetIpSmGwRegistrationResponse {
 
 impl GetIpSmGwRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1430,6 +1457,7 @@ pub enum TriggerPCscfRestorationResponse {
 
 impl TriggerPCscfRestorationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1477,6 +1505,7 @@ pub enum GetLocationInfoResponse {
 
 impl GetLocationInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1527,6 +1556,7 @@ pub enum GetNwdafRegistrationResponse {
 
 impl GetNwdafRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1570,6 +1600,7 @@ pub enum NwdafRegistrationResponse {
 
 impl NwdafRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1629,6 +1660,7 @@ pub enum NwdafDeregistrationResponse {
 
 impl NwdafDeregistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1681,6 +1713,7 @@ pub enum UpdateNwdafRegistrationResponse {
 
 impl UpdateNwdafRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1729,6 +1762,7 @@ pub enum AuthTriggerResponse {
 
 impl AuthTriggerResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1783,6 +1817,7 @@ pub enum DeregistrationNotificationResponse {
 
 impl DeregistrationNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1800,7 +1835,7 @@ impl DeregistrationNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1808,7 +1843,7 @@ impl DeregistrationNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1865,6 +1900,7 @@ pub enum PcscfRestorationNotificationResponse {
 
 impl PcscfRestorationNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1877,7 +1913,7 @@ impl PcscfRestorationNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1885,7 +1921,7 @@ impl PcscfRestorationNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1939,6 +1975,7 @@ pub enum DataRestorationNotificationResponse {
 
 impl DataRestorationNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1951,7 +1988,7 @@ impl DataRestorationNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1959,7 +1996,7 @@ impl DataRestorationNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2015,6 +2052,7 @@ pub enum ReauthNotificationResponse {
 
 impl ReauthNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             202 => {
@@ -2035,7 +2073,7 @@ impl ReauthNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2043,7 +2081,7 @@ impl ReauthNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2098,6 +2136,7 @@ pub enum DeregistrationNotification2Response {
 
 impl DeregistrationNotification2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2110,7 +2149,7 @@ impl DeregistrationNotification2Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2118,7 +2157,7 @@ impl DeregistrationNotification2Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2172,6 +2211,7 @@ pub enum PcscfRestorationNotification2Response {
 
 impl PcscfRestorationNotification2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2184,7 +2224,7 @@ impl PcscfRestorationNotification2Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2192,7 +2232,7 @@ impl PcscfRestorationNotification2Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2246,6 +2286,7 @@ pub enum DataRestorationNotification2Response {
 
 impl DataRestorationNotification2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2258,7 +2299,7 @@ impl DataRestorationNotification2Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2266,7 +2307,7 @@ impl DataRestorationNotification2Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2320,6 +2361,7 @@ pub enum ReauthNotification2Response {
 
 impl ReauthNotification2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2332,7 +2374,7 @@ impl ReauthNotification2Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2340,7 +2382,7 @@ impl ReauthNotification2Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2394,6 +2436,7 @@ pub enum DeregistrationNotification3Response {
 
 impl DeregistrationNotification3Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2406,7 +2449,7 @@ impl DeregistrationNotification3Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2414,7 +2457,7 @@ impl DeregistrationNotification3Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2468,6 +2511,7 @@ pub enum PcscfRestorationNotification3Response {
 
 impl PcscfRestorationNotification3Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2480,7 +2524,7 @@ impl PcscfRestorationNotification3Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2488,7 +2532,7 @@ impl PcscfRestorationNotification3Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2542,6 +2586,7 @@ pub enum DataRestorationNotification3Response {
 
 impl DataRestorationNotification3Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2554,7 +2599,7 @@ impl DataRestorationNotification3Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2562,7 +2607,7 @@ impl DataRestorationNotification3Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2618,6 +2663,7 @@ pub enum StaleCheckNotificationResponse {
 
 impl StaleCheckNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -2635,7 +2681,7 @@ impl StaleCheckNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2643,7 +2689,7 @@ impl StaleCheckNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2700,6 +2746,7 @@ pub enum DataRestorationNotification4Response {
 
 impl DataRestorationNotification4Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2712,7 +2759,7 @@ impl DataRestorationNotification4Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2720,7 +2767,7 @@ impl DataRestorationNotification4Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2774,6 +2821,7 @@ pub enum DataRestorationNotification5Response {
 
 impl DataRestorationNotification5Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2786,7 +2834,7 @@ impl DataRestorationNotification5Response {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2794,7 +2842,7 @@ impl DataRestorationNotification5Response {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,

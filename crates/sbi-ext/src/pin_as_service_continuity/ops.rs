@@ -21,6 +21,7 @@ pub enum CreateServiceContinuityInfoResponse {
 
 impl CreateServiceContinuityInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -75,6 +76,7 @@ pub enum ReadIndServiceContinuityInfoResponse {
 
 impl ReadIndServiceContinuityInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -138,6 +140,7 @@ pub enum UpdateIndServiceContinuityInfoResponse {
 
 impl UpdateIndServiceContinuityInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -200,6 +203,7 @@ pub enum ModifyIndServiceContinuityInfoResponse {
 
 impl ModifyIndServiceContinuityInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -276,6 +280,7 @@ pub enum DeleteIndServiceContinuityInfoResponse {
 
 impl DeleteIndServiceContinuityInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -344,6 +349,7 @@ pub enum ServiceContinuityInfoNotificationResponse {
 
 impl ServiceContinuityInfoNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

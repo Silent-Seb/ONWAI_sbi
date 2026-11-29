@@ -25,6 +25,7 @@ pub enum FetchAllNiddConfigurationsResponse {
 
 impl FetchAllNiddConfigurationsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -86,6 +87,7 @@ pub enum CreateNiddConfigurationResponse {
 
 impl CreateNiddConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -138,6 +140,7 @@ pub enum FetchIndNiddConfigurationResponse {
 
 impl FetchIndNiddConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -207,6 +210,7 @@ pub enum ModifyNiddConfigurationResponse {
 
 impl ModifyNiddConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -283,6 +287,7 @@ pub enum DeleteNiddConfigurationResponse {
 
 impl DeleteNiddConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -351,6 +356,7 @@ pub enum FetchAllDownlinkDataDeliveriesResponse {
 
 impl FetchAllDownlinkDataDeliveriesResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -426,6 +432,7 @@ pub enum CreateDownlinkDataDeliveryResponse {
 
 impl CreateDownlinkDataDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -458,12 +465,16 @@ impl CreateDownlinkDataDeliveryResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -515,6 +526,7 @@ pub enum FetchIndDownlinkDataDeliveryResponse {
 
 impl FetchIndDownlinkDataDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -588,6 +600,7 @@ pub enum UpdateIndDownlinkDataDeliveryResponse {
 
 impl UpdateIndDownlinkDataDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -620,12 +633,16 @@ impl UpdateIndDownlinkDataDeliveryResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -681,6 +698,7 @@ pub enum ModifyIndDownlinkDataDeliveryResponse {
 
 impl ModifyIndDownlinkDataDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -713,12 +731,16 @@ impl ModifyIndDownlinkDataDeliveryResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -772,6 +794,7 @@ pub enum DeleteIndDownlinkDataDeliveryResponse {
 
 impl DeleteIndDownlinkDataDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -799,12 +822,16 @@ impl DeleteIndDownlinkDataDeliveryResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -851,6 +878,7 @@ pub enum FetchAllManagePortConfigurationsResponse {
 
 impl FetchAllManagePortConfigurationsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -918,6 +946,7 @@ pub enum FetchIndManagePortConfigurationResponse {
 
 impl FetchIndManagePortConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -981,6 +1010,7 @@ pub enum UpdateIndManagePortConfigurationResponse {
 
 impl UpdateIndManagePortConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -1044,6 +1074,7 @@ pub enum DeleteIndManagePortConfigurationResponse {
 
 impl DeleteIndManagePortConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             202 => {
@@ -1123,6 +1154,7 @@ pub enum NiddConfigurationStatusNotificationResponse {
 
 impl NiddConfigurationStatusNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1201,6 +1233,7 @@ pub enum NiddUplinkDataNotificationResponse {
 
 impl NiddUplinkDataNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1279,6 +1312,7 @@ pub enum NiddDownlinkDataDeliveryStatusNotificationResponse {
 
 impl NiddDownlinkDataDeliveryStatusNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1357,6 +1391,7 @@ pub enum GmdNiddDownlinkDataDeliveryNotificationResponse {
 
 impl GmdNiddDownlinkDataDeliveryNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1435,6 +1470,7 @@ pub enum ManagePortNotificationResponse {
 
 impl ManagePortNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {

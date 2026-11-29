@@ -48,6 +48,7 @@ pub enum AccessTokenRequestResponse {
 
 impl AccessTokenRequestResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -57,7 +58,7 @@ impl AccessTokenRequestResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -65,24 +66,30 @@ impl AccessTokenRequestResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        AccessTokenRequestBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            AccessTokenRequestBadRequest400Body::Problem(resp.json()?)
+                        }
+                        _ => AccessTokenRequestBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => AccessTokenRequestBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -148,6 +155,7 @@ pub enum RetrieveKeyRequestResponse {
 
 impl RetrieveKeyRequestResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -162,7 +170,7 @@ impl RetrieveKeyRequestResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -170,7 +178,7 @@ impl RetrieveKeyRequestResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,

@@ -19,6 +19,7 @@ pub enum SrvApiSubsResponse {
 
 impl SrvApiSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum ReadIndSrvApiEventSubscResponse {
 
 impl ReadIndSrvApiEventSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -138,6 +140,7 @@ pub enum DeleteIndSrvApiEventSubscResponse {
 
 impl DeleteIndSrvApiEventSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -206,6 +209,7 @@ pub enum SaaNotificationResponse {
 
 impl SaaNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

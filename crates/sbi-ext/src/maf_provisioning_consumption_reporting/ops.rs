@@ -23,6 +23,7 @@ pub enum ActivateConsumptionReportingResponse {
 
 impl ActivateConsumptionReportingResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum RetrieveConsumptionReportingConfigurationResponse {
 
 impl RetrieveConsumptionReportingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -118,6 +120,7 @@ pub enum ReplaceConsumptionReportingConfigurationResponse {
 
 impl ReplaceConsumptionReportingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -184,6 +187,7 @@ pub enum PatchConsumptionReportingConfigurationResponse {
 
 impl PatchConsumptionReportingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -234,6 +238,7 @@ pub enum DestroyConsumptionReportingConfigurationResponse {
 
 impl DestroyConsumptionReportingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

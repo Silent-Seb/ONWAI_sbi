@@ -23,6 +23,7 @@ pub enum CreateIndividualMessageDeliveryDataSubscriptionResponse {
 
 impl CreateIndividualMessageDeliveryDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -79,6 +80,7 @@ pub enum ReadIndividualMessageDeliverySubscriptionResponse {
 
 impl ReadIndividualMessageDeliverySubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -152,6 +154,7 @@ pub enum UpdateMessageDeliverySubscriptionResponse {
 
 impl UpdateMessageDeliverySubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -234,6 +237,7 @@ pub enum ModifyMessageDeliverySubscriptionResponse {
 
 impl ModifyMessageDeliverySubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -310,6 +314,7 @@ pub enum DeleteMessageDeliverySubscriptionResponse {
 
 impl DeleteMessageDeliverySubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -374,6 +379,7 @@ pub enum CreateDownlinkMessageDeliveryResponse {
 
 impl CreateDownlinkMessageDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -428,6 +434,7 @@ pub enum ReadIndividualDownlinkMessageDeliveryResponse {
 
 impl ReadIndividualDownlinkMessageDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -495,6 +502,7 @@ pub enum DeleteMessageDeliveryResponse {
 
 impl DeleteMessageDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -563,6 +571,7 @@ pub enum UplinkMessageDeliveryResponse {
 
 impl UplinkMessageDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -631,6 +640,7 @@ pub enum ReceptReportOfDownlinkMesageDeliveryResponse {
 
 impl ReceptReportOfDownlinkMesageDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

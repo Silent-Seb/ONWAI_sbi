@@ -27,6 +27,7 @@ pub enum SubscribeUnicastMonitoringResponse {
 
 impl SubscribeUnicastMonitoringResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -87,6 +88,7 @@ pub enum UnsubscribeUnicastMonitoringResponse {
 
 impl UnsubscribeUnicastMonitoringResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -151,6 +153,7 @@ pub enum ReadUnicastMonitoringSubscriptionResponse {
 
 impl ReadUnicastMonitoringSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -204,6 +207,7 @@ pub enum UpdateUnicastMonitoringResponse {
 
 impl UpdateUnicastMonitoringResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -275,6 +279,7 @@ pub enum ModifyUnicastMonitoringResponse {
 
 impl ModifyUnicastMonitoringResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -342,6 +347,7 @@ pub enum NotifyUnicastMonitoringDataResponse {
 
 impl NotifyUnicastMonitoringDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

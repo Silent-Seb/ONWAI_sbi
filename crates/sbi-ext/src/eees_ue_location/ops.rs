@@ -25,6 +25,7 @@ pub enum FetchUeLocationResponse {
 
 impl FetchUeLocationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -86,6 +87,7 @@ pub enum CreateLocationInfoSubscriptionResponse {
 
 impl CreateLocationInfoSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -138,6 +140,7 @@ pub enum ReadIndLocationInfoSubscriptionResponse {
 
 impl ReadIndLocationInfoSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -207,6 +210,7 @@ pub enum UpdateIndLocationInfoSubscriptionResponse {
 
 impl UpdateIndLocationInfoSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -285,6 +289,7 @@ pub enum ModifyIndLocationInfoSubscriptionResponse {
 
 impl ModifyIndLocationInfoSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -361,6 +366,7 @@ pub enum DeleteIndLocationInfoSubscriptionResponse {
 
 impl DeleteIndLocationInfoSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -429,6 +435,7 @@ pub enum LocationInformationNotificationResponse {
 
 impl LocationInformationNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -497,6 +504,7 @@ pub enum UserConsentRevocationNotifResponse {
 
 impl UserConsentRevocationNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

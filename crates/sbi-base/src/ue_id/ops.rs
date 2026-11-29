@@ -23,6 +23,7 @@ pub enum RetrieveUeIdResponse {
 
 impl RetrieveUeIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -88,6 +89,7 @@ pub enum GetMsisdnResponse {
 
 impl GetMsisdnResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -153,6 +155,7 @@ pub enum VerifyMsisdnResponse {
 
 impl VerifyMsisdnResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -218,6 +221,7 @@ pub enum GetUeIdMappingProvisioningsResponse {
 
 impl GetUeIdMappingProvisioningsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -277,6 +281,7 @@ pub enum CreateUeIdMappingProvisioningResponse {
 
 impl CreateUeIdMappingProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -327,6 +332,7 @@ pub enum GetIndUeIdMappingProvisioningResponse {
 
 impl GetIndUeIdMappingProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -394,6 +400,7 @@ pub enum UpdateIndUeIdMappingProvisioningResponse {
 
 impl UpdateIndUeIdMappingProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -470,6 +477,7 @@ pub enum ModifyIndUeIdMappingProvisioningResponse {
 
 impl ModifyIndUeIdMappingProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -544,6 +552,7 @@ pub enum DeleteIndUeIdMappingProvisioningResponse {
 
 impl DeleteIndUeIdMappingProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

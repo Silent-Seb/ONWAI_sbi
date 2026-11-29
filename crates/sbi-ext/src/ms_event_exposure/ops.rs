@@ -29,6 +29,7 @@ pub enum RetrieveMsEventExposureSubscsResponse {
 
 impl RetrieveMsEventExposureSubscsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -92,6 +93,7 @@ pub enum CreateMsEventExposureSubscResponse {
 
 impl CreateMsEventExposureSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -144,6 +146,7 @@ pub enum RetrieveIndivMsEventExposureSubscResponse {
 
 impl RetrieveIndivMsEventExposureSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -213,6 +216,7 @@ pub enum UpdateIndivMsEventExposureSubscResponse {
 
 impl UpdateIndivMsEventExposureSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -289,6 +293,7 @@ pub enum DeleteIndivMsEventExposureSubscResponse {
 
 impl DeleteIndivMsEventExposureSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -357,6 +362,7 @@ pub enum MsEventExposureNotifResponse {
 
 impl MsEventExposureNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

@@ -19,6 +19,7 @@ pub enum EdgeSubResponse {
 
 impl EdgeSubResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum RetrieveIndEdgeLdEventSubscResponse {
 
 impl RetrieveIndEdgeLdEventSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -138,6 +140,7 @@ pub enum DeleteIndEdgeLdEventSubscResponse {
 
 impl DeleteIndEdgeLdEventSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -206,6 +209,7 @@ pub enum NotifUriResponse {
 
 impl NotifUriResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

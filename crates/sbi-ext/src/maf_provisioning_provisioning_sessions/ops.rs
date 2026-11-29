@@ -21,6 +21,7 @@ pub enum EnumerateProvisioningSessionsResponse {
 
 impl EnumerateProvisioningSessionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -68,6 +69,7 @@ pub enum CreateProvisioningSessionResponse {
 
 impl CreateProvisioningSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -116,6 +118,7 @@ pub enum GetProvisioningSessionByIdResponse {
 
 impl GetProvisioningSessionByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -157,6 +160,7 @@ pub enum DestroyProvisioningSessionResponse {
 
 impl DestroyProvisioningSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

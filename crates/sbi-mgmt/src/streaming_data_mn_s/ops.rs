@@ -17,6 +17,7 @@ pub enum PostConnectionsResponse {
 
 impl PostConnectionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -75,6 +76,7 @@ pub enum GetConnectionsResponse {
 
 impl GetConnectionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -148,6 +150,7 @@ pub enum GetConnectionsConnectionIdResponse {
 
 impl GetConnectionsConnectionIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             101 => {
@@ -206,6 +209,7 @@ pub enum PostConnectionsConnectionIdStreamsResponse {
 
 impl PostConnectionsConnectionIdStreamsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -259,6 +263,7 @@ pub enum DeleteConnectionsConnectionIdStreamsResponse {
 
 impl DeleteConnectionsConnectionIdStreamsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -309,6 +314,7 @@ pub enum GetConnectionsConnectionIdStreamsResponse {
 
 impl GetConnectionsConnectionIdStreamsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -361,6 +367,7 @@ pub enum GetConnectionsConnectionIdStreamsStreamIdResponse {
 
 impl GetConnectionsConnectionIdStreamsStreamIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {

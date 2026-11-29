@@ -33,6 +33,7 @@ pub enum ObtainValServiceAreasResponse {
 
 impl ObtainValServiceAreasResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -78,6 +79,7 @@ pub enum ConfigureValServiceAreasResponse {
 
 impl ConfigureValServiceAreasResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -123,6 +125,7 @@ pub enum UpdateValServiceAreasResponse {
 
 impl UpdateValServiceAreasResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -168,6 +171,7 @@ pub enum DeleteValServiceAreasResponse {
 
 impl DeleteValServiceAreasResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -215,6 +219,7 @@ pub enum SubscribeChangeEventsResponse {
 
 impl SubscribeChangeEventsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -263,6 +268,7 @@ pub enum ReadValServiceAreaChangeResponse {
 
 impl ReadValServiceAreaChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -318,6 +324,7 @@ pub enum UpdateIndValServAreaChangeSubscResponse {
 
 impl UpdateIndValServAreaChangeSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -400,6 +407,7 @@ pub enum ModifyIndValServAreaChangeSubscResponse {
 
 impl ModifyIndValServAreaChangeSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -476,6 +484,7 @@ pub enum UnsubscribeValServiceAreaChangeResponse {
 
 impl UnsubscribeValServiceAreaChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -544,6 +553,7 @@ pub enum NotifyValServiceAreaChangeResponse {
 
 impl NotifyValServiceAreaChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

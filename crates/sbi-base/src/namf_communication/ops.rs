@@ -56,6 +56,7 @@ pub enum CreateUeContextResponse {
 
 impl CreateUeContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -73,7 +74,7 @@ impl CreateUeContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -81,48 +82,64 @@ impl CreateUeContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        CreateUeContextBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            CreateUeContextBadRequest400Body::Problem(resp.json()?)
+                        }
+                        _ => CreateUeContextBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => CreateUeContextBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        CreateUeContextForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            CreateUeContextForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            CreateUeContextForbidden403Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => CreateUeContextForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        CreateUeContextForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => CreateUeContextForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -201,6 +218,7 @@ pub enum ReleaseUeContextResponse {
 
 impl ReleaseUeContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -213,7 +231,7 @@ impl ReleaseUeContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -221,7 +239,7 @@ impl ReleaseUeContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -301,6 +319,7 @@ pub enum EbiAssignmentResponse {
 
 impl EbiAssignmentResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -310,7 +329,7 @@ impl EbiAssignmentResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -318,58 +337,80 @@ impl EbiAssignmentResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        EbiAssignmentBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            EbiAssignmentBadRequest400Body::Problem(resp.json()?)
+                        }
+                        _ => EbiAssignmentBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => EbiAssignmentBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        EbiAssignmentForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            EbiAssignmentForbidden403Body::Problem(resp.json()?)
+                        }
+                        _ => EbiAssignmentForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => EbiAssignmentForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        EbiAssignmentInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    _ => EbiAssignmentInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            EbiAssignmentInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        _ => EbiAssignmentInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -460,6 +501,7 @@ pub enum UeContextTransferResponse {
 
 impl UeContextTransferResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -474,7 +516,7 @@ impl UeContextTransferResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -482,7 +524,7 @@ impl UeContextTransferResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -543,6 +585,7 @@ pub enum RegistrationStatusUpdateResponse {
 
 impl RegistrationStatusUpdateResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -552,7 +595,7 @@ impl RegistrationStatusUpdateResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -560,7 +603,7 @@ impl RegistrationStatusUpdateResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -618,6 +661,7 @@ pub enum RelocateUeContextResponse {
 
 impl RelocateUeContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -630,7 +674,7 @@ impl RelocateUeContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -638,7 +682,7 @@ impl RelocateUeContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -694,6 +738,7 @@ pub enum CancelRelocateUeContextResponse {
 
 impl CancelRelocateUeContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -706,7 +751,7 @@ impl CancelRelocateUeContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -714,7 +759,7 @@ impl CancelRelocateUeContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -792,6 +837,7 @@ pub enum N1N2MessageTransferResponse {
 
 impl N1N2MessageTransferResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -809,7 +855,7 @@ impl N1N2MessageTransferResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -817,32 +863,42 @@ impl N1N2MessageTransferResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        N1N2MessageTransferGatewayTimeout504Body::Problem(resp.json()?)
-                    }
-                    _ => N1N2MessageTransferGatewayTimeout504Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            N1N2MessageTransferGatewayTimeout504Body::Problem(resp.json()?)
+                        }
+                        _ => N1N2MessageTransferGatewayTimeout504Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -914,6 +970,7 @@ pub enum N1N2MessageSubscribeResponse {
 
 impl N1N2MessageSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -926,7 +983,7 @@ impl N1N2MessageSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -934,7 +991,7 @@ impl N1N2MessageSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -990,6 +1047,7 @@ pub enum N1N2MessageUnSubscribeResponse {
 
 impl N1N2MessageUnSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1002,7 +1060,7 @@ impl N1N2MessageUnSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1010,7 +1068,7 @@ impl N1N2MessageUnSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1116,6 +1174,7 @@ pub enum NonUeN2MessageTransferResponse {
 
 impl NonUeN2MessageTransferResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1130,7 +1189,7 @@ impl NonUeN2MessageTransferResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1138,71 +1197,99 @@ impl NonUeN2MessageTransferResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        NonUeN2MessageTransferBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            NonUeN2MessageTransferBadRequest400Body::Problem(resp.json()?)
+                        }
+                        _ => NonUeN2MessageTransferBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => NonUeN2MessageTransferBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        NonUeN2MessageTransferForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            NonUeN2MessageTransferForbidden403Body::Problem(resp.json()?)
+                        }
+                        _ => NonUeN2MessageTransferForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => NonUeN2MessageTransferForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        NonUeN2MessageTransferInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    _ => NonUeN2MessageTransferInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            NonUeN2MessageTransferInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        _ => NonUeN2MessageTransferInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        NonUeN2MessageTransferServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    _ => NonUeN2MessageTransferServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            NonUeN2MessageTransferServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        _ => NonUeN2MessageTransferServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1300,6 +1387,7 @@ pub enum NonUeN2InfoSubscribeResponse {
 
 impl NonUeN2InfoSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -1312,7 +1400,7 @@ impl NonUeN2InfoSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1320,7 +1408,7 @@ impl NonUeN2InfoSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1376,6 +1464,7 @@ pub enum NonUeN2InfoUnSubscribeResponse {
 
 impl NonUeN2InfoUnSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1388,7 +1477,7 @@ impl NonUeN2InfoUnSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1396,7 +1485,7 @@ impl NonUeN2InfoUnSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1452,6 +1541,7 @@ pub enum AmfStatusChangeSubscribeResponse {
 
 impl AmfStatusChangeSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -1464,7 +1554,7 @@ impl AmfStatusChangeSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1472,7 +1562,7 @@ impl AmfStatusChangeSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1528,6 +1618,7 @@ pub enum AmfStatusChangeUnSubscribeResponse {
 
 impl AmfStatusChangeUnSubscribeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1540,7 +1631,7 @@ impl AmfStatusChangeUnSubscribeResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1548,7 +1639,7 @@ impl AmfStatusChangeUnSubscribeResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1604,6 +1695,7 @@ pub enum AmfStatusChangeSubscribeModfyResponse {
 
 impl AmfStatusChangeSubscribeModfyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1621,7 +1713,7 @@ impl AmfStatusChangeSubscribeModfyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1629,7 +1721,7 @@ impl AmfStatusChangeSubscribeModfyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1694,6 +1786,7 @@ pub enum N2InfoNotifyHandoverCompleteResponse {
 
 impl N2InfoNotifyHandoverCompleteResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1716,7 +1809,7 @@ impl N2InfoNotifyHandoverCompleteResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1724,7 +1817,7 @@ impl N2InfoNotifyHandoverCompleteResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1786,6 +1879,7 @@ pub enum N1N2TransferFailureNotificationResponse {
 
 impl N1N2TransferFailureNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1798,7 +1892,7 @@ impl N1N2TransferFailureNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1806,7 +1900,7 @@ impl N1N2TransferFailureNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1860,6 +1954,7 @@ pub enum N1MessageNotifyResponse {
 
 impl N1MessageNotifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1872,7 +1967,7 @@ impl N1MessageNotifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1880,7 +1975,7 @@ impl N1MessageNotifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1934,6 +2029,7 @@ pub enum N2InfoNotifyResponse {
 
 impl N2InfoNotifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1946,7 +2042,7 @@ impl N2InfoNotifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1954,7 +2050,7 @@ impl N2InfoNotifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2014,6 +2110,7 @@ pub enum NonUeN2InfoNotifyResponse {
 
 impl NonUeN2InfoNotifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2026,7 +2123,7 @@ impl NonUeN2InfoNotifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2034,7 +2131,7 @@ impl NonUeN2InfoNotifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2088,6 +2185,7 @@ pub enum AmfStatusChangeNotifyResponse {
 
 impl AmfStatusChangeNotifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2100,7 +2198,7 @@ impl AmfStatusChangeNotifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2108,7 +2206,7 @@ impl AmfStatusChangeNotifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2162,6 +2260,7 @@ pub enum AmfStatusChangeNOtifyResponse {
 
 impl AmfStatusChangeNOtifyResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2174,7 +2273,7 @@ impl AmfStatusChangeNOtifyResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2182,7 +2281,7 @@ impl AmfStatusChangeNOtifyResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,

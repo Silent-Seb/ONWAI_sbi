@@ -21,6 +21,7 @@ pub enum CreateSpatialMapDataSourceSubsResponse {
 
 impl CreateSpatialMapDataSourceSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -73,6 +74,7 @@ pub enum GetIndSpatialMapDataSourceSubsResponse {
 
 impl GetIndSpatialMapDataSourceSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -142,6 +144,7 @@ pub enum UpdateIndSpatialMapDataSourceSubsResponse {
 
 impl UpdateIndSpatialMapDataSourceSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -220,6 +223,7 @@ pub enum ModifyIndSpatialMapDataSourceSubsResponse {
 
 impl ModifyIndSpatialMapDataSourceSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -296,6 +300,7 @@ pub enum DeleteIndSpatialMapDataSourceSubsResponse {
 
 impl DeleteIndSpatialMapDataSourceSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -364,6 +369,7 @@ pub enum SpatialMapDataSourceNotifResponse {
 
 impl SpatialMapDataSourceNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

@@ -41,6 +41,7 @@ pub enum GetMlModelsStoragesResponse {
 
 impl GetMlModelsStoragesResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -102,6 +103,7 @@ pub enum CreateMlModelsStorageResponse {
 
 impl CreateMlModelsStorageResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -154,6 +156,7 @@ pub enum GetIndMlModelsStorageResponse {
 
 impl GetIndMlModelsStorageResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -223,6 +226,7 @@ pub enum UpdateIndMlModelsStorageResponse {
 
 impl UpdateIndMlModelsStorageResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -301,6 +305,7 @@ pub enum ModifyIndMlModelsStorageResponse {
 
 impl ModifyIndMlModelsStorageResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -377,6 +382,7 @@ pub enum DeleteIndMlModelsStorageResponse {
 
 impl DeleteIndMlModelsStorageResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

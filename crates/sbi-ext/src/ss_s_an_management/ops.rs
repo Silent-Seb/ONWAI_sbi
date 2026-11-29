@@ -19,6 +19,7 @@ pub enum CreateSpatialAnchorsListResponse {
 
 impl CreateSpatialAnchorsListResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum GetIndSpatialAnchorsListResponse {
 
 impl GetIndSpatialAnchorsListResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -140,6 +142,7 @@ pub enum UpdateIndSpatialAnchorsListResponse {
 
 impl UpdateIndSpatialAnchorsListResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -218,6 +221,7 @@ pub enum ModifyIndSpatialAnchorsListResponse {
 
 impl ModifyIndSpatialAnchorsListResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -294,6 +298,7 @@ pub enum DeleteIndSpatialAnchorsListResponse {
 
 impl DeleteIndSpatialAnchorsListResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -356,6 +361,7 @@ pub enum CreateSpatialAnchorsSubscResponse {
 
 impl CreateSpatialAnchorsSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -408,6 +414,7 @@ pub enum GetIndSpatialAnchorsSubscResponse {
 
 impl GetIndSpatialAnchorsSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -477,6 +484,7 @@ pub enum UpdateIndSpatialAnchorsSubscResponse {
 
 impl UpdateIndSpatialAnchorsSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -555,6 +563,7 @@ pub enum ModifyIndSpatialAnchorsSubscResponse {
 
 impl ModifyIndSpatialAnchorsSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -631,6 +640,7 @@ pub enum RemoveIndSpatialAnchorsSubscResponse {
 
 impl RemoveIndSpatialAnchorsSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -699,6 +709,7 @@ pub enum SpatialAnchorsNotifResponse {
 
 impl SpatialAnchorsNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

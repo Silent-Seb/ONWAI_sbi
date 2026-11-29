@@ -169,6 +169,10 @@ unit test and will engage if a later release introduces one.
   `with_max_response_body`): a longer one ends the call with `Error::ResponseTooLarge` instead of filling the
   memory (a callback URI is chosen by the peer). For TLS roots or client certificates build your own
   `reqwest::ClientBuilder` and pass it to `ReqwestTransport::from_builder` (timeouts: see above).
+- Reading a response: a redirect (3xx) with an empty body is still the redirect (`Response::json_or_empty` reads `{}`;
+  `Location` is in `Reply::headers`). A typed 4xx/5xx variant whose body is empty or not the declared type comes back as
+  `Other(Response)` with its status, headers and raw body, not as a decode error. A 2xx whose body does not decode is
+  still an error.
 - A path that ends in `/` in the spec (`…/network-assistance-sessions/`, three TS 26 paths) is sent with that
   slash; every other path is sent without a trailing one.
 - A `Notifier` posts to a callback URI taken from a message body, i.e. a value the peer chose. It calls the

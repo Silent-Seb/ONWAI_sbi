@@ -21,6 +21,7 @@ pub enum CreateV2PAppReqsProvResponse {
 
 impl CreateV2PAppReqsProvResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -73,6 +74,7 @@ pub enum GetIndV2pAppReqsProvResponse {
 
 impl GetIndV2pAppReqsProvResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -142,6 +144,7 @@ pub enum UpdateIndV2pAppReqsProvResponse {
 
 impl UpdateIndV2pAppReqsProvResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -220,6 +223,7 @@ pub enum ModifyIndV2pAppReqsProvResponse {
 
 impl ModifyIndV2pAppReqsProvResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -296,6 +300,7 @@ pub enum DeleteIndV2pAppReqsProvResponse {
 
 impl DeleteIndV2pAppReqsProvResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

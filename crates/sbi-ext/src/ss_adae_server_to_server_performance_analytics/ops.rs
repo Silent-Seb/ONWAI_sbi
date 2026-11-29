@@ -23,6 +23,7 @@ pub enum SubscribeServer2ServerPerformanceAnalyticsResponse {
 
 impl SubscribeServer2ServerPerformanceAnalyticsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum ReadIndServer2ServerPerformanceSubscriptionResponse {
 
 impl ReadIndServer2ServerPerformanceSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -126,6 +128,7 @@ pub enum UpdateIndServer2ServerPerformanceSubscriptionResponse {
 
 impl UpdateIndServer2ServerPerformanceSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -208,6 +211,7 @@ pub enum ModifyIndServer2ServerPerformanceSubscriptionResponse {
 
 impl ModifyIndServer2ServerPerformanceSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -284,6 +288,7 @@ pub enum DeleteIndServer2ServerPerformanceSubscriptionResponse {
 
 impl DeleteIndServer2ServerPerformanceSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -352,6 +357,7 @@ pub enum NotifyServerToServerPerformanceResponse {
 
 impl NotifyServerToServerPerformanceResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

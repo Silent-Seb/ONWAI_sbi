@@ -47,6 +47,7 @@ pub enum SearchRecordResponse {
 
 impl SearchRecordResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -114,6 +115,7 @@ pub enum BulkDeleteRecordsResponse {
 
 impl BulkDeleteRecordsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -186,6 +188,7 @@ pub enum GetRecordResponse {
 
 impl GetRecordResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -195,7 +198,7 @@ impl GetRecordResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -276,6 +279,7 @@ pub enum CreateOrModifyRecordResponse {
 
 impl CreateOrModifyRecordResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -301,19 +305,24 @@ impl CreateOrModifyRecordResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.body.to_vec()))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -379,6 +388,7 @@ pub enum PatchRecordResponse {
 
 impl PatchRecordResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -391,19 +401,23 @@ impl PatchRecordResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             422 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::Status422(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Status422(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -474,6 +488,7 @@ pub enum DeleteRecordResponse {
 
 impl DeleteRecordResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -491,19 +506,24 @@ impl DeleteRecordResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.body.to_vec()))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -566,6 +586,7 @@ pub enum GetMetaResponse {
 
 impl GetMetaResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -575,7 +596,7 @@ impl GetMetaResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -640,6 +661,7 @@ pub enum UpdateMetaResponse {
 
 impl UpdateMetaResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -657,7 +679,7 @@ impl UpdateMetaResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -713,6 +735,7 @@ pub enum GetBlockListResponse {
 
 impl GetBlockListResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -785,6 +808,7 @@ pub enum GetBlockResponse {
 
 impl GetBlockResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -794,7 +818,7 @@ impl GetBlockResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -867,6 +891,7 @@ pub enum CreateOrModifyBlockResponse {
 
 impl CreateOrModifyBlockResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -891,12 +916,17 @@ impl CreateOrModifyBlockResponse {
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.body.to_vec()))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -960,6 +990,7 @@ pub enum DeleteBlockResponse {
 
 impl DeleteBlockResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -976,12 +1007,17 @@ impl DeleteBlockResponse {
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> =
+                    (|| ::std::result::Result::Ok(resp.body.to_vec()))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1039,6 +1075,7 @@ pub enum GetNotificationSubscriptionsResponse {
 
 impl GetNotificationSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1048,7 +1085,7 @@ impl GetNotificationSubscriptionsResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1111,6 +1148,7 @@ pub enum GetNotificationSubscriptionResponse {
 
 impl GetNotificationSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1120,7 +1158,7 @@ impl GetNotificationSubscriptionResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1187,6 +1225,7 @@ pub enum DeleteNotificationSubscriptionResponse {
 
 impl DeleteNotificationSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1203,12 +1242,16 @@ impl DeleteNotificationSubscriptionResponse {
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1270,6 +1313,7 @@ pub enum UpdateNotificationSubscriptionResponse {
 
 impl UpdateNotificationSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1287,7 +1331,7 @@ impl UpdateNotificationSubscriptionResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1359,6 +1403,7 @@ pub enum CreateAndUpdateNotificationSubscriptionResponse {
 
 impl CreateAndUpdateNotificationSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1376,19 +1421,23 @@ impl CreateAndUpdateNotificationSubscriptionResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1455,6 +1504,7 @@ pub enum GetMetaSchemaResponse {
 
 impl GetMetaSchemaResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1464,7 +1514,7 @@ impl GetMetaSchemaResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1541,6 +1591,7 @@ pub enum CreateOrModifyMetaSchemaResponse {
 
 impl CreateOrModifyMetaSchemaResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1566,19 +1617,23 @@ impl CreateOrModifyMetaSchemaResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1652,6 +1707,7 @@ pub enum DeleteMetaSchemaResponse {
 
 impl DeleteMetaSchemaResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1669,19 +1725,23 @@ impl DeleteMetaSchemaResponse {
             }
             304 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::NotModified304(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             412 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::PreconditionFailed412(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::PreconditionFailed412(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1731,6 +1791,7 @@ pub enum RecordExpiredResponse {
 
 impl RecordExpiredResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1780,6 +1841,7 @@ pub enum RecordExpired2Response {
 
 impl RecordExpired2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1822,6 +1884,7 @@ pub enum OnDataChangeResponse {
 
 impl OnDataChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1864,6 +1927,7 @@ pub enum SubscriptionExpiryNotificationResponse {
 
 impl SubscriptionExpiryNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

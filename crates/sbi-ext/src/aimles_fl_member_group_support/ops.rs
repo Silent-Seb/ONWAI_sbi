@@ -19,6 +19,7 @@ pub enum CreateFlMemberGroupSupportResponse {
 
 impl CreateFlMemberGroupSupportResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -78,6 +79,7 @@ pub enum RetrieveFlMemberGroupSupportResponse {
 
 impl RetrieveFlMemberGroupSupportResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -147,6 +149,7 @@ pub enum UpdateFlMemberGroupSupportResponse {
 
 impl UpdateFlMemberGroupSupportResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -225,6 +228,7 @@ pub enum ModifyPartiallyFlMemberGroupSupportResponse {
 
 impl ModifyPartiallyFlMemberGroupSupportResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -301,6 +305,7 @@ pub enum DeleteFlMemberGroupSupportResponse {
 
 impl DeleteFlMemberGroupSupportResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

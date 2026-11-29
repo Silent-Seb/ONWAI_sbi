@@ -25,6 +25,7 @@ pub enum CreateAcrMngEventSubscrResponse {
 
 impl CreateAcrMngEventSubscrResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -97,6 +98,7 @@ pub enum GetAcrMngEventSubscrsResponse {
 
 impl GetAcrMngEventSubscrsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -175,6 +177,7 @@ pub enum GetIndAcrMngEventSubscrResponse {
 
 impl GetIndAcrMngEventSubscrResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -248,6 +251,7 @@ pub enum UpdateIndAcrMngEventSubscrResponse {
 
 impl UpdateIndAcrMngEventSubscrResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -330,6 +334,7 @@ pub enum ModifyIndAcrMngEventSubscrResponse {
 
 impl ModifyIndAcrMngEventSubscrResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -406,6 +411,7 @@ pub enum DeleteIndAcrMngEventSubscrResponse {
 
 impl DeleteIndAcrMngEventSubscrResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -476,6 +482,7 @@ pub enum AcrManagementEventsNotificationResponse {
 
 impl AcrManagementEventsNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -552,6 +559,7 @@ pub enum UpPathChangeAvailabilityNotifResponse {
 
 impl UpPathChangeAvailabilityNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

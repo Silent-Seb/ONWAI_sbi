@@ -21,6 +21,7 @@ pub enum SubscribeSlPositionMgmtResponse {
 
 impl SubscribeSlPositionMgmtResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -67,6 +68,7 @@ pub enum ReadSlPositioningMgmtSubscriptionResponse {
 
 impl ReadSlPositioningMgmtSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -118,6 +120,7 @@ pub enum UpdateSlPositionMgmtResponse {
 
 impl UpdateSlPositionMgmtResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -189,6 +192,7 @@ pub enum ModifySlPositionMgmtResponse {
 
 impl ModifySlPositionMgmtResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -256,6 +260,7 @@ pub enum UnsubscribeSlPositionMgmtResponse {
 
 impl UnsubscribeSlPositionMgmtResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -324,6 +329,7 @@ pub enum RequestSrPosInfoResponse {
 
 impl RequestSrPosInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -391,6 +397,7 @@ pub enum SlPositionMgmtNotifResponse {
 
 impl SlPositionMgmtNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

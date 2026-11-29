@@ -29,6 +29,7 @@ pub enum FetchAllRacsParameterProvisioningsResponse {
 
 impl FetchAllRacsParameterProvisioningsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -102,6 +103,7 @@ pub enum CreateRacsParameterProvisioningResponse {
 
 impl CreateRacsParameterProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -113,21 +115,27 @@ impl CreateRacsParameterProvisioningResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        CreateRacsParameterProvisioningInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            CreateRacsParameterProvisioningInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => CreateRacsParameterProvisioningInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => CreateRacsParameterProvisioningInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -181,6 +189,7 @@ pub enum FetchIndRacsParameterProvisioningResponse {
 
 impl FetchIndRacsParameterProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -262,6 +271,7 @@ pub enum ModifyIndRacsParameterProvisioningResponse {
 
 impl ModifyIndRacsParameterProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -294,21 +304,27 @@ impl ModifyIndRacsParameterProvisioningResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyIndRacsParameterProvisioningInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyIndRacsParameterProvisioningInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => ModifyIndRacsParameterProvisioningInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => ModifyIndRacsParameterProvisioningInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -377,6 +393,7 @@ pub enum UpdateIndRacsParameterProvisioningResponse {
 
 impl UpdateIndRacsParameterProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -409,21 +426,27 @@ impl UpdateIndRacsParameterProvisioningResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndRacsParameterProvisioningInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndRacsParameterProvisioningInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => UpdateIndRacsParameterProvisioningInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => UpdateIndRacsParameterProvisioningInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -478,6 +501,7 @@ pub enum DeleteIndRacsParameterProvisioningResponse {
 
 impl DeleteIndRacsParameterProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

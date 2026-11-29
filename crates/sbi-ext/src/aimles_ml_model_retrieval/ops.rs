@@ -25,6 +25,7 @@ pub enum RetrieveMlModelResponse {
 
 impl RetrieveMlModelResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -86,6 +87,7 @@ pub enum CreateAimleMlModelRetrievalSubscriptionResponse {
 
 impl CreateAimleMlModelRetrievalSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -138,6 +140,7 @@ pub enum GetIndAimleMlModelRetrievalSubscriptionResponse {
 
 impl GetIndAimleMlModelRetrievalSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -207,6 +210,7 @@ pub enum UpdateIndAimleMlModelRetrievalSubscriptionResponse {
 
 impl UpdateIndAimleMlModelRetrievalSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -285,6 +289,7 @@ pub enum ModifyIndAimleMlModelRetrievalSubscriptionResponse {
 
 impl ModifyIndAimleMlModelRetrievalSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -361,6 +366,7 @@ pub enum UnsubscribeAimleMlModelRetrievalSubscriptionResponse {
 
 impl UnsubscribeAimleMlModelRetrievalSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -429,6 +435,7 @@ pub enum MyNotificationResponse {
 
 impl MyNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

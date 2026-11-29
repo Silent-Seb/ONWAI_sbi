@@ -23,6 +23,7 @@ pub enum CreateOrReplaceAccessAndMobilityDataResponse {
 
 impl CreateOrReplaceAccessAndMobilityDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -91,6 +92,7 @@ pub enum QueryAccessAndMobilityDataResponse {
 
 impl QueryAccessAndMobilityDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -132,6 +134,7 @@ pub enum DeleteAccessAndMobilityDataResponse {
 
 impl DeleteAccessAndMobilityDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -174,6 +177,7 @@ pub enum UpdateAccessAndMobilityDataResponse {
 
 impl UpdateAccessAndMobilityDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -222,6 +226,7 @@ pub enum CreateOrReplaceSessionManagementDataResponse {
 
 impl CreateOrReplaceSessionManagementDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -298,6 +303,7 @@ pub enum QuerySessionManagementDataResponse {
 
 impl QuerySessionManagementDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -339,6 +345,7 @@ pub enum DeleteSessionManagementDataResponse {
 
 impl DeleteSessionManagementDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -383,6 +390,7 @@ pub enum CreateIndividualExposureDataSubscriptionResponse {
 
 impl CreateIndividualExposureDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -429,6 +437,7 @@ pub enum ReplaceIndividualExposureDataSubscriptionResponse {
 
 impl ReplaceIndividualExposureDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -479,6 +488,7 @@ pub enum DeleteIndividualExposureDataSubscriptionResponse {
 
 impl DeleteIndividualExposureDataSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -521,6 +531,7 @@ pub enum ExposureDataChangeNotificationResponse {
 
 impl ExposureDataChangeNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

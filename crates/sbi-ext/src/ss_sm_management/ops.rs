@@ -21,6 +21,7 @@ pub enum CreateSpatialMapResponse {
 
 impl CreateSpatialMapResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -93,6 +94,7 @@ pub enum GetSpatialMapResponse {
 
 impl GetSpatialMapResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -160,6 +162,7 @@ pub enum GetIndSpatialMapResponse {
 
 impl GetIndSpatialMapResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -229,6 +232,7 @@ pub enum UpdateIndSpatialMapResponse {
 
 impl UpdateIndSpatialMapResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -307,6 +311,7 @@ pub enum ModifyIndSpatialMapResponse {
 
 impl ModifyIndSpatialMapResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -383,6 +388,7 @@ pub enum DeleteIndSpatialMapResponse {
 
 impl DeleteIndSpatialMapResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -445,6 +451,7 @@ pub enum CreateSpatialMapsSubsResponse {
 
 impl CreateSpatialMapsSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -497,6 +504,7 @@ pub enum GetIndSpatialMapsSubsResponse {
 
 impl GetIndSpatialMapsSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -566,6 +574,7 @@ pub enum UpdateIndSpatialMapsSubsResponse {
 
 impl UpdateIndSpatialMapsSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -644,6 +653,7 @@ pub enum ModifyIndSpatialMapsSubsResponse {
 
 impl ModifyIndSpatialMapsSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -720,6 +730,7 @@ pub enum DeleteIndSpatialMapsSubsResponse {
 
 impl DeleteIndSpatialMapsSubsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -788,6 +799,7 @@ pub enum SpatialMapsNotifResponse {
 
 impl SpatialMapsNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -856,6 +868,7 @@ pub enum SpatialMapsNotif2Response {
 
 impl SpatialMapsNotif2Response {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

@@ -19,6 +19,7 @@ pub enum SubMlModelPerformanceMonitorResponse {
 
 impl SubMlModelPerformanceMonitorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum RetrieveMlModelPerformanceMonitorResponse {
 
 impl RetrieveMlModelPerformanceMonitorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -140,6 +142,7 @@ pub enum UpdateMlModelPerformanceMonitorResponse {
 
 impl UpdateMlModelPerformanceMonitorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -218,6 +221,7 @@ pub enum ModifyPartiallyMlModelPerformanceMonitorResponse {
 
 impl ModifyPartiallyMlModelPerformanceMonitorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -294,6 +298,7 @@ pub enum DeleteMlModelPerformanceMonitorResponse {
 
 impl DeleteMlModelPerformanceMonitorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -362,6 +367,7 @@ pub enum MlMdlPerfMonitNotifResponse {
 
 impl MlMdlPerfMonitNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

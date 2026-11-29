@@ -32,6 +32,7 @@ pub enum FetchAllPfdManagementTransactionsResponse {
 
 impl FetchAllPfdManagementTransactionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -101,6 +102,7 @@ pub enum CreatePfdManagementTransactionResponse {
 
 impl CreatePfdManagementTransactionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -112,21 +114,27 @@ impl CreatePfdManagementTransactionResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        CreatePfdManagementTransactionInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            CreatePfdManagementTransactionInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => CreatePfdManagementTransactionInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => {
-                        CreatePfdManagementTransactionInternalServerError500Body::Json(resp.json()?)
-                    }
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -176,6 +184,7 @@ pub enum FetchIndPfdManagementTransactionResponse {
 
 impl FetchIndPfdManagementTransactionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -253,6 +262,7 @@ pub enum UpdateIndPfdManagementTransactionResponse {
 
 impl UpdateIndPfdManagementTransactionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -285,21 +295,27 @@ impl UpdateIndPfdManagementTransactionResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndPfdManagementTransactionInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndPfdManagementTransactionInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => UpdateIndPfdManagementTransactionInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => UpdateIndPfdManagementTransactionInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -364,6 +380,7 @@ pub enum ModifyIndPfdManagementTransactionResponse {
 
 impl ModifyIndPfdManagementTransactionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -396,21 +413,27 @@ impl ModifyIndPfdManagementTransactionResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyIndPfdManagementTransactionInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyIndPfdManagementTransactionInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => ModifyIndPfdManagementTransactionInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => ModifyIndPfdManagementTransactionInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -463,6 +486,7 @@ pub enum DeleteIndPfdManagementTransactionResponse {
 
 impl DeleteIndPfdManagementTransactionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -529,6 +553,7 @@ pub enum FetchIndApplicationPfdManagementResponse {
 
 impl FetchIndApplicationPfdManagementResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -622,6 +647,7 @@ pub enum UpdateIndApplicationPfdManagementResponse {
 
 impl UpdateIndApplicationPfdManagementResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -654,47 +680,65 @@ impl UpdateIndApplicationPfdManagementResponse {
                 }))
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndApplicationPfdManagementForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndApplicationPfdManagementForbidden403Body::Problem(resp.json()?)
+                        }
+                        _ => UpdateIndApplicationPfdManagementForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => UpdateIndApplicationPfdManagementForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndApplicationPfdManagementConflict409Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndApplicationPfdManagementConflict409Body::Problem(resp.json()?)
+                        }
+                        _ => UpdateIndApplicationPfdManagementConflict409Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => UpdateIndApplicationPfdManagementConflict409Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndApplicationPfdManagementInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndApplicationPfdManagementInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => UpdateIndApplicationPfdManagementInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => UpdateIndApplicationPfdManagementInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -791,6 +835,7 @@ pub enum ModifyIndApplicationPfdManagementResponse {
 
 impl ModifyIndApplicationPfdManagementResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -823,47 +868,65 @@ impl ModifyIndApplicationPfdManagementResponse {
                 }))
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyIndApplicationPfdManagementForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyIndApplicationPfdManagementForbidden403Body::Problem(resp.json()?)
+                        }
+                        _ => ModifyIndApplicationPfdManagementForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => ModifyIndApplicationPfdManagementForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyIndApplicationPfdManagementConflict409Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyIndApplicationPfdManagementConflict409Body::Problem(resp.json()?)
+                        }
+                        _ => ModifyIndApplicationPfdManagementConflict409Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => ModifyIndApplicationPfdManagementConflict409Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyIndApplicationPfdManagementInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyIndApplicationPfdManagementInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => ModifyIndApplicationPfdManagementInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => ModifyIndApplicationPfdManagementInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -932,6 +995,7 @@ pub enum DeleteIndApplicationPfdManagementResponse {
 
 impl DeleteIndApplicationPfdManagementResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -998,6 +1062,7 @@ pub enum NotificationDestinationResponse {
 
 impl NotificationDestinationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

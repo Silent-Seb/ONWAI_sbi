@@ -23,6 +23,7 @@ pub enum SubscribeCollisionDetectionAnalyticsResponse {
 
 impl SubscribeCollisionDetectionAnalyticsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -71,6 +72,7 @@ pub enum ReadCollisionDetectionSubscriptionResponse {
 
 impl ReadCollisionDetectionSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -126,6 +128,7 @@ pub enum UpdateCollisionDetectionSubscriptionResponse {
 
 impl UpdateCollisionDetectionSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -208,6 +211,7 @@ pub enum ModifyCollisionDetectionSubscriptionResponse {
 
 impl ModifyCollisionDetectionSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -284,6 +288,7 @@ pub enum RemoveCollisionDetectionSubscriptionResponse {
 
 impl RemoveCollisionDetectionSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -352,6 +357,7 @@ pub enum NotifyCollisionDetectionEventResponse {
 
 impl NotifyCollisionDetectionEventResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

@@ -13,6 +13,7 @@ pub enum PostEdnSliceSubscriptionsResponse {
 
 impl PostEdnSliceSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
@@ -42,6 +43,7 @@ pub enum PostPlmnSliceSubscriptionsResponse {
 
 impl PostPlmnSliceSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
@@ -71,6 +73,7 @@ pub enum PostNsInfoSubscriptionsResponse {
 
 impl PostNsInfoSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
@@ -112,6 +115,7 @@ pub enum SliceNotificationResponse {
 
 impl SliceNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -180,6 +184,7 @@ pub enum InterPlmnSliceNotificationResponse {
 
 impl InterPlmnSliceNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -248,6 +253,7 @@ pub enum NsInfoDeliveryResponse {
 
 impl NsInfoDeliveryResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

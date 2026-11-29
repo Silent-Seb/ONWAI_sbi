@@ -96,6 +96,7 @@ pub enum PostSmContextsResponse {
 
 impl PostSmContextsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -113,7 +114,7 @@ impl PostSmContextsResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -121,124 +122,168 @@ impl PostSmContextsResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostSmContextsBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostSmContextsBadRequest400Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsBadRequest400Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostSmContextsBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsBadRequest400Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostSmContextsBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostSmContextsForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostSmContextsForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsForbidden403Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostSmContextsForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostSmContextsForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsNotFound404Body::Multipart(resp.multipart_related()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsNotFound404Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostSmContextsNotFound404Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => PostSmContextsNotFound404Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostSmContextsInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsInternalServerError500Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => PostSmContextsInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostSmContextsInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsInternalServerError500Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => PostSmContextsInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             502 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostSmContextsBadGateway502Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostSmContextsBadGateway502Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsBadGateway502Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostSmContextsBadGateway502Body::Problem(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadGateway502(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsBadGateway502Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostSmContextsBadGateway502Body::Problem(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadGateway502(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostSmContextsServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsServiceUnavailable503Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => PostSmContextsServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostSmContextsServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsServiceUnavailable503Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => PostSmContextsServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostSmContextsGatewayTimeout504Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsGatewayTimeout504Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostSmContextsGatewayTimeout504Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostSmContextsGatewayTimeout504Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostSmContextsGatewayTimeout504Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => PostSmContextsGatewayTimeout504Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -366,6 +411,7 @@ pub enum RetrieveSmContextResponse {
 
 impl RetrieveSmContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -375,7 +421,7 @@ impl RetrieveSmContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -383,7 +429,7 @@ impl RetrieveSmContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -514,6 +560,7 @@ pub enum UpdateSmContextResponse {
 
 impl UpdateSmContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -536,7 +583,7 @@ impl UpdateSmContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -544,124 +591,168 @@ impl UpdateSmContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateSmContextBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateSmContextBadRequest400Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextBadRequest400Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdateSmContextBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextBadRequest400Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdateSmContextBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateSmContextForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateSmContextForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextForbidden403Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdateSmContextForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdateSmContextForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextNotFound404Body::Multipart(resp.multipart_related()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextNotFound404Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdateSmContextNotFound404Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => UpdateSmContextNotFound404Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateSmContextInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextInternalServerError500Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => UpdateSmContextInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateSmContextInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextInternalServerError500Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => UpdateSmContextInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             502 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateSmContextBadGateway502Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateSmContextBadGateway502Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextBadGateway502Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdateSmContextBadGateway502Body::Problem(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadGateway502(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextBadGateway502Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdateSmContextBadGateway502Body::Problem(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadGateway502(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateSmContextServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextServiceUnavailable503Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => UpdateSmContextServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateSmContextServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextServiceUnavailable503Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => UpdateSmContextServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateSmContextGatewayTimeout504Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextGatewayTimeout504Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdateSmContextGatewayTimeout504Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateSmContextGatewayTimeout504Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdateSmContextGatewayTimeout504Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => UpdateSmContextGatewayTimeout504Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -798,6 +889,7 @@ pub enum ReleaseSmContextResponse {
 
 impl ReleaseSmContextResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -815,7 +907,7 @@ impl ReleaseSmContextResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -823,7 +915,7 @@ impl ReleaseSmContextResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -880,6 +972,7 @@ pub enum SendMoDataResponse {
 
 impl SendMoDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -892,7 +985,7 @@ impl SendMoDataResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -900,7 +993,7 @@ impl SendMoDataResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1022,6 +1115,7 @@ pub enum PostPduSessionsResponse {
 
 impl PostPduSessionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -1039,7 +1133,7 @@ impl PostPduSessionsResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1047,111 +1141,149 @@ impl PostPduSessionsResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostPduSessionsBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostPduSessionsBadRequest400Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostPduSessionsBadRequest400Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostPduSessionsBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsBadRequest400Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostPduSessionsBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostPduSessionsForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostPduSessionsForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostPduSessionsForbidden403Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostPduSessionsForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostPduSessionsForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostPduSessionsNotFound404Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostPduSessionsNotFound404Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostPduSessionsNotFound404Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => PostPduSessionsNotFound404Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsNotFound404Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostPduSessionsNotFound404Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostPduSessionsInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsInternalServerError500Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => PostPduSessionsInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostPduSessionsInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostPduSessionsInternalServerError500Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => PostPduSessionsInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostPduSessionsServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsServiceUnavailable503Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => PostPduSessionsServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostPduSessionsServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostPduSessionsServiceUnavailable503Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => PostPduSessionsServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        PostPduSessionsGatewayTimeout504Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsGatewayTimeout504Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => PostPduSessionsGatewayTimeout504Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            PostPduSessionsGatewayTimeout504Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            PostPduSessionsGatewayTimeout504Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => PostPduSessionsGatewayTimeout504Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1333,6 +1465,7 @@ pub enum UpdatePduSessionResponse {
 
 impl UpdatePduSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1355,7 +1488,7 @@ impl UpdatePduSessionResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1363,95 +1496,125 @@ impl UpdatePduSessionResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdatePduSessionBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdatePduSessionBadRequest400Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdatePduSessionBadRequest400Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdatePduSessionBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdatePduSessionBadRequest400Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdatePduSessionBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdatePduSessionForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdatePduSessionForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdatePduSessionForbidden403Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdatePduSessionForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdatePduSessionForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdatePduSessionForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdatePduSessionNotFound404Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdatePduSessionNotFound404Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdatePduSessionNotFound404Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => UpdatePduSessionNotFound404Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdatePduSessionNotFound404Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => UpdatePduSessionNotFound404Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdatePduSessionInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdatePduSessionInternalServerError500Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => UpdatePduSessionInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdatePduSessionInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdatePduSessionInternalServerError500Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => UpdatePduSessionInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdatePduSessionServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdatePduSessionServiceUnavailable503Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => UpdatePduSessionServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdatePduSessionServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            UpdatePduSessionServiceUnavailable503Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => UpdatePduSessionServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -1578,6 +1741,7 @@ pub enum ReleasePduSessionResponse {
 
 impl ReleasePduSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1600,7 +1764,7 @@ impl ReleasePduSessionResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1608,7 +1772,7 @@ impl ReleasePduSessionResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1670,6 +1834,7 @@ pub enum RetrievePduSessionResponse {
 
 impl RetrievePduSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1679,7 +1844,7 @@ impl RetrievePduSessionResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1687,7 +1852,7 @@ impl RetrievePduSessionResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1743,6 +1908,7 @@ pub enum TransferMoDataResponse {
 
 impl TransferMoDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1755,7 +1921,7 @@ impl TransferMoDataResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1763,7 +1929,7 @@ impl TransferMoDataResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1817,6 +1983,7 @@ pub enum SmContextStatusNotificationResponse {
 
 impl SmContextStatusNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1829,7 +1996,7 @@ impl SmContextStatusNotificationResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1837,7 +2004,7 @@ impl SmContextStatusNotificationResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1891,6 +2058,7 @@ pub enum NotifyStatusResponse {
 
 impl NotifyStatusResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1903,7 +2071,7 @@ impl NotifyStatusResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1911,7 +2079,7 @@ impl NotifyStatusResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1965,6 +2133,7 @@ pub enum NotifyStatusIsmfResponse {
 
 impl NotifyStatusIsmfResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1977,7 +2146,7 @@ impl NotifyStatusIsmfResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -1985,7 +2154,7 @@ impl NotifyStatusIsmfResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2116,6 +2285,7 @@ pub enum ModifyPduSessionResponse {
 
 impl ModifyPduSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -2138,7 +2308,7 @@ impl ModifyPduSessionResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2146,127 +2316,171 @@ impl ModifyPduSessionResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionBadRequest400Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionBadRequest400Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => ModifyPduSessionBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionBadRequest400Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionForbidden403Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => ModifyPduSessionForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionNotFound404Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionNotFound404Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionNotFound404Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => ModifyPduSessionNotFound404Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionNotFound404Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionNotFound404Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionConflict409Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionConflict409Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionConflict409Body::Multipart(resp.multipart_related()?)
+                        }
+                        _ => ModifyPduSessionConflict409Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionConflict409Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionConflict409Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionInternalServerError500Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => ModifyPduSessionInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionInternalServerError500Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionServiceUnavailable503Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => ModifyPduSessionServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionServiceUnavailable503Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionGatewayTimeout504Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionGatewayTimeout504Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionGatewayTimeout504Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionGatewayTimeout504Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionGatewayTimeout504Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionGatewayTimeout504Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -2480,6 +2694,7 @@ pub enum ModifyPduSessionIsmfResponse {
 
 impl ModifyPduSessionIsmfResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -2502,7 +2717,7 @@ impl ModifyPduSessionIsmfResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2510,129 +2725,179 @@ impl ModifyPduSessionIsmfResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             400 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfBadRequest400Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfBadRequest400Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfBadRequest400Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfBadRequest400Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfBadRequest400Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionIsmfBadRequest400Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::BadRequest400(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfForbidden403Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfForbidden403Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfForbidden403Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfForbidden403Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfForbidden403Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionIsmfForbidden403Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             404 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfNotFound404Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfNotFound404Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfNotFound404Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfNotFound404Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfNotFound404Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionIsmfNotFound404Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::NotFound404(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfConflict409Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfConflict409Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfConflict409Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfConflict409Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfConflict409Body::Multipart(resp.multipart_related()?)
-                    }
-                    _ => ModifyPduSessionIsmfConflict409Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfInternalServerError500Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => ModifyPduSessionIsmfInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfInternalServerError500Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfInternalServerError500Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfInternalServerError500Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             503 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfServiceUnavailable503Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfServiceUnavailable503Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => ModifyPduSessionIsmfServiceUnavailable503Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::ServiceUnavailable503(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfServiceUnavailable503Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfServiceUnavailable503Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfServiceUnavailable503Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::ServiceUnavailable503(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        ModifyPduSessionIsmfGatewayTimeout504Body::Problem(resp.json()?)
-                    }
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfGatewayTimeout504Body::Multipart(
-                            resp.multipart_related()?,
-                        )
-                    }
-                    _ => ModifyPduSessionIsmfGatewayTimeout504Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            ModifyPduSessionIsmfGatewayTimeout504Body::Problem(resp.json()?)
+                        }
+                        ::std::option::Option::Some("multipart/related") => {
+                            ModifyPduSessionIsmfGatewayTimeout504Body::Multipart(
+                                resp.multipart_related()?,
+                            )
+                        }
+                        _ => ModifyPduSessionIsmfGatewayTimeout504Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -2771,6 +3036,7 @@ pub enum TransferMtDataResponse {
 
 impl TransferMtDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2783,7 +3049,7 @@ impl TransferMtDataResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2791,19 +3057,23 @@ impl TransferMtDataResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -2860,6 +3130,7 @@ pub enum TransferMtDataIsmfResponse {
 
 impl TransferMtDataIsmfResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -2872,7 +3143,7 @@ impl TransferMtDataIsmfResponse {
             }
             307 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::TemporaryRedirect307(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -2880,19 +3151,23 @@ impl TransferMtDataIsmfResponse {
             }
             308 => {
                 let headers = resp.headers.clone();
-                let body = resp.json()?;
+                let body = resp.json_or_empty()?;
                 ::std::result::Result::Ok(Self::PermanentRedirect308(::sbi_core::client::Reply {
                     headers,
                     body,
                 }))
             }
             504 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::GatewayTimeout504(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::GatewayTimeout504(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),

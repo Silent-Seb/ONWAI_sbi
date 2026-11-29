@@ -38,6 +38,7 @@ pub enum GetEasInfoResponse {
 
 impl GetEasInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -114,6 +115,7 @@ pub enum StoreEasInfoResponse {
 
 impl StoreEasInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -125,12 +127,16 @@ impl StoreEasInfoResponse {
                 }))
             }
             403 => {
-                let headers = resp.headers.clone();
-                let body = resp.json()?;
-                ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| ::std::result::Result::Ok(resp.json()?))();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Forbidden403(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
+                    }
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -177,6 +183,7 @@ pub enum GetIndCommonEasBindingResponse {
 
 impl GetIndCommonEasBindingResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -246,6 +253,7 @@ pub enum UpdateCommonEasBindingResponse {
 
 impl UpdateCommonEasBindingResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -324,6 +332,7 @@ pub enum ModifyIndCommonEasBindingResponse {
 
 impl ModifyIndCommonEasBindingResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -400,6 +409,7 @@ pub enum DeleteEasInfoResponse {
 
 impl DeleteEasInfoResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

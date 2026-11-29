@@ -31,6 +31,7 @@ pub enum RetrieveMbsUserDataIngestSessionsResponse {
 
 impl RetrieveMbsUserDataIngestSessionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -98,6 +99,7 @@ pub enum CreateMbsUserDataIngestSessionResponse {
 
 impl CreateMbsUserDataIngestSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -154,6 +156,7 @@ pub enum RetrieveIndivMbsUserDataIngestSessionResponse {
 
 impl RetrieveIndivMbsUserDataIngestSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -229,6 +232,7 @@ pub enum UpdateIndivMbsUserDataIngestSessionResponse {
 
 impl UpdateIndivMbsUserDataIngestSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -313,6 +317,7 @@ pub enum ModifyIndivMbsUserDataIngestSessionResponse {
 
 impl ModifyIndivMbsUserDataIngestSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -389,6 +394,7 @@ pub enum DeleteIndivMbsUserDataIngestSessionResponse {
 
 impl DeleteIndivMbsUserDataIngestSessionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -463,6 +469,7 @@ pub enum RetrieveMbsUserDataIngStatSubscsResponse {
 
 impl RetrieveMbsUserDataIngStatSubscsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -528,6 +535,7 @@ pub enum CreateMbsUserDataIngStatSubscResponse {
 
 impl CreateMbsUserDataIngStatSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -584,6 +592,7 @@ pub enum RetrieveIndMbsUserDataIngStatSubscResponse {
 
 impl RetrieveIndMbsUserDataIngStatSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -657,6 +666,7 @@ pub enum UpdateIndMbsUserDataIngStatSubscResponse {
 
 impl UpdateIndMbsUserDataIngStatSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -739,6 +749,7 @@ pub enum ModifyIndMbsUserDataIngStatSubscResponse {
 
 impl ModifyIndMbsUserDataIngStatSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -815,6 +826,7 @@ pub enum DeleteIndMbsUserDataIngStatSubscResponse {
 
 impl DeleteIndMbsUserDataIngStatSubscResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -883,6 +895,7 @@ pub enum MbsUserDataIngestSessionStatusNotifResponse {
 
 impl MbsUserDataIngestSessionStatusNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

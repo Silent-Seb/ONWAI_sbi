@@ -21,6 +21,7 @@ pub enum CreatePlanDescriptorResponse {
 
 impl CreatePlanDescriptorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -67,6 +68,7 @@ pub enum GetPlanDescriptorsResponse {
 
 impl GetPlanDescriptorsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -110,6 +112,7 @@ pub enum GetPlanDescriptorByIdResponse {
 
 impl GetPlanDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -149,6 +152,7 @@ pub enum PutPlanDescriptorResponse {
 
 impl PutPlanDescriptorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -189,6 +193,7 @@ pub enum DeletePlanDescriptorByIdResponse {
 
 impl DeletePlanDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -235,6 +240,7 @@ pub enum CreatePlanGroupDescriptorResponse {
 
 impl CreatePlanGroupDescriptorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -281,6 +287,7 @@ pub enum GetPlanGroupDescriptorsResponse {
 
 impl GetPlanGroupDescriptorsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -324,6 +331,7 @@ pub enum GetPlanGroupDescriptorByIdResponse {
 
 impl GetPlanGroupDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -367,6 +375,7 @@ pub enum PutPlanGroupDescriptorResponse {
 
 impl PutPlanGroupDescriptorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -406,6 +415,7 @@ pub enum DeletePlanGroupDescriptorByIdResponse {
 
 impl DeletePlanGroupDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -450,6 +460,7 @@ pub enum GetFallbackDescriptorsResponse {
 
 impl GetFallbackDescriptorsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -493,6 +504,7 @@ pub enum GetFallbackDescriptorByIdResponse {
 
 impl GetFallbackDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -532,6 +544,7 @@ pub enum DeleteFallbackDescriptorByIdResponse {
 
 impl DeleteFallbackDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -574,6 +587,7 @@ pub enum CreateTriggerDescriptorResponse {
 
 impl CreateTriggerDescriptorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -620,6 +634,7 @@ pub enum GetTriggerDescriptorsResponse {
 
 impl GetTriggerDescriptorsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -659,6 +674,7 @@ pub enum GetTriggerDescriptorByIdResponse {
 
 impl GetTriggerDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -698,6 +714,7 @@ pub enum PutTriggerDescriptorResponse {
 
 impl PutTriggerDescriptorResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -738,6 +755,7 @@ pub enum DeleteTriggerDescriptorByIdResponse {
 
 impl DeleteTriggerDescriptorByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -780,6 +798,7 @@ pub enum CreateActivationJobResponse {
 
 impl CreateActivationJobResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -829,6 +848,7 @@ pub enum GetActivationJobsResponse {
 
 impl GetActivationJobsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -868,6 +888,7 @@ pub enum GetActivationJobByIdResponse {
 
 impl GetActivationJobByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -907,6 +928,7 @@ pub enum DeleteActivationJobByIdResponse {
 
 impl DeleteActivationJobByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -955,6 +977,7 @@ pub enum CancelActivationJobByIdResponse {
 
 impl CancelActivationJobByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             202 => {
@@ -1004,6 +1027,7 @@ pub enum GetJobStatusResponse {
 
 impl GetJobStatusResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1050,6 +1074,7 @@ pub enum GetActivationDetailsResponse {
 
 impl GetActivationDetailsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1091,6 +1116,7 @@ pub enum CreateValidationJobResponse {
 
 impl CreateValidationJobResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -1140,6 +1166,7 @@ pub enum GetValidationJobsResponse {
 
 impl GetValidationJobsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1179,6 +1206,7 @@ pub enum GetValidationJobByIdResponse {
 
 impl GetValidationJobByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1218,6 +1246,7 @@ pub enum DeleteValidationJobByIdResponse {
 
 impl DeleteValidationJobByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -1260,6 +1289,7 @@ pub enum CancelValidationJobByIdResponse {
 
 impl CancelValidationJobByIdResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             202 => {
@@ -1309,6 +1339,7 @@ pub enum GetValidationJobStatusResponse {
 
 impl GetValidationJobStatusResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -1355,6 +1386,7 @@ pub enum GetValidationDetailsResponse {
 
 impl GetValidationDetailsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {

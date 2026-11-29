@@ -21,6 +21,7 @@ pub enum SubscribeUe2UePerfAnalyticsResponse {
 
 impl SubscribeUe2UePerfAnalyticsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -67,6 +68,7 @@ pub enum ReadU2UPerfSubscriptionResponse {
 
 impl ReadU2UPerfSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -116,6 +118,7 @@ pub enum RemoveU2UPerfSubscriptionResponse {
 
 impl RemoveU2UPerfSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -184,6 +187,7 @@ pub enum NotifyU2USessionEventResponse {
 
 impl NotifyU2USessionEventResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

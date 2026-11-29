@@ -17,6 +17,7 @@ pub enum ProseKeyRegistrationResponse {
 
 impl ProseKeyRegistrationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -59,6 +60,7 @@ pub enum ProseKeyRetrievalResponse {
 
 impl ProseKeyRetrievalResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {

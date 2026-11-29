@@ -121,6 +121,18 @@ impl Response {
         })
     }
 
+    /// Like [`Response::json`], but an empty body reads as `{}`: for the optional body of a redirect
+    /// (`RedirectResponse` has only optional properties), where `Location` carries the answer.
+    pub fn json_or_empty<T: DeserializeOwned>(&self) -> Result<T> {
+        if self.body.iter().all(u8::is_ascii_whitespace) {
+            return serde_json::from_str("{}").map_err(|source| Error::Decode {
+                status: self.status.as_u16(),
+                source,
+            });
+        }
+        self.json()
+    }
+
     /// Parses the body as `multipart/related`.
     pub fn multipart_related(&self) -> Result<MultipartRelated> {
         let ct = self

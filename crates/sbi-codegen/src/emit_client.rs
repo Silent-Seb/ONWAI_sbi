@@ -309,22 +309,22 @@ fn operation(
 }
 
 /// Expression decoding the body of `resp` into the type of `bodies`.
-fn decode_body(enum_ident: &Option<String>, bodies: &[Body]) -> String {
+fn decode_body(enum_ident: &Option<String>, bodies: &[Body], status: u16) -> String {
     match (enum_ident, bodies) {
         (_, []) => "()".to_string(),
-        (None, [b]) => decode_one(b.class),
+        (None, [b]) => decode_one(b.class, status),
         (Some(e), bodies) => {
             let mut arms = Vec::new();
             if bodies.iter().any(|b| b.class == MediaClass::Problem) {
                 arms.push(format!(
                     "::std::option::Option::Some(\"application/problem+json\") => {e}::Problem({})",
-                    decode_one(MediaClass::Problem)
+                    decode_one(MediaClass::Problem, status)
                 ));
             }
             if bodies.iter().any(|b| b.class == MediaClass::Multipart) {
                 arms.push(format!(
                     "::std::option::Option::Some(\"multipart/related\") => {e}::Multipart({})",
-                    decode_one(MediaClass::Multipart)
+                    decode_one(MediaClass::Multipart, status)
                 ));
             }
             let fallback = bodies
@@ -335,7 +335,7 @@ fn decode_body(enum_ident: &Option<String>, bodies: &[Body]) -> String {
             arms.push(format!(
                 "_ => {e}::{}({})",
                 class_variant(fallback.class),
-                decode_one(fallback.class)
+                decode_one(fallback.class, status)
             ));
             format!(
                 "match resp.media_type().as_deref() {{ {} }}",
@@ -346,10 +346,13 @@ fn decode_body(enum_ident: &Option<String>, bodies: &[Body]) -> String {
     }
 }
 
-fn decode_one(class: MediaClass) -> String {
+/// A redirect (3xx) carries its target in `Location`; its body (`RedirectResponse`: cause, targetScp, …)
+/// is optional on the wire, so an empty one reads as `{}` instead of failing the whole call.
+fn decode_one(class: MediaClass, status: u16) -> String {
     match class {
         MediaClass::Multipart => "resp.multipart_related()?".into(),
         MediaClass::Binary => "resp.body.to_vec()".into(),
+        _ if (300..400).contains(&status) => "resp.json_or_empty()?".into(),
         _ => "resp.json()?".into(),
     }
 }
@@ -402,18 +405,27 @@ fn responses(out: &mut String, ctx: &EmitCtx, op: &Operation) {
 
     let _ = writeln!(
         out,
-        "impl {} {{\n    /// Interprets a received HTTP response (client side).\n    pub fn from_response(resp: {CORE}::client::Response) -> {CORE}::Result<Self> {{",
+        "impl {} {{\n    /// Interprets a received HTTP response (client side).\n    #[allow(clippy::redundant_closure_call)]\n    pub fn from_response(resp: {CORE}::client::Response) -> {CORE}::Result<Self> {{",
         op.response_ident
     );
     let _ = writeln!(out, "        match resp.status.as_u16() {{");
     for v in &op.responses {
-        let _ = writeln!(
-            out,
-            "            {} => {{ let headers = resp.headers.clone(); let body = {}; ::std::result::Result::Ok(Self::{}({CORE}::client::Reply {{ headers, body }})) }}",
-            v.status,
-            decode_body(&v.enum_ident, &v.bodies),
-            v.ident
-        );
+        let decode = decode_body(&v.enum_ident, &v.bodies, v.status);
+        if v.status >= 400 && !v.bodies.is_empty() {
+            // an error answer whose body is empty or not what the spec says is still an answer: the
+            // status and headers reach the caller as `Other` instead of a decode error hiding them
+            let _ = writeln!(
+                out,
+                "            {} => {{ let decoded: {CORE}::Result<_> = (|| ::std::result::Result::Ok({decode}))(); match decoded {{ ::std::result::Result::Ok(body) => ::std::result::Result::Ok(Self::{}({CORE}::client::Reply {{ headers: resp.headers.clone(), body }})), ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)) }} }}",
+                v.status, v.ident
+            );
+        } else {
+            let _ = writeln!(
+                out,
+                "            {} => {{ let headers = resp.headers.clone(); let body = {decode}; ::std::result::Result::Ok(Self::{}({CORE}::client::Reply {{ headers, body }})) }}",
+                v.status, v.ident
+            );
+        }
     }
     let _ = writeln!(
         out,

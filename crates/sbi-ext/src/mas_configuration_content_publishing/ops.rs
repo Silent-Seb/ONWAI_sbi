@@ -21,6 +21,7 @@ pub enum EnumerateContentPublishingConfigurationsResponse {
 
 impl EnumerateContentPublishingConfigurationsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -64,6 +65,7 @@ pub enum CreateContentPublishingConfigurationResponse {
 
 impl CreateContentPublishingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -108,6 +110,7 @@ pub enum ReplaceContentPublishingConfigurationResponse {
 
 impl ReplaceContentPublishingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -156,6 +159,7 @@ pub enum DestroyContentPublishingConfigurationResponse {
 
 impl DestroyContentPublishingConfigurationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -198,6 +202,7 @@ pub enum ModifyContentPublishingConfigurationStateResponse {
 
 impl ModifyContentPublishingConfigurationStateResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -240,6 +245,7 @@ pub enum InterrogateContentPublishingConfigurationStateResponse {
 
 impl InterrogateContentPublishingConfigurationStateResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -281,6 +287,7 @@ pub enum PurgeContentPublishingCacheResponse {
 
 impl PurgeContentPublishingCacheResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

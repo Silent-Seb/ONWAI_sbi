@@ -17,6 +17,7 @@ pub enum ReadAiotDeviceProfileDataResponse {
 
 impl ReadAiotDeviceProfileDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -68,6 +69,7 @@ pub enum UpdateAiotDeviceProfileDataResponse {
 
 impl UpdateAiotDeviceProfileDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -118,6 +120,7 @@ pub enum ReadBundledAiotDeviceProfileDataResponse {
 
 impl ReadBundledAiotDeviceProfileDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -161,6 +164,7 @@ pub enum UpdateBundledAiotDeviceProfileDataResponse {
 
 impl UpdateBundledAiotDeviceProfileDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -218,6 +222,7 @@ pub enum GetAfAuthorizationDataResponse {
 
 impl GetAfAuthorizationDataResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -261,6 +266,7 @@ pub enum SubscribeAfAuthorizationDataChangeResponse {
 
 impl SubscribeAfAuthorizationDataChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -307,6 +313,7 @@ pub enum ModifySubscriptionOfAfAuthorizationDataChangeResponse {
 
 impl ModifySubscriptionOfAfAuthorizationDataChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -357,6 +364,7 @@ pub enum UnsubscribeToAfAuthorizationDataChangeResponse {
 
 impl UnsubscribeToAfAuthorizationDataChangeResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -399,6 +407,7 @@ pub enum ReadTidInformationResponse {
 
 impl ReadTidInformationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -450,6 +459,7 @@ pub enum UpdateTidInformationResponse {
 
 impl UpdateTidInformationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -500,6 +510,7 @@ pub enum AfAuthorizationDataChangeNotificationResponse {
 
 impl AfAuthorizationDataChangeNotificationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

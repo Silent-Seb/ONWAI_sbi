@@ -25,6 +25,7 @@ pub enum EdgeScRequirementReqResponse {
 
 impl EdgeScRequirementReqResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -93,6 +94,7 @@ pub enum EdgeScNegotiationReqResponse {
 
 impl EdgeScNegotiationReqResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -161,6 +163,7 @@ pub enum EdgeScRequirementNotifResponse {
 
 impl EdgeScRequirementNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -229,6 +232,7 @@ pub enum EdgeScNegotiationNotifResponse {
 
 impl EdgeScNegotiationNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

@@ -23,6 +23,7 @@ pub enum FetchAllCpProvisioningSubscriptionsResponse {
 
 impl FetchAllCpProvisioningSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -92,6 +93,7 @@ pub enum CreateCpProvisioningSubscriptionResponse {
 
 impl CreateCpProvisioningSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -103,21 +105,27 @@ impl CreateCpProvisioningSubscriptionResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        CreateCpProvisioningSubscriptionInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            CreateCpProvisioningSubscriptionInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => CreateCpProvisioningSubscriptionInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => CreateCpProvisioningSubscriptionInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -167,6 +175,7 @@ pub enum FetchIndCpProvisioningSubscriptionResponse {
 
 impl FetchIndCpProvisioningSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -244,6 +253,7 @@ pub enum UpdateIndCpProvisioningSubscriptionResponse {
 
 impl UpdateIndCpProvisioningSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -276,21 +286,27 @@ impl UpdateIndCpProvisioningSubscriptionResponse {
                 }))
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndCpProvisioningSubscriptionInternalServerError500Body::Problem(
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndCpProvisioningSubscriptionInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => UpdateIndCpProvisioningSubscriptionInternalServerError500Body::Json(
                             resp.json()?,
-                        )
-                    }
-                    _ => UpdateIndCpProvisioningSubscriptionInternalServerError500Body::Json(
-                        resp.json()?,
+                        ),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
                     ),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -343,6 +359,7 @@ pub enum DeleteIndCpProvisioningSubscriptionResponse {
 
 impl DeleteIndCpProvisioningSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -409,6 +426,7 @@ pub enum FetchIndCpSetProvisioningResponse {
 
 impl FetchIndCpSetProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -494,6 +512,7 @@ pub enum UpdateIndCpSetProvisioningResponse {
 
 impl UpdateIndCpSetProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -526,30 +545,46 @@ impl UpdateIndCpSetProvisioningResponse {
                 }))
             }
             409 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndCpSetProvisioningConflict409Body::Problem(resp.json()?)
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndCpSetProvisioningConflict409Body::Problem(resp.json()?)
+                        }
+                        _ => UpdateIndCpSetProvisioningConflict409Body::Json(resp.json()?),
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => {
+                        ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }))
                     }
-                    _ => UpdateIndCpSetProvisioningConflict409Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::Conflict409(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             500 => {
-                let headers = resp.headers.clone();
-                let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("application/problem+json") => {
-                        UpdateIndCpSetProvisioningInternalServerError500Body::Problem(resp.json()?)
-                    }
-                    _ => UpdateIndCpSetProvisioningInternalServerError500Body::Json(resp.json()?),
-                };
-                ::std::result::Result::Ok(Self::InternalServerError500(::sbi_core::client::Reply {
-                    headers,
-                    body,
-                }))
+                let decoded: ::sbi_core::Result<_> = (|| {
+                    ::std::result::Result::Ok(match resp.media_type().as_deref() {
+                        ::std::option::Option::Some("application/problem+json") => {
+                            UpdateIndCpSetProvisioningInternalServerError500Body::Problem(
+                                resp.json()?,
+                            )
+                        }
+                        _ => {
+                            UpdateIndCpSetProvisioningInternalServerError500Body::Json(resp.json()?)
+                        }
+                    })
+                })();
+                match decoded {
+                    ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
+                        Self::InternalServerError500(::sbi_core::client::Reply {
+                            headers: resp.headers.clone(),
+                            body,
+                        }),
+                    ),
+                    ::std::result::Result::Err(_) => ::std::result::Result::Ok(Self::Other(resp)),
+                }
             }
             s if s >= 400 => ::std::result::Result::Ok(Self::Problem(resp.problem())),
             _ => ::std::result::Result::Ok(Self::Other(resp)),
@@ -610,6 +645,7 @@ pub enum DeleteIndCpSetProvisioningResponse {
 
 impl DeleteIndCpSetProvisioningResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

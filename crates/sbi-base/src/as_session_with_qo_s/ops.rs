@@ -41,6 +41,7 @@ pub enum FetchAllAsSessionWithQoSSubscriptionsResponse {
 
 impl FetchAllAsSessionWithQoSSubscriptionsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -102,6 +103,7 @@ pub enum CreateAsSessionWithQoSSubscriptionResponse {
 
 impl CreateAsSessionWithQoSSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -154,6 +156,7 @@ pub enum FetchIndAsSessionWithQoSSubscriptionResponse {
 
 impl FetchIndAsSessionWithQoSSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -223,6 +226,7 @@ pub enum UpdateIndAsSessionWithQoSSubscriptionResponse {
 
 impl UpdateIndAsSessionWithQoSSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -301,6 +305,7 @@ pub enum ModifyIndAsSessionWithQoSSubscriptionResponse {
 
 impl ModifyIndAsSessionWithQoSSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -377,6 +382,7 @@ pub enum DeleteIndAsSessionWithQoSSubscriptionResponse {
 
 impl DeleteIndAsSessionWithQoSSubscriptionResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -451,6 +457,7 @@ pub enum NotificationDestinationResponse {
 
 impl NotificationDestinationResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {

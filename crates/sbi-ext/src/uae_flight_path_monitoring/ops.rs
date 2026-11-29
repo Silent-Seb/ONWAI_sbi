@@ -29,6 +29,7 @@ pub enum FlightPathMonConfigsResponse {
 
 impl FlightPathMonConfigsResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -94,6 +95,7 @@ pub enum CreateFlightPathMonConfigResponse {
 
 impl CreateFlightPathMonConfigResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             201 => {
@@ -146,6 +148,7 @@ pub enum GetIndFlightPathMonConfigResponse {
 
 impl GetIndFlightPathMonConfigResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -215,6 +218,7 @@ pub enum UpdateIndFlightPathMonConfigResponse {
 
 impl UpdateIndFlightPathMonConfigResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -293,6 +297,7 @@ pub enum ModifyIndFlightPathMonConfigResponse {
 
 impl ModifyIndFlightPathMonConfigResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             200 => {
@@ -369,6 +374,7 @@ pub enum DeleteIndFlightPathMonConfigResponse {
 
 impl DeleteIndFlightPathMonConfigResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -437,6 +443,7 @@ pub enum FlightPathMonConfigCompNotifResponse {
 
 impl FlightPathMonConfigCompNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
@@ -505,6 +512,7 @@ pub enum FlightPathMonEventsNotifResponse {
 
 impl FlightPathMonEventsNotifResponse {
     /// Interprets a received HTTP response (client side).
+    #[allow(clippy::redundant_closure_call)]
     pub fn from_response(resp: ::sbi_core::client::Response) -> ::sbi_core::Result<Self> {
         match resp.status.as_u16() {
             204 => {
