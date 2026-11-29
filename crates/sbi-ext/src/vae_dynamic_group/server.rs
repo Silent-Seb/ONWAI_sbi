@@ -240,5 +240,5 @@ pub fn callback_router<S: VaeDynamicGroupNotifications>(
             hc_notify_dynamic_group(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

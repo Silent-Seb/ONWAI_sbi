@@ -357,5 +357,5 @@ pub fn callback_router<S: NnwdafVflTrainingNotifications>(
             hc_nwdaf_vfl_training_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

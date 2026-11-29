@@ -33,6 +33,9 @@ pub fn value_to_string<T: Serialize + ?Sized>(value: &T) -> Result<String> {
 
 /// Joins `apiRoot` (e.g. `https://amf.example.com:8080`), the service base path (`/namf-comm/v1`) and a
 /// path (`/ue-contexts/imsi-001010000000001`), normalising the slashes between them.
+///
+/// A trailing `/` of `path` is kept: a server tells `/sessions/` from `/sessions`, and the spec's
+/// path is the one to send (three TS 26 paths end in `/`, and `/` after a base path is the service root).
 pub fn join_url(api_root: &str, base_path: &str, path: &str) -> String {
     let mut url = api_root.trim_end_matches('/').to_string();
     for part in [base_path, path] {
@@ -41,6 +44,9 @@ pub fn join_url(api_root: &str, base_path: &str, path: &str) -> String {
             url.push('/');
             url.push_str(part);
         }
+    }
+    if path.ends_with('/') {
+        url.push('/');
     }
     url
 }
@@ -181,7 +187,17 @@ mod tests {
             join_url("https://h:80/", "/namf-comm/v1", "/ue-contexts/x"),
             "https://h:80/namf-comm/v1/ue-contexts/x"
         );
-        assert_eq!(join_url("https://h", "", "/"), "https://h");
+        assert_eq!(join_url("https://h", "", "/"), "https://h/");
+        // a trailing slash of the path is part of the resource name
+        assert_eq!(
+            join_url("https://h", "/svc/v1", "/sessions/"),
+            "https://h/svc/v1/sessions/"
+        );
+        assert_eq!(join_url("https://h", "/svc/v1", "/"), "https://h/svc/v1/");
+        assert_eq!(
+            join_url("https://h", "/svc/v1/", "/sessions"),
+            "https://h/svc/v1/sessions"
+        );
     }
 
     #[test]

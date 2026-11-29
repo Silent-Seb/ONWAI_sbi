@@ -369,5 +369,5 @@ pub fn callback_router<S: SsAdaeAimlEnergyConsumptionAnalyticsNotifications>(
             hc_notify_analytics(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

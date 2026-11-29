@@ -757,5 +757,5 @@ pub fn callback_router<S: MbsSessionNotifications>(
             hc_mbs_session_status_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

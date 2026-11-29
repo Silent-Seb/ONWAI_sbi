@@ -236,5 +236,5 @@ pub fn callback_router<S: NscpEventExposureNotifications>(
             hc_on_scp_event_exposure_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

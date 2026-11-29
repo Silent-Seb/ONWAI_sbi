@@ -466,5 +466,5 @@ pub fn callback_router<S: MonitoringEventNotifications>(
             hc_user_consent_revocation_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -299,5 +299,5 @@ pub fn callback_router<S: NnsacfNsacNotifications>(
             hc_eac_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

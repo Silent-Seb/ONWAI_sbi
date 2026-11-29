@@ -236,5 +236,5 @@ pub fn callback_router<S: NnefSmContextNotifications>(
             hc_status_notify(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

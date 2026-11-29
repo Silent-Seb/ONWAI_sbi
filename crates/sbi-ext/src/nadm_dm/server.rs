@@ -689,5 +689,5 @@ pub fn callback_router<S: NadmDmNotifications>(
             hc_af_authorization_data_change_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

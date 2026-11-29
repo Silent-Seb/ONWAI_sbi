@@ -359,5 +359,5 @@ pub fn callback_router<S: EeesAppClientInformationNotifications>(
             hc_ac_information_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

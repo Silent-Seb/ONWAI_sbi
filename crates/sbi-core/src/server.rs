@@ -290,12 +290,70 @@ where
 }
 
 /// Nests `router` under the service's base path (`/namf-comm/v1`); an empty base path leaves it as is.
+///
+/// The service root answers both at `/namf-comm/v1` and at `/namf-comm/v1/`: a spec path `/` is appended
+/// to the base path, so a client following the spec sends the slash, while axum nests the root route
+/// without it.
 pub fn nest_base(router: Router, base_path: &str) -> Router {
-    if base_path.is_empty() || base_path == "/" {
-        router
-    } else {
-        Router::new().nest(base_path, router)
+    with_problem_errors(nest_base_only(router, base_path))
+}
+
+fn nest_base_only(router: Router, base_path: &str) -> Router {
+    let base = base_path.trim_end_matches('/');
+    if base.is_empty() {
+        return router;
     }
+    let inner = router.clone();
+    let root_with_slash = move |mut request: axum::extract::Request| {
+        use tower::ServiceExt;
+        let inner = inner.clone();
+        async move {
+            let target = match request.uri().query() {
+                Some(q) => format!("/?{q}"),
+                None => "/".to_string(),
+            };
+            if let Ok(uri) = target.parse() {
+                *request.uri_mut() = uri;
+            }
+            match inner.oneshot(request).await {
+                Ok(response) => response,
+                Err(never) => match never {},
+            }
+        }
+    };
+    Router::new()
+        .nest(base, router)
+        .route(&format!("{base}/"), axum::routing::any(root_with_slash))
+}
+
+/// Makes the router's own `404` (no such path) and `405` (path exists, not for this method) answers
+/// `application/problem+json` like every other error of an SBI service (TS 29.500 clause 5.2.7); axum
+/// sends them with an empty body. `Allow` of a `405` is kept. The generated routers apply this.
+pub fn with_problem_errors(router: Router) -> Router {
+    router.layer(axum::middleware::map_response(problem_for_bare_errors))
+}
+
+async fn problem_for_bare_errors(response: Response) -> Response {
+    let status = response.status();
+    let routing_miss = (status == StatusCode::NOT_FOUND
+        || status == StatusCode::METHOD_NOT_ALLOWED)
+        && !response.headers().contains_key(CONTENT_TYPE)
+        // only axum's own answers: no content type and no body at all
+        && axum::body::HttpBody::is_end_stream(response.body());
+    if !routing_miss {
+        return response;
+    }
+    let problem = if status == StatusCode::NOT_FOUND {
+        GenericProblem::new(404, "Not Found").detail("no resource at this path")
+    } else {
+        GenericProblem::new(405, "Method Not Allowed")
+            .detail("the resource does not support this HTTP method")
+    };
+    let mut out = into_axum(crate::serve::problem_reply(problem));
+    if let Some(allow) = response.headers().get(http::header::ALLOW) {
+        out.headers_mut().insert(http::header::ALLOW, allow.clone());
+    }
+    out
 }
 
 #[cfg(test)]
@@ -421,6 +479,164 @@ mod tests {
         assert_eq!(st, 404);
         assert_eq!(v["status"], 404);
     }
+    #[tokio::test]
+    async fn the_service_root_answers_with_and_without_the_trailing_slash() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, req: crate::serve::Incoming| async move {
+            crate::serve::json_reply(200, HeaderMap::new(), "application/json", &req.query)
+        };
+        let root = add_route(
+            Router::new(),
+            "/",
+            http::Method::GET,
+            std::sync::Arc::new(()),
+            h,
+        );
+        let app = nest_base(root, "/svc/v1");
+        for (uri, query) in [
+            ("/svc/v1", "null"),
+            ("/svc/v1/", "null"),
+            ("/svc/v1/?a=1", "\"a=1\""),
+        ] {
+            let req = http::Request::builder()
+                .uri(uri)
+                .body(Body::empty())
+                .unwrap();
+            let resp = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), 200, "{uri}");
+            let body = axum::body::to_bytes(resp.into_body(), 1 << 10)
+                .await
+                .unwrap();
+            assert_eq!(String::from_utf8_lossy(&body), query, "{uri}");
+        }
+        // a path under the root that nobody serves is still a 404
+        let req = http::Request::builder()
+            .uri("/svc/v1/other")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(app.oneshot(req).await.unwrap().status(), 404);
+    }
+
+    #[tokio::test]
+    async fn unrouted_paths_and_methods_are_answered_with_a_problem() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, _req: crate::serve::Incoming| async move {
+            crate::serve::json_reply(200, HeaderMap::new(), "application/json", &1)
+        };
+        let root = add_route(
+            Router::new(),
+            "/x",
+            http::Method::GET,
+            std::sync::Arc::new(()),
+            h,
+        );
+        for (app, prefix) in [
+            (nest_base(root.clone(), "/svc/v1"), "/svc/v1"),
+            (nest_base(root.clone(), ""), ""),
+            (with_problem_errors(root), ""),
+        ] {
+            for (method, path, status) in [
+                ("GET", format!("{prefix}/x"), 200),
+                ("GET", format!("{prefix}/nothing"), 404),
+                ("POST", format!("{prefix}/x"), 405),
+                ("GET", "/outside/the/base".to_string(), 404),
+            ] {
+                let req = http::Request::builder()
+                    .method(method)
+                    .uri(&path)
+                    .body(Body::empty())
+                    .unwrap();
+                let resp = app.clone().oneshot(req).await.unwrap();
+                assert_eq!(resp.status(), status, "{method} {path}");
+                if status == 200 {
+                    continue;
+                }
+                assert_eq!(
+                    resp.headers()[CONTENT_TYPE],
+                    APPLICATION_PROBLEM_JSON,
+                    "{path}"
+                );
+                if status == 405 {
+                    assert_eq!(resp.headers()[http::header::ALLOW], "GET,HEAD", "{path}");
+                }
+                let body = axum::body::to_bytes(resp.into_body(), 1 << 10)
+                    .await
+                    .unwrap();
+                let p: GenericProblem = serde_json::from_slice(&body).unwrap();
+                assert_eq!(p.status, Some(status), "{path}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn path_values_are_decoded_once_and_a_slash_stays_inside_its_segment() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, req: crate::serve::Incoming| async move {
+            crate::serve::json_reply(200, HeaderMap::new(), "application/json", &req.path_params)
+        };
+        let app = add_route(
+            Router::new(),
+            "/ue/{id}/n1",
+            http::Method::GET,
+            std::sync::Arc::new(()),
+            h,
+        );
+        for (uri, id) in [
+            ("/ue/imsi-001010000000001/n1", "imsi-001010000000001"),
+            ("/ue/nai-a%2Fb%40c.example/n1", "nai-a/b@c.example"),
+            ("/ue/a%20b%2Bc/n1", "a b+c"),
+            // a percent sign that was itself escaped is one `%`, not decoded again
+            ("/ue/100%25%2F1/n1", "100%/1"),
+            ("/ue/%E2%82%AC/n1", "\u{20ac}"),
+        ] {
+            let req = http::Request::builder()
+                .uri(uri)
+                .body(Body::empty())
+                .unwrap();
+            let resp = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), 200, "{uri}");
+            let body = axum::body::to_bytes(resp.into_body(), 1 << 10)
+                .await
+                .unwrap();
+            let got: std::collections::HashMap<String, String> =
+                serde_json::from_slice(&body).unwrap();
+            assert_eq!(got["id"], id, "{uri}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_services_own_bare_404_with_a_body_is_left_alone() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, _req: crate::serve::Incoming| async move {
+            crate::client::Response {
+                status: StatusCode::NOT_FOUND,
+                headers: HeaderMap::new(),
+                body: Bytes::from_static(b"gone"),
+            }
+        };
+        let app = nest_base(
+            add_route(
+                Router::new(),
+                "/x",
+                http::Method::GET,
+                std::sync::Arc::new(()),
+                h,
+            ),
+            "/svc",
+        );
+        let req = http::Request::builder()
+            .uri("/svc/x")
+            .body(Body::empty())
+            .unwrap();
+        let resp = app.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), 404);
+        assert!(!resp.headers().contains_key(CONTENT_TYPE));
+        let body = axum::body::to_bytes(resp.into_body(), 1 << 10)
+            .await
+            .unwrap();
+        assert_eq!(&body[..], b"gone");
+    }
+
     #[tokio::test]
     async fn an_oversized_body_is_refused_with_a_problem() {
         use tower::ServiceExt;

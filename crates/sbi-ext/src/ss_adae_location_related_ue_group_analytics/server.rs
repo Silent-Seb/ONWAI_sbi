@@ -363,5 +363,5 @@ pub fn callback_router<S: SsAdaeLocationRelatedUeGroupAnalyticsNotifications>(
             hc_notify_loc_rel_ue_event(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

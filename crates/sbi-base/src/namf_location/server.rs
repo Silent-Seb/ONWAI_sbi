@@ -240,5 +240,5 @@ pub fn callback_router<S: NamfLocationNotifications>(
             hc_on_ue_location_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

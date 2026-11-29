@@ -441,5 +441,5 @@ pub fn callback_router<S: NudmUeauNotifications>(
             hc_data_restoration_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

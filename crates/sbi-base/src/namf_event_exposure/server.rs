@@ -511,5 +511,5 @@ pub fn callback_router<S: NamfEventExposureNotifications>(
             hc_on_subscription_id_change_evt_report2(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

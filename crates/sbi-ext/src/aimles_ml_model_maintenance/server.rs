@@ -353,5 +353,5 @@ pub fn callback_router<S: AimlesMlModelMaintenanceNotifications>(
             hc_my_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -474,5 +474,5 @@ pub fn callback_router<S: UavFlightAssistanceNotifications>(
             hc_uav_flight_assist_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

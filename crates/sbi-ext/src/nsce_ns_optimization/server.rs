@@ -352,5 +352,5 @@ pub fn callback_router<S: NsceNsOptimizationNotifications>(
             hc_net_slice_opt_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

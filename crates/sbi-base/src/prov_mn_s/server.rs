@@ -572,5 +572,5 @@ pub fn callback_router<S: ProvMnSNotifications>(
             hc_notify_data_node_tree_sync_recommended(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

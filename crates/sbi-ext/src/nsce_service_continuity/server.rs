@@ -226,5 +226,5 @@ pub fn callback_router<S: NsceServiceContinuityNotifications>(
             hc_edge_sc_negotiation_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

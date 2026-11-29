@@ -297,5 +297,5 @@ pub fn callback_router<S: NpcfEventExposureNotifications>(
             hc_pc_event_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

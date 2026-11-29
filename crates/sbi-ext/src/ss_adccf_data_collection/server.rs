@@ -355,5 +355,5 @@ pub fn callback_router<S: SsAdccfDataCollectionNotifications>(
             hc_data_collection_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

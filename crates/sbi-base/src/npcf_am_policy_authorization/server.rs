@@ -507,5 +507,5 @@ pub fn callback_router<S: NpcfAmPolicyAuthorizationNotifications>(
             hc_am_event_notification3(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

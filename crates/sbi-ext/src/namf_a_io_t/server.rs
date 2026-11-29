@@ -210,5 +210,5 @@ pub fn callback_router<S: NamfAIoTNotifications>(
             hc_a_io_tdoa_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

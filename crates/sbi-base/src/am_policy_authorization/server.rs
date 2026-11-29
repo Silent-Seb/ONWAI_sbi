@@ -445,5 +445,5 @@ pub fn callback_router<S: AmPolicyAuthorizationNotifications>(
             hc_am_event_notification2(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

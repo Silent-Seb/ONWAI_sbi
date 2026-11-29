@@ -302,5 +302,5 @@ pub fn callback_router<S: NafEventExposureNotifications>(
             hc_af_event_exposure_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

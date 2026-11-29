@@ -422,5 +422,5 @@ pub fn callback_router<S: ResourceManagementOfBdtNotifications>(
             hc_b_dt_warning_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

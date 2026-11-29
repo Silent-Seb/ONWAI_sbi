@@ -245,5 +245,5 @@ pub fn callback_router<S: VaeApplicationRequirementNotifications>(
             hc_notify_network_resource(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

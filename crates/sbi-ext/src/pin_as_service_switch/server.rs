@@ -357,5 +357,5 @@ pub fn callback_router<S: PinAsServiceSwitchNotifications>(
             hc_service_switch_info_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

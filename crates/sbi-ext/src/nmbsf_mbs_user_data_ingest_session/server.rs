@@ -748,5 +748,5 @@ pub fn callback_router<S: NmbsfMbsUserDataIngestSessionNotifications>(
             hc_mbs_user_data_ingest_session_status_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

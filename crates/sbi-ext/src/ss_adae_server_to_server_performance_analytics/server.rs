@@ -368,5 +368,5 @@ pub fn callback_router<S: SsAdaeServerToServerPerformanceAnalyticsNotifications>
             hc_notify_server_to_server_performance(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

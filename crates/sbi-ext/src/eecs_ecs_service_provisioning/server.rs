@@ -395,5 +395,5 @@ pub fn callback_router<S: EecsEcsServiceProvisioningNotifications>(
             hc_serv_prov_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

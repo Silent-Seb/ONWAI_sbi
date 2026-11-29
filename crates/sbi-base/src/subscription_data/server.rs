@@ -9606,5 +9606,5 @@ pub fn callback_router<S: SubscriptionDataNotifications>(
             hc_on_data_change(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

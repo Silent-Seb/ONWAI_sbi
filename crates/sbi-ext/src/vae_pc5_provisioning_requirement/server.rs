@@ -299,5 +299,5 @@ pub fn callback_router<S: VaePc5ProvisioningRequirementNotifications>(
             hc_notify_resut_of_multi_operation_pc5_provisioning(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

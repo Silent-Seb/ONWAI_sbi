@@ -395,5 +395,5 @@ pub fn callback_router<S: SsLocationReportingNotifications>(
             hc_adaptive_location_config(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

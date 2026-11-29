@@ -319,5 +319,5 @@ pub fn callback_router<S: NpcfSmPolicyControlNotifications>(
             hc_sm_policy_control_termination_request_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

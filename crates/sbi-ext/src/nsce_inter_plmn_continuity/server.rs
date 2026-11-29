@@ -135,5 +135,5 @@ pub fn callback_router<S: NsceInterPlmnContinuityNotifications>(
             hc_inter_plmn_serv_cont_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

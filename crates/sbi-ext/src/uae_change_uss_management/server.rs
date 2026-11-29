@@ -443,5 +443,5 @@ pub fn callback_router<S: UaeChangeUssManagementNotifications>(
             hc_uss_change_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -305,5 +305,5 @@ pub fn callback_router<S: NsceSliceInfoNotifications>(
             hc_ns_info_delivery(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

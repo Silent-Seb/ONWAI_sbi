@@ -331,5 +331,5 @@ pub fn callback_router<S: NimsasImsEeNotifications>(
             hc_event_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

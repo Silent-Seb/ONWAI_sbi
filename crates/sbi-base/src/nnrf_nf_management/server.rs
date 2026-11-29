@@ -845,5 +845,5 @@ pub fn callback_router<S: NnrfNfManagementNotifications>(
             hc_on_nf_status_event(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

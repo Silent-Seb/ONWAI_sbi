@@ -298,5 +298,5 @@ pub fn callback_router<S: MsgsTopiclistEventNotifications>(
             hc_messaging_topic_list_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

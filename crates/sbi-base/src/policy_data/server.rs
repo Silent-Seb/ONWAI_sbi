@@ -2430,5 +2430,5 @@ pub fn callback_router<S: PolicyDataNotifications>(
             hc_policy_data_change_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

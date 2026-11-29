@@ -439,5 +439,5 @@ pub fn callback_router<S: EeesUeLocationNotifications>(
             hc_user_consent_revocation_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -403,5 +403,5 @@ pub fn callback_router<S: NudrGroupIDmapNotifications>(
             hc_on_group_id_map_change(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

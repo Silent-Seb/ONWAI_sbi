@@ -438,5 +438,5 @@ pub fn callback_router<S: UaeDaaSupportNotifications>(
             hc_daa_events_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

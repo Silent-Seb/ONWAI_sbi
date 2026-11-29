@@ -277,5 +277,5 @@ pub fn callback_router<S: DnaiMappingNotifications>(
             hc_dnai_map_info_update_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

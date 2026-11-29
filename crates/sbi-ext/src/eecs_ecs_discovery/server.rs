@@ -118,5 +118,5 @@ pub fn callback_router<S: EecsEcsDiscoveryNotifications>(
             hc_ecs_disc_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -464,5 +464,5 @@ pub fn callback_router<S: EeesAcrManagementEventNotifications>(
             hc_up_path_change_availability_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

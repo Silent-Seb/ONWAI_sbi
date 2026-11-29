@@ -414,5 +414,5 @@ pub fn callback_router<S: NudsfTimerNotifications>(
             hc_timer_expiry(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

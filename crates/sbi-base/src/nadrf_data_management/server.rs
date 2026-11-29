@@ -638,5 +638,5 @@ pub fn callback_router<S: NadrfDataManagementNotifications>(
             hc_storage_sub_alert_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -278,5 +278,5 @@ pub fn callback_router<S: NeasdfDnsContextNotifications>(
             hc_dns_context_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

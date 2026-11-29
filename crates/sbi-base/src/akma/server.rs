@@ -126,5 +126,5 @@ pub fn callback_router<S: AkmaNotifications>(
             hc_service_disablement_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

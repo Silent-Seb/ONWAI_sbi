@@ -1255,5 +1255,5 @@ pub fn callback_router<S: NamfCommunicationNotifications>(
             hc_amf_status_change_n_otify(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

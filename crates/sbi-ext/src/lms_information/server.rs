@@ -344,5 +344,5 @@ pub fn callback_router<S: LmsInformationNotifications>(
             hc_subscription_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

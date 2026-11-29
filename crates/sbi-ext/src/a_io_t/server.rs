@@ -517,5 +517,5 @@ pub fn callback_router<S: AIoTNotifications>(
             hc_a_io_t_events_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

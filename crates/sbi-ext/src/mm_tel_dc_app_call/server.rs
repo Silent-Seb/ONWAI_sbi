@@ -170,5 +170,5 @@ pub fn callback_router<S: MmTelDcAppCallNotifications>(
             hc_dc_media_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -335,5 +335,5 @@ pub fn callback_router<S: EeesEasDiscoveryNotifications>(
             hc_notification_destination(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

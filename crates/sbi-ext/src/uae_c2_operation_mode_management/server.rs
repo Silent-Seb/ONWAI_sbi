@@ -232,5 +232,5 @@ pub fn callback_router<S: UaeC2OperationModeManagementNotifications>(
             hc_c2_communication_mode_switching_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

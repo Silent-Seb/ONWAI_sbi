@@ -578,5 +578,5 @@ pub fn callback_router<S: SsValServiceAreaConfigurationNotifications>(
             hc_notify_val_service_area_change(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -288,5 +288,5 @@ pub fn callback_router<S: NnsacfSliceEventExposureNotifications>(
             hc_event_report(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

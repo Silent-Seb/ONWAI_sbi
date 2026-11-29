@@ -357,5 +357,5 @@ pub fn callback_router<S: AimlesMlModelPerfMonitorNotifications>(
             hc_ml_mdl_perf_monit_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

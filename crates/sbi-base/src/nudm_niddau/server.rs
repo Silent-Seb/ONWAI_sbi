@@ -129,5 +129,5 @@ pub fn callback_router<S: NudmNiddauNotifications>(
             hc_nidd_auth_update_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

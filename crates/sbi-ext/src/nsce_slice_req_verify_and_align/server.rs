@@ -362,5 +362,5 @@ pub fn callback_router<S: NsceSliceReqVerifyAndAlignNotifications>(
             hc_slice_req_ver_align_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

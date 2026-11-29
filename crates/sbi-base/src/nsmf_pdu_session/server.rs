@@ -815,5 +815,5 @@ pub fn callback_router<S: NsmfPduSessionNotifications>(
             hc_transfer_mt_data_ismf(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

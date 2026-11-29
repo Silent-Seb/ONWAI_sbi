@@ -366,5 +366,5 @@ pub fn callback_router<S: SsAdaeCollisionDetectionAnalyticsNotifications>(
             hc_notify_collision_detection_event(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

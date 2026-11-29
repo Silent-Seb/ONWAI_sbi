@@ -453,5 +453,5 @@ pub fn callback_router<S: NlmfLocationNotifications>(
             hc_up_notify(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

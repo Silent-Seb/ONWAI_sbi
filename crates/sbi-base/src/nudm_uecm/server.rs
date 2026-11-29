@@ -2491,5 +2491,5 @@ pub fn callback_router<S: NudmUecmNotifications>(
             hc_data_restoration_notification5(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

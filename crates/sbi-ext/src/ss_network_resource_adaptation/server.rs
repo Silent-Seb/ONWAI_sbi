@@ -1879,5 +1879,5 @@ pub fn callback_router<S: SsNetworkResourceAdaptationNotifications>(
             hc_unf_traffic_upd_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

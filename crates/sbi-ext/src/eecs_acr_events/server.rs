@@ -344,5 +344,5 @@ pub fn callback_router<S: EecsAcrEventsNotifications>(
             hc_acr_events_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

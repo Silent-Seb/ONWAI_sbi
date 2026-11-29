@@ -130,5 +130,5 @@ pub fn callback_router<S: NudrDrNotifications>(
             hc_restoration_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

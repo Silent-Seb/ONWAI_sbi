@@ -238,5 +238,5 @@ pub fn callback_router<S: NsenfSensingServiceNotifications>(
             hc_sensing_service_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

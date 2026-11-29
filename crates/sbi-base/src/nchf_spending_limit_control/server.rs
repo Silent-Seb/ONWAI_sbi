@@ -272,5 +272,5 @@ pub fn callback_router<S: NchfSpendingLimitControlNotifications>(
             hc_subscription_termination(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

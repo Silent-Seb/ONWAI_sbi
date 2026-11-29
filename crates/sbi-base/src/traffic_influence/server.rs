@@ -453,5 +453,5 @@ pub fn callback_router<S: TrafficInfluenceNotifications>(
             hc_event_notification_payload_headers(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

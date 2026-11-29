@@ -984,5 +984,5 @@ pub fn callback_router<S: NbsfManagementNotifications>(
             hc_stale_reg_notif3(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -221,5 +221,5 @@ pub fn callback_router<S: NaanfAkmaNotifications>(
             hc_service_disablement_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

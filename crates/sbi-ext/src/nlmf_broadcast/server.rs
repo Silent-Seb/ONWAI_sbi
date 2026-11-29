@@ -123,5 +123,5 @@ pub fn callback_router<S: NlmfBroadcastNotifications>(
             hc_ciphering_key_data(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

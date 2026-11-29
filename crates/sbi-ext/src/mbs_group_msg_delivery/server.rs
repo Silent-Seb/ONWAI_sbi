@@ -350,5 +350,5 @@ pub fn callback_router<S: MbsGroupMsgDeliveryNotifications>(
             hc_mbs_group_msg_del_status_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

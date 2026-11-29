@@ -361,5 +361,5 @@ pub fn callback_router<S: PinAsServiceContinuityNotifications>(
             hc_service_continuity_info_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -301,5 +301,5 @@ pub fn callback_router<S: SsSmDataSourceRegistrationNotifications>(
             hc_data_source_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -350,5 +350,5 @@ pub fn callback_router<S: UaeRealtimeUavStatusNotifications>(
             hc_rt_uav_status_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

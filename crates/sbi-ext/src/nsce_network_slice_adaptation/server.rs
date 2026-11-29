@@ -135,5 +135,5 @@ pub fn callback_router<S: NsceNetworkSliceAdaptationNotifications>(
             hc_adapt_status_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

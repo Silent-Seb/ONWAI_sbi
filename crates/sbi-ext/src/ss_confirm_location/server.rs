@@ -351,5 +351,5 @@ pub fn callback_router<S: SsConfirmLocationNotifications>(
             hc_loc_confirm_usage_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

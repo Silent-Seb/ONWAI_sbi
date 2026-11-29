@@ -265,5 +265,5 @@ pub fn callback_router<S: NpcfBdtPolicyControlNotifications>(
             hc_bdt_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -360,5 +360,5 @@ pub fn callback_router<S: SsSmDataSourceSubscriptionNotifications>(
             hc_spatial_map_data_source_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

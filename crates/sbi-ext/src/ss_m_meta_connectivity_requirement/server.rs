@@ -368,5 +368,5 @@ pub fn callback_router<S: SsMMetaConnectivityRequirementNotifications>(
             hc_notify_connectivity_requirements_data(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

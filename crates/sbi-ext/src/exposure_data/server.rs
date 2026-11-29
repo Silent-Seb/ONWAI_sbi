@@ -731,5 +731,5 @@ pub fn callback_router<S: ExposureDataNotifications>(
             hc_exposure_data_change_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

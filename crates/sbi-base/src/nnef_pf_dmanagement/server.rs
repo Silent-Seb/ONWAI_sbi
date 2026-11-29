@@ -463,5 +463,5 @@ pub fn callback_router<S: NnefPfDmanagementNotifications>(
             hc_nnef_pf_dmanagement_push_notify(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

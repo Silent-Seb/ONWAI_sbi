@@ -127,5 +127,5 @@ pub fn callback_router<S: Nmfaf3caDataManagementNotifications>(
             hc_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

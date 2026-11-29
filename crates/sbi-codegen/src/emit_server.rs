@@ -377,7 +377,7 @@ pub fn server_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
                 cb.op.method, cb.op.name
             );
         }
-        let _ = writeln!(out, "    router\n}}");
+        let _ = writeln!(out, "    {CORE}::server::with_problem_errors(router)\n}}");
     }
 
     emit::validate(&out).with_context(|| format!("emitting server for {}", m.file))?;

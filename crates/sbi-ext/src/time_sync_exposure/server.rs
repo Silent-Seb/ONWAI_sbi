@@ -687,5 +687,5 @@ pub fn callback_router<S: TimeSyncExposureNotifications>(
             hc_time_sync_config_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

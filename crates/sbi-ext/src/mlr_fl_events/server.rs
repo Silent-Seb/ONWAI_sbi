@@ -307,5 +307,5 @@ pub fn callback_router<S: MlrFlEventsNotifications>(
             hc_fl_evts_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

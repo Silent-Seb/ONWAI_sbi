@@ -393,5 +393,5 @@ pub fn callback_router<S: AstiNotifications>(
             hc_asti_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

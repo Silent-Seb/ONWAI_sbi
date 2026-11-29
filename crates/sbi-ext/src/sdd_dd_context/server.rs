@@ -202,5 +202,5 @@ pub fn callback_router<S: SddDdContextNotifications>(
             hc_acr_event_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -287,5 +287,5 @@ pub fn callback_router<S: VaeSessionOrientedServiceNotifications>(
             hc_notify_resut_of_session_oriented_service(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

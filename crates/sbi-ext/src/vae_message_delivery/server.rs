@@ -567,5 +567,5 @@ pub fn callback_router<S: VaeMessageDeliveryNotifications>(
             hc_recept_report_of_downlink_mesage_delivery(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

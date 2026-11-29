@@ -2649,5 +2649,5 @@ pub fn callback_router<S: NhssImsSdmNotifications>(
             hc_datachange_notification2(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

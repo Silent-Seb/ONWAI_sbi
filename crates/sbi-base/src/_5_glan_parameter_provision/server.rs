@@ -417,5 +417,5 @@ pub fn callback_router<S: _5GlanParameterProvisionNotifications>(
             hc__5_glan_param_prov_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

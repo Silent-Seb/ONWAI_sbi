@@ -614,5 +614,5 @@ pub fn callback_router<S: NscePolicyManagementNotifications>(
             hc_pol_usage_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

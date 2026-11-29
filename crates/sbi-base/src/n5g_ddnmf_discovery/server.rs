@@ -501,5 +501,5 @@ pub fn callback_router<S: N5gDdnmfDiscoveryNotifications>(
             hc_on_match_information2(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

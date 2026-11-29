@@ -425,5 +425,5 @@ pub fn callback_router<S: SddTransmissionQualityMeasurementNotifications>(
             hc_trans_qual_meas_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

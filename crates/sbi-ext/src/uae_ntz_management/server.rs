@@ -403,5 +403,5 @@ pub fn callback_router<S: UaeNtzManagementNotifications>(
             hc_ntz_events_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

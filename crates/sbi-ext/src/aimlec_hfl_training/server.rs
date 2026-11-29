@@ -338,5 +338,5 @@ pub fn callback_router<S: AimlecHflTrainingNotifications>(
             hc_notif_uri(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

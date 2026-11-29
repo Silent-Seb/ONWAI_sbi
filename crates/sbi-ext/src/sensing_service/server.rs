@@ -417,5 +417,5 @@ pub fn callback_router<S: SensingServiceNotifications>(
             hc_sensing_result_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -353,5 +353,5 @@ pub fn callback_router<S: NsceInfoCollectionNotifications>(
             hc_info_collect_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

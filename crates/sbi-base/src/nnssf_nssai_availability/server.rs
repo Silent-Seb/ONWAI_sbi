@@ -486,5 +486,5 @@ pub fn callback_router<S: NnssfNssaiAvailabilityNotifications>(
             hc_nssai_availability_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

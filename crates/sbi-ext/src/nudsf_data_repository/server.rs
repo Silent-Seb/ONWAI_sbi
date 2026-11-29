@@ -1430,5 +1430,5 @@ pub fn callback_router<S: NudsfDataRepositoryNotifications>(
             hc_subscription_expiry_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

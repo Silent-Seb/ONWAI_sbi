@@ -163,5 +163,5 @@ pub fn callback_router<S: MbstmgiNotifications>(
             hc_tmgi_timer_expiry_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

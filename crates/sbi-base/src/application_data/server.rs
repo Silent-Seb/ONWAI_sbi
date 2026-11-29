@@ -3752,5 +3752,5 @@ pub fn callback_router<S: ApplicationDataNotifications>(
             hc_application_data_change_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

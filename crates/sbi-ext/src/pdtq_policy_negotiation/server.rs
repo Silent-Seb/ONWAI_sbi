@@ -361,5 +361,5 @@ pub fn callback_router<S: PdtqPolicyNegotiationNotifications>(
             hc_pdtq_warning_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

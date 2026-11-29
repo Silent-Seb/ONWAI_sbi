@@ -222,5 +222,5 @@ pub fn callback_router<S: ThingsNotifications>(
             hc_thing_change_notify(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -428,5 +428,5 @@ pub fn callback_router<S: MemberUeSelectionAssistanceNotifications>(
             hc_member_ue_select_assist_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

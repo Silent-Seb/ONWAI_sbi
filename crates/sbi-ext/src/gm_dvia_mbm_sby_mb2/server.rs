@@ -768,5 +768,5 @@ pub fn callback_router<S: GmDviaMbmSbyMb2Notifications>(
             hc_g_md_by_mb2_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

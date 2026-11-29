@@ -355,5 +355,5 @@ pub fn callback_router<S: AimlesDataManagementNotifications>(
             hc_aimle_data_mngt_assist_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

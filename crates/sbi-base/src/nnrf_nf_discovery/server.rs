@@ -635,5 +635,5 @@ pub fn callback_router<S: NnrfNfDiscoveryNotifications>(
             hc_on_scp_domain_routing_information_change(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

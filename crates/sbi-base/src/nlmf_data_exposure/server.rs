@@ -235,5 +235,5 @@ pub fn callback_router<S: NlmfDataExposureNotifications>(
             hc_lmf_data_exposure_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

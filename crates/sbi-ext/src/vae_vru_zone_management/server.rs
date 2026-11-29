@@ -350,5 +350,5 @@ pub fn callback_router<S: VaeVruZoneManagementNotifications>(
             hc_enter_leave_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -408,5 +408,5 @@ pub fn callback_router<S: NgmlcLocationNotifications>(
             hc_location_update_notify(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

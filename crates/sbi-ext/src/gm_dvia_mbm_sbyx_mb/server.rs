@@ -624,5 +624,5 @@ pub fn callback_router<S: GmDviaMbmSbyxMbNotifications>(
             hc_g_md_byx_mb_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

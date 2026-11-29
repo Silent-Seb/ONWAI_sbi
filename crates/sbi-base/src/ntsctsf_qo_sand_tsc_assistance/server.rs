@@ -508,5 +508,5 @@ pub fn callback_router<S: NtsctsfQoSandTscAssistanceNotifications>(
             hc_event_notification3(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

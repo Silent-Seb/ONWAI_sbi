@@ -660,5 +660,5 @@ pub fn callback_router<S: NhssImsUecmNotifications>(
             hc_imsas_reassignment_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

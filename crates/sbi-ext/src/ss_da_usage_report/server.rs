@@ -352,5 +352,5 @@ pub fn callback_router<S: SsDaUsageReportNotifications>(
             hc_da_usage_report_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

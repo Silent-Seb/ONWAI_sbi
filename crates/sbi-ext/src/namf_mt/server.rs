@@ -246,5 +246,5 @@ pub fn callback_router<S: NamfMtNotifications>(
             hc_reachability_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

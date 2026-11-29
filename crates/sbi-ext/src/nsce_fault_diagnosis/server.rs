@@ -348,5 +348,5 @@ pub fn callback_router<S: NsceFaultDiagnosisNotifications>(
             hc_fault_diag_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

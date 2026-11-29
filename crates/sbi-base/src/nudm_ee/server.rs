@@ -371,5 +371,5 @@ pub fn callback_router<S: NudmEeNotifications>(
             hc_subscription_update_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

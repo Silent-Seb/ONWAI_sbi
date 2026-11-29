@@ -356,5 +356,5 @@ pub fn callback_router<S: LmsReportingNotifications>(
             hc_location_request(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

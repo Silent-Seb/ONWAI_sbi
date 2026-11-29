@@ -365,5 +365,5 @@ pub fn callback_router<S: SsAdaeUeRatConnectivityAnalyticsNotifications>(
             hc_ue_rat_conn_analytics_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

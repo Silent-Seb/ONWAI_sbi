@@ -238,5 +238,5 @@ pub fn callback_router<S: SsAdaeSlicePerformanceAnalyticsNotifications>(
             hc_sspa_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

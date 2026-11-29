@@ -396,5 +396,5 @@ pub fn callback_router<S: VaeServiceAndQoSControlInfoNotifications>(
             hc_qo_s_change_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

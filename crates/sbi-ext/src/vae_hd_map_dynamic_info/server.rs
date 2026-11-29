@@ -229,5 +229,5 @@ pub fn callback_router<S: VaeHdMapDynamicInfoNotifications>(
             hc_notify_hd_map_dynamic_info(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

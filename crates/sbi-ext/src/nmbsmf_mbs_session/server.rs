@@ -649,5 +649,5 @@ pub fn callback_router<S: NmbsmfMbsSessionNotifications>(
             hc_context_status_notification(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

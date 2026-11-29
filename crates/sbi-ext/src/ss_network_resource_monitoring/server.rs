@@ -361,5 +361,5 @@ pub fn callback_router<S: SsNetworkResourceMonitoringNotifications>(
             hc_notify_unicast_monitoring_data(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

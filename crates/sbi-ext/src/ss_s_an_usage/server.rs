@@ -407,5 +407,5 @@ pub fn callback_router<S: SsSAnUsageNotifications>(
             hc_spatial_anchors_usage_info_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

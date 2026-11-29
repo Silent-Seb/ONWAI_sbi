@@ -489,5 +489,5 @@ pub fn callback_router<S: NsceNetSliceLifeCycleMngtNotifications>(
             hc_net_slice_lcm_recom_notif(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }

@@ -249,5 +249,5 @@ pub fn callback_router<S: SsAdaeUe2UePerformanceAnalyticsNotifications>(
             hc_notify_u2_u_session_event(&*s, req).await
         },
     );
-    router
+    ::sbi_core::server::with_problem_errors(router)
 }
