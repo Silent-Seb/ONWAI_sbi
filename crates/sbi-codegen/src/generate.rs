@@ -431,8 +431,74 @@ fn cargo_toml(
 /// `Content-Encoding`, the router answers (it must not panic, and a handler that is not implemented is a `501`):
 /// nothing is a server error other than that, and every error is an `application/problem+json`.
 const HOSTILE_HELPER: &str = r##"
-async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
+/// `template` with every `{placeholder}` replaced by `value`.
+fn fill(template: &str, value: &str) -> String {
+    let mut out = String::new();
+    let mut rest = template;
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        match rest[i..].find('}') {
+            Some(j) => {
+                out.push_str(value);
+                rest = &rest[i + j + 1..];
+            }
+            None => break,
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Path segment values a peer can send: bytes that are not UTF-8, a NUL, an encoded slash, dot segments, a
+/// space, and a very long one.
+fn odd_path_values() -> Vec<String> {
+    let mut v: Vec<String> = ["%FF", "%00", "a%2Fb", "%2e%2e", "%20", "%25zz"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    v.push("a".repeat(8000));
+    v
+}
+
+async fn check(
+    app: &axum::Router,
+    name: &str,
+    method: &str,
+    uri: &str,
+    content_type: &str,
+    encoding: Option<&str>,
+    body: &[u8],
+) {
     use tower::ServiceExt;
+    let mut req = sbi_core::http::Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("content-type", content_type);
+    if let Some(e) = encoding {
+        req = req.header("content-encoding", e);
+    }
+    let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
+    let resp = app.clone().oneshot(req).await.unwrap();
+    let status = resp.status().as_u16();
+    let shown = &uri[..uri.len().min(200)];
+    assert!(
+        status < 500 || status == 501,
+        "{name}: {method} {shown} ({content_type}, {encoding:?}) -> {status}"
+    );
+    if status >= 400 {
+        let ct = resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        assert!(
+            ct.starts_with("application/problem+json"),
+            "{name}: {method} {shown} ({content_type}) -> {status} with `{ct}`"
+        );
+    }
+}
+
+async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
     let bodies: [(&str, Option<&str>, &[u8]); 10] = [
         ("application/json", None, b"{"),
         ("application/json", None, b"null"),
@@ -447,33 +513,34 @@ async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
     ];
     for (content_type, encoding, body) in bodies {
         for query in ["", "?a=%ff&a=1&&=&%00=%00", "?x=1,2,,3&y=[1&z=%7B"] {
-            let mut req = sbi_core::http::Request::builder()
-                .method(method)
-                .uri(format!("{uri}{query}"))
-                .header("content-type", content_type);
-            if let Some(e) = encoding {
-                req = req.header("content-encoding", e);
-            }
-            let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
-            let resp = app.clone().oneshot(req).await.unwrap();
-            let status = resp.status().as_u16();
-            assert!(
-                status < 500 || status == 501,
-                "{name}: {method} {uri}{query} ({content_type}, {encoding:?}) -> {status}"
-            );
-            if status >= 400 {
-                let ct = resp
-                    .headers()
-                    .get("content-type")
-                    .and_then(|v| v.to_str().ok())
-                    .unwrap_or("");
-                assert!(
-                    ct.starts_with("application/problem+json"),
-                    "{name}: {method} {uri}{query} ({content_type}) -> {status} with `{ct}`"
-                );
-            }
+            check(app, name, method, &format!("{uri}{query}"), content_type, encoding, body).await;
         }
     }
+}
+
+/// One operation route (`template` still has its `{placeholders}`): it is there, and it survives hostile
+/// bodies, queries and path values.
+async fn probe(app: &axum::Router, name: &str, method: &str, template: &str) {
+    use tower::ServiceExt;
+    let uri = fill(template, "x1");
+    let req = sbi_core::http::Request::builder()
+        .method(method)
+        .uri(&uri)
+        .body(axum::body::Body::empty())
+        .unwrap();
+    let status = app.clone().oneshot(req).await.unwrap().status();
+    assert!(status != 404 && status != 405, "{name}: {method} {uri} -> {status}");
+    hostile(app, name, method, &uri).await;
+    hostile(app, name, method, &fill(template, "1")).await;
+    for odd in odd_path_values() {
+        hostile_path(app, name, method, &fill(template, &odd)).await;
+    }
+}
+
+/// A route whose path parameters carry a hostile value (`uri`): an empty body and a JSON one.
+async fn hostile_path(app: &axum::Router, name: &str, method: &str, uri: &str) {
+    check(app, name, method, uri, "application/json", None, b"").await;
+    check(app, name, method, uri, "application/json", None, b"{}").await;
 }
 "##;
 
@@ -538,25 +605,6 @@ fn router_smoke_test(crate_name: &str, mods: &[&crate::ir::Module]) -> Option<St
 
     // every operation answers at its spec path (a `404`/`405` would mean the route, the base path or the
     // segment binding is wrong); the service is the default one, so a request that gets through is a `501`
-    let fill = |path: &str| {
-        let mut out = String::new();
-        let mut rest = path;
-        while let Some(i) = rest.find('{') {
-            out.push_str(&rest[..i]);
-            match rest[i..].find('}') {
-                Some(j) => {
-                    out.push_str("x1");
-                    rest = &rest[i + j + 1..];
-                }
-                None => {
-                    rest = &rest[i..];
-                    break;
-                }
-            }
-        }
-        out.push_str(rest);
-        out
-    };
     t.push_str(HOSTILE_HELPER);
     // one function per module, awaited boxed: a single test function holding every module's locals overflows
     // the stack of a debug build
@@ -564,15 +612,15 @@ fn router_smoke_test(crate_name: &str, mods: &[&crate::ir::Module]) -> Option<St
     let mut total = 0;
     for (i, m) in with_ops.iter().enumerate() {
         let svc = service_ident(&m.service.client_ident);
-        let base = fill(&m.service.base_path);
+        let base = &m.service.base_path;
         let reqs: Vec<String> = m
             .ops
             .iter()
-            .map(|o| format!("({:?}, {:?})", o.method, format!("{base}{}", fill(&o.path))))
+            .map(|o| format!("({:?}, {:?})", o.method, format!("{base}{}", o.path)))
             .collect();
         total += reqs.len();
         t.push_str(&format!(
-            "\nasync fn ops_{2}() -> usize {{\n    use tower::ServiceExt;\n    struct S;\n    impl {pkg}::{0}::server::{svc} for S {{}}\n    let app = {pkg}::{0}::server::router(std::sync::Arc::new(S));\n    let mut sent = 0;\n    for (method, uri) in [{1}] {{\n        let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n        let status = app.clone().oneshot(req).await.unwrap().status();\n        assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n        Box::pin(hostile(&app, \"{0}\", method, uri)).await;\n        sent += 1;\n    }}\n    sent\n}}\n",
+            "\nasync fn ops_{2}() -> usize {{\n    struct S;\n    impl {pkg}::{0}::server::{svc} for S {{}}\n    let app = {pkg}::{0}::server::router(std::sync::Arc::new(S));\n    let mut sent = 0;\n    for (method, template) in [{1}] {{\n        Box::pin(probe(&app, \"{0}\", method, template)).await;\n        sent += 1;\n    }}\n    sent\n}}\n",
             m.ident,
             reqs.join(", "),
             i

@@ -43,8 +43,74 @@ fn every_router_builds() {
     assert_eq!(built, 6);
 }
 
-async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
+/// `template` with every `{placeholder}` replaced by `value`.
+fn fill(template: &str, value: &str) -> String {
+    let mut out = String::new();
+    let mut rest = template;
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        match rest[i..].find('}') {
+            Some(j) => {
+                out.push_str(value);
+                rest = &rest[i + j + 1..];
+            }
+            None => break,
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Path segment values a peer can send: bytes that are not UTF-8, a NUL, an encoded slash, dot segments, a
+/// space, and a very long one.
+fn odd_path_values() -> Vec<String> {
+    let mut v: Vec<String> = ["%FF", "%00", "a%2Fb", "%2e%2e", "%20", "%25zz"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    v.push("a".repeat(8000));
+    v
+}
+
+async fn check(
+    app: &axum::Router,
+    name: &str,
+    method: &str,
+    uri: &str,
+    content_type: &str,
+    encoding: Option<&str>,
+    body: &[u8],
+) {
     use tower::ServiceExt;
+    let mut req = sbi_core::http::Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("content-type", content_type);
+    if let Some(e) = encoding {
+        req = req.header("content-encoding", e);
+    }
+    let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
+    let resp = app.clone().oneshot(req).await.unwrap();
+    let status = resp.status().as_u16();
+    let shown = &uri[..uri.len().min(200)];
+    assert!(
+        status < 500 || status == 501,
+        "{name}: {method} {shown} ({content_type}, {encoding:?}) -> {status}"
+    );
+    if status >= 400 {
+        let ct = resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        assert!(
+            ct.starts_with("application/problem+json"),
+            "{name}: {method} {shown} ({content_type}) -> {status} with `{ct}`"
+        );
+    }
+}
+
+async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
     let bodies: [(&str, Option<&str>, &[u8]); 10] = [
         ("application/json", None, b"{"),
         ("application/json", None, b"null"),
@@ -63,238 +129,257 @@ async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
     ];
     for (content_type, encoding, body) in bodies {
         for query in ["", "?a=%ff&a=1&&=&%00=%00", "?x=1,2,,3&y=[1&z=%7B"] {
-            let mut req = sbi_core::http::Request::builder()
-                .method(method)
-                .uri(format!("{uri}{query}"))
-                .header("content-type", content_type);
-            if let Some(e) = encoding {
-                req = req.header("content-encoding", e);
-            }
-            let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
-            let resp = app.clone().oneshot(req).await.unwrap();
-            let status = resp.status().as_u16();
-            assert!(
-                status < 500 || status == 501,
-                "{name}: {method} {uri}{query} ({content_type}, {encoding:?}) -> {status}"
-            );
-            if status >= 400 {
-                let ct = resp
-                    .headers()
-                    .get("content-type")
-                    .and_then(|v| v.to_str().ok())
-                    .unwrap_or("");
-                assert!(
-                    ct.starts_with("application/problem+json"),
-                    "{name}: {method} {uri}{query} ({content_type}) -> {status} with `{ct}`"
-                );
-            }
+            check(
+                app,
+                name,
+                method,
+                &format!("{uri}{query}"),
+                content_type,
+                encoding,
+                body,
+            )
+            .await;
         }
     }
 }
 
-async fn ops_0() -> usize {
+/// One operation route (`template` still has its `{placeholders}`): it is there, and it survives hostile
+/// bodies, queries and path values.
+async fn probe(app: &axum::Router, name: &str, method: &str, template: &str) {
     use tower::ServiceExt;
+    let uri = fill(template, "x1");
+    let req = sbi_core::http::Request::builder()
+        .method(method)
+        .uri(&uri)
+        .body(axum::body::Body::empty())
+        .unwrap();
+    let status = app.clone().oneshot(req).await.unwrap().status();
+    assert!(
+        status != 404 && status != 405,
+        "{name}: {method} {uri} -> {status}"
+    );
+    hostile(app, name, method, &uri).await;
+    hostile(app, name, method, &fill(template, "1")).await;
+    for odd in odd_path_values() {
+        hostile_path(app, name, method, &fill(template, &odd)).await;
+    }
+}
+
+/// A route whose path parameters carry a hostile value (`uri`): an empty body and a JSON one.
+async fn hostile_path(app: &axum::Router, name: &str, method: &str, uri: &str) {
+    check(app, name, method, uri, "application/json", None, b"").await;
+    check(app, name, method, uri, "application/json", None, b"{}").await;
+}
+
+async fn ops_0() -> usize {
     struct S;
     impl sbi_mgmt::fault_notifications::server::FaultNotificationsService for S {}
     let app = sbi_mgmt::fault_notifications::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "fault_notifications: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "fault_notifications", method, uri)).await;
+    for (method, template) in [("POST", "/")] {
+        Box::pin(probe(&app, "fault_notifications", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_1() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_mgmt::ns_prov_mn_s::server::NsProvMnSService for S {}
     let app = sbi_mgmt::ns_prov_mn_s::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/NSProvMnS/x1/ServiceProfiles"),
-        ("DELETE", "/NSProvMnS/x1/ServiceProfiles/x1"),
+    for (method, template) in [
+        ("POST", "/NSProvMnS/{MnSVersion}/ServiceProfiles"),
+        (
+            "DELETE",
+            "/NSProvMnS/{MnSVersion}/ServiceProfiles/{ServiceProfileId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ns_prov_mn_s: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ns_prov_mn_s", method, uri)).await;
+        Box::pin(probe(&app, "ns_prov_mn_s", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_2() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_mgmt::nss_prov_mn_s::server::NssProvMnSService for S {}
     let app = sbi_mgmt::nss_prov_mn_s::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/NSSProvMnS/x1/SliceProfiles"),
-        ("DELETE", "/NSSProvMnS/x1/SliceProfiles/x1"),
+    for (method, template) in [
+        ("POST", "/NSSProvMnS/{MnSVersion}/SliceProfiles"),
+        (
+            "DELETE",
+            "/NSSProvMnS/{MnSVersion}/SliceProfiles/{SliceProfileId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nss_prov_mn_s: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nss_prov_mn_s", method, uri)).await;
+        Box::pin(probe(&app, "nss_prov_mn_s", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_3() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_mgmt::streaming_data_mn_s::server::StreamingDataMnSService for S {}
     let app = sbi_mgmt::streaming_data_mn_s::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/StreamingDataReportingMnS/x1/connections"),
-        ("GET", "/StreamingDataReportingMnS/x1/connections"),
-        ("GET", "/StreamingDataReportingMnS/x1/connections/x1"),
+    for (method, template) in [
         (
             "POST",
-            "/StreamingDataReportingMnS/x1/connections/x1/streams",
+            "/StreamingDataReportingMnS/{MnSVersion}/connections",
+        ),
+        ("GET", "/StreamingDataReportingMnS/{MnSVersion}/connections"),
+        (
+            "GET",
+            "/StreamingDataReportingMnS/{MnSVersion}/connections/{connectionId}",
+        ),
+        (
+            "POST",
+            "/StreamingDataReportingMnS/{MnSVersion}/connections/{connectionId}/streams",
         ),
         (
             "DELETE",
-            "/StreamingDataReportingMnS/x1/connections/x1/streams",
+            "/StreamingDataReportingMnS/{MnSVersion}/connections/{connectionId}/streams",
         ),
         (
             "GET",
-            "/StreamingDataReportingMnS/x1/connections/x1/streams",
+            "/StreamingDataReportingMnS/{MnSVersion}/connections/{connectionId}/streams",
         ),
         (
             "GET",
-            "/StreamingDataReportingMnS/x1/connections/x1/streams/x1",
+            "/StreamingDataReportingMnS/{MnSVersion}/connections/{connectionId}/streams/{streamId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "streaming_data_mn_s: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "streaming_data_mn_s", method, uri)).await;
+        Box::pin(probe(&app, "streaming_data_mn_s", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_4() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_mgmt::perf_meas_job_ctrl_mn_s::server::PerfMeasJobCtrlMnSService for S {}
     let app = sbi_mgmt::perf_meas_job_ctrl_mn_s::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/PerfMeasJobCtrlMnS/x1/measJobs"),
-        ("GET", "/PerfMeasJobCtrlMnS/x1/measJobs"),
-        ("GET", "/PerfMeasJobCtrlMnS/x1/measJobs/x1"),
-        ("DELETE", "/PerfMeasJobCtrlMnS/x1/measJobs/x1"),
+    for (method, template) in [
+        ("POST", "/PerfMeasJobCtrlMnS/{MnSVersion}/measJobs"),
+        ("GET", "/PerfMeasJobCtrlMnS/{MnSVersion}/measJobs"),
+        ("GET", "/PerfMeasJobCtrlMnS/{MnSVersion}/measJobs/{jobId}"),
+        (
+            "DELETE",
+            "/PerfMeasJobCtrlMnS/{MnSVersion}/measJobs/{jobId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "perf_meas_job_ctrl_mn_s: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "perf_meas_job_ctrl_mn_s", method, uri)).await;
+        Box::pin(probe(&app, "perf_meas_job_ctrl_mn_s", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_5() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_mgmt::plan_management::server::PlanManagementService for S {}
     let app = sbi_mgmt::plan_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/plan-management/x1/plan-descriptors"),
-        ("GET", "/plan-management/x1/plan-descriptors"),
-        ("GET", "/plan-management/x1/plan-descriptors/x1"),
-        ("PUT", "/plan-management/x1/plan-descriptors/x1"),
-        ("DELETE", "/plan-management/x1/plan-descriptors/x1"),
-        ("POST", "/plan-management/x1/plan-group-descriptors"),
-        ("GET", "/plan-management/x1/plan-group-descriptors"),
-        ("GET", "/plan-management/x1/plan-group-descriptors/x1"),
-        ("PUT", "/plan-management/x1/plan-group-descriptors/x1"),
-        ("DELETE", "/plan-management/x1/plan-group-descriptors/x1"),
-        ("GET", "/plan-management/x1/fallback-descriptors"),
-        ("GET", "/plan-management/x1/fallback-descriptors/x1"),
-        ("DELETE", "/plan-management/x1/fallback-descriptors/x1"),
-        ("POST", "/plan-management/x1/trigger-descriptors"),
-        ("GET", "/plan-management/x1/trigger-descriptors"),
-        ("GET", "/plan-management/x1/trigger-descriptors/x1"),
-        ("PUT", "/plan-management/x1/trigger-descriptors/x1"),
-        ("DELETE", "/plan-management/x1/trigger-descriptors/x1"),
-        ("POST", "/plan-management/x1/plan-activation-jobs"),
-        ("GET", "/plan-management/x1/plan-activation-jobs"),
-        ("GET", "/plan-management/x1/plan-activation-jobs/x1"),
-        ("DELETE", "/plan-management/x1/plan-activation-jobs/x1"),
-        ("PATCH", "/plan-management/x1/plan-activation-jobs/x1"),
-        ("GET", "/plan-management/x1/plan-activation-jobs/x1/status"),
+    for (method, template) in [
+        ("POST", "/plan-management/{MnSVersion}/plan-descriptors"),
+        ("GET", "/plan-management/{MnSVersion}/plan-descriptors"),
+        ("GET", "/plan-management/{MnSVersion}/plan-descriptors/{id}"),
+        ("PUT", "/plan-management/{MnSVersion}/plan-descriptors/{id}"),
         (
-            "GET",
-            "/plan-management/x1/plan-activation-jobs/x1/activation-details",
+            "DELETE",
+            "/plan-management/{MnSVersion}/plan-descriptors/{id}",
         ),
-        ("POST", "/plan-management/x1/plan-validation-jobs"),
-        ("GET", "/plan-management/x1/plan-validation-jobs"),
-        ("GET", "/plan-management/x1/plan-validation-jobs/x1"),
-        ("DELETE", "/plan-management/x1/plan-validation-jobs/x1"),
-        ("PATCH", "/plan-management/x1/plan-validation-jobs/x1"),
-        ("GET", "/plan-management/x1/plan-validation-jobs/x1/status"),
+        (
+            "POST",
+            "/plan-management/{MnSVersion}/plan-group-descriptors",
+        ),
         (
             "GET",
-            "/plan-management/x1/plan-validation-jobs/x1/validation-details",
+            "/plan-management/{MnSVersion}/plan-group-descriptors",
+        ),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-group-descriptors/{id}",
+        ),
+        (
+            "PUT",
+            "/plan-management/{MnSVersion}/plan-group-descriptors/{id}",
+        ),
+        (
+            "DELETE",
+            "/plan-management/{MnSVersion}/plan-group-descriptors/{id}",
+        ),
+        ("GET", "/plan-management/{MnSVersion}/fallback-descriptors"),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/fallback-descriptors/{id}",
+        ),
+        (
+            "DELETE",
+            "/plan-management/{MnSVersion}/fallback-descriptors/{id}",
+        ),
+        ("POST", "/plan-management/{MnSVersion}/trigger-descriptors"),
+        ("GET", "/plan-management/{MnSVersion}/trigger-descriptors"),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/trigger-descriptors/{id}",
+        ),
+        (
+            "PUT",
+            "/plan-management/{MnSVersion}/trigger-descriptors/{id}",
+        ),
+        (
+            "DELETE",
+            "/plan-management/{MnSVersion}/trigger-descriptors/{id}",
+        ),
+        ("POST", "/plan-management/{MnSVersion}/plan-activation-jobs"),
+        ("GET", "/plan-management/{MnSVersion}/plan-activation-jobs"),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-activation-jobs/{id}",
+        ),
+        (
+            "DELETE",
+            "/plan-management/{MnSVersion}/plan-activation-jobs/{id}",
+        ),
+        (
+            "PATCH",
+            "/plan-management/{MnSVersion}/plan-activation-jobs/{id}",
+        ),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-activation-jobs/{id}/status",
+        ),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-activation-jobs/{id}/activation-details",
+        ),
+        ("POST", "/plan-management/{MnSVersion}/plan-validation-jobs"),
+        ("GET", "/plan-management/{MnSVersion}/plan-validation-jobs"),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-validation-jobs/{id}",
+        ),
+        (
+            "DELETE",
+            "/plan-management/{MnSVersion}/plan-validation-jobs/{id}",
+        ),
+        (
+            "PATCH",
+            "/plan-management/{MnSVersion}/plan-validation-jobs/{id}",
+        ),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-validation-jobs/{id}/status",
+        ),
+        (
+            "GET",
+            "/plan-management/{MnSVersion}/plan-validation-jobs/{id}/validation-details",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "plan_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "plan_management", method, uri)).await;
+        Box::pin(probe(&app, "plan_management", method, template)).await;
         sent += 1;
     }
     sent

@@ -3376,8 +3376,74 @@ fn every_callback_router_builds() {
     assert_eq!(built, 177);
 }
 
-async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
+/// `template` with every `{placeholder}` replaced by `value`.
+fn fill(template: &str, value: &str) -> String {
+    let mut out = String::new();
+    let mut rest = template;
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        match rest[i..].find('}') {
+            Some(j) => {
+                out.push_str(value);
+                rest = &rest[i + j + 1..];
+            }
+            None => break,
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Path segment values a peer can send: bytes that are not UTF-8, a NUL, an encoded slash, dot segments, a
+/// space, and a very long one.
+fn odd_path_values() -> Vec<String> {
+    let mut v: Vec<String> = ["%FF", "%00", "a%2Fb", "%2e%2e", "%20", "%25zz"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    v.push("a".repeat(8000));
+    v
+}
+
+async fn check(
+    app: &axum::Router,
+    name: &str,
+    method: &str,
+    uri: &str,
+    content_type: &str,
+    encoding: Option<&str>,
+    body: &[u8],
+) {
     use tower::ServiceExt;
+    let mut req = sbi_core::http::Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("content-type", content_type);
+    if let Some(e) = encoding {
+        req = req.header("content-encoding", e);
+    }
+    let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
+    let resp = app.clone().oneshot(req).await.unwrap();
+    let status = resp.status().as_u16();
+    let shown = &uri[..uri.len().min(200)];
+    assert!(
+        status < 500 || status == 501,
+        "{name}: {method} {shown} ({content_type}, {encoding:?}) -> {status}"
+    );
+    if status >= 400 {
+        let ct = resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        assert!(
+            ct.starts_with("application/problem+json"),
+            "{name}: {method} {shown} ({content_type}) -> {status} with `{ct}`"
+        );
+    }
+}
+
+async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
     let bodies: [(&str, Option<&str>, &[u8]); 10] = [
         ("application/json", None, b"{"),
         ("application/json", None, b"null"),
@@ -3396,289 +3462,241 @@ async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
     ];
     for (content_type, encoding, body) in bodies {
         for query in ["", "?a=%ff&a=1&&=&%00=%00", "?x=1,2,,3&y=[1&z=%7B"] {
-            let mut req = sbi_core::http::Request::builder()
-                .method(method)
-                .uri(format!("{uri}{query}"))
-                .header("content-type", content_type);
-            if let Some(e) = encoding {
-                req = req.header("content-encoding", e);
-            }
-            let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
-            let resp = app.clone().oneshot(req).await.unwrap();
-            let status = resp.status().as_u16();
-            assert!(
-                status < 500 || status == 501,
-                "{name}: {method} {uri}{query} ({content_type}, {encoding:?}) -> {status}"
-            );
-            if status >= 400 {
-                let ct = resp
-                    .headers()
-                    .get("content-type")
-                    .and_then(|v| v.to_str().ok())
-                    .unwrap_or("");
-                assert!(
-                    ct.starts_with("application/problem+json"),
-                    "{name}: {method} {uri}{query} ({content_type}) -> {status} with `{ct}`"
-                );
-            }
+            check(
+                app,
+                name,
+                method,
+                &format!("{uri}{query}"),
+                content_type,
+                encoding,
+                body,
+            )
+            .await;
         }
     }
 }
 
-async fn ops_0() -> usize {
+/// One operation route (`template` still has its `{placeholders}`): it is there, and it survives hostile
+/// bodies, queries and path values.
+async fn probe(app: &axum::Router, name: &str, method: &str, template: &str) {
     use tower::ServiceExt;
+    let uri = fill(template, "x1");
+    let req = sbi_core::http::Request::builder()
+        .method(method)
+        .uri(&uri)
+        .body(axum::body::Body::empty())
+        .unwrap();
+    let status = app.clone().oneshot(req).await.unwrap().status();
+    assert!(
+        status != 404 && status != 405,
+        "{name}: {method} {uri} -> {status}"
+    );
+    hostile(app, name, method, &uri).await;
+    hostile(app, name, method, &fill(template, "1")).await;
+    for odd in odd_path_values() {
+        hostile_path(app, name, method, &fill(template, &odd)).await;
+    }
+}
+
+/// A route whose path parameters carry a hostile value (`uri`): an empty body and a JSON one.
+async fn hostile_path(app: &axum::Router, name: &str, method: &str, uri: &str) {
+    check(app, name, method, uri, "application/json", None, b"").await;
+    check(app, name, method, uri, "application/json", None, b"{}").await;
+}
+
+async fn ops_0() -> usize {
     struct S;
     impl sbi_ext::lms_information::server::LmsInformationService for S {}
     let app = sbi_ext::lms_information::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/lms-information/v1/requests"),
         ("POST", "/lms-information/v1/subscriptions"),
-        ("PUT", "/lms-information/v1/subscriptions/x1"),
-        ("DELETE", "/lms-information/v1/subscriptions/x1"),
+        ("PUT", "/lms-information/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/lms-information/v1/subscriptions/{subscriptionId}",
+        ),
         ("POST", "/lms-information/v1/configrequest"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "lms_information: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "lms_information", method, uri)).await;
+        Box::pin(probe(&app, "lms_information", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_1() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::lms_reporting::server::LmsReportingService for S {}
     let app = sbi_ext::lms_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/lms-reporting/v1/registrations"),
-        ("PUT", "/lms-reporting/v1/registrations/x1"),
-        ("DELETE", "/lms-reporting/v1/registrations/x1"),
+        ("PUT", "/lms-reporting/v1/registrations/{registrationId}"),
+        ("DELETE", "/lms-reporting/v1/registrations/{registrationId}"),
         ("POST", "/lms-reporting/v1/locationreports"),
         ("GET", "/lms-reporting/v1/configurations"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "lms_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "lms_reporting", method, uri)).await;
+        Box::pin(probe(&app, "lms_reporting", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_2() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::etc_configuration::server::EtcConfigurationService for S {}
     let app = sbi_ext::etc_configuration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("PUT", "/su_nsc/v1/val-services/x1/configurations/x1")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "etc_configuration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "etc_configuration", method, uri)).await;
+    for (method, template) in [(
+        "PUT",
+        "/su_nsc/v1/val-services/{valServiceId}/configurations/{configurationId}",
+    )] {
+        Box::pin(probe(&app, "etc_configuration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_3() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_slice_info::server::NsceSliceInfoService for S {}
     let app = sbi_ext::nsce_slice_info::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce_sliceinfo/v1/edn-slice-subscriptions"),
         ("POST", "/nsce_sliceinfo/v1/plmn-slice-subscriptions"),
         ("POST", "/nsce_sliceinfo/v1/ns-info-subscriptions"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_slice_info: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_slice_info", method, uri)).await;
+        Box::pin(probe(&app, "nsce_slice_info", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_4() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_data_source_registration::server::SsSmDataSourceRegistrationService for S {}
     let app = sbi_ext::ss_sm_data_source_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/sm_smds/v1/datasources-reg-lists"),
-        ("PUT", "/sm_smds/v1/datasources-reg-lists/x1"),
-        ("PATCH", "/sm_smds/v1/datasources-reg-lists/x1"),
-        ("DELETE", "/sm_smds/v1/datasources-reg-lists/x1"),
+        ("PUT", "/sm_smds/v1/datasources-reg-lists/{dataSourceRegId}"),
+        (
+            "PATCH",
+            "/sm_smds/v1/datasources-reg-lists/{dataSourceRegId}",
+        ),
+        (
+            "DELETE",
+            "/sm_smds/v1/datasources-reg-lists/{dataSourceRegId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_data_source_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_data_source_registration", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_sm_data_source_registration",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_5() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_service_provisioning::server::EecsServiceProvisioningService for S {}
     let app = sbi_ext::eecs_service_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eecs-serviceprovisioning/v1/subscriptions"),
-        ("PUT", "/eecs-serviceprovisioning/v1/subscriptions/x1"),
-        ("DELETE", "/eecs-serviceprovisioning/v1/subscriptions/x1"),
-        ("PATCH", "/eecs-serviceprovisioning/v1/subscriptions/x1"),
+        (
+            "PUT",
+            "/eecs-serviceprovisioning/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/eecs-serviceprovisioning/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/eecs-serviceprovisioning/v1/subscriptions/{subscriptionId}",
+        ),
         ("POST", "/eecs-serviceprovisioning/v1/request"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_service_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_service_provisioning", method, uri)).await;
+        Box::pin(probe(&app, "eecs_service_provisioning", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_6() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_acr_events::server::EeesAcrEventsService for S {}
     let app = sbi_ext::eees_acr_events::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-acrevents/v1/subscriptions"),
-        ("PUT", "/eees-acrevents/v1/subscriptions/x1"),
-        ("DELETE", "/eees-acrevents/v1/subscriptions/x1"),
-        ("PATCH", "/eees-acrevents/v1/subscriptions/x1"),
+        ("PUT", "/eees-acrevents/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/eees-acrevents/v1/subscriptions/{subscriptionId}",
+        ),
+        ("PATCH", "/eees-acrevents/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_acr_events: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_acr_events", method, uri)).await;
+        Box::pin(probe(&app, "eees_acr_events", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_7() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_app_context_relocation::server::EeesAppContextRelocationService for S {}
     let app = sbi_ext::eees_app_context_relocation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-appctxtreloc/v1/determine"),
         ("POST", "/eees-appctxtreloc/v1/initiate"),
         ("POST", "/eees-appctxtreloc/v1/declare"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_app_context_relocation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_app_context_relocation", method, uri)).await;
+        Box::pin(probe(&app, "eees_app_context_relocation", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_8() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_eas_discovery::server::EeesEasDiscoveryService for S {}
     let app = sbi_ext::eees_eas_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-easdiscovery/v1/subscriptions"),
-        ("PUT", "/eees-easdiscovery/v1/subscriptions/x1"),
-        ("DELETE", "/eees-easdiscovery/v1/subscriptions/x1"),
-        ("PATCH", "/eees-easdiscovery/v1/subscriptions/x1"),
+        (
+            "PUT",
+            "/eees-easdiscovery/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/eees-easdiscovery/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/eees-easdiscovery/v1/subscriptions/{subscriptionId}",
+        ),
         (
             "POST",
             "/eees-easdiscovery/v1/eas-profiles/request-discovery",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_eas_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_eas_discovery", method, uri)).await;
+        Box::pin(probe(&app, "eees_eas_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_9() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_eas_information_provisioning::server::EeesEasInformationProvisioningService
         for S
@@ -3686,22 +3704,12 @@ async fn ops_9() -> usize {
     }
     let app = sbi_ext::eees_eas_information_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/eees-easinfoprov/v1/declare")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_eas_information_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/eees-easinfoprov/v1/declare")] {
+        Box::pin(probe(
             &app,
             "eees_eas_information_provisioning",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -3710,69 +3718,61 @@ async fn ops_9() -> usize {
 }
 
 async fn ops_10() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_eec_registration::server::EeesEecRegistrationService for S {}
     let app = sbi_ext::eees_eec_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-eecregistration/v1/registrations"),
-        ("PUT", "/eees-eecregistration/v1/registrations/x1"),
-        ("DELETE", "/eees-eecregistration/v1/registrations/x1"),
-        ("PATCH", "/eees-eecregistration/v1/registrations/x1"),
+        (
+            "PUT",
+            "/eees-eecregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "DELETE",
+            "/eees-eecregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PATCH",
+            "/eees-eecregistration/v1/registrations/{registrationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_eec_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_eec_registration", method, uri)).await;
+        Box::pin(probe(&app, "eees_eec_registration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_11() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::adae_service_configuration::server::AdaeServiceConfigurationService for S {}
     let app = sbi_ext::adae_service_configuration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/adae-sc/v1/application-performance"),
-        ("DELETE", "/adae-sc/v1/application-performance/x1"),
+        ("DELETE", "/adae-sc/v1/application-performance/{appPerfId}"),
         ("POST", "/adae-sc/v1/ue2ue-session-performance/fetch"),
         ("POST", "/adae-sc/v1/edge-load"),
-        ("DELETE", "/adae-sc/v1/edge-load/x1"),
+        ("DELETE", "/adae-sc/v1/edge-load/{edgeLdId}"),
         ("POST", "/adae-sc/v1/service-experience/pull"),
         ("POST", "/adae-sc/v1/collision-detection"),
-        ("DELETE", "/adae-sc/v1/collision-detection/x1"),
+        (
+            "DELETE",
+            "/adae-sc/v1/collision-detection/{collisionDetectionId}",
+        ),
         ("POST", "/adae-sc/v1/ue-group-loc-analytics"),
-        ("DELETE", "/adae-sc/v1/ue-group-loc-analytics/x1"),
+        (
+            "DELETE",
+            "/adae-sc/v1/ue-group-loc-analytics/{ueGroupLocId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "adae_service_configuration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "adae_service_configuration", method, uri)).await;
+        Box::pin(probe(&app, "adae_service_configuration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_12() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_aimle_client_participation::server::AimlecAimleClientParticipationService
         for S
@@ -3780,22 +3780,12 @@ async fn ops_12() -> usize {
     }
     let app = sbi_ext::aimlec_aimle_client_participation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimlec-cp/v1/participation")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_aimle_client_participation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/aimlec-cp/v1/participation")] {
+        Box::pin(probe(
             &app,
             "aimlec_aimle_client_participation",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -3804,28 +3794,17 @@ async fn ops_12() -> usize {
 }
 
 async fn ops_13() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_aimle_client_service_operations::server::AimlecAimleClientServiceOperationsService for S {}
     let app =
         sbi_ext::aimlec_aimle_client_service_operations::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimlec-serv-ops/v1/perform")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_aimle_client_service_operations: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/aimlec-serv-ops/v1/perform")] {
+        Box::pin(probe(
             &app,
             "aimlec_aimle_client_service_operations",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -3834,155 +3813,107 @@ async fn ops_13() -> usize {
 }
 
 async fn ops_14() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_aiml_task_transfer::server::AimlecAimlTaskTransferService for S {}
     let app = sbi_ext::aimlec_aiml_task_transfer::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimlec-task-transfer/v1/request"),
         ("POST", "/aimlec-task-transfer/v1/request-direct"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_aiml_task_transfer: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimlec_aiml_task_transfer", method, uri)).await;
+        Box::pin(probe(&app, "aimlec_aiml_task_transfer", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_15() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_client_data_processing::server::AimlecClientDataProcessingService for S {}
     let app = sbi_ext::aimlec_client_data_processing::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimlec-data-proc/v1/trigger")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_client_data_processing: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimlec_client_data_processing", method, uri)).await;
+    for (method, template) in [("POST", "/aimlec-data-proc/v1/trigger")] {
+        Box::pin(probe(
+            &app,
+            "aimlec_client_data_processing",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_16() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_fl_group_indication::server::AimlecFlGroupIndicationService for S {}
     let app = sbi_ext::aimlec_fl_group_indication::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimlec-flgi/v1/indicate")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_fl_group_indication: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimlec_fl_group_indication", method, uri)).await;
+    for (method, template) in [("POST", "/aimlec-flgi/v1/indicate")] {
+        Box::pin(probe(&app, "aimlec_fl_group_indication", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_17() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_hfl_training::server::AimlecHflTrainingService for S {}
     let app = sbi_ext::aimlec_hfl_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimlec-hfl-trng/v1/subscriptions"),
-        ("GET", "/aimlec-hfl-trng/v1/subscriptions/x1"),
-        ("PUT", "/aimlec-hfl-trng/v1/subscriptions/x1"),
-        ("PATCH", "/aimlec-hfl-trng/v1/subscriptions/x1"),
-        ("DELETE", "/aimlec-hfl-trng/v1/subscriptions/x1"),
+        ("GET", "/aimlec-hfl-trng/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimlec-hfl-trng/v1/subscriptions/{subscriptionId}"),
+        (
+            "PATCH",
+            "/aimlec-hfl-trng/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/aimlec-hfl-trng/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_hfl_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimlec_hfl_training", method, uri)).await;
+        Box::pin(probe(&app, "aimlec_hfl_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_18() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimlec_ml_mod_tng_cap_eva::server::AimlecMlModTngCapEvaService for S {}
     let app = sbi_ext::aimlec_ml_mod_tng_cap_eva::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimlec-ml-mtce/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimlec_ml_mod_tng_cap_eva: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimlec_ml_mod_tng_cap_eva", method, uri)).await;
+    for (method, template) in [("POST", "/aimlec-ml-mtce/v1/request")] {
+        Box::pin(probe(&app, "aimlec_ml_mod_tng_cap_eva", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_19() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_aimle_client_registration::server::AimlesAimleClientRegistrationService for S {}
     let app = sbi_ext::aimles_aimle_client_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-client-reg/v1/registrations"),
-        ("PUT", "/aimles-client-reg/v1/registrations/x1"),
-        ("DELETE", "/aimles-client-reg/v1/registrations/x1"),
+        (
+            "PUT",
+            "/aimles-client-reg/v1/registrations/{registrationId}",
+        ),
+        (
+            "DELETE",
+            "/aimles-client-reg/v1/registrations/{registrationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_aimle_client_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "aimles_aimle_client_registration",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -3991,83 +3922,50 @@ async fn ops_19() -> usize {
 }
 
 async fn ops_20() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_aiml_task_transfer::server::AimlesAimlTaskTransferService for S {}
     let app = sbi_ext::aimles_aiml_task_transfer::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-task-transfer/v1/assist-tt"),
         ("POST", "/aimles-task-transfer/v1/request-ctld"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_aiml_task_transfer: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_aiml_task_transfer", method, uri)).await;
+        Box::pin(probe(&app, "aimles_aiml_task_transfer", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_21() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_split_op_pipeline::server::AimlesSplitOpPipelineService for S {}
     let app = sbi_ext::aimles_split_op_pipeline::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-sopl/v1/request"),
-        ("PUT", "/aimles-sopl/v1/request/x1"),
-        ("PATCH", "/aimles-sopl/v1/request/x1"),
-        ("DELETE", "/aimles-sopl/v1/request/x1"),
+        ("PUT", "/aimles-sopl/v1/request/{requestId}"),
+        ("PATCH", "/aimles-sopl/v1/request/{requestId}"),
+        ("DELETE", "/aimles-sopl/v1/request/{requestId}"),
         ("POST", "/aimles-sopl/v1/discovery"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_split_op_pipeline: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_split_op_pipeline", method, uri)).await;
+        Box::pin(probe(&app, "aimles_split_op_pipeline", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_22() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ue_tl_model_selection_assistance::server::AimlesUeTlModelSelectionAssistanceService for S {}
     let app =
         sbi_ext::aimles_ue_tl_model_selection_assistance::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimles-ue-tl-msa/v1/assist-tlms")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ue_tl_model_selection_assistance: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/aimles-ue-tl-msa/v1/assist-tlms")] {
+        Box::pin(probe(
             &app,
             "aimles_ue_tl_model_selection_assistance",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4076,62 +3974,52 @@ async fn ops_22() -> usize {
 }
 
 async fn ops_23() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbar_management_assets::server::MbarManagementAssetsService for S {}
     let app = sbi_ext::mbar_management_assets::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/3gpp-mbar-management/v1/avatars/x1/assets"),
-        ("GET", "/3gpp-mbar-management/v1/avatars/x1/assets/x1"),
-        ("PUT", "/3gpp-mbar-management/v1/avatars/x1/assets/x1"),
-        ("DELETE", "/3gpp-mbar-management/v1/avatars/x1/assets/x1"),
+    for (method, template) in [
+        ("POST", "/3gpp-mbar-management/v1/avatars/{avatarId}/assets"),
+        (
+            "GET",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/assets/{assetId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/assets/{assetId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/assets/{assetId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbar_management_assets: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbar_management_assets", method, uri)).await;
+        Box::pin(probe(&app, "mbar_management_assets", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_24() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbar_management_associated_information::server::MbarManagementAssociatedInformationService for S {}
     let app =
         sbi_ext::mbar_management_associated_information::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-mbar-management/v1/avatars/x1/associatedInfo"),
+    for (method, template) in [
         (
             "GET",
-            "/3gpp-mbar-management/v1/avatars/x1/representations/x1/associatedInfo",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/associatedInfo",
+        ),
+        (
+            "GET",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/representations/{avatarRepresentationId}/associatedInfo",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbar_management_associated_information: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "mbar_management_associated_information",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4140,49 +4028,38 @@ async fn ops_24() -> usize {
 }
 
 async fn ops_25() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbar_management_avatar_representations::server::MbarManagementAvatarRepresentationsService for S {}
     let app =
         sbi_ext::mbar_management_avatar_representations::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-mbar-management/v1/avatars/x1/representations",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/representations",
         ),
         (
             "GET",
-            "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/representations/{avatarRepresentationId}",
         ),
         (
             "PUT",
-            "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/representations/{avatarRepresentationId}",
         ),
         (
             "PATCH",
-            "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/representations/{avatarRepresentationId}",
         ),
         (
             "DELETE",
-            "/3gpp-mbar-management/v1/avatars/x1/representations/x1",
+            "/3gpp-mbar-management/v1/avatars/{avatarId}/representations/{avatarRepresentationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbar_management_avatar_representations: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "mbar_management_avatar_representations",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4191,109 +4068,82 @@ async fn ops_25() -> usize {
 }
 
 async fn ops_26() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbar_management_avatars::server::MbarManagementAvatarsService for S {}
     let app = sbi_ext::mbar_management_avatars::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-mbar-management/v1/avatars"),
-        ("GET", "/3gpp-mbar-management/v1/avatars/x1"),
-        ("PUT", "/3gpp-mbar-management/v1/avatars/x1"),
-        ("PATCH", "/3gpp-mbar-management/v1/avatars/x1"),
-        ("DELETE", "/3gpp-mbar-management/v1/avatars/x1"),
+        ("GET", "/3gpp-mbar-management/v1/avatars/{avatarId}"),
+        ("PUT", "/3gpp-mbar-management/v1/avatars/{avatarId}"),
+        ("PATCH", "/3gpp-mbar-management/v1/avatars/{avatarId}"),
+        ("DELETE", "/3gpp-mbar-management/v1/avatars/{avatarId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbar_management_avatars: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbar_management_avatars", method, uri)).await;
+        Box::pin(probe(&app, "mbar_management_avatars", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_27() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbar_management_sessions::server::MbarManagementSessionsService for S {}
     let app = sbi_ext::mbar_management_sessions::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-mbar-management/v1/sessions"),
-        ("GET", "/3gpp-mbar-management/v1/sessions/x1"),
-        ("PUT", "/3gpp-mbar-management/v1/sessions/x1"),
-        ("DELETE", "/3gpp-mbar-management/v1/sessions/x1"),
-        ("GET", "/3gpp-mbar-management/v1/sessions/x1/token"),
-        ("POST", "/3gpp-mbar-management/v1/sessions/x1/token"),
-        ("DELETE", "/3gpp-mbar-management/v1/sessions/x1/token"),
+        ("GET", "/3gpp-mbar-management/v1/sessions/{sessionId}"),
+        ("PUT", "/3gpp-mbar-management/v1/sessions/{sessionId}"),
+        ("DELETE", "/3gpp-mbar-management/v1/sessions/{sessionId}"),
+        ("GET", "/3gpp-mbar-management/v1/sessions/{sessionId}/token"),
+        (
+            "POST",
+            "/3gpp-mbar-management/v1/sessions/{sessionId}/token",
+        ),
+        (
+            "DELETE",
+            "/3gpp-mbar-management/v1/sessions/{sessionId}/token",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbar_management_sessions: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbar_management_sessions", method, uri)).await;
+        Box::pin(probe(&app, "mbar_management_sessions", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_28() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_consumption_reporting::server::MafProvisioningConsumptionReportingService for S {}
     let app =
         sbi_ext::maf_provisioning_consumption_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/consumption-reporting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/consumption-reporting-configuration",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_consumption_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_consumption_reporting",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4302,52 +4152,41 @@ async fn ops_28() -> usize {
 }
 
 async fn ops_29() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_content_hosting::server::MafProvisioningContentHostingService for S {}
     let app = sbi_ext::maf_provisioning_content_hosting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-hosting-configuration",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-hosting-configuration",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-hosting-configuration",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-hosting-configuration",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-hosting-configuration",
         ),
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-hosting-configuration/purge",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-hosting-configuration/purge",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_content_hosting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_content_hosting",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4356,50 +4195,39 @@ async fn ops_29() -> usize {
 }
 
 async fn ops_30() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_content_preparation_templates::server::MafProvisioningContentPreparationTemplatesService for S {}
     let app = sbi_ext::maf_provisioning_content_preparation_templates::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-preparation-templates",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-preparation-templates/{contentPreparationTemplateId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-preparation-templates/{contentPreparationTemplateId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-preparation-templates/{contentPreparationTemplateId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-preparation-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-preparation-templates/{contentPreparationTemplateId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_content_preparation_templates: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_content_preparation_templates",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4408,7 +4236,6 @@ async fn ops_30() -> usize {
 }
 
 async fn ops_31() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_content_protocols::server::MafProvisioningContentProtocolsService
         for S
@@ -4416,25 +4243,15 @@ async fn ops_31() -> usize {
     }
     let app = sbi_ext::maf_provisioning_content_protocols::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [(
+    for (method, template) in [(
         "GET",
-        "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-protocols",
+        "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-protocols",
     )] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_content_protocols: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_content_protocols",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4443,52 +4260,41 @@ async fn ops_31() -> usize {
 }
 
 async fn ops_32() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_content_publishing::server::MafProvisioningContentPublishingService for S {}
     let app = sbi_ext::maf_provisioning_content_publishing::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-publishing-configuration",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-publishing-configuration",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-publishing-configuration",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-publishing-configuration",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-publishing-configuration",
         ),
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/content-publishing-configuration/purge",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/content-publishing-configuration/purge",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_content_publishing: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_content_publishing",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4497,48 +4303,37 @@ async fn ops_32() -> usize {
 }
 
 async fn ops_33() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_edge_resources::server::MafProvisioningEdgeResourcesService for S {}
     let app = sbi_ext::maf_provisioning_edge_resources::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/edge-resources-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/edge-resources-configurations/{edgeResourcesConfigurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_edge_resources: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_edge_resources",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4547,49 +4342,38 @@ async fn ops_33() -> usize {
 }
 
 async fn ops_34() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_event_data_processing::server::MafProvisioningEventDataProcessingService for S {}
     let app =
         sbi_ext::maf_provisioning_event_data_processing::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/event-data-processing-configurations",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/event-data-processing-configurations/{eventDataProcessingConfigurationId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/event-data-processing-configurations/{eventDataProcessingConfigurationId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/event-data-processing-configurations/{eventDataProcessingConfigurationId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/event-data-processing-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/event-data-processing-configurations/{eventDataProcessingConfigurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_event_data_processing: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_event_data_processing",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4598,7 +4382,6 @@ async fn ops_34() -> usize {
 }
 
 async fn ops_35() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_metrics_reporting::server::MafProvisioningMetricsReportingService
         for S
@@ -4606,43 +4389,33 @@ async fn ops_35() -> usize {
     }
     let app = sbi_ext::maf_provisioning_metrics_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/metrics-reporting-configurations/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/metrics-reporting-configurations/{metricsReportingConfigurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_metrics_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_metrics_reporting",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4651,7 +4424,6 @@ async fn ops_35() -> usize {
 }
 
 async fn ops_36() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_policy_templates::server::MafProvisioningPolicyTemplatesService
         for S
@@ -4659,43 +4431,33 @@ async fn ops_36() -> usize {
     }
     let app = sbi_ext::maf_provisioning_policy_templates::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/policy-templates",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/policy-templates/{policyTemplateId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/policy-templates/{policyTemplateId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/policy-templates/{policyTemplateId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/policy-templates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/policy-templates/{policyTemplateId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_policy_templates: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_policy_templates",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4704,36 +4466,28 @@ async fn ops_36() -> usize {
 }
 
 async fn ops_37() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_provisioning_sessions::server::MafProvisioningProvisioningSessionsService for S {}
     let app =
         sbi_ext::maf_provisioning_provisioning_sessions::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-maf-provisioning/v1/provisioning-sessions"),
         ("POST", "/3gpp-maf-provisioning/v1/provisioning-sessions"),
-        ("GET", "/3gpp-maf-provisioning/v1/provisioning-sessions/x1"),
+        (
+            "GET",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}",
+        ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_provisioning_sessions: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_provisioning_sessions",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4742,49 +4496,38 @@ async fn ops_37() -> usize {
 }
 
 async fn ops_38() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_real_time_communication::server::MafProvisioningRealTimeCommunicationService for S {}
     let app =
         sbi_ext::maf_provisioning_real_time_communication::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/rtc-configuration",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/rtc-configuration",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/rtc-configuration",
         ),
         (
             "PATCH",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/rtc-configuration",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/rtc-configuration",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/rtc-configuration",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_real_time_communication: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_real_time_communication",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4793,44 +4536,33 @@ async fn ops_38() -> usize {
 }
 
 async fn ops_39() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_provisioning_server_certificates::server::MafProvisioningServerCertificatesService for S {}
     let app = sbi_ext::maf_provisioning_server_certificates::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/certificates",
         ),
         (
             "PUT",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/certificates/{certificateId}",
         ),
         (
             "GET",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/certificates/{certificateId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-provisioning/v1/provisioning-sessions/x1/certificates/x1",
+            "/3gpp-maf-provisioning/v1/provisioning-sessions/{provisioningSessionId}/certificates/{certificateId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_provisioning_server_certificates: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_provisioning_server_certificates",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4839,31 +4571,20 @@ async fn ops_39() -> usize {
 }
 
 async fn ops_40() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_session_handling_consumption_reporting::server::MafSessionHandlingConsumptionReportingService for S {}
     let app =
         sbi_ext::maf_session_handling_consumption_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [(
+    for (method, template) in [(
         "POST",
-        "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/consumption-reporting",
+        "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/consumption-reporting",
     )] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_session_handling_consumption_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_session_handling_consumption_reporting",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4872,7 +4593,6 @@ async fn ops_40() -> usize {
 }
 
 async fn ops_41() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl
         sbi_ext::maf_session_handling_dynamic_policy::server::MafSessionHandlingDynamicPolicyService
@@ -4881,43 +4601,33 @@ async fn ops_41() -> usize {
     }
     let app = sbi_ext::maf_session_handling_dynamic_policy::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/dynamic-policies",
         ),
         (
             "GET",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/dynamic-policies/{dynamicPolicyId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/dynamic-policies/{dynamicPolicyId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/dynamic-policies/{dynamicPolicyId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/dynamic-policies/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/dynamic-policies/{dynamicPolicyId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_session_handling_dynamic_policy: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_session_handling_dynamic_policy",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4926,31 +4636,20 @@ async fn ops_41() -> usize {
 }
 
 async fn ops_42() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_session_handling_metrics_reporting::server::MafSessionHandlingMetricsReportingService for S {}
     let app =
         sbi_ext::maf_session_handling_metrics_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [(
+    for (method, template) in [(
         "POST",
-        "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/metrics-reporting/x1",
+        "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/metrics-reporting/{metricsReportingConfigurationId}",
     )] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_session_handling_metrics_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_session_handling_metrics_reporting",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -4959,57 +4658,46 @@ async fn ops_42() -> usize {
 }
 
 async fn ops_43() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_session_handling_network_assistance::server::MafSessionHandlingNetworkAssistanceService for S {}
     let app =
         sbi_ext::maf_session_handling_network_assistance::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/",
         ),
         (
             "GET",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ),
         (
             "PUT",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ),
         (
             "PATCH",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ),
         (
             "DELETE",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}",
         ),
         (
             "GET",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1/recommendation",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}/recommendation",
         ),
         (
             "POST",
-            "/3gpp-maf-session-handling/v1/provisioning-sessions/x1/network-assistance-sessions/x1/boost",
+            "/3gpp-maf-session-handling/v1/provisioning-sessions/{provisioningSessionId}/network-assistance-sessions/{naSessionId}/boost",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_session_handling_network_assistance: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_session_handling_network_assistance",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5018,32 +4706,21 @@ async fn ops_43() -> usize {
 }
 
 async fn ops_44() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::maf_session_handling_service_access_information::server::MafSessionHandlingServiceAccessInformationService for S {}
     let app = sbi_ext::maf_session_handling_service_access_information::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [(
+    for (method, template) in [(
         "GET",
-        "/3gpp-maf-session-handling/v1/service-access-information/x1",
+        "/3gpp-maf-session-handling/v1/service-access-information/{externalServiceId}",
     )] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "maf_session_handling_service_access_information: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "maf_session_handling_service_access_information",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5052,7 +4729,6 @@ async fn ops_44() -> usize {
 }
 
 async fn ops_45() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mas_configuration_content_hosting::server::MasConfigurationContentHostingService
         for S
@@ -5060,51 +4736,41 @@ async fn ops_45() -> usize {
     }
     let app = sbi_ext::mas_configuration_content_hosting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "GET",
             "/3gpp-mas-configuration/v3/content-hosting-configurations",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-hosting-configurations/x1",
+            "/3gpp-mas-configuration/v3/content-hosting-configurations/{afResourceId}",
         ),
         (
             "PUT",
-            "/3gpp-mas-configuration/v3/content-hosting-configurations/x1",
+            "/3gpp-mas-configuration/v3/content-hosting-configurations/{afResourceId}",
         ),
         (
             "DELETE",
-            "/3gpp-mas-configuration/v3/content-hosting-configurations/x1",
+            "/3gpp-mas-configuration/v3/content-hosting-configurations/{afResourceId}",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-hosting-configurations/x1/active",
+            "/3gpp-mas-configuration/v3/content-hosting-configurations/{afResourceId}/active",
         ),
         (
             "GET",
-            "/3gpp-mas-configuration/v3/content-hosting-configurations/x1/active",
+            "/3gpp-mas-configuration/v3/content-hosting-configurations/{afResourceId}/active",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-hosting-configurations/x1/purge",
+            "/3gpp-mas-configuration/v3/content-hosting-configurations/{afResourceId}/purge",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mas_configuration_content_hosting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "mas_configuration_content_hosting",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5113,46 +4779,35 @@ async fn ops_45() -> usize {
 }
 
 async fn ops_46() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mas_configuration_content_preparation_templates::server::MasConfigurationContentPreparationTemplatesService for S {}
     let app = sbi_ext::mas_configuration_content_preparation_templates::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "GET",
             "/3gpp-mas-configuration/v3/content-preparation-templates",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-preparation-templates/x1",
+            "/3gpp-mas-configuration/v3/content-preparation-templates/{afResourceId}",
         ),
         (
             "PUT",
-            "/3gpp-mas-configuration/v3/content-preparation-templates/x1",
+            "/3gpp-mas-configuration/v3/content-preparation-templates/{afResourceId}",
         ),
         (
             "DELETE",
-            "/3gpp-mas-configuration/v3/content-preparation-templates/x1",
+            "/3gpp-mas-configuration/v3/content-preparation-templates/{afResourceId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mas_configuration_content_preparation_templates: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "mas_configuration_content_preparation_templates",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5161,56 +4816,45 @@ async fn ops_46() -> usize {
 }
 
 async fn ops_47() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mas_configuration_content_publishing::server::MasConfigurationContentPublishingService for S {}
     let app = sbi_ext::mas_configuration_content_publishing::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "GET",
             "/3gpp-mas-configuration/v3/content-publishing-configurations",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-publishing-configurations/x1",
+            "/3gpp-mas-configuration/v3/content-publishing-configurations/{afResourceId}",
         ),
         (
             "PUT",
-            "/3gpp-mas-configuration/v3/content-publishing-configurations/x1",
+            "/3gpp-mas-configuration/v3/content-publishing-configurations/{afResourceId}",
         ),
         (
             "DELETE",
-            "/3gpp-mas-configuration/v3/content-publishing-configurations/x1",
+            "/3gpp-mas-configuration/v3/content-publishing-configurations/{afResourceId}",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-publishing-configurations/x1/active",
+            "/3gpp-mas-configuration/v3/content-publishing-configurations/{afResourceId}/active",
         ),
         (
             "GET",
-            "/3gpp-mas-configuration/v3/content-publishing-configurations/x1/active",
+            "/3gpp-mas-configuration/v3/content-publishing-configurations/{afResourceId}/active",
         ),
         (
             "POST",
-            "/3gpp-mas-configuration/v3/content-publishing-configurations/x1/purge",
+            "/3gpp-mas-configuration/v3/content-publishing-configurations/{afResourceId}/purge",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mas_configuration_content_publishing: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "mas_configuration_content_publishing",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5219,33 +4863,31 @@ async fn ops_47() -> usize {
 }
 
 async fn ops_48() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mas_configuration_server_certificates::server::MasConfigurationServerCertificatesService for S {}
     let app =
         sbi_ext::mas_configuration_server_certificates::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-mas-configuration/v3/certificates"),
-        ("POST", "/3gpp-mas-configuration/v3/certificates/x1"),
-        ("PUT", "/3gpp-mas-configuration/v3/certificates/x1"),
-        ("DELETE", "/3gpp-mas-configuration/v3/certificates/x1"),
+        (
+            "POST",
+            "/3gpp-mas-configuration/v3/certificates/{afResourceId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-mas-configuration/v3/certificates/{afResourceId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-mas-configuration/v3/certificates/{afResourceId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mas_configuration_server_certificates: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "mas_configuration_server_certificates",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5254,693 +4896,582 @@ async fn ops_48() -> usize {
 }
 
 async fn ops_49() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbs_user_service_announcement::server::MbsUserServiceAnnouncementService for S {}
     let app = sbi_ext::mbs_user_service_announcement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/user-service-descriptions"),
-        ("GET", "/user-service-descriptions/x1"),
+        ("GET", "/user-service-descriptions/{externalServiceId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbs_user_service_announcement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbs_user_service_announcement", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "mbs_user_service_announcement",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_50() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::chargeable_party::server::ChargeablePartyService for S {}
     let app = sbi_ext::chargeable_party::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-chargeable-party/v1/x1/transactions"),
-        ("POST", "/3gpp-chargeable-party/v1/x1/transactions"),
-        ("GET", "/3gpp-chargeable-party/v1/x1/transactions/x1"),
-        ("PATCH", "/3gpp-chargeable-party/v1/x1/transactions/x1"),
-        ("DELETE", "/3gpp-chargeable-party/v1/x1/transactions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-chargeable-party/v1/{scsAsId}/transactions"),
+        ("POST", "/3gpp-chargeable-party/v1/{scsAsId}/transactions"),
+        (
+            "GET",
+            "/3gpp-chargeable-party/v1/{scsAsId}/transactions/{transactionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-chargeable-party/v1/{scsAsId}/transactions/{transactionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-chargeable-party/v1/{scsAsId}/transactions/{transactionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "chargeable_party: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "chargeable_party", method, uri)).await;
+        Box::pin(probe(&app, "chargeable_party", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_51() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::device_triggering::server::DeviceTriggeringService for S {}
     let app = sbi_ext::device_triggering::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-device-triggering/v1/x1/transactions"),
-        ("POST", "/3gpp-device-triggering/v1/x1/transactions"),
-        ("GET", "/3gpp-device-triggering/v1/x1/transactions/x1"),
-        ("PUT", "/3gpp-device-triggering/v1/x1/transactions/x1"),
-        ("PATCH", "/3gpp-device-triggering/v1/x1/transactions/x1"),
-        ("DELETE", "/3gpp-device-triggering/v1/x1/transactions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-device-triggering/v1/{scsAsId}/transactions"),
+        ("POST", "/3gpp-device-triggering/v1/{scsAsId}/transactions"),
+        (
+            "GET",
+            "/3gpp-device-triggering/v1/{scsAsId}/transactions/{transactionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-device-triggering/v1/{scsAsId}/transactions/{transactionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-device-triggering/v1/{scsAsId}/transactions/{transactionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-device-triggering/v1/{scsAsId}/transactions/{transactionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "device_triggering: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "device_triggering", method, uri)).await;
+        Box::pin(probe(&app, "device_triggering", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_52() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ecr_control::server::EcrControlService for S {}
     let app = sbi_ext::ecr_control::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-ecr-control/v1/query"),
         ("POST", "/3gpp-ecr-control/v1/configure"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ecr_control: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ecr_control", method, uri)).await;
+        Box::pin(probe(&app, "ecr_control", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_53() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::gm_dvia_mbm_sby_mb2::server::GmDviaMbmSbyMb2Service for S {}
     let app = sbi_ext::gm_dvia_mbm_sby_mb2::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "GET",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation",
         ),
         (
             "POST",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation",
         ),
         (
             "GET",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}",
         ),
         (
             "PUT",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}",
         ),
         (
             "PATCH",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}",
         ),
         (
             "DELETE",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}",
         ),
         (
             "GET",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms",
         ),
         (
             "POST",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms",
         ),
         (
             "GET",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ),
         (
             "PUT",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ),
         (
             "PATCH",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ),
         (
             "DELETE",
-            "/3gpp-group-message-delivery-mb2/v1/x1/tmgi-allocation/x1/delivery-via-mbms/x1",
+            "/3gpp-group-message-delivery-mb2/v1/{scsAsId}/tmgi-allocation/{tmgi}/delivery-via-mbms/{transactionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "gm_dvia_mbm_sby_mb2: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "gm_dvia_mbm_sby_mb2", method, uri)).await;
+        Box::pin(probe(&app, "gm_dvia_mbm_sby_mb2", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_54() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::gm_dvia_mbm_sbyx_mb::server::GmDviaMbmSbyxMbService for S {}
     let app = sbi_ext::gm_dvia_mbm_sbyx_mb::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-group-message-delivery-xmb/v1/x1/services"),
-        ("POST", "/3gpp-group-message-delivery-xmb/v1/x1/services"),
-        ("GET", "/3gpp-group-message-delivery-xmb/v1/x1/services/x1"),
-        (
-            "DELETE",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1",
-        ),
+    for (method, template) in [
         (
             "GET",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services",
         ),
         (
             "POST",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services",
         ),
         (
             "GET",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
-        ),
-        (
-            "PUT",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
-        ),
-        (
-            "PATCH",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}",
         ),
         (
             "DELETE",
-            "/3gpp-group-message-delivery-xmb/v1/x1/services/x1/delivery-via-mbms/x1",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}",
+        ),
+        (
+            "GET",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}/delivery-via-mbms",
+        ),
+        (
+            "POST",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}/delivery-via-mbms",
+        ),
+        (
+            "GET",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}/delivery-via-mbms/{transactionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}/delivery-via-mbms/{transactionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}/delivery-via-mbms/{transactionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-group-message-delivery-xmb/v1/{scsAsId}/services/{serviceId}/delivery-via-mbms/{transactionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "gm_dvia_mbm_sbyx_mb: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "gm_dvia_mbm_sbyx_mb", method, uri)).await;
+        Box::pin(probe(&app, "gm_dvia_mbm_sbyx_mb", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_55() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msisdn_less_mo_sms::server::MsisdnLessMoSmsService for S {}
     let app = sbi_ext::msisdn_less_mo_sms::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msisdn_less_mo_sms: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msisdn_less_mo_sms", method, uri)).await;
+    for (method, template) in [("POST", "/")] {
+        Box::pin(probe(&app, "msisdn_less_mo_sms", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_56() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nidd::server::NiddService for S {}
     let app = sbi_ext::nidd::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-nidd/v1/x1/configurations"),
-        ("POST", "/3gpp-nidd/v1/x1/configurations"),
-        ("GET", "/3gpp-nidd/v1/x1/configurations/x1"),
-        ("PATCH", "/3gpp-nidd/v1/x1/configurations/x1"),
-        ("DELETE", "/3gpp-nidd/v1/x1/configurations/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-nidd/v1/{scsAsId}/configurations"),
+        ("POST", "/3gpp-nidd/v1/{scsAsId}/configurations"),
         (
             "GET",
-            "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries",
-        ),
-        (
-            "POST",
-            "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries",
-        ),
-        (
-            "GET",
-            "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
-        ),
-        (
-            "PUT",
-            "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}",
         ),
         (
             "PATCH",
-            "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}",
         ),
         (
             "DELETE",
-            "/3gpp-nidd/v1/x1/configurations/x1/downlink-data-deliveries/x1",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}",
         ),
-        ("GET", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports"),
-        ("GET", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports/x1"),
-        ("PUT", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports/x1"),
-        ("DELETE", "/3gpp-nidd/v1/x1/configurations/x1/rds-ports/x1"),
+        (
+            "GET",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries",
+        ),
+        (
+            "POST",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries",
+        ),
+        (
+            "GET",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/downlink-data-deliveries/{downlinkDataDeliveryId}",
+        ),
+        (
+            "GET",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/rds-ports",
+        ),
+        (
+            "GET",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/rds-ports/{portId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/rds-ports/{portId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-nidd/v1/{scsAsId}/configurations/{configurationId}/rds-ports/{portId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nidd: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nidd", method, uri)).await;
+        Box::pin(probe(&app, "nidd", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_57() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::np_configuration::server::NpConfigurationService for S {}
     let app = sbi_ext::np_configuration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "GET",
-            "/3gpp-network-parameter-configuration/v1/x1/configurations",
+            "/3gpp-network-parameter-configuration/v1/{scsAsId}/configurations",
         ),
         (
             "POST",
-            "/3gpp-network-parameter-configuration/v1/x1/configurations",
+            "/3gpp-network-parameter-configuration/v1/{scsAsId}/configurations",
         ),
         (
             "GET",
-            "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            "/3gpp-network-parameter-configuration/v1/{scsAsId}/configurations/{configurationId}",
         ),
         (
             "PUT",
-            "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            "/3gpp-network-parameter-configuration/v1/{scsAsId}/configurations/{configurationId}",
         ),
         (
             "PATCH",
-            "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            "/3gpp-network-parameter-configuration/v1/{scsAsId}/configurations/{configurationId}",
         ),
         (
             "DELETE",
-            "/3gpp-network-parameter-configuration/v1/x1/configurations/x1",
+            "/3gpp-network-parameter-configuration/v1/{scsAsId}/configurations/{configurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "np_configuration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "np_configuration", method, uri)).await;
+        Box::pin(probe(&app, "np_configuration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_58() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::racs_parameter_provisioning::server::RacsParameterProvisioningService for S {}
     let app = sbi_ext::racs_parameter_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-racs-pp/v1/x1/provisionings"),
-        ("POST", "/3gpp-racs-pp/v1/x1/provisionings"),
-        ("GET", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
-        ("PATCH", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
-        ("PUT", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
-        ("DELETE", "/3gpp-racs-pp/v1/x1/provisionings/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-racs-pp/v1/{scsAsId}/provisionings"),
+        ("POST", "/3gpp-racs-pp/v1/{scsAsId}/provisionings"),
+        (
+            "GET",
+            "/3gpp-racs-pp/v1/{scsAsId}/provisionings/{provisioningId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-racs-pp/v1/{scsAsId}/provisionings/{provisioningId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-racs-pp/v1/{scsAsId}/provisionings/{provisioningId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-racs-pp/v1/{scsAsId}/provisionings/{provisioningId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "racs_parameter_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "racs_parameter_provisioning", method, uri)).await;
+        Box::pin(probe(&app, "racs_parameter_provisioning", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_59() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::reporting_network_status::server::ReportingNetworkStatusService for S {}
     let app = sbi_ext::reporting_network_status::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-net-stat-report/v1/x1/subscriptions"),
-        ("POST", "/3gpp-net-stat-report/v1/x1/subscriptions"),
-        ("GET", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-net-stat-report/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-net-stat-report/v1/{scsAsId}/subscriptions"),
+        ("POST", "/3gpp-net-stat-report/v1/{scsAsId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-net-stat-report/v1/{scsAsId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-net-stat-report/v1/{scsAsId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-net-stat-report/v1/{scsAsId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-net-stat-report/v1/{scsAsId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "reporting_network_status: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "reporting_network_status", method, uri)).await;
+        Box::pin(probe(&app, "reporting_network_status", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_60() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nimsas_ims_ee::server::NimsasImsEeService for S {}
     let app = sbi_ext::nimsas_ims_ee::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nimsas-ee/v1/subscriptions"),
-        ("GET", "/nimsas-ee/v1/subscriptions/x1"),
-        ("PUT", "/nimsas-ee/v1/subscriptions/x1"),
-        ("PATCH", "/nimsas-ee/v1/subscriptions/x1"),
-        ("DELETE", "/nimsas-ee/v1/subscriptions/x1"),
+        ("GET", "/nimsas-ee/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nimsas-ee/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nimsas-ee/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nimsas-ee/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nimsas_ims_ee: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nimsas_ims_ee", method, uri)).await;
+        Box::pin(probe(&app, "nimsas_ims_ee", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_61() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nimsas_ims_parameter_provision::server::NimsasImsParameterProvisionService for S {}
     let app = sbi_ext::nimsas_ims_parameter_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("PUT", "/nimsas-ipp/v1/x1/ims-pp-data-store/x1"),
-        ("DELETE", "/nimsas-ipp/v1/x1/ims-pp-data-store/x1"),
+    for (method, template) in [
+        (
+            "PUT",
+            "/nimsas-ipp/v1/{imsUeId}/ims-pp-data-store/{afInstanceId}",
+        ),
+        (
+            "DELETE",
+            "/nimsas-ipp/v1/{imsUeId}/ims-pp-data-store/{afInstanceId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nimsas_ims_parameter_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nimsas_ims_parameter_provision", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "nimsas_ims_parameter_provision",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_62() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nimsas_ims_session_management::server::NimsasImsSessionManagementService for S {}
     let app = sbi_ext::nimsas_ims_session_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nimsas-ism/v1/ims-sessions"),
-        ("PATCH", "/nimsas-ism/v1/ims-sessions/x1"),
-        ("PUT", "/nimsas-ism/v1/ims-sessions/x1"),
-        ("DELETE", "/nimsas-ism/v1/ims-sessions/x1"),
+        ("PATCH", "/nimsas-ism/v1/ims-sessions/{sessionId}"),
+        ("PUT", "/nimsas-ism/v1/ims-sessions/{sessionId}"),
+        ("DELETE", "/nimsas-ism/v1/ims-sessions/{sessionId}"),
         ("POST", "/nimsas-ism/v1/ims-sessions/event-subscriptions"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nimsas_ims_session_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nimsas_ims_session_management", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "nimsas_ims_session_management",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_63() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nimsas_media_control::server::NimsasMediaControlService for S {}
     let app = sbi_ext::nimsas_media_control::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nimsas-mc/v1/call-sessions/x1/media-instruction")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nimsas_media_control: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nimsas_media_control", method, uri)).await;
+    for (method, template) in [(
+        "POST",
+        "/nimsas-mc/v1/call-sessions/{sessionId}/media-instruction",
+    )] {
+        Box::pin(probe(&app, "nimsas_media_control", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_64() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nimsas_session_event_control::server::NimsasSessionEventControlService for S {}
     let app = sbi_ext::nimsas_session_event_control::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nimsas-sec/v1/session-event-subscriptions")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nimsas_session_event_control: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nimsas_session_event_control", method, uri)).await;
+    for (method, template) in [("POST", "/nimsas-sec/v1/session-event-subscriptions")] {
+        Box::pin(probe(
+            &app,
+            "nimsas_session_event_control",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_65() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmf_mrm::server::NmfMrmService for S {}
     let app = sbi_ext::nmf_mrm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nmf-mrm/v1/contexts"),
-        ("PATCH", "/nmf-mrm/v1/contexts/x1"),
-        ("DELETE", "/nmf-mrm/v1/contexts/x1"),
+        ("PATCH", "/nmf-mrm/v1/contexts/{contextId}"),
+        ("DELETE", "/nmf-mrm/v1/contexts/{contextId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmf_mrm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmf_mrm", method, uri)).await;
+        Box::pin(probe(&app, "nmf_mrm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_66() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ndcsf_event_exposure::server::NdcsfEventExposureService for S {}
     let app = sbi_ext::ndcsf_event_exposure::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ndcsf-ee/v1/subscriptions"),
-        ("GET", "/ndcsf-ee/v1/subscriptions/x1"),
-        ("PUT", "/ndcsf-ee/v1/subscriptions/x1"),
-        ("PATCH", "/ndcsf-ee/v1/subscriptions/x1"),
-        ("DELETE", "/ndcsf-ee/v1/subscriptions/x1"),
+        ("GET", "/ndcsf-ee/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ndcsf-ee/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ndcsf-ee/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ndcsf-ee/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ndcsf_event_exposure: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ndcsf_event_exposure", method, uri)).await;
+        Box::pin(probe(&app, "ndcsf_event_exposure", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_67() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ndcsf_media_control::server::NdcsfMediaControlService for S {}
     let app = sbi_ext::ndcsf_media_control::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/ndcsf-mc/v1/call-sessions/x1/media-instruction")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ndcsf_media_control: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ndcsf_media_control", method, uri)).await;
+    for (method, template) in [(
+        "POST",
+        "/ndcsf-mc/v1/call-sessions/{sessionId}/media-instruction",
+    )] {
+        Box::pin(probe(&app, "ndcsf_media_control", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_68() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aef_security_api::server::AefSecurityApiService for S {}
     let app = sbi_ext::aef_security_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aef-security/v1/check-authentication"),
         ("POST", "/aef-security/v1/revoke-authorization"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aef_security_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aef_security_api", method, uri)).await;
+        Box::pin(probe(&app, "aef_security_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_69() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_api_invoker_management_api::server::CapifApiInvokerManagementApiService for S {}
     let app = sbi_ext::capif_api_invoker_management_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/api-invoker-management/v1/onboardedInvokers"),
-        ("DELETE", "/api-invoker-management/v1/onboardedInvokers/x1"),
-        ("PUT", "/api-invoker-management/v1/onboardedInvokers/x1"),
-        ("PATCH", "/api-invoker-management/v1/onboardedInvokers/x1"),
+        (
+            "DELETE",
+            "/api-invoker-management/v1/onboardedInvokers/{onboardingId}",
+        ),
+        (
+            "PUT",
+            "/api-invoker-management/v1/onboardedInvokers/{onboardingId}",
+        ),
+        (
+            "PATCH",
+            "/api-invoker-management/v1/onboardedInvokers/{onboardingId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_api_invoker_management_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "capif_api_invoker_management_api",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5949,7 +5480,6 @@ async fn ops_69() -> usize {
 }
 
 async fn ops_70() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_api_provider_management_api::server::CapifApiProviderManagementApiService
         for S
@@ -5957,28 +5487,27 @@ async fn ops_70() -> usize {
     }
     let app = sbi_ext::capif_api_provider_management_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/api-provider-management/v1/registrations"),
-        ("DELETE", "/api-provider-management/v1/registrations/x1"),
-        ("PUT", "/api-provider-management/v1/registrations/x1"),
-        ("PATCH", "/api-provider-management/v1/registrations/x1"),
+        (
+            "DELETE",
+            "/api-provider-management/v1/registrations/{registrationId}",
+        ),
+        (
+            "PUT",
+            "/api-provider-management/v1/registrations/{registrationId}",
+        ),
+        (
+            "PATCH",
+            "/api-provider-management/v1/registrations/{registrationId}",
+        ),
         ("POST", "/api-provider-management/v1/disenroll"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_api_provider_management_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "capif_api_provider_management_api",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -5987,30 +5516,19 @@ async fn ops_70() -> usize {
 }
 
 async fn ops_71() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_access_control_policy_api::server::CapifAccessControlPolicyApiService for S {}
     let app = sbi_ext::capif_access_control_policy_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [(
+    for (method, template) in [(
         "GET",
-        "/access-control-policy/v1/accessControlPolicyList/x1",
+        "/access-control-policy/v1/accessControlPolicyList/{serviceApiId}",
     )] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_access_control_policy_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "capif_access_control_policy_api",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -6019,101 +5537,66 @@ async fn ops_71() -> usize {
 }
 
 async fn ops_72() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_auditing_api::server::CapifAuditingApiService for S {}
     let app = sbi_ext::capif_auditing_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/logs/v1/apiInvocationLogs")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_auditing_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "capif_auditing_api", method, uri)).await;
+    for (method, template) in [("GET", "/logs/v1/apiInvocationLogs")] {
+        Box::pin(probe(&app, "capif_auditing_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_73() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_discover_service_api::server::CapifDiscoverServiceApiService for S {}
     let app = sbi_ext::capif_discover_service_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/service-apis/v1/allServiceAPIs")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_discover_service_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "capif_discover_service_api", method, uri)).await;
+    for (method, template) in [("GET", "/service-apis/v1/allServiceAPIs")] {
+        Box::pin(probe(&app, "capif_discover_service_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_74() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_events_api::server::CapifEventsApiService for S {}
     let app = sbi_ext::capif_events_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/capif-events/v1/x1/subscriptions"),
-        ("DELETE", "/capif-events/v1/x1/subscriptions/x1"),
-        ("PUT", "/capif-events/v1/x1/subscriptions/x1"),
-        ("PATCH", "/capif-events/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("POST", "/capif-events/v1/{subscriberId}/subscriptions"),
+        (
+            "DELETE",
+            "/capif-events/v1/{subscriberId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/capif-events/v1/{subscriberId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/capif-events/v1/{subscriberId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_events_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "capif_events_api", method, uri)).await;
+        Box::pin(probe(&app, "capif_events_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_75() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_logging_api_invocation_api::server::CapifLoggingApiInvocationApiService for S {}
     let app = sbi_ext::capif_logging_api_invocation_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/api-invocation-logs/v1/x1/logs")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_logging_api_invocation_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/api-invocation-logs/v1/{aefId}/logs")] {
+        Box::pin(probe(
             &app,
             "capif_logging_api_invocation_api",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -6122,27 +5605,16 @@ async fn ops_75() -> usize {
 }
 
 async fn ops_76() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_open_discover_service_api::server::CapifOpenDiscoverServiceApiService for S {}
     let app = sbi_ext::capif_open_discover_service_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/open-api-disc/v1/service-apis")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_open_discover_service_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/open-api-disc/v1/service-apis")] {
+        Box::pin(probe(
             &app,
             "capif_open_discover_service_api",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -6151,156 +5623,111 @@ async fn ops_76() -> usize {
 }
 
 async fn ops_77() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_publish_service_api::server::CapifPublishServiceApiService for S {}
     let app = sbi_ext::capif_publish_service_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/published-apis/v1/x1/service-apis"),
-        ("GET", "/published-apis/v1/x1/service-apis"),
-        ("GET", "/published-apis/v1/x1/service-apis/x1"),
-        ("PUT", "/published-apis/v1/x1/service-apis/x1"),
-        ("PATCH", "/published-apis/v1/x1/service-apis/x1"),
-        ("DELETE", "/published-apis/v1/x1/service-apis/x1"),
+    for (method, template) in [
+        ("POST", "/published-apis/v1/{apfId}/service-apis"),
+        ("GET", "/published-apis/v1/{apfId}/service-apis"),
+        (
+            "GET",
+            "/published-apis/v1/{apfId}/service-apis/{serviceApiId}",
+        ),
+        (
+            "PUT",
+            "/published-apis/v1/{apfId}/service-apis/{serviceApiId}",
+        ),
+        (
+            "PATCH",
+            "/published-apis/v1/{apfId}/service-apis/{serviceApiId}",
+        ),
+        (
+            "DELETE",
+            "/published-apis/v1/{apfId}/service-apis/{serviceApiId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_publish_service_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "capif_publish_service_api", method, uri)).await;
+        Box::pin(probe(&app, "capif_publish_service_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_78() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_routing_info_api::server::CapifRoutingInfoApiService for S {}
     let app = sbi_ext::capif_routing_info_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/capif-routing-info/v1/service-apis/x1")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_routing_info_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "capif_routing_info_api", method, uri)).await;
+    for (method, template) in [("GET", "/capif-routing-info/v1/service-apis/{serviceApiId}")] {
+        Box::pin(probe(&app, "capif_routing_info_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_79() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::capif_security_api::server::CapifSecurityApiService for S {}
     let app = sbi_ext::capif_security_api::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/capif-security/v1/trustedInvokers/x1"),
-        ("PUT", "/capif-security/v1/trustedInvokers/x1"),
-        ("DELETE", "/capif-security/v1/trustedInvokers/x1"),
-        ("POST", "/capif-security/v1/trustedInvokers/x1/update"),
-        ("POST", "/capif-security/v1/trustedInvokers/x1/delete"),
-        ("POST", "/capif-security/v1/securities/x1/token"),
+    for (method, template) in [
+        ("GET", "/capif-security/v1/trustedInvokers/{apiInvokerId}"),
+        ("PUT", "/capif-security/v1/trustedInvokers/{apiInvokerId}"),
+        (
+            "DELETE",
+            "/capif-security/v1/trustedInvokers/{apiInvokerId}",
+        ),
+        (
+            "POST",
+            "/capif-security/v1/trustedInvokers/{apiInvokerId}/update",
+        ),
+        (
+            "POST",
+            "/capif-security/v1/trustedInvokers/{apiInvokerId}/delete",
+        ),
+        ("POST", "/capif-security/v1/securities/{securityId}/token"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "capif_security_api: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "capif_security_api", method, uri)).await;
+        Box::pin(probe(&app, "capif_security_api", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_80() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naf_authentication::server::NafAuthenticationService for S {}
     let app = sbi_ext::naf_authentication::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/naf-auth/v1/request-auth")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naf_authentication: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naf_authentication", method, uri)).await;
+    for (method, template) in [("POST", "/naf-auth/v1/request-auth")] {
+        Box::pin(probe(&app, "naf_authentication", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_81() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_authentication::server::NnefAuthenticationService for S {}
     let app = sbi_ext::nnef_authentication::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nnef-authentication/v1/uav-authentications")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_authentication: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_authentication", method, uri)).await;
+    for (method, template) in [("POST", "/nnef-authentication/v1/uav-authentications")] {
+        Box::pin(probe(&app, "nnef_authentication", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_82() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_c2_operation_mode_management::server::UaeC2OperationModeManagementService for S {}
     let app = sbi_ext::uae_c2_operation_mode_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/uae-c2opmode-mngt/v1/initiate")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_c2_operation_mode_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/uae-c2opmode-mngt/v1/initiate")] {
+        Box::pin(probe(
             &app,
             "uae_c2_operation_mode_management",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -6309,244 +5736,164 @@ async fn ops_82() -> usize {
 }
 
 async fn ops_83() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_change_uss_management::server::UaeChangeUssManagementService for S {}
     let app = sbi_ext::uae_change_uss_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/uae-ucm/v1/policies"),
         ("POST", "/uae-ucm/v1/policies"),
-        ("GET", "/uae-ucm/v1/policies/x1"),
-        ("PUT", "/uae-ucm/v1/policies/x1"),
-        ("PATCH", "/uae-ucm/v1/policies/x1"),
-        ("DELETE", "/uae-ucm/v1/policies/x1"),
+        ("GET", "/uae-ucm/v1/policies/{policyId}"),
+        ("PUT", "/uae-ucm/v1/policies/{policyId}"),
+        ("PATCH", "/uae-ucm/v1/policies/{policyId}"),
+        ("DELETE", "/uae-ucm/v1/policies/{policyId}"),
         ("POST", "/uae-ucm/v1/request-usschange"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_change_uss_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_change_uss_management", method, uri)).await;
+        Box::pin(probe(&app, "uae_change_uss_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_84() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_daa_support::server::UaeDaaSupportService for S {}
     let app = sbi_ext::uae_daa_support::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/uae-daa/v1/policies"),
         ("POST", "/uae-daa/v1/policies"),
-        ("GET", "/uae-daa/v1/policies/x1"),
-        ("PUT", "/uae-daa/v1/policies/x1"),
-        ("PATCH", "/uae-daa/v1/policies/x1"),
-        ("DELETE", "/uae-daa/v1/policies/x1"),
+        ("GET", "/uae-daa/v1/policies/{policyId}"),
+        ("PUT", "/uae-daa/v1/policies/{policyId}"),
+        ("PATCH", "/uae-daa/v1/policies/{policyId}"),
+        ("DELETE", "/uae-daa/v1/policies/{policyId}"),
         ("POST", "/uae-daa/v1/inform-events"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_daa_support: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_daa_support", method, uri)).await;
+        Box::pin(probe(&app, "uae_daa_support", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_85() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_flight_path_monitoring::server::UaeFlightPathMonitoringService for S {}
     let app = sbi_ext::uae_flight_path_monitoring::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/uae-fpm/v1/configurations"),
         ("POST", "/uae-fpm/v1/configurations"),
-        ("GET", "/uae-fpm/v1/configurations/x1"),
-        ("PUT", "/uae-fpm/v1/configurations/x1"),
-        ("PATCH", "/uae-fpm/v1/configurations/x1"),
-        ("DELETE", "/uae-fpm/v1/configurations/x1"),
+        ("GET", "/uae-fpm/v1/configurations/{configId}"),
+        ("PUT", "/uae-fpm/v1/configurations/{configId}"),
+        ("PATCH", "/uae-fpm/v1/configurations/{configId}"),
+        ("DELETE", "/uae-fpm/v1/configurations/{configId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_flight_path_monitoring: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_flight_path_monitoring", method, uri)).await;
+        Box::pin(probe(&app, "uae_flight_path_monitoring", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_86() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_flight_route_support::server::UaeFlightRouteSupportService for S {}
     let app = sbi_ext::uae_flight_route_support::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/uae-frs/v1/fr-request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_flight_route_support: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_flight_route_support", method, uri)).await;
+    for (method, template) in [("POST", "/uae-frs/v1/fr-request")] {
+        Box::pin(probe(&app, "uae_flight_route_support", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_87() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_ntz_management::server::UaeNtzManagementService for S {}
     let app = sbi_ext::uae_ntz_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/uae-ntz/v1/configurations"),
         ("POST", "/uae-ntz/v1/configurations"),
-        ("GET", "/uae-ntz/v1/configurations/x1"),
-        ("PUT", "/uae-ntz/v1/configurations/x1"),
-        ("PATCH", "/uae-ntz/v1/configurations/x1"),
-        ("DELETE", "/uae-ntz/v1/configurations/x1"),
+        ("GET", "/uae-ntz/v1/configurations/{configId}"),
+        ("PUT", "/uae-ntz/v1/configurations/{configId}"),
+        ("PATCH", "/uae-ntz/v1/configurations/{configId}"),
+        ("DELETE", "/uae-ntz/v1/configurations/{configId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_ntz_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_ntz_management", method, uri)).await;
+        Box::pin(probe(&app, "uae_ntz_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_88() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_realtime_uav_status::server::UaeRealtimeUavStatusService for S {}
     let app = sbi_ext::uae_realtime_uav_status::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/uae-uav-status/v1/subscriptions"),
         ("POST", "/uae-uav-status/v1/subscriptions"),
-        ("GET", "/uae-uav-status/v1/subscriptions/x1"),
-        ("PUT", "/uae-uav-status/v1/subscriptions/x1"),
-        ("DELETE", "/uae-uav-status/v1/subscriptions/x1"),
+        ("GET", "/uae-uav-status/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/uae-uav-status/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/uae-uav-status/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_realtime_uav_status: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_realtime_uav_status", method, uri)).await;
+        Box::pin(probe(&app, "uae_realtime_uav_status", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_89() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uae_uav_dynamic_info::server::UaeUavDynamicInfoService for S {}
     let app = sbi_ext::uae_uav_dynamic_info::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/uae-udi/v1/subscriptions"),
         ("POST", "/uae-udi/v1/subscriptions"),
-        ("GET", "/uae-udi/v1/subscriptions/x1"),
-        ("PUT", "/uae-udi/v1/subscriptions/x1"),
-        ("PATCH", "/uae-udi/v1/subscriptions/x1"),
-        ("DELETE", "/uae-udi/v1/subscriptions/x1"),
+        ("GET", "/uae-udi/v1/subscriptions/{subscId}"),
+        ("PUT", "/uae-udi/v1/subscriptions/{subscId}"),
+        ("PATCH", "/uae-udi/v1/subscriptions/{subscId}"),
+        ("DELETE", "/uae-udi/v1/subscriptions/{subscId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uae_uav_dynamic_info: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uae_uav_dynamic_info", method, uri)).await;
+        Box::pin(probe(&app, "uae_uav_dynamic_info", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_90() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nbsp_gba::server::NbspGbaService for S {}
     let app = sbi_ext::nbsp_gba::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nbsp-gba/v1/bootstrapping-info-retrieval"),
         ("POST", "/nbsp-gba/v1/push-info-retrieval"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nbsp_gba: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nbsp_gba", method, uri)).await;
+        Box::pin(probe(&app, "nbsp_gba", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_91() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nadm_dm::server::NadmDmService for S {}
     let app = sbi_ext::nadm_dm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nadm-dm/v1/aiot-device-profile-data/x1"),
-        ("PATCH", "/nadm-dm/v1/aiot-device-profile-data/x1"),
+    for (method, template) in [
+        (
+            "GET",
+            "/nadm-dm/v1/aiot-device-profile-data/{aiotDevPermId}",
+        ),
+        (
+            "PATCH",
+            "/nadm-dm/v1/aiot-device-profile-data/{aiotDevPermId}",
+        ),
         ("GET", "/nadm-dm/v1/aiot-device-profile-data"),
         ("PATCH", "/nadm-dm/v1/aiot-device-profile-data"),
         ("POST", "/nadm-dm/v1/aiot-device-profile-data/get-dev-list"),
@@ -6554,246 +5901,147 @@ async fn ops_91() -> usize {
         ("POST", "/nadm-dm/v1/af-authorization-data/subscriptions"),
         (
             "PATCH",
-            "/nadm-dm/v1/af-authorization-data/subscriptions/x1",
+            "/nadm-dm/v1/af-authorization-data/subscriptions/{subId}",
         ),
         (
             "DELETE",
-            "/nadm-dm/v1/af-authorization-data/subscriptions/x1",
+            "/nadm-dm/v1/af-authorization-data/subscriptions/{subId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nadm_dm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nadm_dm", method, uri)).await;
+        Box::pin(probe(&app, "nadm_dm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_92() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nadm_sec::server::NadmSecService for S {}
     let app = sbi_ext::nadm_sec::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nadm-sec/v1/get-rand"),
         ("POST", "/nadm-sec/v1/get-authentication"),
         ("POST", "/nadm-sec/v1/get-session-key"),
         ("POST", "/nadm-sec/v1/get-tid"),
         ("POST", "/nadm-sec/v1/update-tid"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nadm_sec: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nadm_sec", method, uri)).await;
+        Box::pin(probe(&app, "nadm_sec", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_93() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mm_tel_call_control::server::MmTelCallControlService for S {}
     let app = sbi_ext::mm_tel_call_control::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/mmtel-callcontrol/v1/ims-sessions"),
-        ("PUT", "/mmtel-callcontrol/v1/ims-sessions/x1"),
-        ("PATCH", "/mmtel-callcontrol/v1/ims-sessions/x1"),
-        ("DELETE", "/mmtel-callcontrol/v1/ims-sessions/x1"),
+        ("PUT", "/mmtel-callcontrol/v1/ims-sessions/{sessionId}"),
+        ("PATCH", "/mmtel-callcontrol/v1/ims-sessions/{sessionId}"),
+        ("DELETE", "/mmtel-callcontrol/v1/ims-sessions/{sessionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mm_tel_call_control: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mm_tel_call_control", method, uri)).await;
+        Box::pin(probe(&app, "mm_tel_call_control", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_94() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mm_tel_call_event::server::MmTelCallEventService for S {}
     let app = sbi_ext::mm_tel_call_event::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/mmtel-callevent/v1/session-event-subscriptions")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mm_tel_call_event: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mm_tel_call_event", method, uri)).await;
+    for (method, template) in [("POST", "/mmtel-callevent/v1/session-event-subscriptions")] {
+        Box::pin(probe(&app, "mm_tel_call_event", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_95() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mm_tel_dc_app_call::server::MmTelDcAppCallService for S {}
     let app = sbi_ext::mm_tel_dc_app_call::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/mmtel-dcappcall/v1/dccall"),
         ("POST", "/mmtel-dcappcall/v1/update-dc-media"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mm_tel_dc_app_call: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mm_tel_dc_app_call", method, uri)).await;
+        Box::pin(probe(&app, "mm_tel_dc_app_call", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_96() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mm_tel_dc_app_management::server::MmTelDcAppManagementService for S {}
     let app = sbi_ext::mm_tel_dc_app_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/mmtel-dcappmgmt/v1/dcapps/configure"),
         ("POST", "/mmtel-dcappmgmt/v1/dcapps/update"),
         ("POST", "/mmtel-dcappmgmt/v1/dcapps/delete"),
         ("POST", "/mmtel-dcappmgmt/v1/dcapps/retrieval"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mm_tel_dc_app_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mm_tel_dc_app_management", method, uri)).await;
+        Box::pin(probe(&app, "mm_tel_dc_app_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_97() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_fault_diagnosis::server::NsceFaultDiagnosisService for S {}
     let app = sbi_ext::nsce_fault_diagnosis::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-fd/v1/subscriptions"),
-        ("GET", "/nsce-fd/v1/subscriptions/x1"),
-        ("PUT", "/nsce-fd/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-fd/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-fd/v1/subscriptions/x1"),
+        ("GET", "/nsce-fd/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-fd/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-fd/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-fd/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_fault_diagnosis: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_fault_diagnosis", method, uri)).await;
+        Box::pin(probe(&app, "nsce_fault_diagnosis", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_98() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_info_collection::server::NsceInfoCollectionService for S {}
     let app = sbi_ext::nsce_info_collection::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-ic/v1/subscriptions"),
-        ("GET", "/nsce-ic/v1/subscriptions/x1"),
-        ("PUT", "/nsce-ic/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-ic/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-ic/v1/subscriptions/x1"),
+        ("GET", "/nsce-ic/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-ic/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-ic/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-ic/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_info_collection: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_info_collection", method, uri)).await;
+        Box::pin(probe(&app, "nsce_info_collection", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_99() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_inter_plmn_continuity::server::NsceInterPlmnContinuityService for S {}
     let app = sbi_ext::nsce_inter_plmn_continuity::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nsce-ipc/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_inter_plmn_continuity: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_inter_plmn_continuity", method, uri)).await;
+    for (method, template) in [("POST", "/nsce-ipc/v1/request")] {
+        Box::pin(probe(&app, "nsce_inter_plmn_continuity", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_100() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_management_service_discovery::server::NsceManagementServiceDiscoveryService
         for S
@@ -6801,28 +6049,18 @@ async fn ops_100() -> usize {
     }
     let app = sbi_ext::nsce_management_service_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-msd/v1/subscriptions"),
-        ("GET", "/nsce-msd/v1/subscriptions/x1"),
-        ("PUT", "/nsce-msd/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-msd/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-msd/v1/subscriptions/x1"),
+        ("GET", "/nsce-msd/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-msd/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-msd/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-msd/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_management_service_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "nsce_management_service_discovery",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -6831,363 +6069,241 @@ async fn ops_100() -> usize {
 }
 
 async fn ops_101() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_multi_slices_optimization::server::NsceMultiSlicesOptimizationService for S {}
     let app = sbi_ext::nsce_multi_slices_optimization::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nsce-mso/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_multi_slices_optimization: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_multi_slices_optimization", method, uri)).await;
+    for (method, template) in [("POST", "/nsce-mso/v1/request")] {
+        Box::pin(probe(
+            &app,
+            "nsce_multi_slices_optimization",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_102() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_ns_allocation::server::NsceNsAllocationService for S {}
     let app = sbi_ext::nsce_ns_allocation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nsce-nsa/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_ns_allocation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_ns_allocation", method, uri)).await;
+    for (method, template) in [("POST", "/nsce-nsa/v1/request")] {
+        Box::pin(probe(&app, "nsce_ns_allocation", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_103() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_ns_diagnostics::server::NsceNsDiagnosticsService for S {}
     let app = sbi_ext::nsce_ns_diagnostics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nsce-nsd/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_ns_diagnostics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_ns_diagnostics", method, uri)).await;
+    for (method, template) in [("POST", "/nsce-nsd/v1/request")] {
+        Box::pin(probe(&app, "nsce_ns_diagnostics", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_104() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_ns_info_delivery::server::NsceNsInfoDeliveryService for S {}
     let app = sbi_ext::nsce_ns_info_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/nsce-nsid/v1/slice-info-sets"),
         ("POST", "/nsce-nsid/v1/slice-info-sets/deliver"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_ns_info_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_ns_info_delivery", method, uri)).await;
+        Box::pin(probe(&app, "nsce_ns_info_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_105() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_ns_optimization::server::NsceNsOptimizationService for S {}
     let app = sbi_ext::nsce_ns_optimization::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-nso/v1/subscriptions"),
-        ("GET", "/nsce-nso/v1/subscriptions/x1"),
-        ("PUT", "/nsce-nso/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-nso/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-nso/v1/subscriptions/x1"),
+        ("GET", "/nsce-nso/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-nso/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-nso/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-nso/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_ns_optimization: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_ns_optimization", method, uri)).await;
+        Box::pin(probe(&app, "nsce_ns_optimization", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_106() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_net_slice_life_cycle_mngt::server::NsceNetSliceLifeCycleMngtService for S {}
     let app = sbi_ext::nsce_net_slice_life_cycle_mngt::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-nslcm/v1/subscriptions"),
-        ("GET", "/nsce-nslcm/v1/subscriptions/x1"),
-        ("PUT", "/nsce-nslcm/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-nslcm/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-nslcm/v1/subscriptions/x1"),
-        ("POST", "/nsce-nslcm/v1/subscriptions/x1/notify"),
+        ("GET", "/nsce-nslcm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-nslcm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-nslcm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-nslcm/v1/subscriptions/{subscriptionId}"),
+        (
+            "POST",
+            "/nsce-nslcm/v1/subscriptions/{subscriptionId}/notify",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_net_slice_life_cycle_mngt: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_net_slice_life_cycle_mngt", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "nsce_net_slice_life_cycle_mngt",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_107() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_network_slice_adaptation::server::NsceNetworkSliceAdaptationService for S {}
     let app = sbi_ext::nsce_network_slice_adaptation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/ss-nsa/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_network_slice_adaptation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_network_slice_adaptation", method, uri)).await;
+    for (method, template) in [("POST", "/ss-nsa/v1/request")] {
+        Box::pin(probe(
+            &app,
+            "nsce_network_slice_adaptation",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_108() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_perf_monitoring::server::NscePerfMonitoringService for S {}
     let app = sbi_ext::nsce_perf_monitoring::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-pam/v1/jobs"),
-        ("GET", "/nsce-pam/v1/jobs/x1"),
-        ("PUT", "/nsce-pam/v1/jobs/x1"),
-        ("PATCH", "/nsce-pam/v1/jobs/x1"),
-        ("DELETE", "/nsce-pam/v1/jobs/x1"),
+        ("GET", "/nsce-pam/v1/jobs/{jobId}"),
+        ("PUT", "/nsce-pam/v1/jobs/{jobId}"),
+        ("PATCH", "/nsce-pam/v1/jobs/{jobId}"),
+        ("DELETE", "/nsce-pam/v1/jobs/{jobId}"),
         ("POST", "/nsce-pam/v1/subscriptions"),
-        ("GET", "/nsce-pam/v1/subscriptions/x1"),
-        ("PUT", "/nsce-pam/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-pam/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-pam/v1/subscriptions/x1"),
+        ("GET", "/nsce-pam/v1/subscriptions/{subscId}"),
+        ("PUT", "/nsce-pam/v1/subscriptions/{subscId}"),
+        ("PATCH", "/nsce-pam/v1/subscriptions/{subscId}"),
+        ("DELETE", "/nsce-pam/v1/subscriptions/{subscId}"),
         ("POST", "/nsce-pam/v1/request"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_perf_monitoring: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_perf_monitoring", method, uri)).await;
+        Box::pin(probe(&app, "nsce_perf_monitoring", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_109() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_policy_management::server::NscePolicyManagementService for S {}
     let app = sbi_ext::nsce_policy_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-pm/v1/policies"),
         ("POST", "/nsce-pm/v1/policies/delete"),
-        ("GET", "/nsce-pm/v1/policies/x1"),
-        ("PUT", "/nsce-pm/v1/policies/x1"),
-        ("PATCH", "/nsce-pm/v1/policies/x1"),
+        ("GET", "/nsce-pm/v1/policies/{policyId}"),
+        ("PUT", "/nsce-pm/v1/policies/{policyId}"),
+        ("PATCH", "/nsce-pm/v1/policies/{policyId}"),
         ("POST", "/nsce-pm/v1/subscriptions"),
-        ("GET", "/nsce-pm/v1/subscriptions/x1"),
-        ("PUT", "/nsce-pm/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-pm/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-pm/v1/subscriptions/x1"),
+        ("GET", "/nsce-pm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-pm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-pm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-pm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_policy_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_policy_management", method, uri)).await;
+        Box::pin(probe(&app, "nsce_policy_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_110() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_service_continuity::server::NsceServiceContinuityService for S {}
     let app = sbi_ext::nsce_service_continuity::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-esc/v1/request"),
         ("POST", "/nsce-esc/v1/negotiate"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_service_continuity: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_service_continuity", method, uri)).await;
+        Box::pin(probe(&app, "nsce_service_continuity", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_111() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_slice_api_management::server::NsceSliceApiManagementService for S {}
     let app = sbi_ext::nsce_slice_api_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-sam/v1/configurations"),
-        ("GET", "/nsce-sam/v1/configurations/x1"),
-        ("DELETE", "/nsce-sam/v1/configurations/x1"),
-        ("POST", "/nsce-sam/v1/configurations/x1/update"),
+        ("GET", "/nsce-sam/v1/configurations/{configId}"),
+        ("DELETE", "/nsce-sam/v1/configurations/{configId}"),
+        ("POST", "/nsce-sam/v1/configurations/{configId}/update"),
         ("POST", "/nsce-sam/v1/invoke"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_slice_api_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_slice_api_management", method, uri)).await;
+        Box::pin(probe(&app, "nsce_slice_api_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_112() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_slice_comm_service::server::NsceSliceCommServiceService for S {}
     let app = sbi_ext::nsce_slice_comm_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-scs/v1/services"),
-        ("GET", "/nsce-scs/v1/services/x1"),
-        ("PUT", "/nsce-scs/v1/services/x1"),
-        ("PATCH", "/nsce-scs/v1/services/x1"),
-        ("DELETE", "/nsce-scs/v1/services/x1"),
+        ("GET", "/nsce-scs/v1/services/{servId}"),
+        ("PUT", "/nsce-scs/v1/services/{servId}"),
+        ("PATCH", "/nsce-scs/v1/services/{servId}"),
+        ("DELETE", "/nsce-scs/v1/services/{servId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_slice_comm_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsce_slice_comm_service", method, uri)).await;
+        Box::pin(probe(&app, "nsce_slice_comm_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_113() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsce_slice_req_verify_and_align::server::NsceSliceReqVerifyAndAlignService for S {}
     let app = sbi_ext::nsce_slice_req_verify_and_align::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsce-srva/v1/subscriptions"),
-        ("GET", "/nsce-srva/v1/subscriptions/x1"),
-        ("PUT", "/nsce-srva/v1/subscriptions/x1"),
-        ("PATCH", "/nsce-srva/v1/subscriptions/x1"),
-        ("DELETE", "/nsce-srva/v1/subscriptions/x1"),
+        ("GET", "/nsce-srva/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/nsce-srva/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nsce-srva/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsce-srva/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsce_slice_req_verify_and_align: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "nsce_slice_req_verify_and_align",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -7196,358 +6312,233 @@ async fn ops_113() -> usize {
 }
 
 async fn ops_114() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_s_an_discovery::server::SsSAnDiscoveryService for S {}
     let app = sbi_ext::ss_s_an_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ssan-disc/v1/spatial-anchors")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_s_an_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_s_an_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/ssan-disc/v1/spatial-anchors")] {
+        Box::pin(probe(&app, "ss_s_an_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_115() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_s_an_group_management::server::SsSAnGroupManagementService for S {}
     let app = sbi_ext::ss_s_an_group_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ssan-sangm/v1/anchor-groups"),
-        ("PUT", "/ssan-sangm/v1/anchor-groups/x1"),
-        ("PATCH", "/ssan-sangm/v1/anchor-groups/x1"),
-        ("DELETE", "/ssan-sangm/v1/anchor-groups/x1"),
+        ("PUT", "/ssan-sangm/v1/anchor-groups/{groupId}"),
+        ("PATCH", "/ssan-sangm/v1/anchor-groups/{groupId}"),
+        ("DELETE", "/ssan-sangm/v1/anchor-groups/{groupId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_s_an_group_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_s_an_group_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_s_an_group_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_116() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_s_an_management::server::SsSAnManagementService for S {}
     let app = sbi_ext::ss_s_an_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ssan-sanm/v1/anchors-lists"),
-        ("GET", "/ssan-sanm/v1/anchors-lists/x1"),
-        ("PUT", "/ssan-sanm/v1/anchors-lists/x1"),
-        ("PATCH", "/ssan-sanm/v1/anchors-lists/x1"),
-        ("DELETE", "/ssan-sanm/v1/anchors-lists/x1"),
+        ("GET", "/ssan-sanm/v1/anchors-lists/{anchorsListId}"),
+        ("PUT", "/ssan-sanm/v1/anchors-lists/{anchorsListId}"),
+        ("PATCH", "/ssan-sanm/v1/anchors-lists/{anchorsListId}"),
+        ("DELETE", "/ssan-sanm/v1/anchors-lists/{anchorsListId}"),
         ("POST", "/ssan-sanm/v1/subscriptions"),
-        ("GET", "/ssan-sanm/v1/subscriptions/x1"),
-        ("PUT", "/ssan-sanm/v1/subscriptions/x1"),
-        ("PATCH", "/ssan-sanm/v1/subscriptions/x1"),
-        ("DELETE", "/ssan-sanm/v1/subscriptions/x1"),
+        ("GET", "/ssan-sanm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ssan-sanm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ssan-sanm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ssan-sanm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_s_an_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_s_an_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_s_an_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_117() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_s_an_usage::server::SsSAnUsageService for S {}
     let app = sbi_ext::ss_s_an_usage::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ssan-usg/v1/subscriptions"),
-        ("GET", "/ssan-usg/v1/subscriptions/x1"),
-        ("PUT", "/ssan-usg/v1/subscriptions/x1"),
-        ("PATCH", "/ssan-usg/v1/subscriptions/x1"),
-        ("DELETE", "/ssan-usg/v1/subscriptions/x1"),
+        ("GET", "/ssan-usg/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ssan-usg/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ssan-usg/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ssan-usg/v1/subscriptions/{subscriptionId}"),
         ("POST", "/ssan-usg/v1/report"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_s_an_usage: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_s_an_usage", method, uri)).await;
+        Box::pin(probe(&app, "ss_s_an_usage", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_118() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_data_source_discovery::server::SsSmDataSourceDiscoveryService for S {}
     let app = sbi_ext::ss_sm_data_source_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ssm-dsdisc/v1/datasource-profiles")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_data_source_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_data_source_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/ssm-dsdisc/v1/datasource-profiles")] {
+        Box::pin(probe(&app, "ss_sm_data_source_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_119() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_data_source_subscription::server::SsSmDataSourceSubscriptionService for S {}
     let app = sbi_ext::ss_sm_data_source_subscription::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ssm-smdss/v1/subscriptions"),
-        ("GET", "/ssm-smdss/v1/subscriptions/x1"),
-        ("PUT", "/ssm-smdss/v1/subscriptions/x1"),
-        ("PATCH", "/ssm-smdss/v1/subscriptions/x1"),
-        ("DELETE", "/ssm-smdss/v1/subscriptions/x1"),
+        ("GET", "/ssm-smdss/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ssm-smdss/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ssm-smdss/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ssm-smdss/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_data_source_subscription: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_data_source_subscription", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_sm_data_source_subscription",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_120() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_discovery::server::SsSmDiscoveryService for S {}
     let app = sbi_ext::ss_sm_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ssm-disc/v1/spatial-maps")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/ssm-disc/v1/spatial-maps")] {
+        Box::pin(probe(&app, "ss_sm_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_121() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_localization::server::SsSmLocalizationService for S {}
     let app = sbi_ext::ss_sm_localization::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ssm-loc/v1/localization")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_localization: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_localization", method, uri)).await;
+    for (method, template) in [("GET", "/ssm-loc/v1/localization")] {
+        Box::pin(probe(&app, "ss_sm_localization", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_122() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_management::server::SsSmManagementService for S {}
     let app = sbi_ext::ss_sm_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ssm-smm/v1/spatial-maps"),
         ("GET", "/ssm-smm/v1/spatial-maps"),
-        ("GET", "/ssm-smm/v1/spatial-maps/x1"),
-        ("PUT", "/ssm-smm/v1/spatial-maps/x1"),
-        ("PATCH", "/ssm-smm/v1/spatial-maps/x1"),
-        ("DELETE", "/ssm-smm/v1/spatial-maps/x1"),
+        ("GET", "/ssm-smm/v1/spatial-maps/{spatialMapId}"),
+        ("PUT", "/ssm-smm/v1/spatial-maps/{spatialMapId}"),
+        ("PATCH", "/ssm-smm/v1/spatial-maps/{spatialMapId}"),
+        ("DELETE", "/ssm-smm/v1/spatial-maps/{spatialMapId}"),
         ("POST", "/ssm-smm/v1/subscriptions"),
-        ("GET", "/ssm-smm/v1/subscriptions/x1"),
-        ("PUT", "/ssm-smm/v1/subscriptions/x1"),
-        ("PATCH", "/ssm-smm/v1/subscriptions/x1"),
-        ("DELETE", "/ssm-smm/v1/subscriptions/x1"),
+        ("GET", "/ssm-smm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ssm-smm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ssm-smm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ssm-smm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_sm_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_123() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sm_smas_registration::server::SsSmSmasRegistrationService for S {}
     let app = sbi_ext::ss_sm_smas_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ssm-smasr/v1/registrations"),
-        ("GET", "/ssm-smasr/v1/registrations/x1"),
-        ("PUT", "/ssm-smasr/v1/registrations/x1"),
-        ("PATCH", "/ssm-smasr/v1/registrations/x1"),
-        ("DELETE", "/ssm-smasr/v1/registrations/x1"),
+        ("GET", "/ssm-smasr/v1/registrations/{regId}"),
+        ("PUT", "/ssm-smasr/v1/registrations/{regId}"),
+        ("PATCH", "/ssm-smasr/v1/registrations/{regId}"),
+        ("DELETE", "/ssm-smasr/v1/registrations/{regId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sm_smas_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sm_smas_registration", method, uri)).await;
+        Box::pin(probe(&app, "ss_sm_smas_registration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_124() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_aimle_client_discovery::server::AimlesAimleClientDiscoveryService for S {}
     let app = sbi_ext::aimles_aimle_client_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/aimles-disc/v1/clients")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_aimle_client_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_aimle_client_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/aimles-disc/v1/clients")] {
+        Box::pin(probe(
+            &app,
+            "aimles_aimle_client_discovery",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_125() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_aimle_client_selection::server::AimlesAimleClientSelectionService for S {}
     let app = sbi_ext::aimles_aimle_client_selection::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-sel/v1/subscriptions"),
-        ("GET", "/aimles-sel/v1/subscriptions/x1"),
-        ("PUT", "/aimles-sel/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-sel/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-sel/v1/subscriptions/x1"),
+        ("GET", "/aimles-sel/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-sel/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-sel/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aimles-sel/v1/subscriptions/{subscriptionId}"),
         ("POST", "/aimles-sel/v1/select"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_aimle_client_selection: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_aimle_client_selection", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "aimles_aimle_client_selection",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_126() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_aimle_service_operations_management::server::AimlesAimleServiceOperationsManagementService for S {}
     let app =
         sbi_ext::aimles_aimle_service_operations_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimles-opm/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_aimle_service_operations_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/aimles-opm/v1/request")] {
+        Box::pin(probe(
             &app,
             "aimles_aimle_service_operations_management",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -7556,7 +6547,6 @@ async fn ops_126() -> usize {
 }
 
 async fn ops_127() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_assisted_ml_model_selection::server::AimlesAssistedMlModelSelectionService
         for S
@@ -7564,28 +6554,21 @@ async fn ops_127() -> usize {
     }
     let app = sbi_ext::aimles_assisted_ml_model_selection::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-amlmsel/v1/subscriptions"),
-        ("GET", "/aimles-amlmsel/v1/subscriptions/x1"),
-        ("PUT", "/aimles-amlmsel/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-amlmsel/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-amlmsel/v1/subscriptions/x1"),
+        ("GET", "/aimles-amlmsel/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-amlmsel/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-amlmsel/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/aimles-amlmsel/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_assisted_ml_model_selection: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "aimles_assisted_ml_model_selection",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -7594,137 +6577,91 @@ async fn ops_127() -> usize {
 }
 
 async fn ops_128() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_context_transfer::server::AimlesContextTransferService for S {}
     let app = sbi_ext::aimles_context_transfer::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimles-ct/v1/transfer")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_context_transfer: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_context_transfer", method, uri)).await;
+    for (method, template) in [("POST", "/aimles-ct/v1/transfer")] {
+        Box::pin(probe(&app, "aimles_context_transfer", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_129() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_data_management::server::AimlesDataManagementService for S {}
     let app = sbi_ext::aimles_data_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-dm/v1/subscriptions"),
-        ("GET", "/aimles-dm/v1/subscriptions/x1"),
-        ("PUT", "/aimles-dm/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-dm/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-dm/v1/subscriptions/x1"),
+        ("GET", "/aimles-dm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-dm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-dm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aimles-dm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_data_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_data_management", method, uri)).await;
+        Box::pin(probe(&app, "aimles_data_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_130() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_fl_member::server::AimlesFlMemberService for S {}
     let app = sbi_ext::aimles_fl_member::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-flreg/v1/configurations"),
-        ("GET", "/aimles-flreg/v1/configurations/x1"),
-        ("PUT", "/aimles-flreg/v1/configurations/x1"),
-        ("PATCH", "/aimles-flreg/v1/configurations/x1"),
-        ("DELETE", "/aimles-flreg/v1/configurations/x1"),
+        ("GET", "/aimles-flreg/v1/configurations/{configurationId}"),
+        ("PUT", "/aimles-flreg/v1/configurations/{configurationId}"),
+        ("PATCH", "/aimles-flreg/v1/configurations/{configurationId}"),
+        (
+            "DELETE",
+            "/aimles-flreg/v1/configurations/{configurationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_fl_member: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_fl_member", method, uri)).await;
+        Box::pin(probe(&app, "aimles_fl_member", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_131() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_fl_member_group_support::server::AimlesFlMemberGroupSupportService for S {}
     let app = sbi_ext::aimles_fl_member_group_support::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-fl/v1/configurations"),
-        ("GET", "/aimles-fl/v1/configurations/x1"),
-        ("PUT", "/aimles-fl/v1/configurations/x1"),
-        ("PATCH", "/aimles-fl/v1/configurations/x1"),
-        ("DELETE", "/aimles-fl/v1/configurations/x1"),
+        ("GET", "/aimles-fl/v1/configurations/{configurationId}"),
+        ("PUT", "/aimles-fl/v1/configurations/{configurationId}"),
+        ("PATCH", "/aimles-fl/v1/configurations/{configurationId}"),
+        ("DELETE", "/aimles-fl/v1/configurations/{configurationId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_fl_member_group_support: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_fl_member_group_support", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "aimles_fl_member_group_support",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_132() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_hierarchical_computing_assist::server::AimlesHierarchicalComputingAssistService for S {}
     let app = sbi_ext::aimles_hierarchical_computing_assist::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimles-hca/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_hierarchical_computing_assist: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("POST", "/aimles-hca/v1/request")] {
+        Box::pin(probe(
             &app,
             "aimles_hierarchical_computing_assist",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -7733,62 +6670,40 @@ async fn ops_132() -> usize {
 }
 
 async fn ops_133() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ml_model_maintenance::server::AimlesMlModelMaintenanceService for S {}
     let app = sbi_ext::aimles_ml_model_maintenance::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-mlmm/v1/subscriptions"),
-        ("GET", "/aimles-mlmm/v1/subscriptions/x1"),
-        ("PUT", "/aimles-mlmm/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-mlmm/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-mlmm/v1/subscriptions/x1"),
+        ("GET", "/aimles-mlmm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-mlmm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-mlmm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aimles-mlmm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ml_model_maintenance: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_ml_model_maintenance", method, uri)).await;
+        Box::pin(probe(&app, "aimles_ml_model_maintenance", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_134() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ml_model_perf_evaluation::server::AimlesMlModelPerfEvaluationService for S {}
     let app = sbi_ext::aimles_ml_model_perf_evaluation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-mlmpe/v1/subscriptions"),
-        ("GET", "/aimles-mlmpe/v1/subscriptions/x1"),
-        ("PUT", "/aimles-mlmpe/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-mlmpe/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-mlmpe/v1/subscriptions/x1"),
+        ("GET", "/aimles-mlmpe/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-mlmpe/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-mlmpe/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aimles-mlmpe/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ml_model_perf_evaluation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "aimles_ml_model_perf_evaluation",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -7797,164 +6712,115 @@ async fn ops_134() -> usize {
 }
 
 async fn ops_135() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ml_model_perf_monitor::server::AimlesMlModelPerfMonitorService for S {}
     let app = sbi_ext::aimles_ml_model_perf_monitor::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-mlmpm/v1/subscriptions"),
-        ("GET", "/aimles-mlmpm/v1/subscriptions/x1"),
-        ("PUT", "/aimles-mlmpm/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-mlmpm/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-mlmpm/v1/subscriptions/x1"),
+        ("GET", "/aimles-mlmpm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-mlmpm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-mlmpm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aimles-mlmpm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ml_model_perf_monitor: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_ml_model_perf_monitor", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "aimles_ml_model_perf_monitor",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_136() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ml_model_retrieval::server::AimlesMlModelRetrievalService for S {}
     let app = sbi_ext::aimles_ml_model_retrieval::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-mlmr/v1/retrieve"),
         ("POST", "/aimles-mlmr/v1/subscriptions"),
-        ("GET", "/aimles-mlmr/v1/subscriptions/x1"),
-        ("PUT", "/aimles-mlmr/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-mlmr/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-mlmr/v1/subscriptions/x1"),
+        ("GET", "/aimles-mlmr/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aimles-mlmr/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aimles-mlmr/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aimles-mlmr/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ml_model_retrieval: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_ml_model_retrieval", method, uri)).await;
+        Box::pin(probe(&app, "aimles_ml_model_retrieval", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_137() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ml_model_training::server::AimlesMlModelTrainingService for S {}
     let app = sbi_ext::aimles_ml_model_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimles-trn/v1/request-train")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ml_model_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_ml_model_training", method, uri)).await;
+    for (method, template) in [("POST", "/aimles-trn/v1/request-train")] {
+        Box::pin(probe(&app, "aimles_ml_model_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_138() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_ml_model_update::server::AimlesMlModelUpdateService for S {}
     let app = sbi_ext::aimles_ml_model_update::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aimles-mlmupd/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_ml_model_update: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_ml_model_update", method, uri)).await;
+    for (method, template) in [("POST", "/aimles-mlmupd/v1/request")] {
+        Box::pin(probe(&app, "aimles_ml_model_update", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_139() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_server_discovery::server::AimlesServerDiscoveryService for S {}
     let app = sbi_ext::aimles_server_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/aimles-servdisc/v1/servers")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_server_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_server_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/aimles-servdisc/v1/servers")] {
+        Box::pin(probe(&app, "aimles_server_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_140() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_split_op_event::server::AimlesSplitOpEventService for S {}
     let app = sbi_ext::aimles_split_op_event::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-splitopevent/v1/subscriptions"),
-        ("GET", "/aimles-splitopevent/v1/subscriptions/x1"),
-        ("PUT", "/aimles-splitopevent/v1/subscriptions/x1"),
-        ("PATCH", "/aimles-splitopevent/v1/subscriptions/x1"),
-        ("DELETE", "/aimles-splitopevent/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/aimles-splitopevent/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/aimles-splitopevent/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/aimles-splitopevent/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/aimles-splitopevent/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_split_op_event: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aimles_split_op_event", method, uri)).await;
+        Box::pin(probe(&app, "aimles_split_op_event", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_141() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_split_op_node_registration::server::AimlesSplitOpNodeRegistrationService
         for S
@@ -7962,28 +6828,24 @@ async fn ops_141() -> usize {
     }
     let app = sbi_ext::aimles_split_op_node_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aimles-sonreg/v1/configurations"),
-        ("GET", "/aimles-sonreg/v1/configurations/x1"),
-        ("PUT", "/aimles-sonreg/v1/configurations/x1"),
-        ("PATCH", "/aimles-sonreg/v1/configurations/x1"),
-        ("DELETE", "/aimles-sonreg/v1/configurations/x1"),
+        ("GET", "/aimles-sonreg/v1/configurations/{configurationId}"),
+        ("PUT", "/aimles-sonreg/v1/configurations/{configurationId}"),
+        (
+            "PATCH",
+            "/aimles-sonreg/v1/configurations/{configurationId}",
+        ),
+        (
+            "DELETE",
+            "/aimles-sonreg/v1/configurations/{configurationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_split_op_node_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "aimles_split_op_node_registration",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -7992,27 +6854,16 @@ async fn ops_141() -> usize {
 }
 
 async fn ops_142() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aimles_tl_model_selection_assistance::server::AimlesTlModelSelectionAssistanceService for S {}
     let app = sbi_ext::aimles_tl_model_selection_assistance::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/aimles-tlmsa/v1/pre-trained-models")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aimles_tl_model_selection_assistance: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/aimles-tlmsa/v1/pre-trained-models")] {
+        Box::pin(probe(
             &app,
             "aimles_tl_model_selection_assistance",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -8021,115 +6872,71 @@ async fn ops_142() -> usize {
 }
 
 async fn ops_143() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mlr_fl_events::server::MlrFlEventsService for S {}
     let app = sbi_ext::mlr_fl_events::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/mlr-fle/v1/subscriptions"),
-        ("GET", "/mlr-fle/v1/subscriptions/x1"),
-        ("PUT", "/mlr-fle/v1/subscriptions/x1"),
-        ("PATCH", "/mlr-fle/v1/subscriptions/x1"),
-        ("DELETE", "/mlr-fle/v1/subscriptions/x1"),
+        ("GET", "/mlr-fle/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/mlr-fle/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/mlr-fle/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/mlr-fle/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mlr_fl_events: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mlr_fl_events", method, uri)).await;
+        Box::pin(probe(&app, "mlr_fl_events", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_144() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mlr_fl_member::server::MlrFlMemberService for S {}
     let app = sbi_ext::mlr_fl_member::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/mlr-fl/v1/configurations"),
-        ("GET", "/mlr-fl/v1/configurations/x1"),
-        ("PUT", "/mlr-fl/v1/configurations/x1"),
-        ("PATCH", "/mlr-fl/v1/configurations/x1"),
-        ("DELETE", "/mlr-fl/v1/configurations/x1"),
+        ("GET", "/mlr-fl/v1/configurations/{configurationId}"),
+        ("PUT", "/mlr-fl/v1/configurations/{configurationId}"),
+        ("PATCH", "/mlr-fl/v1/configurations/{configurationId}"),
+        ("DELETE", "/mlr-fl/v1/configurations/{configurationId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mlr_fl_member: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mlr_fl_member", method, uri)).await;
+        Box::pin(probe(&app, "mlr_fl_member", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_145() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mlr_ml_model_management::server::MlrMlModelManagementService for S {}
     let app = sbi_ext::mlr_ml_model_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/mlr-mlmm/v1/storages"),
         ("POST", "/mlr-mlmm/v1/storages"),
-        ("GET", "/mlr-mlmm/v1/storages/x1"),
-        ("PUT", "/mlr-mlmm/v1/storages/x1"),
-        ("PATCH", "/mlr-mlmm/v1/storages/x1"),
-        ("DELETE", "/mlr-mlmm/v1/storages/x1"),
+        ("GET", "/mlr-mlmm/v1/storages/{storageId}"),
+        ("PUT", "/mlr-mlmm/v1/storages/{storageId}"),
+        ("PATCH", "/mlr-mlmm/v1/storages/{storageId}"),
+        ("DELETE", "/mlr-mlmm/v1/storages/{storageId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mlr_ml_model_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mlr_ml_model_management", method, uri)).await;
+        Box::pin(probe(&app, "mlr_ml_model_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_146() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mlr_model_information_discovery::server::MlrModelInformationDiscoveryService for S {}
     let app = sbi_ext::mlr_model_information_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/mlr-mid/v1/models")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mlr_model_information_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/mlr-mid/v1/models")] {
+        Box::pin(probe(
             &app,
             "mlr_model_information_discovery",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -8138,181 +6945,154 @@ async fn ops_146() -> usize {
 }
 
 async fn ops_147() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_application_requirement::server::VaeApplicationRequirementService for S {}
     let app = sbi_ext::vae_application_requirement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-app-req/v1/application-requirements"),
-        ("GET", "/vae-app-req/v1/application-requirements/x1"),
-        ("DELETE", "/vae-app-req/v1/application-requirements/x1"),
+        (
+            "GET",
+            "/vae-app-req/v1/application-requirements/{requirementId}",
+        ),
+        (
+            "DELETE",
+            "/vae-app-req/v1/application-requirements/{requirementId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_application_requirement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_application_requirement", method, uri)).await;
+        Box::pin(probe(&app, "vae_application_requirement", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_148() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_dynamic_group::server::VaeDynamicGroupService for S {}
     let app = sbi_ext::vae_dynamic_group::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-dynamic-group/v1/group-configurations"),
-        ("GET", "/vae-dynamic-group/v1/group-configurations/x1"),
-        ("DELETE", "/vae-dynamic-group/v1/group-configurations/x1"),
+        (
+            "GET",
+            "/vae-dynamic-group/v1/group-configurations/{configId}",
+        ),
+        (
+            "DELETE",
+            "/vae-dynamic-group/v1/group-configurations/{configId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_dynamic_group: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_dynamic_group", method, uri)).await;
+        Box::pin(probe(&app, "vae_dynamic_group", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_149() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_file_distribution::server::VaeFileDistributionService for S {}
     let app = sbi_ext::vae_file_distribution::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-file-distribution/v1/file-distributions"),
-        ("GET", "/vae-file-distribution/v1/file-distributions/x1"),
-        ("DELETE", "/vae-file-distribution/v1/file-distributions/x1"),
+        (
+            "GET",
+            "/vae-file-distribution/v1/file-distributions/{distributionId}",
+        ),
+        (
+            "DELETE",
+            "/vae-file-distribution/v1/file-distributions/{distributionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_file_distribution: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_file_distribution", method, uri)).await;
+        Box::pin(probe(&app, "vae_file_distribution", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_150() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_hd_map_dynamic_info::server::VaeHdMapDynamicInfoService for S {}
     let app = sbi_ext::vae_hd_map_dynamic_info::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-hdmap-dynamic-info/v1/subscriptions"),
-        ("GET", "/vae-hdmap-dynamic-info/v1/subscriptions/x1"),
-        ("DELETE", "/vae-hdmap-dynamic-info/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/vae-hdmap-dynamic-info/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/vae-hdmap-dynamic-info/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_hd_map_dynamic_info: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_hd_map_dynamic_info", method, uri)).await;
+        Box::pin(probe(&app, "vae_hd_map_dynamic_info", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_151() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_message_delivery::server::VaeMessageDeliveryService for S {}
     let app = sbi_ext::vae_message_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-message-delivery/v1/subscriptions"),
-        ("GET", "/vae-message-delivery/v1/subscriptions/x1"),
-        ("PUT", "/vae-message-delivery/v1/subscriptions/x1"),
-        ("PATCH", "/vae-message-delivery/v1/subscriptions/x1"),
-        ("DELETE", "/vae-message-delivery/v1/subscriptions/x1"),
-        (
-            "POST",
-            "/vae-message-delivery/v1/subscriptions/x1/message-deliveries",
-        ),
         (
             "GET",
-            "/vae-message-delivery/v1/subscriptions/x1/message-deliveries/x1",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/vae-message-delivery/v1/subscriptions/x1/message-deliveries/x1",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "POST",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}/message-deliveries",
+        ),
+        (
+            "GET",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}/message-deliveries/{dlDeliveryId}",
+        ),
+        (
+            "DELETE",
+            "/vae-message-delivery/v1/subscriptions/{subscriptionId}/message-deliveries/{dlDeliveryId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_message_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_message_delivery", method, uri)).await;
+        Box::pin(probe(&app, "vae_message_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_152() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_pc5_provisioning_requirement::server::VaePc5ProvisioningRequirementService for S {}
     let app = sbi_ext::vae_pc5_provisioning_requirement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-pc5-prov-req/v1/subscriptions"),
-        ("GET", "/vae-pc5-prov-req/v1/subscriptions/x1"),
-        ("PUT", "/vae-pc5-prov-req/v1/subscriptions/x1"),
-        ("DELETE", "/vae-pc5-prov-req/v1/subscriptions/x1"),
+        ("GET", "/vae-pc5-prov-req/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/vae-pc5-prov-req/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/vae-pc5-prov-req/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_pc5_provisioning_requirement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "vae_pc5_provisioning_requirement",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -8321,33 +7101,22 @@ async fn ops_152() -> usize {
 }
 
 async fn ops_153() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_service_and_qo_s_control_info::server::VaeServiceAndQoSControlInfoService for S {}
     let app = sbi_ext::vae_service_and_qo_s_control_info::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-sqci/v1/subscriptions"),
-        ("GET", "/vae-sqci/v1/subscriptions/x1"),
-        ("PUT", "/vae-sqci/v1/subscriptions/x1"),
-        ("PATCH", "/vae-sqci/v1/subscriptions/x1"),
-        ("DELETE", "/vae-sqci/v1/subscriptions/x1"),
+        ("GET", "/vae-sqci/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/vae-sqci/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/vae-sqci/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/vae-sqci/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_service_and_qo_s_control_info: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "vae_service_and_qo_s_control_info",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -8356,87 +7125,66 @@ async fn ops_153() -> usize {
 }
 
 async fn ops_154() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_service_continuity::server::VaeServiceContinuityService for S {}
     let app = sbi_ext::vae_service_continuity::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/vae-service-continuity/v1/geo-areas/x1")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_service_continuity: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_service_continuity", method, uri)).await;
+    for (method, template) in [("GET", "/vae-service-continuity/v1/geo-areas/{geoId}")] {
+        Box::pin(probe(&app, "vae_service_continuity", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_155() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_session_oriented_service::server::VaeSessionOrientedServiceService for S {}
     let app = sbi_ext::vae_session_oriented_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-session-Oriented-service/v1/subscriptions"),
-        ("GET", "/vae-session-Oriented-service/v1/subscriptions/x1"),
-        ("PUT", "/vae-session-Oriented-service/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/vae-session-Oriented-service/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/vae-session-Oriented-service/v1/subscriptions/{subscriptionId}",
+        ),
         (
             "DELETE",
-            "/vae-session-Oriented-service/v1/subscriptions/x1",
+            "/vae-session-Oriented-service/v1/subscriptions/{subscriptionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_session_oriented_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_session_oriented_service", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "vae_session_oriented_service",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_156() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_v2_p_application_requirement::server::VaeV2PApplicationRequirementService for S {}
     let app = sbi_ext::vae_v2_p_application_requirement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-v2P-app-req/v1/provisionings"),
-        ("GET", "/vae-v2P-app-req/v1/provisionings/x1"),
-        ("PUT", "/vae-v2P-app-req/v1/provisionings/x1"),
-        ("PATCH", "/vae-v2P-app-req/v1/provisionings/x1"),
-        ("DELETE", "/vae-v2P-app-req/v1/provisionings/x1"),
+        ("GET", "/vae-v2P-app-req/v1/provisionings/{provId}"),
+        ("PUT", "/vae-v2P-app-req/v1/provisionings/{provId}"),
+        ("PATCH", "/vae-v2P-app-req/v1/provisionings/{provId}"),
+        ("DELETE", "/vae-v2P-app-req/v1/provisionings/{provId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_v2_p_application_requirement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "vae_v2_p_application_requirement",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -8445,202 +7193,142 @@ async fn ops_156() -> usize {
 }
 
 async fn ops_157() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_v2_v_config_requirement::server::VaeV2VConfigRequirementService for S {}
     let app = sbi_ext::vae_v2_v_config_requirement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-v2v-config-req/v1/configurations"),
-        ("GET", "/vae-v2v-config-req/v1/configurations/x1"),
-        ("PUT", "/vae-v2v-config-req/v1/configurations/x1"),
-        ("DELETE", "/vae-v2v-config-req/v1/configurations/x1"),
+        (
+            "GET",
+            "/vae-v2v-config-req/v1/configurations/{configurationId}",
+        ),
+        (
+            "PUT",
+            "/vae-v2v-config-req/v1/configurations/{configurationId}",
+        ),
+        (
+            "DELETE",
+            "/vae-v2v-config-req/v1/configurations/{configurationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_v2_v_config_requirement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_v2_v_config_requirement", method, uri)).await;
+        Box::pin(probe(&app, "vae_v2_v_config_requirement", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_158() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vae_vru_zone_management::server::VaeVruZoneManagementService for S {}
     let app = sbi_ext::vae_vru_zone_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/vae-vzm/v1/subscriptions"),
-        ("GET", "/vae-vzm/v1/subscriptions/x1"),
-        ("PUT", "/vae-vzm/v1/subscriptions/x1"),
-        ("PATCH", "/vae-vzm/v1/subscriptions/x1"),
-        ("DELETE", "/vae-vzm/v1/subscriptions/x1"),
+        ("GET", "/vae-vzm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/vae-vzm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/vae-vzm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/vae-vzm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vae_vru_zone_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vae_vru_zone_management", method, uri)).await;
+        Box::pin(probe(&app, "vae_vru_zone_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_159() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudm_mt::server::NudmMtService for S {}
     let app = sbi_ext::nudm_mt::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nudm-mt/v1/x1"),
-        ("POST", "/nudm-mt/v1/x1/loc-info/provide-loc-info"),
+    for (method, template) in [
+        ("GET", "/nudm-mt/v1/{supi}"),
+        ("POST", "/nudm-mt/v1/{supi}/loc-info/provide-loc-info"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudm_mt: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudm_mt", method, uri)).await;
+        Box::pin(probe(&app, "nudm_mt", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_160() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudm_rsds::server::NudmRsdsService for S {}
     let app = sbi_ext::nudm_rsds::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nudm-rsds/v1/x1/sm-delivery-status")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudm_rsds: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudm_rsds", method, uri)).await;
+    for (method, template) in [("POST", "/nudm-rsds/v1/{ueIdentity}/sm-delivery-status")] {
+        Box::pin(probe(&app, "nudm_rsds", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_161() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudm_ueid::server::NudmUeidService for S {}
     let app = sbi_ext::nudm_ueid::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nudm-ueid/v1/deconceal")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudm_ueid: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudm_ueid", method, uri)).await;
+    for (method, template) in [("POST", "/nudm-ueid/v1/deconceal")] {
+        Box::pin(probe(&app, "nudm_ueid", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_162() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudr_dr::server::NudrDrService for S {}
     let app = sbi_ext::nudr_dr::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nudr-dr/v2/data-restoration-events")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudr_dr: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudr_dr", method, uri)).await;
+    for (method, template) in [("POST", "/nudr-dr/v2/data-restoration-events")] {
+        Box::pin(probe(&app, "nudr_dr", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_163() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudr_group_i_dmap::server::NudrGroupIDmapService for S {}
     let app = sbi_ext::nudr_group_i_dmap::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/nudr-group-id-map/v1/nf-group-ids"),
         ("POST", "/nudr-group-id-map/v1/nf-group-ids/subscriptions"),
-        ("GET", "/nudr-group-id-map/v1/nf-group-ids/subscriptions/x1"),
+        (
+            "GET",
+            "/nudr-group-id-map/v1/nf-group-ids/subscriptions/{subscriptionId}",
+        ),
         (
             "PATCH",
-            "/nudr-group-id-map/v1/nf-group-ids/subscriptions/x1",
+            "/nudr-group-id-map/v1/nf-group-ids/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/nudr-group-id-map/v1/nf-group-ids/subscriptions/x1",
+            "/nudr-group-id-map/v1/nf-group-ids/subscriptions/{subscriptionId}",
         ),
         ("GET", "/nudr-group-id-map/v1/routing-ids"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudr_group_i_dmap: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudr_group_i_dmap", method, uri)).await;
+        Box::pin(probe(&app, "nudr_group_i_dmap", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_164() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::aiot_data::server::AiotDataService for S {}
     let app = sbi_ext::aiot_data::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nudr-dr/v2/aiot-data/aiot-device-profile-data/x1"),
-        ("PATCH", "/nudr-dr/v2/aiot-data/aiot-device-profile-data/x1"),
+    for (method, template) in [
+        (
+            "GET",
+            "/nudr-dr/v2/aiot-data/aiot-device-profile-data/{aiotDevPermId}",
+        ),
+        (
+            "PATCH",
+            "/nudr-dr/v2/aiot-data/aiot-device-profile-data/{aiotDevPermId}",
+        ),
         ("GET", "/nudr-dr/v2/aiot-data/aiot-device-profile-data"),
         ("PATCH", "/nudr-dr/v2/aiot-data/aiot-device-profile-data"),
         ("GET", "/nudr-dr/v2/aiot-data/af-authorization-data"),
@@ -8650,119 +7338,91 @@ async fn ops_164() -> usize {
         ),
         (
             "PATCH",
-            "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions/x1",
+            "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions/{subId}",
         ),
         (
             "DELETE",
-            "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions/x1",
+            "/nudr-dr/v2/aiot-data/af-authorization-data/subscriptions/{subId}",
         ),
-        ("GET", "/nudr-dr/v2/aiot-data/tid-info-store/x1"),
-        ("PATCH", "/nudr-dr/v2/aiot-data/tid-info-store/x1"),
+        (
+            "GET",
+            "/nudr-dr/v2/aiot-data/tid-info-store/{aiotDevPermId}",
+        ),
+        (
+            "PATCH",
+            "/nudr-dr/v2/aiot-data/tid-info-store/{aiotDevPermId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "aiot_data: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "aiot_data", method, uri)).await;
+        Box::pin(probe(&app, "aiot_data", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_165() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nausf_ue_authentication::server::NausfUeAuthenticationService for S {}
     let app = sbi_ext::nausf_ue_authentication::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nausf-auth/v1/ue-authentications"),
         ("POST", "/nausf-auth/v1/ue-authentications/deregister"),
         (
             "PUT",
-            "/nausf-auth/v1/ue-authentications/x1/5g-aka-confirmation",
+            "/nausf-auth/v1/ue-authentications/{authCtxId}/5g-aka-confirmation",
         ),
         (
             "DELETE",
-            "/nausf-auth/v1/ue-authentications/x1/5g-aka-confirmation",
+            "/nausf-auth/v1/ue-authentications/{authCtxId}/5g-aka-confirmation",
         ),
-        ("POST", "/nausf-auth/v1/ue-authentications/x1/eap-session"),
-        ("DELETE", "/nausf-auth/v1/ue-authentications/x1/eap-session"),
+        (
+            "POST",
+            "/nausf-auth/v1/ue-authentications/{authCtxId}/eap-session",
+        ),
+        (
+            "DELETE",
+            "/nausf-auth/v1/ue-authentications/{authCtxId}/eap-session",
+        ),
         ("POST", "/nausf-auth/v1/rg-authentications"),
         ("POST", "/nausf-auth/v1/prose-authentications"),
-        ("POST", "/nausf-auth/v1/prose-authentications/x1/prose-auth"),
+        (
+            "POST",
+            "/nausf-auth/v1/prose-authentications/{authCtxId}/prose-auth",
+        ),
         (
             "DELETE",
-            "/nausf-auth/v1/prose-authentications/x1/prose-auth",
+            "/nausf-auth/v1/prose-authentications/{authCtxId}/prose-auth",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nausf_ue_authentication: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nausf_ue_authentication", method, uri)).await;
+        Box::pin(probe(&app, "nausf_ue_authentication", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_166() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnrf_bootstrapping::server::NnrfBootstrappingService for S {}
     let app = sbi_ext::nnrf_bootstrapping::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/bootstrapping")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnrf_bootstrapping: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnrf_bootstrapping", method, uri)).await;
+    for (method, template) in [("GET", "/bootstrapping")] {
+        Box::pin(probe(&app, "nnrf_bootstrapping", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_167() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::n5g_eir_equipment_identity_check::server::N5gEirEquipmentIdentityCheckService for S {}
     let app = sbi_ext::n5g_eir_equipment_identity_check::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/n5g-eir-eic/v1/equipment-status")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "n5g_eir_equipment_identity_check: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/n5g-eir-eic/v1/equipment-status")] {
+        Box::pin(probe(
             &app,
             "n5g_eir_equipment_identity_check",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -8771,1558 +7431,1253 @@ async fn ops_167() -> usize {
 }
 
 async fn ops_168() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::namf_a_io_t::server::NamfAIoTService for S {}
     let app = sbi_ext::namf_a_io_t::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/namf-aiot/v1/transfer"),
-        ("GET", "/namf-aiot/v1/x1/ue-reader-info"),
+        ("GET", "/namf-aiot/v1/{supi}/ue-reader-info"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "namf_a_io_t: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "namf_a_io_t", method, uri)).await;
+        Box::pin(probe(&app, "namf_a_io_t", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_169() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::namf_mbs_broadcast::server::NamfMbsBroadcastService for S {}
     let app = sbi_ext::namf_mbs_broadcast::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/namf-mbs-bc/v1/mbs-contexts"),
-        ("DELETE", "/namf-mbs-bc/v1/mbs-contexts/x1"),
-        ("POST", "/namf-mbs-bc/v1/mbs-contexts/x1/update"),
+        ("DELETE", "/namf-mbs-bc/v1/mbs-contexts/{mbsContextRef}"),
+        (
+            "POST",
+            "/namf-mbs-bc/v1/mbs-contexts/{mbsContextRef}/update",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "namf_mbs_broadcast: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "namf_mbs_broadcast", method, uri)).await;
+        Box::pin(probe(&app, "namf_mbs_broadcast", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_170() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::namf_mbs_communication::server::NamfMbsCommunicationService for S {}
     let app = sbi_ext::namf_mbs_communication::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/namf-mbs-comm/v1/n2-messages/transfer")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "namf_mbs_communication: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "namf_mbs_communication", method, uri)).await;
+    for (method, template) in [("POST", "/namf-mbs-comm/v1/n2-messages/transfer")] {
+        Box::pin(probe(&app, "namf_mbs_communication", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_171() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::namf_mt::server::NamfMtService for S {}
     let app = sbi_ext::namf_mt::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/namf-mt/v1/ue-contexts/x1"),
-        ("PUT", "/namf-mt/v1/ue-contexts/x1/ue-reachind"),
+    for (method, template) in [
+        ("GET", "/namf-mt/v1/ue-contexts/{ueContextId}"),
+        ("PUT", "/namf-mt/v1/ue-contexts/{ueContextId}/ue-reachind"),
         ("POST", "/namf-mt/v1/ue-contexts/enable-group-reachability"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "namf_mt: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "namf_mt", method, uri)).await;
+        Box::pin(probe(&app, "namf_mt", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_172() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::exposure_data::server::ExposureDataService for S {}
     let app = sbi_ext::exposure_data::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "PUT",
-            "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            "/nudr-dr/v2/exposure-data/{ueId}/access-and-mobility-data",
         ),
         (
             "GET",
-            "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            "/nudr-dr/v2/exposure-data/{ueId}/access-and-mobility-data",
         ),
         (
             "DELETE",
-            "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            "/nudr-dr/v2/exposure-data/{ueId}/access-and-mobility-data",
         ),
         (
             "PATCH",
-            "/nudr-dr/v2/exposure-data/x1/access-and-mobility-data",
+            "/nudr-dr/v2/exposure-data/{ueId}/access-and-mobility-data",
         ),
         (
             "PUT",
-            "/nudr-dr/v2/exposure-data/x1/session-management-data/x1",
+            "/nudr-dr/v2/exposure-data/{ueId}/session-management-data/{pduSessionId}",
         ),
         (
             "GET",
-            "/nudr-dr/v2/exposure-data/x1/session-management-data/x1",
+            "/nudr-dr/v2/exposure-data/{ueId}/session-management-data/{pduSessionId}",
         ),
         (
             "DELETE",
-            "/nudr-dr/v2/exposure-data/x1/session-management-data/x1",
+            "/nudr-dr/v2/exposure-data/{ueId}/session-management-data/{pduSessionId}",
         ),
         ("POST", "/nudr-dr/v2/exposure-data/subs-to-notify"),
-        ("PUT", "/nudr-dr/v2/exposure-data/subs-to-notify/x1"),
-        ("DELETE", "/nudr-dr/v2/exposure-data/subs-to-notify/x1"),
+        ("PUT", "/nudr-dr/v2/exposure-data/subs-to-notify/{subId}"),
+        ("DELETE", "/nudr-dr/v2/exposure-data/subs-to-notify/{subId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "exposure_data: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "exposure_data", method, uri)).await;
+        Box::pin(probe(&app, "exposure_data", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_173() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnwdaf_roaming_analytics::server::NnwdafRoamingAnalyticsService for S {}
     let app = sbi_ext::nnwdaf_roaming_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnwdaf-roaminganalytics/v1/subscriptions"),
-        ("PUT", "/nnwdaf-roaminganalytics/v1/subscriptions/x1"),
-        ("DELETE", "/nnwdaf-roaminganalytics/v1/subscriptions/x1"),
+        (
+            "PUT",
+            "/nnwdaf-roaminganalytics/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnwdaf-roaminganalytics/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnwdaf_roaming_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnwdaf_roaming_analytics", method, uri)).await;
+        Box::pin(probe(&app, "nnwdaf_roaming_analytics", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_174() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnwdaf_roaming_data::server::NnwdafRoamingDataService for S {}
     let app = sbi_ext::nnwdaf_roaming_data::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnwdaf-roamingdata/v1/subscriptions"),
-        ("PUT", "/nnwdaf-roamingdata/v1/subscriptions/x1"),
-        ("DELETE", "/nnwdaf-roamingdata/v1/subscriptions/x1"),
+        (
+            "PUT",
+            "/nnwdaf-roamingdata/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnwdaf-roamingdata/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnwdaf_roaming_data: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnwdaf_roaming_data", method, uri)).await;
+        Box::pin(probe(&app, "nnwdaf_roaming_data", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_175() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnwdaf_vfl_training::server::NnwdafVflTrainingService for S {}
     let app = sbi_ext::nnwdaf_vfl_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnwdaf-vfltraining/v1/subscriptions"),
-        ("GET", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
-        ("PUT", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
-        ("PATCH", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
-        ("DELETE", "/nnwdaf-vfltraining/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/nnwdaf-vfltraining/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nnwdaf-vfltraining/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nnwdaf-vfltraining/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnwdaf-vfltraining/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnwdaf_vfl_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnwdaf_vfl_training", method, uri)).await;
+        Box::pin(probe(&app, "nnwdaf_vfl_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_176() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nbsf_management::server::NbsfManagementService for S {}
     let app = sbi_ext::nbsf_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nbsf-management/v1/pcfBindings"),
         ("GET", "/nbsf-management/v1/pcfBindings"),
-        ("DELETE", "/nbsf-management/v1/pcfBindings/x1"),
-        ("PATCH", "/nbsf-management/v1/pcfBindings/x1"),
+        ("DELETE", "/nbsf-management/v1/pcfBindings/{bindingId}"),
+        ("PATCH", "/nbsf-management/v1/pcfBindings/{bindingId}"),
         ("POST", "/nbsf-management/v1/subscriptions"),
-        ("PUT", "/nbsf-management/v1/subscriptions/x1"),
-        ("DELETE", "/nbsf-management/v1/subscriptions/x1"),
+        ("PUT", "/nbsf-management/v1/subscriptions/{subId}"),
+        ("DELETE", "/nbsf-management/v1/subscriptions/{subId}"),
         ("POST", "/nbsf-management/v1/pcf-ue-bindings"),
         ("GET", "/nbsf-management/v1/pcf-ue-bindings"),
-        ("DELETE", "/nbsf-management/v1/pcf-ue-bindings/x1"),
-        ("PATCH", "/nbsf-management/v1/pcf-ue-bindings/x1"),
+        ("DELETE", "/nbsf-management/v1/pcf-ue-bindings/{bindingId}"),
+        ("PATCH", "/nbsf-management/v1/pcf-ue-bindings/{bindingId}"),
         ("POST", "/nbsf-management/v1/pcf-mbs-bindings"),
         ("GET", "/nbsf-management/v1/pcf-mbs-bindings"),
-        ("PATCH", "/nbsf-management/v1/pcf-mbs-bindings/x1"),
-        ("DELETE", "/nbsf-management/v1/pcf-mbs-bindings/x1"),
+        ("PATCH", "/nbsf-management/v1/pcf-mbs-bindings/{bindingId}"),
+        ("DELETE", "/nbsf-management/v1/pcf-mbs-bindings/{bindingId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nbsf_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nbsf_management", method, uri)).await;
+        Box::pin(probe(&app, "nbsf_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_177() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::acs_parameter_provision::server::AcsParameterProvisionService for S {}
     let app = sbi_ext::acs_parameter_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-acs-pp/v1/x1/subscriptions"),
-        ("POST", "/3gpp-acs-pp/v1/x1/subscriptions"),
-        ("GET", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-acs-pp/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-acs-pp/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-acs-pp/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-acs-pp/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-acs-pp/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-acs-pp/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-acs-pp/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "acs_parameter_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "acs_parameter_provision", method, uri)).await;
+        Box::pin(probe(&app, "acs_parameter_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_178() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::a_io_t::server::AIoTService for S {}
     let app = sbi_ext::a_io_t::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-aiot/v1/request-inv"),
         ("POST", "/3gpp-aiot/v1/request-cmd"),
         ("GET", "/3gpp-aiot/v1/subscriptions"),
         ("POST", "/3gpp-aiot/v1/subscriptions"),
-        ("GET", "/3gpp-aiot/v1/subscriptions/x1"),
-        ("PUT", "/3gpp-aiot/v1/subscriptions/x1"),
-        ("PATCH", "/3gpp-aiot/v1/subscriptions/x1"),
-        ("DELETE", "/3gpp-aiot/v1/subscriptions/x1"),
+        ("GET", "/3gpp-aiot/v1/subscriptions/{subscId}"),
+        ("PUT", "/3gpp-aiot/v1/subscriptions/{subscId}"),
+        ("PATCH", "/3gpp-aiot/v1/subscriptions/{subscId}"),
+        ("DELETE", "/3gpp-aiot/v1/subscriptions/{subscId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "a_io_t: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "a_io_t", method, uri)).await;
+        Box::pin(probe(&app, "a_io_t", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_179() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::asti::server::AstiService for S {}
     let app = sbi_ext::asti::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-asti/v1/x1/configurations"),
-        ("POST", "/3gpp-asti/v1/x1/configurations"),
-        ("POST", "/3gpp-asti/v1/x1/configurations/retrieve"),
-        ("GET", "/3gpp-asti/v1/x1/configurations/x1"),
-        ("PUT", "/3gpp-asti/v1/x1/configurations/x1"),
-        ("DELETE", "/3gpp-asti/v1/x1/configurations/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-asti/v1/{afId}/configurations"),
+        ("POST", "/3gpp-asti/v1/{afId}/configurations"),
+        ("POST", "/3gpp-asti/v1/{afId}/configurations/retrieve"),
+        ("GET", "/3gpp-asti/v1/{afId}/configurations/{configId}"),
+        ("PUT", "/3gpp-asti/v1/{afId}/configurations/{configId}"),
+        ("DELETE", "/3gpp-asti/v1/{afId}/configurations/{configId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "asti: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "asti", method, uri)).await;
+        Box::pin(probe(&app, "asti", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_180() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::addressing_param_provision::server::AddressingParamProvisionService for S {}
     let app = sbi_ext::addressing_param_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-addr-pp/v1/pp"),
         ("POST", "/3gpp-addr-pp/v1/pp"),
-        ("GET", "/3gpp-addr-pp/v1/pp/x1"),
-        ("PUT", "/3gpp-addr-pp/v1/pp/x1"),
-        ("PATCH", "/3gpp-addr-pp/v1/pp/x1"),
-        ("DELETE", "/3gpp-addr-pp/v1/pp/x1"),
+        ("GET", "/3gpp-addr-pp/v1/pp/{ppId}"),
+        ("PUT", "/3gpp-addr-pp/v1/pp/{ppId}"),
+        ("PATCH", "/3gpp-addr-pp/v1/pp/{ppId}"),
+        ("DELETE", "/3gpp-addr-pp/v1/pp/{ppId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "addressing_param_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "addressing_param_provision", method, uri)).await;
+        Box::pin(probe(&app, "addressing_param_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_181() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::analytics_exposure::server::AnalyticsExposureService for S {}
     let app = sbi_ext::analytics_exposure::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-analyticsexposure/v1/x1/subscriptions"),
-        ("POST", "/3gpp-analyticsexposure/v1/x1/subscriptions"),
-        ("GET", "/3gpp-analyticsexposure/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-analyticsexposure/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-analyticsexposure/v1/x1/subscriptions/x1"),
-        ("POST", "/3gpp-analyticsexposure/v1/x1/fetch"),
+    for (method, template) in [
+        ("GET", "/3gpp-analyticsexposure/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-analyticsexposure/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-analyticsexposure/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-analyticsexposure/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-analyticsexposure/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        ("POST", "/3gpp-analyticsexposure/v1/{afId}/fetch"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "analytics_exposure: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "analytics_exposure", method, uri)).await;
+        Box::pin(probe(&app, "analytics_exposure", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_182() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::applying_bdt_policy::server::ApplyingBdtPolicyService for S {}
     let app = sbi_ext::applying_bdt_policy::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-applying-bdt-policy/v1/x1/subscriptions"),
-        ("POST", "/3gpp-applying-bdt-policy/v1/x1/subscriptions"),
-        ("GET", "/3gpp-applying-bdt-policy/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-applying-bdt-policy/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-applying-bdt-policy/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-applying-bdt-policy/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-applying-bdt-policy/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-applying-bdt-policy/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-applying-bdt-policy/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-applying-bdt-policy/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "applying_bdt_policy: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "applying_bdt_policy", method, uri)).await;
+        Box::pin(probe(&app, "applying_bdt_policy", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_183() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::cag_info_param_provision::server::CagInfoParamProvisionService for S {}
     let app = sbi_ext::cag_info_param_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-caginfo-pp/v1/pp"),
         ("POST", "/3gpp-caginfo-pp/v1/pp"),
-        ("GET", "/3gpp-caginfo-pp/v1/pp/x1"),
-        ("PUT", "/3gpp-caginfo-pp/v1/pp/x1"),
-        ("PATCH", "/3gpp-caginfo-pp/v1/pp/x1"),
-        ("DELETE", "/3gpp-caginfo-pp/v1/pp/x1"),
+        ("GET", "/3gpp-caginfo-pp/v1/pp/{ppId}"),
+        ("PUT", "/3gpp-caginfo-pp/v1/pp/{ppId}"),
+        ("PATCH", "/3gpp-caginfo-pp/v1/pp/{ppId}"),
+        ("DELETE", "/3gpp-caginfo-pp/v1/pp/{ppId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "cag_info_param_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "cag_info_param_provision", method, uri)).await;
+        Box::pin(probe(&app, "cag_info_param_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_184() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::dnai_mapping::server::DnaiMappingService for S {}
     let app = sbi_ext::dnai_mapping::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-dnai-mapping/v1/x1/subscriptions"),
-        ("POST", "/3gpp-dnai-mapping/v1/x1/subscriptions"),
-        ("GET", "/3gpp-dnai-mapping/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-dnai-mapping/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-dnai-mapping/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-dnai-mapping/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-dnai-mapping/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-dnai-mapping/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "dnai_mapping: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "dnai_mapping", method, uri)).await;
+        Box::pin(probe(&app, "dnai_mapping", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_185() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::data_reporting::server::DataReportingService for S {}
     let app = sbi_ext::data_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-data-reporting/v1/sessions"),
-        ("GET", "/3gpp-data-reporting/v1/sessions/x1"),
-        ("PUT", "/3gpp-data-reporting/v1/sessions/x1"),
-        ("DELETE", "/3gpp-data-reporting/v1/sessions/x1"),
-        ("POST", "/3gpp-data-reporting/v1/sessions/x1/report"),
+        ("GET", "/3gpp-data-reporting/v1/sessions/{sessionId}"),
+        ("PUT", "/3gpp-data-reporting/v1/sessions/{sessionId}"),
+        ("DELETE", "/3gpp-data-reporting/v1/sessions/{sessionId}"),
+        (
+            "POST",
+            "/3gpp-data-reporting/v1/sessions/{sessionId}/report",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "data_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "data_reporting", method, uri)).await;
+        Box::pin(probe(&app, "data_reporting", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_186() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::data_reporting_provisioning::server::DataReportingProvisioningService for S {}
     let app = sbi_ext::data_reporting_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-data-reporting-provisioning/v1/sessions"),
-        ("GET", "/3gpp-data-reporting-provisioning/v1/sessions/x1"),
-        ("DELETE", "/3gpp-data-reporting-provisioning/v1/sessions/x1"),
-        (
-            "POST",
-            "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations",
-        ),
         (
             "GET",
-            "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
-        ),
-        (
-            "PUT",
-            "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
-        ),
-        (
-            "PATCH",
-            "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}",
         ),
         (
             "DELETE",
-            "/3gpp-data-reporting-provisioning/v1/sessions/x1/configurations/x1",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}",
+        ),
+        (
+            "POST",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}/configurations",
+        ),
+        (
+            "GET",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}/configurations/{configurationId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}/configurations/{configurationId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}/configurations/{configurationId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-data-reporting-provisioning/v1/sessions/{sessionId}/configurations/{configurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "data_reporting_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "data_reporting_provisioning", method, uri)).await;
+        Box::pin(probe(&app, "data_reporting_provisioning", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_187() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ecs_address::server::EcsAddressService for S {}
     let app = sbi_ext::ecs_address::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-ecs-address/v1/x1/configurations"),
-        ("POST", "/3gpp-ecs-address/v1/x1/configurations"),
-        ("GET", "/3gpp-ecs-address/v1/x1/configurations/x1"),
-        ("PUT", "/3gpp-ecs-address/v1/x1/configurations/x1"),
-        ("PATCH", "/3gpp-ecs-address/v1/x1/configurations/x1"),
-        ("DELETE", "/3gpp-ecs-address/v1/x1/configurations/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-ecs-address/v1/{afId}/configurations"),
+        ("POST", "/3gpp-ecs-address/v1/{afId}/configurations"),
+        (
+            "GET",
+            "/3gpp-ecs-address/v1/{afId}/configurations/{configId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-ecs-address/v1/{afId}/configurations/{configId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-ecs-address/v1/{afId}/configurations/{configId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-ecs-address/v1/{afId}/configurations/{configId}",
+        ),
         ("POST", "/3gpp-ecs-address/v1/remove-ecsaddr"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ecs_address: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ecs_address", method, uri)).await;
+        Box::pin(probe(&app, "ecs_address", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_188() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ecs_address_provision::server::EcsAddressProvisionService for S {}
     let app = sbi_ext::ecs_address_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-ecs-address-provision/v1/x1/configurations"),
-        ("POST", "/3gpp-ecs-address-provision/v1/x1/configurations"),
-        ("GET", "/3gpp-ecs-address-provision/v1/x1/configurations/x1"),
-        ("PUT", "/3gpp-ecs-address-provision/v1/x1/configurations/x1"),
+    for (method, template) in [
+        (
+            "GET",
+            "/3gpp-ecs-address-provision/v1/{afId}/configurations",
+        ),
+        (
+            "POST",
+            "/3gpp-ecs-address-provision/v1/{afId}/configurations",
+        ),
+        (
+            "GET",
+            "/3gpp-ecs-address-provision/v1/{afId}/configurations/{configurationId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-ecs-address-provision/v1/{afId}/configurations/{configurationId}",
+        ),
         (
             "DELETE",
-            "/3gpp-ecs-address-provision/v1/x1/configurations/x1",
+            "/3gpp-ecs-address-provision/v1/{afId}/configurations/{configurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ecs_address_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ecs_address_provision", method, uri)).await;
+        Box::pin(probe(&app, "ecs_address_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_189() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ims_event_exposure::server::ImsEventExposureService for S {}
     let app = sbi_ext::ims_event_exposure::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-ims-ee/v1/x1/subscriptions"),
-        ("POST", "/3gpp-ims-ee/v1/x1/subscriptions"),
-        ("GET", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-ims-ee/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-ims-ee/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-ims-ee/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-ims-ee/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-ims-ee/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-ims-ee/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-ims-ee/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ims_event_exposure: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ims_event_exposure", method, uri)).await;
+        Box::pin(probe(&app, "ims_event_exposure", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_190() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ims_param_provision::server::ImsParamProvisionService for S {}
     let app = sbi_ext::ims_param_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-ims-pp/v1/pp"),
         ("POST", "/3gpp-ims-pp/v1/pp"),
-        ("GET", "/3gpp-ims-pp/v1/pp/x1"),
-        ("PUT", "/3gpp-ims-pp/v1/pp/x1"),
-        ("PATCH", "/3gpp-ims-pp/v1/pp/x1"),
-        ("DELETE", "/3gpp-ims-pp/v1/pp/x1"),
+        ("GET", "/3gpp-ims-pp/v1/pp/{ppId}"),
+        ("PUT", "/3gpp-ims-pp/v1/pp/{ppId}"),
+        ("PATCH", "/3gpp-ims-pp/v1/pp/{ppId}"),
+        ("DELETE", "/3gpp-ims-pp/v1/pp/{ppId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ims_param_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ims_param_provision", method, uri)).await;
+        Box::pin(probe(&app, "ims_param_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_191() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ims_session_management::server::ImsSessionManagementService for S {}
     let app = sbi_ext::ims_session_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-ims-sm/v1/ims-sessions"),
         ("POST", "/3gpp-ims-sm/v1/ims-sessions"),
-        ("GET", "/3gpp-ims-sm/v1/ims-sessions/x1"),
-        ("PUT", "/3gpp-ims-sm/v1/ims-sessions/x1"),
-        ("PATCH", "/3gpp-ims-sm/v1/ims-sessions/x1"),
-        ("DELETE", "/3gpp-ims-sm/v1/ims-sessions/x1"),
+        ("GET", "/3gpp-ims-sm/v1/ims-sessions/{sessionId}"),
+        ("PUT", "/3gpp-ims-sm/v1/ims-sessions/{sessionId}"),
+        ("PATCH", "/3gpp-ims-sm/v1/ims-sessions/{sessionId}"),
+        ("DELETE", "/3gpp-ims-sm/v1/ims-sessions/{sessionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ims_session_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ims_session_management", method, uri)).await;
+        Box::pin(probe(&app, "ims_session_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_192() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::lpi_parameter_provision::server::LpiParameterProvisionService for S {}
     let app = sbi_ext::lpi_parameter_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-lpi-pp/v1/x1/provisionedLpis"),
-        ("POST", "/3gpp-lpi-pp/v1/x1/provisionedLpis"),
-        ("GET", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
-        ("PUT", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
-        ("PATCH", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
-        ("DELETE", "/3gpp-lpi-pp/v1/x1/provisionedLpis/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-lpi-pp/v1/{afId}/provisionedLpis"),
+        ("POST", "/3gpp-lpi-pp/v1/{afId}/provisionedLpis"),
+        (
+            "GET",
+            "/3gpp-lpi-pp/v1/{afId}/provisionedLpis/{provisionedLpiId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-lpi-pp/v1/{afId}/provisionedLpis/{provisionedLpiId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-lpi-pp/v1/{afId}/provisionedLpis/{provisionedLpiId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-lpi-pp/v1/{afId}/provisionedLpis/{provisionedLpiId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "lpi_parameter_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "lpi_parameter_provision", method, uri)).await;
+        Box::pin(probe(&app, "lpi_parameter_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_193() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbs_group_msg_delivery::server::MbsGroupMsgDeliveryService for S {}
     let app = sbi_ext::mbs_group_msg_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-mbs-group-msg/v1/deliveries"),
         ("POST", "/3gpp-mbs-group-msg/v1/deliveries"),
-        ("GET", "/3gpp-mbs-group-msg/v1/deliveries/x1"),
-        ("PATCH", "/3gpp-mbs-group-msg/v1/deliveries/x1"),
-        ("DELETE", "/3gpp-mbs-group-msg/v1/deliveries/x1"),
+        ("GET", "/3gpp-mbs-group-msg/v1/deliveries/{delRef}"),
+        ("PATCH", "/3gpp-mbs-group-msg/v1/deliveries/{delRef}"),
+        ("DELETE", "/3gpp-mbs-group-msg/v1/deliveries/{delRef}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbs_group_msg_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbs_group_msg_delivery", method, uri)).await;
+        Box::pin(probe(&app, "mbs_group_msg_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_194() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbs_session::server::MbsSessionService for S {}
     let app = sbi_ext::mbs_session::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-mbs-session/v1/mbs-sessions"),
-        ("PATCH", "/3gpp-mbs-session/v1/mbs-sessions/x1"),
-        ("DELETE", "/3gpp-mbs-session/v1/mbs-sessions/x1"),
-        ("GET", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions"),
-        ("POST", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions"),
-        ("GET", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions/x1"),
+        ("PATCH", "/3gpp-mbs-session/v1/mbs-sessions/{mbsSessionRef}"),
         (
             "DELETE",
-            "/3gpp-mbs-session/v1/mbs-sessions/subscriptions/x1",
+            "/3gpp-mbs-session/v1/mbs-sessions/{mbsSessionRef}",
+        ),
+        ("GET", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions"),
+        ("POST", "/3gpp-mbs-session/v1/mbs-sessions/subscriptions"),
+        (
+            "GET",
+            "/3gpp-mbs-session/v1/mbs-sessions/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-mbs-session/v1/mbs-sessions/subscriptions/{subscriptionId}",
         ),
         ("GET", "/3gpp-mbs-session/v1/mbs-pp"),
         ("POST", "/3gpp-mbs-session/v1/mbs-pp"),
-        ("GET", "/3gpp-mbs-session/v1/mbs-pp/x1"),
-        ("PUT", "/3gpp-mbs-session/v1/mbs-pp/x1"),
-        ("PATCH", "/3gpp-mbs-session/v1/mbs-pp/x1"),
-        ("DELETE", "/3gpp-mbs-session/v1/mbs-pp/x1"),
+        ("GET", "/3gpp-mbs-session/v1/mbs-pp/{mbsPpId}"),
+        ("PUT", "/3gpp-mbs-session/v1/mbs-pp/{mbsPpId}"),
+        ("PATCH", "/3gpp-mbs-session/v1/mbs-pp/{mbsPpId}"),
+        ("DELETE", "/3gpp-mbs-session/v1/mbs-pp/{mbsPpId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbs_session: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbs_session", method, uri)).await;
+        Box::pin(probe(&app, "mbs_session", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_195() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbstmgi::server::MbstmgiService for S {}
     let app = sbi_ext::mbstmgi::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-mbs-tmgi/v1/allocate"),
         ("POST", "/3gpp-mbs-tmgi/v1/deallocate"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbstmgi: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbstmgi", method, uri)).await;
+        Box::pin(probe(&app, "mbstmgi", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_196() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbs_user_data_ingest_session::server::MbsUserDataIngestSessionService for S {}
     let app = sbi_ext::mbs_user_data_ingest_session::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-mbs-ud-ingest/v1/sessions"),
         ("POST", "/3gpp-mbs-ud-ingest/v1/sessions"),
-        ("GET", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
-        ("PUT", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
-        ("PATCH", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
-        ("DELETE", "/3gpp-mbs-ud-ingest/v1/sessions/x1"),
+        ("GET", "/3gpp-mbs-ud-ingest/v1/sessions/{sessionId}"),
+        ("PUT", "/3gpp-mbs-ud-ingest/v1/sessions/{sessionId}"),
+        ("PATCH", "/3gpp-mbs-ud-ingest/v1/sessions/{sessionId}"),
+        ("DELETE", "/3gpp-mbs-ud-ingest/v1/sessions/{sessionId}"),
         ("GET", "/3gpp-mbs-ud-ingest/v1/status-subscriptions"),
         ("POST", "/3gpp-mbs-ud-ingest/v1/status-subscriptions"),
-        ("GET", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
-        ("PUT", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
-        ("PATCH", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
-        ("DELETE", "/3gpp-mbs-ud-ingest/v1/status-subscriptions/x1"),
+        (
+            "GET",
+            "/3gpp-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbs_user_data_ingest_session: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbs_user_data_ingest_session", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "mbs_user_data_ingest_session",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_197() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mbs_user_service::server::MbsUserServiceService for S {}
     let app = sbi_ext::mbs_user_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-mbs-us/v1/mbs-user-services"),
         ("POST", "/3gpp-mbs-us/v1/mbs-user-services"),
-        ("GET", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
-        ("PUT", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
-        ("PATCH", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
-        ("DELETE", "/3gpp-mbs-us/v1/mbs-user-services/x1"),
+        ("GET", "/3gpp-mbs-us/v1/mbs-user-services/{mbsUserServId}"),
+        ("PUT", "/3gpp-mbs-us/v1/mbs-user-services/{mbsUserServId}"),
+        ("PATCH", "/3gpp-mbs-us/v1/mbs-user-services/{mbsUserServId}"),
+        (
+            "DELETE",
+            "/3gpp-mbs-us/v1/mbs-user-services/{mbsUserServId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mbs_user_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mbs_user_service", method, uri)).await;
+        Box::pin(probe(&app, "mbs_user_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_198() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ms_event_exposure::server::MsEventExposureService for S {}
     let app = sbi_ext::ms_event_exposure::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-ms-event-exposure/v1/subscriptions"),
         ("POST", "/3gpp-ms-event-exposure/v1/subscriptions"),
-        ("GET", "/3gpp-ms-event-exposure/v1/subscriptions/x1"),
-        ("PUT", "/3gpp-ms-event-exposure/v1/subscriptions/x1"),
-        ("DELETE", "/3gpp-ms-event-exposure/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/3gpp-ms-event-exposure/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-ms-event-exposure/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-ms-event-exposure/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ms_event_exposure: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ms_event_exposure", method, uri)).await;
+        Box::pin(probe(&app, "ms_event_exposure", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_199() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::member_ue_selection_assistance::server::MemberUeSelectionAssistanceService for S {}
     let app = sbi_ext::member_ue_selection_assistance::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-musa/v1/x1/subscriptions"),
-        ("POST", "/3gpp-musa/v1/x1/subscriptions"),
-        ("GET", "/3gpp-musa/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-musa/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-musa/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-musa/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-musa/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-musa/v1/{afId}/subscriptions"),
+        ("GET", "/3gpp-musa/v1/{afId}/subscriptions/{subscriptionId}"),
+        ("PUT", "/3gpp-musa/v1/{afId}/subscriptions/{subscriptionId}"),
+        (
+            "PATCH",
+            "/3gpp-musa/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-musa/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "member_ue_selection_assistance: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "member_ue_selection_assistance", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "member_ue_selection_assistance",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_200() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::mo_lcs_notify::server::MoLcsNotifyService for S {}
     let app = sbi_ext::mo_lcs_notify::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/3gpp-mo-lcs-notify/v1/")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "mo_lcs_notify: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "mo_lcs_notify", method, uri)).await;
+    for (method, template) in [("POST", "/3gpp-mo-lcs-notify/v1/")] {
+        Box::pin(probe(&app, "mo_lcs_notify", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_201() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nidd_configuration_trigger::server::NiddConfigurationTriggerService for S {}
     let app = sbi_ext::nidd_configuration_trigger::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nidd_configuration_trigger: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nidd_configuration_trigger", method, uri)).await;
+    for (method, template) in [("POST", "/")] {
+        Box::pin(probe(&app, "nidd_configuration_trigger", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_202() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::pdtq_policy_negotiation::server::PdtqPolicyNegotiationService for S {}
     let app = sbi_ext::pdtq_policy_negotiation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions"),
-        ("POST", "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions"),
+    for (method, template) in [
         (
             "GET",
-            "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions/x1",
+            "/3gpp-pdtq-policy-negotiation/v1/{afId}/subscriptions",
+        ),
+        (
+            "POST",
+            "/3gpp-pdtq-policy-negotiation/v1/{afId}/subscriptions",
+        ),
+        (
+            "GET",
+            "/3gpp-pdtq-policy-negotiation/v1/{afId}/subscriptions/{subscriptionId}",
         ),
         (
             "PATCH",
-            "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions/x1",
+            "/3gpp-pdtq-policy-negotiation/v1/{afId}/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/3gpp-pdtq-policy-negotiation/v1/x1/subscriptions/x1",
+            "/3gpp-pdtq-policy-negotiation/v1/{afId}/subscriptions/{subscriptionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "pdtq_policy_negotiation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "pdtq_policy_negotiation", method, uri)).await;
+        Box::pin(probe(&app, "pdtq_policy_negotiation", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_203() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::rslppi_parameters_provisioning::server::RslppiParametersProvisioningService for S {}
     let app = sbi_ext::rslppi_parameters_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-rslppi-pp/v1/pp"),
         ("POST", "/3gpp-rslppi-pp/v1/pp"),
-        ("GET", "/3gpp-rslppi-pp/v1/pp/x1"),
-        ("PUT", "/3gpp-rslppi-pp/v1/pp/x1"),
-        ("PATCH", "/3gpp-rslppi-pp/v1/pp/x1"),
-        ("DELETE", "/3gpp-rslppi-pp/v1/pp/x1"),
+        ("GET", "/3gpp-rslppi-pp/v1/pp/{ppId}"),
+        ("PUT", "/3gpp-rslppi-pp/v1/pp/{ppId}"),
+        ("PATCH", "/3gpp-rslppi-pp/v1/pp/{ppId}"),
+        ("DELETE", "/3gpp-rslppi-pp/v1/pp/{ppId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "rslppi_parameters_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "rslppi_parameters_provisioning", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "rslppi_parameters_provisioning",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_204() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sensing_service::server::SensingServiceService for S {}
     let app = sbi_ext::sensing_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/3gpp-sensing/v1/x1/subscriptions"),
-        ("GET", "/3gpp-sensing/v1/x1/subscriptions"),
-        ("GET", "/3gpp-sensing/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-sensing/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-sensing/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-sensing/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("POST", "/3gpp-sensing/v1/{afId}/subscriptions"),
+        ("GET", "/3gpp-sensing/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-sensing/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-sensing/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-sensing/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-sensing/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sensing_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sensing_service", method, uri)).await;
+        Box::pin(probe(&app, "sensing_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_205() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::slice_param_provision::server::SliceParamProvisionService for S {}
     let app = sbi_ext::slice_param_provision::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/3gpp-slice-pp/v1/pp"),
         ("POST", "/3gpp-slice-pp/v1/pp"),
-        ("GET", "/3gpp-slice-pp/v1/pp/x1"),
-        ("PUT", "/3gpp-slice-pp/v1/pp/x1"),
-        ("PATCH", "/3gpp-slice-pp/v1/pp/x1"),
-        ("DELETE", "/3gpp-slice-pp/v1/pp/x1"),
+        ("GET", "/3gpp-slice-pp/v1/pp/{ppId}"),
+        ("PUT", "/3gpp-slice-pp/v1/pp/{ppId}"),
+        ("PATCH", "/3gpp-slice-pp/v1/pp/{ppId}"),
+        ("DELETE", "/3gpp-slice-pp/v1/pp/{ppId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "slice_param_provision: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "slice_param_provision", method, uri)).await;
+        Box::pin(probe(&app, "slice_param_provision", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_206() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::time_sync_exposure::server::TimeSyncExposureService for S {}
     let app = sbi_ext::time_sync_exposure::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-time-sync/v1/x1/subscriptions"),
-        ("POST", "/3gpp-time-sync/v1/x1/subscriptions"),
-        ("GET", "/3gpp-time-sync/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-time-sync/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-time-sync/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-time-sync/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-time-sync/v1/{afId}/subscriptions"),
         (
             "GET",
-            "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations",
-        ),
-        (
-            "POST",
-            "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations",
-        ),
-        (
-            "GET",
-            "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations/x1",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}",
         ),
         (
             "PUT",
-            "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations/x1",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/3gpp-time-sync/v1/x1/subscriptions/x1/configurations/x1",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "GET",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}/configurations",
+        ),
+        (
+            "POST",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}/configurations",
+        ),
+        (
+            "GET",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}/configurations/{instanceReference}",
+        ),
+        (
+            "PUT",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}/configurations/{instanceReference}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-time-sync/v1/{afId}/subscriptions/{subscriptionId}/configurations/{instanceReference}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "time_sync_exposure: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "time_sync_exposure", method, uri)).await;
+        Box::pin(probe(&app, "time_sync_exposure", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_207() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::uav_flight_assistance::server::UavFlightAssistanceService for S {}
     let app = sbi_ext::uav_flight_assistance::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-uav-fa/v1/x1/configurations"),
-        ("POST", "/3gpp-uav-fa/v1/x1/configurations"),
-        ("GET", "/3gpp-uav-fa/v1/x1/configurations/x1"),
-        ("PUT", "/3gpp-uav-fa/v1/x1/configurations/x1"),
-        ("PATCH", "/3gpp-uav-fa/v1/x1/configurations/x1"),
-        ("DELETE", "/3gpp-uav-fa/v1/x1/configurations/x1"),
-        ("POST", "/3gpp-uav-fa/v1/x1/retrieve"),
+    for (method, template) in [
+        ("GET", "/3gpp-uav-fa/v1/{afId}/configurations"),
+        ("POST", "/3gpp-uav-fa/v1/{afId}/configurations"),
+        (
+            "GET",
+            "/3gpp-uav-fa/v1/{afId}/configurations/{configurationId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-uav-fa/v1/{afId}/configurations/{configurationId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-uav-fa/v1/{afId}/configurations/{configurationId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-uav-fa/v1/{afId}/configurations/{configurationId}",
+        ),
+        ("POST", "/3gpp-uav-fa/v1/{afId}/retrieve"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "uav_flight_assistance: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "uav_flight_assistance", method, uri)).await;
+        Box::pin(probe(&app, "uav_flight_assistance", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_208() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ue_address::server::UeAddressService for S {}
     let app = sbi_ext::ue_address::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-ue-address/v1/retrieve"),
         ("GET", "/3gpp-ue-address/v1/subscriptions"),
         ("POST", "/3gpp-ue-address/v1/subscriptions"),
-        ("GET", "/3gpp-ue-address/v1/subscriptions/x1"),
-        ("DELETE", "/3gpp-ue-address/v1/subscriptions/x1"),
+        ("GET", "/3gpp-ue-address/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/3gpp-ue-address/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ue_address: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ue_address", method, uri)).await;
+        Box::pin(probe(&app, "ue_address", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_209() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vfl_inference::server::VflInferenceService for S {}
     let app = sbi_ext::vfl_inference::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-vfl-inference/v1/x1/subscriptions"),
-        ("POST", "/3gpp-vfl-inference/v1/x1/subscriptions"),
-        ("GET", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-vfl-inference/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-vfl-inference/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-vfl-inference/v1/{afId}/subscriptions"),
+        (
+            "GET",
+            "/3gpp-vfl-inference/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/3gpp-vfl-inference/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/3gpp-vfl-inference/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-vfl-inference/v1/{afId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vfl_inference: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vfl_inference", method, uri)).await;
+        Box::pin(probe(&app, "vfl_inference", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_210() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vflnf_discovery::server::VflnfDiscoveryService for S {}
     let app = sbi_ext::vflnf_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/3gpp-vfl-nf-discovery/v1/discover-nwdaf"),
         ("POST", "/3gpp-vfl-nf-discovery/v1/release-nwdaf"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vflnf_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vflnf_discovery", method, uri)).await;
+        Box::pin(probe(&app, "vflnf_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_211() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::vfl_training::server::VflTrainingService for S {}
     let app = sbi_ext::vfl_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/3gpp-vfl-training/v1/x1/subscriptions"),
-        ("POST", "/3gpp-vfl-training/v1/x1/subscriptions"),
-        ("GET", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
-        ("PUT", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
-        ("PATCH", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
-        ("DELETE", "/3gpp-vfl-training/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/3gpp-vfl-training/v1/{afId}/subscriptions"),
+        ("POST", "/3gpp-vfl-training/v1/{afId}/subscriptions"),
+        ("GET", "/3gpp-vfl-training/v1/{afId}/subscriptions/{subId}"),
+        ("PUT", "/3gpp-vfl-training/v1/{afId}/subscriptions/{subId}"),
+        (
+            "PATCH",
+            "/3gpp-vfl-training/v1/{afId}/subscriptions/{subId}",
+        ),
+        (
+            "DELETE",
+            "/3gpp-vfl-training/v1/{afId}/subscriptions/{subId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "vfl_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "vfl_training", method, uri)).await;
+        Box::pin(probe(&app, "vfl_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_212() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnssaaf_aiw::server::NnssaafAiwService for S {}
     let app = sbi_ext::nnssaaf_aiw::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnssaaf-aiw/v1/authentications"),
-        ("PUT", "/nnssaaf-aiw/v1/authentications/x1"),
+        ("PUT", "/nnssaaf-aiw/v1/authentications/{authCtxId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnssaaf_aiw: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnssaaf_aiw", method, uri)).await;
+        Box::pin(probe(&app, "nnssaaf_aiw", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_213() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnssaaf_nssaa::server::NnssaafNssaaService for S {}
     let app = sbi_ext::nnssaaf_nssaa::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnssaaf-nssaa/v1/slice-authentications"),
-        ("PUT", "/nnssaaf-nssaa/v1/slice-authentications/x1"),
+        ("PUT", "/nnssaaf-nssaa/v1/slice-authentications/{authCtxId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnssaaf_nssaa: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnssaaf_nssaa", method, uri)).await;
+        Box::pin(probe(&app, "nnssaaf_nssaa", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_214() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naf_inference::server::NafInferenceService for S {}
     let app = sbi_ext::naf_inference::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naf-inference/v1/subscriptions"),
-        ("PUT", "/naf-inference/v1/subscriptions/x1"),
-        ("PATCH", "/naf-inference/v1/subscriptions/x1"),
-        ("DELETE", "/naf-inference/v1/subscriptions/x1"),
+        ("PUT", "/naf-inference/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/naf-inference/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/naf-inference/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naf_inference: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naf_inference", method, uri)).await;
+        Box::pin(probe(&app, "naf_inference", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_215() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naf_training::server::NafTrainingService for S {}
     let app = sbi_ext::naf_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naf-train/v1/subscriptions"),
-        ("GET", "/naf-train/v1/subscriptions/x1"),
-        ("PUT", "/naf-train/v1/subscriptions/x1"),
-        ("PATCH", "/naf-train/v1/subscriptions/x1"),
-        ("DELETE", "/naf-train/v1/subscriptions/x1"),
+        ("GET", "/naf-train/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/naf-train/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/naf-train/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/naf-train/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naf_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naf_training", method, uri)).await;
+        Box::pin(probe(&app, "naf_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_216() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naf_vfl_inference::server::NafVflInferenceService for S {}
     let app = sbi_ext::naf_vfl_inference::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naf-vflinference/v1/subscriptions"),
-        ("GET", "/naf-vflinference/v1/subscriptions/x1"),
-        ("PUT", "/naf-vflinference/v1/subscriptions/x1"),
-        ("PATCH", "/naf-vflinference/v1/subscriptions/x1"),
-        ("DELETE", "/naf-vflinference/v1/subscriptions/x1"),
+        ("GET", "/naf-vflinference/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/naf-vflinference/v1/subscriptions/{subscriptionId}"),
+        (
+            "PATCH",
+            "/naf-vflinference/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/naf-vflinference/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naf_vfl_inference: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naf_vfl_inference", method, uri)).await;
+        Box::pin(probe(&app, "naf_vfl_inference", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_217() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naf_vfl_training::server::NafVflTrainingService for S {}
     let app = sbi_ext::naf_vfl_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naf-vfl-train/v1/subscriptions"),
-        ("GET", "/naf-vfl-train/v1/subscriptions/x1"),
-        ("PUT", "/naf-vfl-train/v1/subscriptions/x1"),
-        ("PATCH", "/naf-vfl-train/v1/subscriptions/x1"),
-        ("DELETE", "/naf-vfl-train/v1/subscriptions/x1"),
+        ("GET", "/naf-vfl-train/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/naf-vfl-train/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/naf-vfl-train/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/naf-vfl-train/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naf_vfl_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naf_vfl_training", method, uri)).await;
+        Box::pin(probe(&app, "naf_vfl_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_218() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmbsmf_mbs_session::server::NmbsmfMbsSessionService for S {}
     let app = sbi_ext::nmbsmf_mbs_session::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nmbsmf-mbssession/v1/mbs-sessions"),
-        ("PATCH", "/nmbsmf-mbssession/v1/mbs-sessions/x1"),
-        ("DELETE", "/nmbsmf-mbssession/v1/mbs-sessions/x1"),
+        (
+            "PATCH",
+            "/nmbsmf-mbssession/v1/mbs-sessions/{mbsSessionRef}",
+        ),
+        (
+            "DELETE",
+            "/nmbsmf-mbssession/v1/mbs-sessions/{mbsSessionRef}",
+        ),
         ("POST", "/nmbsmf-mbssession/v1/mbs-sessions/contexts/update"),
         ("POST", "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions"),
         (
             "PATCH",
-            "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions/x1",
+            "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions/x1",
+            "/nmbsmf-mbssession/v1/mbs-sessions/subscriptions/{subscriptionId}",
         ),
         (
             "POST",
@@ -10330,306 +8685,203 @@ async fn ops_218() -> usize {
         ),
         (
             "PATCH",
-            "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions/x1",
+            "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions/x1",
+            "/nmbsmf-mbssession/v1/mbs-sessions/contexts/subscriptions/{subscriptionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmbsmf_mbs_session: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmbsmf_mbs_session", method, uri)).await;
+        Box::pin(probe(&app, "nmbsmf_mbs_session", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_219() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmbsmf_tmgi::server::NmbsmfTmgiService for S {}
     let app = sbi_ext::nmbsmf_tmgi::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nmbsmf-tmgi/v1/tmgi"),
         ("DELETE", "/nmbsmf-tmgi/v1/tmgi"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmbsmf_tmgi: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmbsmf_tmgi", method, uri)).await;
+        Box::pin(probe(&app, "nmbsmf_tmgi", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_220() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naanf_akma::server::NaanfAkmaService for S {}
     let app = sbi_ext::naanf_akma::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naanf-akma/v1/register-anchorkey"),
         ("POST", "/naanf-akma/v1/retrieve-applicationkey"),
         ("POST", "/naanf-akma/v1/remove-context"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naanf_akma: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naanf_akma", method, uri)).await;
+        Box::pin(probe(&app, "naanf_akma", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_221() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnsacf_nsac::server::NnsacfNsacService for S {}
     let app = sbi_ext::nnsacf_nsac::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnsacf-nsac/v1/slices/ues"),
         ("POST", "/nnsacf-nsac/v1/slices/pdus"),
         ("POST", "/nnsacf-nsac/v1/slices/local-configs/update"),
         ("POST", "/nnsacf-nsac/v1/slices/roaming-quotas/query"),
         ("POST", "/nnsacf-nsac/v1/slices/quota-allocs/query"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnsacf_nsac: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnsacf_nsac", method, uri)).await;
+        Box::pin(probe(&app, "nnsacf_nsac", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_222() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npcf_mbs_policy_authorization::server::NpcfMbsPolicyAuthorizationService for S {}
     let app = sbi_ext::npcf_mbs_policy_authorization::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/npcf-mbspolicyauth/v1/contexts"),
-        ("GET", "/npcf-mbspolicyauth/v1/contexts/x1"),
-        ("PATCH", "/npcf-mbspolicyauth/v1/contexts/x1"),
-        ("DELETE", "/npcf-mbspolicyauth/v1/contexts/x1"),
+        ("GET", "/npcf-mbspolicyauth/v1/contexts/{contextId}"),
+        ("PATCH", "/npcf-mbspolicyauth/v1/contexts/{contextId}"),
+        ("DELETE", "/npcf-mbspolicyauth/v1/contexts/{contextId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npcf_mbs_policy_authorization: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npcf_mbs_policy_authorization", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "npcf_mbs_policy_authorization",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_223() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npcf_mbs_policy_control::server::NpcfMbsPolicyControlService for S {}
     let app = sbi_ext::npcf_mbs_policy_control::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/npcf-mbspolicycontrol/v1/mbs-policies"),
-        ("GET", "/npcf-mbspolicycontrol/v1/mbs-policies/x1"),
-        ("DELETE", "/npcf-mbspolicycontrol/v1/mbs-policies/x1"),
-        ("POST", "/npcf-mbspolicycontrol/v1/mbs-policies/x1/update"),
+        (
+            "GET",
+            "/npcf-mbspolicycontrol/v1/mbs-policies/{mbsPolicyId}",
+        ),
+        (
+            "DELETE",
+            "/npcf-mbspolicycontrol/v1/mbs-policies/{mbsPolicyId}",
+        ),
+        (
+            "POST",
+            "/npcf-mbspolicycontrol/v1/mbs-policies/{mbsPolicyId}/update",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npcf_mbs_policy_control: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npcf_mbs_policy_control", method, uri)).await;
+        Box::pin(probe(&app, "npcf_mbs_policy_control", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_224() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msgg_bg_delivery::server::MsggBgDeliveryService for S {}
     let app = sbi_ext::msgg_bg_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/msgg-bgdelivery/v1/deliver-message")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msgg_bg_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msgg_bg_delivery", method, uri)).await;
+    for (method, template) in [("POST", "/msgg-bgdelivery/v1/deliver-message")] {
+        Box::pin(probe(&app, "msgg_bg_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_225() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msgg_l3_g_delivery::server::MsggL3GDeliveryService for S {}
     let app = sbi_ext::msgg_l3_g_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/msgg-l3gdelivery/v1/deliver-message"),
         ("POST", "/msgg-l3gdelivery/v1/deliver-report"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msgg_l3_g_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msgg_l3_g_delivery", method, uri)).await;
+        Box::pin(probe(&app, "msgg_l3_g_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_226() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msgg_n3_g_delivery::server::MsggN3GDeliveryService for S {}
     let app = sbi_ext::msgg_n3_g_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/msgg-n3gdelivery/v1/deliver-message"),
         ("POST", "/msgg-n3gdelivery/v1/deliver-report"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msgg_n3_g_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msgg_n3_g_delivery", method, uri)).await;
+        Box::pin(probe(&app, "msgg_n3_g_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_227() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msgs_as_registration::server::MsgsAsRegistrationService for S {}
     let app = sbi_ext::msgs_as_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/msgs-asregistration/v1/registrations"),
-        ("DELETE", "/msgs-asregistration/v1/registrations/x1"),
+        (
+            "DELETE",
+            "/msgs-asregistration/v1/registrations/{registrationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msgs_as_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msgs_as_registration", method, uri)).await;
+        Box::pin(probe(&app, "msgs_as_registration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_228() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msgs_msg_delivery::server::MsgsMsgDeliveryService for S {}
     let app = sbi_ext::msgs_msg_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/msgs-msgdelivery/v1/deliver-as-message"),
         ("POST", "/msgs-msgdelivery/v1/deliver-ue-message"),
         ("POST", "/msgs-msgdelivery/v1/deliver-report"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msgs_msg_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msgs_msg_delivery", method, uri)).await;
+        Box::pin(probe(&app, "msgs_msg_delivery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_229() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::msgs_topiclist_event::server::MsgsTopiclistEventService for S {}
     let app = sbi_ext::msgs_topiclist_event::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/msgs-topiclistevent/v1/topiclist-subscriptions"),
         (
             "DELETE",
-            "/msgs-topiclistevent/v1/topiclist-subscriptions/x1",
+            "/msgs-topiclistevent/v1/topiclist-subscriptions/{subscriptionId}",
         ),
         ("POST", "/msgs-topiclistevent/v1/request-topic-subscription"),
         (
@@ -10637,209 +8889,131 @@ async fn ops_229() -> usize {
             "/msgs-topiclistevent/v1/request-topic-unsubscription",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "msgs_topiclist_event: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "msgs_topiclist_event", method, uri)).await;
+        Box::pin(probe(&app, "msgs_topiclist_event", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_230() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsmsf_sm_service::server::NsmsfSmServiceService for S {}
     let app = sbi_ext::nsmsf_sm_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("PUT", "/nsmsf-sms/v2/ue-contexts/x1"),
-        ("PATCH", "/nsmsf-sms/v2/ue-contexts/x1"),
-        ("DELETE", "/nsmsf-sms/v2/ue-contexts/x1"),
-        ("POST", "/nsmsf-sms/v2/ue-contexts/x1/sendsms"),
-        ("POST", "/nsmsf-sms/v2/ue-contexts/x1/send-mt-sms"),
+    for (method, template) in [
+        ("PUT", "/nsmsf-sms/v2/ue-contexts/{supi}"),
+        ("PATCH", "/nsmsf-sms/v2/ue-contexts/{supi}"),
+        ("DELETE", "/nsmsf-sms/v2/ue-contexts/{supi}"),
+        ("POST", "/nsmsf-sms/v2/ue-contexts/{supi}/sendsms"),
+        ("POST", "/nsmsf-sms/v2/ue-contexts/{supi}/send-mt-sms"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsmsf_sm_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsmsf_sm_service", method, uri)).await;
+        Box::pin(probe(&app, "nsmsf_sm_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_231() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_sm_context::server::NnefSmContextService for S {}
     let app = sbi_ext::nnef_sm_context::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-smcontext/v1/sm-contexts"),
-        ("POST", "/nnef-smcontext/v1/sm-contexts/x1/release"),
-        ("POST", "/nnef-smcontext/v1/sm-contexts/x1/update"),
-        ("POST", "/nnef-smcontext/v1/sm-contexts/x1/deliver"),
+        (
+            "POST",
+            "/nnef-smcontext/v1/sm-contexts/{smContextId}/release",
+        ),
+        (
+            "POST",
+            "/nnef-smcontext/v1/sm-contexts/{smContextId}/update",
+        ),
+        (
+            "POST",
+            "/nnef-smcontext/v1/sm-contexts/{smContextId}/deliver",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_sm_context: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_sm_context", method, uri)).await;
+        Box::pin(probe(&app, "nnef_sm_context", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_232() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_sm_service::server::NnefSmServiceService for S {}
     let app = sbi_ext::nnef_sm_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nnef-smservice/v1/sm-contexts/x1/sendsms")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_sm_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_sm_service", method, uri)).await;
+    for (method, template) in [("POST", "/nnef-smservice/v1/sm-contexts/{supi}/sendsms")] {
+        Box::pin(probe(&app, "nnef_sm_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_233() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsmf_nidd::server::NsmfNiddService for S {}
     let app = sbi_ext::nsmf_nidd::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nsmf-nidd/v1/pdu-sessions/x1/deliver")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsmf_nidd: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsmf_nidd", method, uri)).await;
+    for (method, template) in [("POST", "/nsmf-nidd/v1/pdu-sessions/{pduSessionRef}/deliver")] {
+        Box::pin(probe(&app, "nsmf_nidd", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_234() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsenf_sensing_service::server::NsenfSensingServiceService for S {}
     let app = sbi_ext::nsenf_sensing_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nsenf-sensing/v1/subscriptions"),
-        ("PATCH", "/nsenf-sensing/v1/subscriptions/x1"),
-        ("DELETE", "/nsenf-sensing/v1/subscriptions/x1"),
+        ("PATCH", "/nsenf-sensing/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nsenf-sensing/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsenf_sensing_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsenf_sensing_service", method, uri)).await;
+        Box::pin(probe(&app, "nsenf_sensing_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_235() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_bdt::server::SddBdtService for S {}
     let app = sbi_ext::sdd_bdt::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/sdd-bdt/v1/subscriptions"),
-        ("GET", "/sdd-bdt/v1/subscriptions/x1"),
-        ("PUT", "/sdd-bdt/v1/subscriptions/x1"),
-        ("PATCH", "/sdd-bdt/v1/subscriptions/x1"),
-        ("DELETE", "/sdd-bdt/v1/subscriptions/x1"),
+        ("GET", "/sdd-bdt/v1/subscriptions/{subId}"),
+        ("PUT", "/sdd-bdt/v1/subscriptions/{subId}"),
+        ("PATCH", "/sdd-bdt/v1/subscriptions/{subId}"),
+        ("DELETE", "/sdd-bdt/v1/subscriptions/{subId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_bdt: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sdd_bdt", method, uri)).await;
+        Box::pin(probe(&app, "sdd_bdt", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_236() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_broadcast_multicast_delivery::server::SddBroadcastMulticastDeliveryService for S {}
     let app = sbi_ext::sdd_broadcast_multicast_delivery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/sdd-mbs/v1/mbs-deliveries"),
-        ("GET", "/sdd-mbs/v1/mbs-deliveries/x1"),
-        ("PUT", "/sdd-mbs/v1/mbs-deliveries/x1"),
-        ("PATCH", "/sdd-mbs/v1/mbs-deliveries/x1"),
-        ("DELETE", "/sdd-mbs/v1/mbs-deliveries/x1"),
+        ("GET", "/sdd-mbs/v1/mbs-deliveries/{mbsDelId}"),
+        ("PUT", "/sdd-mbs/v1/mbs-deliveries/{mbsDelId}"),
+        ("PATCH", "/sdd-mbs/v1/mbs-deliveries/{mbsDelId}"),
+        ("DELETE", "/sdd-mbs/v1/mbs-deliveries/{mbsDelId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_broadcast_multicast_delivery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "sdd_broadcast_multicast_delivery",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -10848,157 +9022,102 @@ async fn ops_236() -> usize {
 }
 
 async fn ops_237() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_dd_context::server::SddDdContextService for S {}
     let app = sbi_ext::sdd_dd_context::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/sdd-ddc/v1/contexts"),
         ("POST", "/sdd-ddc/v1/contexts"),
         ("POST", "/sdd-ddc/v1/inform"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_dd_context: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sdd_dd_context", method, uri)).await;
+        Box::pin(probe(&app, "sdd_dd_context", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_238() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_data_storage::server::SddDataStorageService for S {}
     let app = sbi_ext::sdd_data_storage::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/sdd-ds/v1/storages"),
         ("POST", "/sdd-ds/v1/storages"),
-        ("GET", "/sdd-ds/v1/storages/x1"),
-        ("PUT", "/sdd-ds/v1/storages/x1"),
-        ("PATCH", "/sdd-ds/v1/storages/x1"),
-        ("DELETE", "/sdd-ds/v1/storages/x1"),
+        ("GET", "/sdd-ds/v1/storages/{storageId}"),
+        ("PUT", "/sdd-ds/v1/storages/{storageId}"),
+        ("PATCH", "/sdd-ds/v1/storages/{storageId}"),
+        ("DELETE", "/sdd-ds/v1/storages/{storageId}"),
         ("POST", "/sdd-ds/v1/subscriptions"),
-        ("GET", "/sdd-ds/v1/subscriptions/x1"),
-        ("PUT", "/sdd-ds/v1/subscriptions/x1"),
-        ("PATCH", "/sdd-ds/v1/subscriptions/x1"),
-        ("DELETE", "/sdd-ds/v1/subscriptions/x1"),
+        ("GET", "/sdd-ds/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/sdd-ds/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/sdd-ds/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/sdd-ds/v1/subscriptions/{subscriptionId}"),
         ("POST", "/sdd-ds/v1/request-del"),
         ("POST", "/sdd-ds/v1/establish-del-conn"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_data_storage: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sdd_data_storage", method, uri)).await;
+        Box::pin(probe(&app, "sdd_data_storage", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_239() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_policy_configuration::server::SddPolicyConfigurationService for S {}
     let app = sbi_ext::sdd_policy_configuration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/sdd-pc/v1/configurations"),
-        ("GET", "/sdd-pc/v1/configurations/x1"),
-        ("PUT", "/sdd-pc/v1/configurations/x1"),
-        ("PATCH", "/sdd-pc/v1/configurations/x1"),
-        ("DELETE", "/sdd-pc/v1/configurations/x1"),
+        ("GET", "/sdd-pc/v1/configurations/{configId}"),
+        ("PUT", "/sdd-pc/v1/configurations/{configId}"),
+        ("PATCH", "/sdd-pc/v1/configurations/{configId}"),
+        ("DELETE", "/sdd-pc/v1/configurations/{configId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_policy_configuration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sdd_policy_configuration", method, uri)).await;
+        Box::pin(probe(&app, "sdd_policy_configuration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_240() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_transmission::server::SddTransmissionService for S {}
     let app = sbi_ext::sdd_transmission::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/sdd-trans/v1/x1/request-trans"),
+    for (method, template) in [
+        ("POST", "/sdd-trans/v1/{transType}/request-trans"),
         ("POST", "/sdd-trans/v1/subscriptions"),
-        ("GET", "/sdd-trans/v1/subscriptions/x1"),
-        ("PUT", "/sdd-trans/v1/subscriptions/x1"),
-        ("PATCH", "/sdd-trans/v1/subscriptions/x1"),
-        ("DELETE", "/sdd-trans/v1/subscriptions/x1"),
+        ("GET", "/sdd-trans/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/sdd-trans/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/sdd-trans/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/sdd-trans/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_transmission: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sdd_transmission", method, uri)).await;
+        Box::pin(probe(&app, "sdd_transmission", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_241() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sdd_transmission_quality_measurement::server::SddTransmissionQualityMeasurementService for S {}
     let app = sbi_ext::sdd_transmission_quality_measurement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/sdd-tqm/v1/subscriptions"),
-        ("GET", "/sdd-tqm/v1/subscriptions/x1"),
-        ("PUT", "/sdd-tqm/v1/subscriptions/x1"),
-        ("PATCH", "/sdd-tqm/v1/subscriptions/x1"),
-        ("DELETE", "/sdd-tqm/v1/subscriptions/x1"),
+        ("GET", "/sdd-tqm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/sdd-tqm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/sdd-tqm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/sdd-tqm/v1/subscriptions/{subscriptionId}"),
         ("GET", "/sdd-tqm/v1/reports"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sdd_transmission_quality_measurement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "sdd_transmission_quality_measurement",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11007,57 +9126,38 @@ async fn ops_241() -> usize {
 }
 
 async fn ops_242() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_aadrf_data_management::server::SsAadrfDataManagementService for S {}
     let app = sbi_ext::ss_aadrf_data_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-aadrf-datamanagement/v1/subscriptions"),
-        ("DELETE", "/ss-aadrf-datamanagement/v1/subscriptions/x1"),
+        (
+            "DELETE",
+            "/ss-aadrf-datamanagement/v1/subscriptions/{subscriptionId}",
+        ),
         ("POST", "/ss-aadrf-datamanagement/v1/store"),
         ("POST", "/ss-aadrf-datamanagement/v1/remove"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_aadrf_data_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_aadrf_data_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_aadrf_data_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_243() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_aimle_client_energy_sustainability_analytics::server::SsAdaeAimleClientEnergySustainabilityAnalyticsService for S {}
     let app = sbi_ext::ss_adae_aimle_client_energy_sustainability_analytics::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-adae-acesa/v1/energy-sust-analytics")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_aimle_client_energy_sustainability_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/ss-adae-acesa/v1/energy-sust-analytics")] {
+        Box::pin(probe(
             &app,
             "ss_adae_aimle_client_energy_sustainability_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11066,34 +9166,23 @@ async fn ops_243() -> usize {
 }
 
 async fn ops_244() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_aiml_energy_consumption_analytics::server::SsAdaeAimlEnergyConsumptionAnalyticsService for S {}
     let app =
         sbi_ext::ss_adae_aiml_energy_consumption_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-aeca/v1/subscriptions"),
-        ("GET", "/ss-adae-aeca/v1/subscriptions/x1"),
-        ("PUT", "/ss-adae-aeca/v1/subscriptions/x1"),
-        ("PATCH", "/ss-adae-aeca/v1/subscriptions/x1"),
-        ("DELETE", "/ss-adae-aeca/v1/subscriptions/x1"),
+        ("GET", "/ss-adae-aeca/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-adae-aeca/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-adae-aeca/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-adae-aeca/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_aiml_energy_consumption_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_aiml_energy_consumption_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11102,34 +9191,35 @@ async fn ops_244() -> usize {
 }
 
 async fn ops_245() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_aiml_member_capability_analytics::server::SsAdaeAimlMemberCapabilityAnalyticsService for S {}
     let app =
         sbi_ext::ss_adae_aiml_member_capability_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-aimlmca/v1/application-aimlmcas"),
-        ("GET", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
-        ("PUT", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
-        ("PATCH", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
-        ("DELETE", "/ss-adae-aimlmca/v1/application-aimlmcas/x1"),
+        (
+            "GET",
+            "/ss-adae-aimlmca/v1/application-aimlmcas/{appAimlmcaId}",
+        ),
+        (
+            "PUT",
+            "/ss-adae-aimlmca/v1/application-aimlmcas/{appAimlmcaId}",
+        ),
+        (
+            "PATCH",
+            "/ss-adae-aimlmca/v1/application-aimlmcas/{appAimlmcaId}",
+        ),
+        (
+            "DELETE",
+            "/ss-adae-aimlmca/v1/application-aimlmcas/{appAimlmcaId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_aiml_member_capability_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_aiml_member_capability_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11138,34 +9228,23 @@ async fn ops_245() -> usize {
 }
 
 async fn ops_246() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_collision_detection_analytics::server::SsAdaeCollisionDetectionAnalyticsService for S {}
     let app =
         sbi_ext::ss_adae_collision_detection_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-cda/v1/subscriptions"),
-        ("GET", "/ss-adae-cda/v1/subscriptions/x1"),
-        ("PUT", "/ss-adae-cda/v1/subscriptions/x1"),
-        ("PATCH", "/ss-adae-cda/v1/subscriptions/x1"),
-        ("DELETE", "/ss-adae-cda/v1/subscriptions/x1"),
+        ("GET", "/ss-adae-cda/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-adae-cda/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-adae-cda/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-adae-cda/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_collision_detection_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_collision_detection_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11174,57 +9253,34 @@ async fn ops_246() -> usize {
 }
 
 async fn ops_247() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_dn_energy_analytics::server::SsAdaeDnEnergyAnalyticsService for S {}
     let app = sbi_ext::ss_adae_dn_energy_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-adae-dnea/v1/energy-analytics")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_dn_energy_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_adae_dn_energy_analytics", method, uri)).await;
+    for (method, template) in [("GET", "/ss-adae-dnea/v1/energy-analytics")] {
+        Box::pin(probe(&app, "ss_adae_dn_energy_analytics", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_248() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_edge_load_analytics::server::SsAdaeEdgeLoadAnalyticsService for S {}
     let app = sbi_ext::ss_adae_edge_load_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-el/v1/edge-load"),
-        ("GET", "/ss-adae-el/v1/edge-load/x1"),
-        ("DELETE", "/ss-adae-el/v1/edge-load/x1"),
+        ("GET", "/ss-adae-el/v1/edge-load/{edgeLdId}"),
+        ("DELETE", "/ss-adae-el/v1/edge-load/{edgeLdId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_edge_load_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_adae_edge_load_analytics", method, uri)).await;
+        Box::pin(probe(&app, "ss_adae_edge_load_analytics", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_249() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl
         sbi_ext::ss_adae_location_accuracy_analytics::server::SsAdaeLocationAccuracyAnalyticsService
@@ -11233,26 +9289,16 @@ async fn ops_249() -> usize {
     }
     let app = sbi_ext::ss_adae_location_accuracy_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-laa/v1/location-accuracy"),
-        ("GET", "/ss-adae-laa/v1/location-accuracy/x1"),
-        ("DELETE", "/ss-adae-laa/v1/location-accuracy/x1"),
+        ("GET", "/ss-adae-laa/v1/location-accuracy/{locAccId}"),
+        ("DELETE", "/ss-adae-laa/v1/location-accuracy/{locAccId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_location_accuracy_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_location_accuracy_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11261,35 +9307,24 @@ async fn ops_249() -> usize {
 }
 
 async fn ops_250() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_location_related_ue_group_analytics::server::SsAdaeLocationRelatedUeGroupAnalyticsService for S {}
     let app = sbi_ext::ss_adae_location_related_ue_group_analytics::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-lruga/v1/subscriptions"),
-        ("GET", "/ss-adae-lruga/v1/subscriptions/x1"),
-        ("PUT", "/ss-adae-lruga/v1/subscriptions/x1"),
-        ("PATCH", "/ss-adae-lruga/v1/subscriptions/x1"),
-        ("DELETE", "/ss-adae-lruga/v1/subscriptions/x1"),
+        ("GET", "/ss-adae-lruga/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-adae-lruga/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-adae-lruga/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-adae-lruga/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_location_related_ue_group_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_location_related_ue_group_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11298,35 +9333,24 @@ async fn ops_250() -> usize {
 }
 
 async fn ops_251() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_server_to_server_performance_analytics::server::SsAdaeServerToServerPerformanceAnalyticsService for S {}
     let app = sbi_ext::ss_adae_server_to_server_performance_analytics::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-stspa/v1/subscriptions"),
-        ("GET", "/ss-adae-stspa/v1/subscriptions/x1"),
-        ("PUT", "/ss-adae-stspa/v1/subscriptions/x1"),
-        ("PATCH", "/ss-adae-stspa/v1/subscriptions/x1"),
-        ("DELETE", "/ss-adae-stspa/v1/subscriptions/x1"),
+        ("GET", "/ss-adae-stspa/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-adae-stspa/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-adae-stspa/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-adae-stspa/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_server_to_server_performance_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_server_to_server_performance_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11335,34 +9359,28 @@ async fn ops_251() -> usize {
 }
 
 async fn ops_252() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_service_api_analytics::server::SsAdaeServiceApiAnalyticsService for S {}
     let app = sbi_ext::ss_adae_service_api_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-sa/v1/service-api"),
-        ("GET", "/ss-adae-sa/v1/service-api/x1"),
-        ("DELETE", "/ss-adae-sa/v1/service-api/x1"),
+        ("GET", "/ss-adae-sa/v1/service-api/{srvApiId}"),
+        ("DELETE", "/ss-adae-sa/v1/service-api/{srvApiId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_service_api_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_adae_service_api_analytics", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_adae_service_api_analytics",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_253() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl
         sbi_ext::ss_adae_slice_performance_analytics::server::SsAdaeSlicePerformanceAnalyticsService
@@ -11371,35 +9389,25 @@ async fn ops_253() -> usize {
     }
     let app = sbi_ext::ss_adae_slice_performance_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
             "/ss-adae-sspa/v1/slice-specific-application-performance",
         ),
         (
             "GET",
-            "/ss-adae-sspa/v1/slice-specific-application-performance/x1",
+            "/ss-adae-sspa/v1/slice-specific-application-performance/{ssAppPerfId}",
         ),
         (
             "DELETE",
-            "/ss-adae-sspa/v1/slice-specific-application-performance/x1",
+            "/ss-adae-sspa/v1/slice-specific-application-performance/{ssAppPerfId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_slice_performance_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_slice_performance_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11408,32 +9416,27 @@ async fn ops_253() -> usize {
 }
 
 async fn ops_254() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_slice_usage_pattern_analytics::server::SsAdaeSliceUsagePatternAnalyticsService for S {}
     let app =
         sbi_ext::ss_adae_slice_usage_pattern_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-sup/v1/slice-usage-pattern"),
-        ("GET", "/ss-adae-sup/v1/slice-usage-pattern/x1"),
-        ("DELETE", "/ss-adae-sup/v1/slice-usage-pattern/x1"),
+        (
+            "GET",
+            "/ss-adae-sup/v1/slice-usage-pattern/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/ss-adae-sup/v1/slice-usage-pattern/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_slice_usage_pattern_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_slice_usage_pattern_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11442,31 +9445,26 @@ async fn ops_254() -> usize {
 }
 
 async fn ops_255() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_ue2_ue_performance_analytics::server::SsAdaeUe2UePerformanceAnalyticsService for S {}
     let app = sbi_ext::ss_adae_ue2_ue_performance_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-uupa/v1/ue2ue-session-performance"),
-        ("GET", "/ss-adae-uupa/v1/ue2ue-session-performance/x1"),
-        ("DELETE", "/ss-adae-uupa/v1/ue2ue-session-performance/x1"),
+        (
+            "GET",
+            "/ss-adae-uupa/v1/ue2ue-session-performance/{u2uPerfId}",
+        ),
+        (
+            "DELETE",
+            "/ss-adae-uupa/v1/ue2ue-session-performance/{u2uPerfId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_ue2_ue_performance_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_ue2_ue_performance_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11475,34 +9473,23 @@ async fn ops_255() -> usize {
 }
 
 async fn ops_256() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_ue_rat_connectivity_analytics::server::SsAdaeUeRatConnectivityAnalyticsService for S {}
     let app =
         sbi_ext::ss_adae_ue_rat_connectivity_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-uerat/v1/subscriptions"),
-        ("GET", "/ss-adae-uerat/v1/subscriptions/x1"),
-        ("PUT", "/ss-adae-uerat/v1/subscriptions/x1"),
-        ("PATCH", "/ss-adae-uerat/v1/subscriptions/x1"),
-        ("DELETE", "/ss-adae-uerat/v1/subscriptions/x1"),
+        ("GET", "/ss-adae-uerat/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-adae-uerat/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-adae-uerat/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-adae-uerat/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_ue_rat_connectivity_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_ue_rat_connectivity_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11511,7 +9498,6 @@ async fn ops_256() -> usize {
 }
 
 async fn ops_257() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adae_val_performance_analytics::server::SsAdaeValPerformanceAnalyticsService
         for S
@@ -11519,26 +9505,19 @@ async fn ops_257() -> usize {
     }
     let app = sbi_ext::ss_adae_val_performance_analytics::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adae-pa/v1/application-performance"),
-        ("GET", "/ss-adae-pa/v1/application-performance/x1"),
-        ("DELETE", "/ss-adae-pa/v1/application-performance/x1"),
+        ("GET", "/ss-adae-pa/v1/application-performance/{appPerfId}"),
+        (
+            "DELETE",
+            "/ss-adae-pa/v1/application-performance/{appPerfId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adae_val_performance_analytics: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_adae_val_performance_analytics",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11547,352 +9526,221 @@ async fn ops_257() -> usize {
 }
 
 async fn ops_258() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_adccf_data_collection::server::SsAdccfDataCollectionService for S {}
     let app = sbi_ext::ss_adccf_data_collection::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-adccf-dc/v1/subscriptions"),
-        ("GET", "/ss-adccf-dc/v1/subscriptions/x1"),
-        ("PUT", "/ss-adccf-dc/v1/subscriptions/x1"),
-        ("PATCH", "/ss-adccf-dc/v1/subscriptions/x1"),
-        ("DELETE", "/ss-adccf-dc/v1/subscriptions/x1"),
+        ("GET", "/ss-adccf-dc/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-adccf-dc/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-adccf-dc/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-adccf-dc/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_adccf_data_collection: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_adccf_data_collection", method, uri)).await;
+        Box::pin(probe(&app, "ss_adccf_data_collection", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_259() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_ascai_info_retrieval::server::SsAscaiInfoRetrievalService for S {}
     let app = sbi_ext::ss_ascai_info_retrieval::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/ss-ascaiinfo/v1/request-ascai-info")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_ascai_info_retrieval: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_ascai_info_retrieval", method, uri)).await;
+    for (method, template) in [("POST", "/ss-ascaiinfo/v1/request-ascai-info")] {
+        Box::pin(probe(&app, "ss_ascai_info_retrieval", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_260() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_confirm_location::server::SsConfirmLocationService for S {}
     let app = sbi_ext::ss_confirm_location::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-cl/v1/subscriptions"),
-        ("GET", "/ss-cl/v1/subscriptions/x1"),
-        ("PUT", "/ss-cl/v1/subscriptions/x1"),
-        ("PATCH", "/ss-cl/v1/subscriptions/x1"),
-        ("DELETE", "/ss-cl/v1/subscriptions/x1"),
+        ("GET", "/ss-cl/v1/subscriptions/{subscId}"),
+        ("PUT", "/ss-cl/v1/subscriptions/{subscId}"),
+        ("PATCH", "/ss-cl/v1/subscriptions/{subscId}"),
+        ("DELETE", "/ss-cl/v1/subscriptions/{subscId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_confirm_location: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_confirm_location", method, uri)).await;
+        Box::pin(probe(&app, "ss_confirm_location", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_261() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_da_discovery::server::SsDaDiscoveryService for S {}
     let app = sbi_ext::ss_da_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-da-d/v1/digitalasset")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_da_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_da_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/ss-da-d/v1/digitalasset")] {
+        Box::pin(probe(&app, "ss_da_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_262() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_da_media_management::server::SsDaMediaManagementService for S {}
     let app = sbi_ext::ss_da_media_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-da-medm/v1/media"),
-        ("GET", "/ss-da-medm/v1/media/x1"),
-        ("PUT", "/ss-da-medm/v1/media/x1"),
-        ("PATCH", "/ss-da-medm/v1/media/x1"),
-        ("DELETE", "/ss-da-medm/v1/media/x1"),
+        ("GET", "/ss-da-medm/v1/media/{daId}"),
+        ("PUT", "/ss-da-medm/v1/media/{daId}"),
+        ("PATCH", "/ss-da-medm/v1/media/{daId}"),
+        ("DELETE", "/ss-da-medm/v1/media/{daId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_da_media_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_da_media_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_da_media_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_263() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_da_profile_management::server::SsDaProfileManagementService for S {}
     let app = sbi_ext::ss_da_profile_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-da-pm/v1/profiles"),
-        ("GET", "/ss-da-pm/v1/profiles/x1"),
-        ("PUT", "/ss-da-pm/v1/profiles/x1"),
-        ("PATCH", "/ss-da-pm/v1/profiles/x1"),
-        ("DELETE", "/ss-da-pm/v1/profiles/x1"),
+        ("GET", "/ss-da-pm/v1/profiles/{daId}"),
+        ("PUT", "/ss-da-pm/v1/profiles/{daId}"),
+        ("PATCH", "/ss-da-pm/v1/profiles/{daId}"),
+        ("DELETE", "/ss-da-pm/v1/profiles/{daId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_da_profile_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_da_profile_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_da_profile_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_264() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_da_usage_report::server::SsDaUsageReportService for S {}
     let app = sbi_ext::ss_da_usage_report::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-da-urpt/v1/subscriptions"),
-        ("GET", "/ss-da-urpt/v1/subscriptions/x1"),
-        ("PUT", "/ss-da-urpt/v1/subscriptions/x1"),
-        ("PATCH", "/ss-da-urpt/v1/subscriptions/x1"),
-        ("DELETE", "/ss-da-urpt/v1/subscriptions/x1"),
+        ("GET", "/ss-da-urpt/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-da-urpt/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-da-urpt/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-da-urpt/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_da_usage_report: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_da_usage_report", method, uri)).await;
+        Box::pin(probe(&app, "ss_da_usage_report", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_265() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_events::server::SsEventsService for S {}
     let app = sbi_ext::ss_events::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-events/v1/subscriptions"),
-        ("DELETE", "/ss-events/v1/subscriptions/x1"),
-        ("PATCH", "/ss-events/v1/subscriptions/x1"),
-        ("PUT", "/ss-events/v1/subscriptions/x1"),
+        ("DELETE", "/ss-events/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-events/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-events/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_events: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_events", method, uri)).await;
+        Box::pin(probe(&app, "ss_events", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_266() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_group_management::server::SsGroupManagementService for S {}
     let app = sbi_ext::ss_group_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-gm/v1/group-documents"),
         ("GET", "/ss-gm/v1/group-documents"),
-        ("GET", "/ss-gm/v1/group-documents/x1"),
-        ("PUT", "/ss-gm/v1/group-documents/x1"),
-        ("DELETE", "/ss-gm/v1/group-documents/x1"),
-        ("PATCH", "/ss-gm/v1/group-documents/x1"),
+        ("GET", "/ss-gm/v1/group-documents/{groupDocId}"),
+        ("PUT", "/ss-gm/v1/group-documents/{groupDocId}"),
+        ("DELETE", "/ss-gm/v1/group-documents/{groupDocId}"),
+        ("PATCH", "/ss-gm/v1/group-documents/{groupDocId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_group_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_group_management", method, uri)).await;
+        Box::pin(probe(&app, "ss_group_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_267() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_idm_parameter_provisioning::server::SsIdmParameterProvisioningService for S {}
     let app = sbi_ext::ss_idm_parameter_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-ipp/v1/configurations"),
         ("GET", "/ss-ipp/v1/configurations"),
-        ("GET", "/ss-ipp/v1/configurations/x1"),
-        ("PUT", "/ss-ipp/v1/configurations/x1"),
-        ("PATCH", "/ss-ipp/v1/configurations/x1"),
-        ("DELETE", "/ss-ipp/v1/configurations/x1"),
+        ("GET", "/ss-ipp/v1/configurations/{confId}"),
+        ("PUT", "/ss-ipp/v1/configurations/{confId}"),
+        ("PATCH", "/ss-ipp/v1/configurations/{confId}"),
+        ("DELETE", "/ss-ipp/v1/configurations/{confId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_idm_parameter_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_idm_parameter_provisioning", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_idm_parameter_provisioning",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_268() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_km_parameters_provisioning::server::SsKmParametersProvisioningService for S {}
     let app = sbi_ext::ss_km_parameters_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/ss-kpp/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_km_parameters_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_km_parameters_provisioning", method, uri)).await;
+    for (method, template) in [("POST", "/ss-kpp/v1/request")] {
+        Box::pin(probe(
+            &app,
+            "ss_km_parameters_provisioning",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_269() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_key_info_retrieval::server::SsKeyInfoRetrievalService for S {}
     let app = sbi_ext::ss_key_info_retrieval::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-kir/v1/key-records")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_key_info_retrieval: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_key_info_retrieval", method, uri)).await;
+    for (method, template) in [("GET", "/ss-kir/v1/key-records")] {
+        Box::pin(probe(&app, "ss_key_info_retrieval", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_270() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_location_area_info_retrieval::server::SsLocationAreaInfoRetrievalService for S {}
     let app = sbi_ext::ss_location_area_info_retrieval::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-lair/v1/location-retrievals")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_location_area_info_retrieval: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/ss-lair/v1/location-retrievals")] {
+        Box::pin(probe(
             &app,
             "ss_location_area_info_retrieval",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11901,66 +9749,55 @@ async fn ops_270() -> usize {
 }
 
 async fn ops_271() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_location_history_info_event::server::SsLocationHistoryInfoEventService for S {}
     let app = sbi_ext::ss_location_history_info_event::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-lhie/v1/configurations"),
-        ("GET", "/ss-lhie/v1/configurations/x1"),
-        ("PUT", "/ss-lhie/v1/configurations/x1"),
-        ("PATCH", "/ss-lhie/v1/configurations/x1"),
-        ("DELETE", "/ss-lhie/v1/configurations/x1"),
+        ("GET", "/ss-lhie/v1/configurations/{configId}"),
+        ("PUT", "/ss-lhie/v1/configurations/{configId}"),
+        ("PATCH", "/ss-lhie/v1/configurations/{configId}"),
+        ("DELETE", "/ss-lhie/v1/configurations/{configId}"),
         ("GET", "/ss-lhie/v1/reports"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_location_history_info_event: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_location_history_info_event", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_location_history_info_event",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_272() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_location_reporting::server::SsLocationReportingService for S {}
     let app = sbi_ext::ss_location_reporting::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-lr/v1/trigger-configurations"),
-        ("GET", "/ss-lr/v1/trigger-configurations/x1"),
-        ("PUT", "/ss-lr/v1/trigger-configurations/x1"),
-        ("DELETE", "/ss-lr/v1/trigger-configurations/x1"),
-        ("PATCH", "/ss-lr/v1/trigger-configurations/x1"),
+        ("GET", "/ss-lr/v1/trigger-configurations/{configurationId}"),
+        ("PUT", "/ss-lr/v1/trigger-configurations/{configurationId}"),
+        (
+            "DELETE",
+            "/ss-lr/v1/trigger-configurations/{configurationId}",
+        ),
+        (
+            "PATCH",
+            "/ss-lr/v1/trigger-configurations/{configurationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_location_reporting: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_location_reporting", method, uri)).await;
+        Box::pin(probe(&app, "ss_location_reporting", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_273() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_m_meta_connectivity_requirement::server::SsMMetaConnectivityRequirementService
         for S
@@ -11968,28 +9805,18 @@ async fn ops_273() -> usize {
     }
     let app = sbi_ext::ss_m_meta_connectivity_requirement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-mmeta/v1/subscriptions"),
-        ("GET", "/ss-mmeta/v1/subscriptions/x1"),
-        ("PUT", "/ss-mmeta/v1/subscriptions/x1"),
-        ("PATCH", "/ss-mmeta/v1/subscriptions/x1"),
-        ("DELETE", "/ss-mmeta/v1/subscriptions/x1"),
+        ("GET", "/ss-mmeta/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-mmeta/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-mmeta/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-mmeta/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_m_meta_connectivity_requirement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_m_meta_connectivity_requirement",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -11998,144 +9825,123 @@ async fn ops_273() -> usize {
 }
 
 async fn ops_274() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_network_resource_adaptation::server::SsNetworkResourceAdaptationService for S {}
     let app = sbi_ext::ss_network_resource_adaptation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-nra/v1/multicast-subscriptions"),
-        ("GET", "/ss-nra/v1/multicast-subscriptions/x1"),
-        ("DELETE", "/ss-nra/v1/multicast-subscriptions/x1"),
+        ("GET", "/ss-nra/v1/multicast-subscriptions/{multiSubId}"),
+        ("DELETE", "/ss-nra/v1/multicast-subscriptions/{multiSubId}"),
         ("POST", "/ss-nra/v1/mbs-resources"),
-        ("GET", "/ss-nra/v1/mbs-resources/x1"),
-        ("PUT", "/ss-nra/v1/mbs-resources/x1"),
-        ("PATCH", "/ss-nra/v1/mbs-resources/x1"),
-        ("DELETE", "/ss-nra/v1/mbs-resources/x1"),
-        ("POST", "/ss-nra/v1/mbs-resources/x1/activate"),
-        ("POST", "/ss-nra/v1/mbs-resources/x1/deactivate"),
+        ("GET", "/ss-nra/v1/mbs-resources/{mbsResId}"),
+        ("PUT", "/ss-nra/v1/mbs-resources/{mbsResId}"),
+        ("PATCH", "/ss-nra/v1/mbs-resources/{mbsResId}"),
+        ("DELETE", "/ss-nra/v1/mbs-resources/{mbsResId}"),
+        ("POST", "/ss-nra/v1/mbs-resources/{mbsResId}/activate"),
+        ("POST", "/ss-nra/v1/mbs-resources/{mbsResId}/deactivate"),
         ("POST", "/ss-nra/v1/unicast-subscriptions"),
-        ("GET", "/ss-nra/v1/unicast-subscriptions/x1"),
-        ("PUT", "/ss-nra/v1/unicast-subscriptions/x1"),
-        ("PATCH", "/ss-nra/v1/unicast-subscriptions/x1"),
-        ("DELETE", "/ss-nra/v1/unicast-subscriptions/x1"),
+        ("GET", "/ss-nra/v1/unicast-subscriptions/{uniSubId}"),
+        ("PUT", "/ss-nra/v1/unicast-subscriptions/{uniSubId}"),
+        ("PATCH", "/ss-nra/v1/unicast-subscriptions/{uniSubId}"),
+        ("DELETE", "/ss-nra/v1/unicast-subscriptions/{uniSubId}"),
         ("GET", "/ss-nra/v1/tsc-stream-availability"),
         ("GET", "/ss-nra/v1/tsc-streams"),
-        ("GET", "/ss-nra/v1/tsc-streams/x1"),
-        ("PUT", "/ss-nra/v1/tsc-streams/x1"),
-        ("DELETE", "/ss-nra/v1/tsc-streams/x1"),
+        ("GET", "/ss-nra/v1/tsc-streams/{valStreamId}"),
+        ("PUT", "/ss-nra/v1/tsc-streams/{valStreamId}"),
+        ("DELETE", "/ss-nra/v1/tsc-streams/{valStreamId}"),
         ("POST", "/ss-nra/v1/bdt-policy-configs"),
-        ("GET", "/ss-nra/v1/bdt-policy-configs/x1"),
-        ("PUT", "/ss-nra/v1/bdt-policy-configs/x1"),
-        ("PATCH", "/ss-nra/v1/bdt-policy-configs/x1"),
-        ("DELETE", "/ss-nra/v1/bdt-policy-configs/x1"),
+        ("GET", "/ss-nra/v1/bdt-policy-configs/{bdtPolConfigId}"),
+        ("PUT", "/ss-nra/v1/bdt-policy-configs/{bdtPolConfigId}"),
+        ("PATCH", "/ss-nra/v1/bdt-policy-configs/{bdtPolConfigId}"),
+        ("DELETE", "/ss-nra/v1/bdt-policy-configs/{bdtPolConfigId}"),
         ("POST", "/ss-nra/v1/request-rel-trans"),
         ("POST", "/ss-nra/v1/unif-traff-subscriptions"),
-        ("GET", "/ss-nra/v1/unif-traff-subscriptions/x1"),
-        ("PUT", "/ss-nra/v1/unif-traff-subscriptions/x1"),
-        ("PATCH", "/ss-nra/v1/unif-traff-subscriptions/x1"),
-        ("DELETE", "/ss-nra/v1/unif-traff-subscriptions/x1"),
+        ("GET", "/ss-nra/v1/unif-traff-subscriptions/{unfTrffSubId}"),
+        ("PUT", "/ss-nra/v1/unif-traff-subscriptions/{unfTrffSubId}"),
+        (
+            "PATCH",
+            "/ss-nra/v1/unif-traff-subscriptions/{unfTrffSubId}",
+        ),
+        (
+            "DELETE",
+            "/ss-nra/v1/unif-traff-subscriptions/{unfTrffSubId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_network_resource_adaptation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_network_resource_adaptation", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_network_resource_adaptation",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_275() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_network_resource_monitoring::server::SsNetworkResourceMonitoringService for S {}
     let app = sbi_ext::ss_network_resource_monitoring::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-nrm/v1/subscriptions"),
-        ("DELETE", "/ss-nrm/v1/subscriptions/x1"),
-        ("GET", "/ss-nrm/v1/subscriptions/x1"),
-        ("PUT", "/ss-nrm/v1/subscriptions/x1"),
-        ("PATCH", "/ss-nrm/v1/subscriptions/x1"),
+        ("DELETE", "/ss-nrm/v1/subscriptions/{subscriptionId}"),
+        ("GET", "/ss-nrm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-nrm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-nrm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_network_resource_monitoring: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_network_resource_monitoring", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_network_resource_monitoring",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_276() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_sl_positioning_management::server::SsSlPositioningManagementService for S {}
     let app = sbi_ext::ss_sl_positioning_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ss-slpm/v1/subscriptions"),
-        ("GET", "/ss-slpm/v1/subscriptions/x1"),
-        ("PUT", "/ss-slpm/v1/subscriptions/x1"),
-        ("PATCH", "/ss-slpm/v1/subscriptions/x1"),
-        ("DELETE", "/ss-slpm/v1/subscriptions/x1"),
+        ("GET", "/ss-slpm/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-slpm/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-slpm/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-slpm/v1/subscriptions/{subscriptionId}"),
         ("POST", "/ss-slpm/v1/request-srp"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_sl_positioning_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_sl_positioning_management", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ss_sl_positioning_management",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_277() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_user_profile_retrieval::server::SsUserProfileRetrievalService for S {}
     let app = sbi_ext::ss_user_profile_retrieval::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-upr/v1/val-services")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_user_profile_retrieval: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_user_profile_retrieval", method, uri)).await;
+    for (method, template) in [("GET", "/ss-upr/v1/val-services")] {
+        Box::pin(probe(&app, "ss_user_profile_retrieval", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_278() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_val_service_area_configuration::server::SsValServiceAreaConfigurationService
         for S
@@ -12143,32 +9949,22 @@ async fn ops_278() -> usize {
     }
     let app = sbi_ext::ss_val_service_area_configuration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/ss-vsac/v1/areas"),
         ("POST", "/ss-vsac/v1/areas/configure"),
         ("POST", "/ss-vsac/v1/areas/update"),
         ("POST", "/ss-vsac/v1/areas/delete"),
         ("POST", "/ss-vsac/v1/subscriptions"),
-        ("GET", "/ss-vsac/v1/subscriptions/x1"),
-        ("PUT", "/ss-vsac/v1/subscriptions/x1"),
-        ("PATCH", "/ss-vsac/v1/subscriptions/x1"),
-        ("DELETE", "/ss-vsac/v1/subscriptions/x1"),
+        ("GET", "/ss-vsac/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/ss-vsac/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/ss-vsac/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/ss-vsac/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_val_service_area_configuration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "ss_val_service_area_configuration",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -12177,1206 +9973,914 @@ async fn ops_278() -> usize {
 }
 
 async fn ops_279() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_val_service_data::server::SsValServiceDataService for S {}
     let app = sbi_ext::ss_val_service_data::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/ss-vsd/v1/val-servdata")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_val_service_data: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_val_service_data", method, uri)).await;
+    for (method, template) in [("GET", "/ss-vsd/v1/val-servdata")] {
+        Box::pin(probe(&app, "ss_val_service_data", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_280() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ss_val_ue_configuration::server::SsValUeConfigurationService for S {}
     let app = sbi_ext::ss_val_ue_configuration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/ss-vuec/v1/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ss_val_ue_configuration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ss_val_ue_configuration", method, uri)).await;
+    for (method, template) in [("POST", "/ss-vuec/v1/request")] {
+        Box::pin(probe(&app, "ss_val_ue_configuration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_281() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nsoraf_sor::server::NsorafSorService for S {}
     let app = sbi_ext::nsoraf_sor::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nsoraf-sor/v1/x1/sor-information"),
-        ("PUT", "/nsoraf-sor/v1/x1/sor-information/sor-ack"),
+    for (method, template) in [
+        ("GET", "/nsoraf-sor/v1/{supi}/sor-information"),
+        ("PUT", "/nsoraf-sor/v1/{supi}/sor-information/sor-ack"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nsoraf_sor: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nsoraf_sor", method, uri)).await;
+        Box::pin(probe(&app, "nsoraf_sor", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_282() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npanf_prose_key::server::NpanfProseKeyService for S {}
     let app = sbi_ext::npanf_prose_key::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/npanf-prosekey/v1/prose-keys/register"),
         ("POST", "/npanf-prosekey/v1/prose-keys/retrieve"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npanf_prose_key: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npanf_prose_key", method, uri)).await;
+        Box::pin(probe(&app, "npanf_prose_key", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_283() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npanf_resolve_remote_user_id::server::NpanfResolveRemoteUserIdService for S {}
     let app = sbi_ext::npanf_resolve_remote_user_id::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/npanf-userid/v1/prose-resolution/get")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npanf_resolve_remote_user_id: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npanf_resolve_remote_user_id", method, uri)).await;
+    for (method, template) in [("POST", "/npanf-userid/v1/prose-resolution/get")] {
+        Box::pin(probe(
+            &app,
+            "npanf_resolve_remote_user_id",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_284() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::neasdf_baseline_dns_pattern::server::NeasdfBaselineDnsPatternService for S {}
     let app = sbi_ext::neasdf_baseline_dns_pattern::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "PATCH",
-            "/neasdf-baselinednspattern/v1/base-dns-patterns/x1/x1",
+            "/neasdf-baselinednspattern/v1/base-dns-patterns/{smfId}/{smfImplementationSegmentPaths}",
         ),
         (
             "PUT",
-            "/neasdf-baselinednspattern/v1/base-dns-patterns/x1/x1",
+            "/neasdf-baselinednspattern/v1/base-dns-patterns/{smfId}/{smfImplementationSegmentPaths}",
         ),
         (
             "DELETE",
-            "/neasdf-baselinednspattern/v1/base-dns-patterns/x1/x1",
+            "/neasdf-baselinednspattern/v1/base-dns-patterns/{smfId}/{smfImplementationSegmentPaths}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "neasdf_baseline_dns_pattern: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "neasdf_baseline_dns_pattern", method, uri)).await;
+        Box::pin(probe(&app, "neasdf_baseline_dns_pattern", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_285() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::neasdf_dns_context::server::NeasdfDnsContextService for S {}
     let app = sbi_ext::neasdf_dns_context::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/neasdf-dnscontext/v1/dns-contexts"),
-        ("DELETE", "/neasdf-dnscontext/v1/dns-contexts/x1"),
-        ("PATCH", "/neasdf-dnscontext/v1/dns-contexts/x1"),
-        ("PUT", "/neasdf-dnscontext/v1/dns-contexts/x1"),
+        (
+            "DELETE",
+            "/neasdf-dnscontext/v1/dns-contexts/{dnsContextId}",
+        ),
+        ("PATCH", "/neasdf-dnscontext/v1/dns-contexts/{dnsContextId}"),
+        ("PUT", "/neasdf-dnscontext/v1/dns-contexts/{dnsContextId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "neasdf_dns_context: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "neasdf_dns_context", method, uri)).await;
+        Box::pin(probe(&app, "neasdf_dns_context", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_286() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naf_pro_se::server::NafProSeService for S {}
     let app = sbi_ext::naf_pro_se::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naf-prose/v1/authorize-discovery"),
         ("POST", "/naf-prose/v1/authorization-update-result"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naf_pro_se: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naf_pro_se", method, uri)).await;
+        Box::pin(probe(&app, "naf_pro_se", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_287() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ecas_selected_ees::server::EcasSelectedEesService for S {}
     let app = sbi_ext::ecas_selected_ees::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/ecas-selected-ees/v1/declare")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ecas_selected_ees: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ecas_selected_ees", method, uri)).await;
+    for (method, template) in [("POST", "/ecas-selected-ees/v1/declare")] {
+        Box::pin(probe(&app, "ecas_selected_ees", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_288() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_acr_events::server::EecsAcrEventsService for S {}
     let app = sbi_ext::eecs_acr_events::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eecs-ae/v1/subscriptions"),
-        ("GET", "/eecs-ae/v1/subscriptions/x1"),
-        ("PUT", "/eecs-ae/v1/subscriptions/x1"),
-        ("PATCH", "/eecs-ae/v1/subscriptions/x1"),
-        ("DELETE", "/eecs-ae/v1/subscriptions/x1"),
+        ("GET", "/eecs-ae/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/eecs-ae/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/eecs-ae/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/eecs-ae/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_acr_events: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_acr_events", method, uri)).await;
+        Box::pin(probe(&app, "eecs_acr_events", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_289() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_eas_info_management::server::EecsEasInfoManagementService for S {}
     let app = sbi_ext::eecs_eas_info_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/eecs-eim/v1/bindings"),
         ("POST", "/eecs-eim/v1/bindings"),
-        ("GET", "/eecs-eim/v1/bindings/x1"),
-        ("PUT", "/eecs-eim/v1/bindings/x1"),
-        ("PATCH", "/eecs-eim/v1/bindings/x1"),
-        ("DELETE", "/eecs-eim/v1/bindings/x1"),
+        ("GET", "/eecs-eim/v1/bindings/{bindingId}"),
+        ("PUT", "/eecs-eim/v1/bindings/{bindingId}"),
+        ("PATCH", "/eecs-eim/v1/bindings/{bindingId}"),
+        ("DELETE", "/eecs-eim/v1/bindings/{bindingId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_eas_info_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_eas_info_management", method, uri)).await;
+        Box::pin(probe(&app, "eecs_eas_info_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_290() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_ecs_discovery::server::EecsEcsDiscoveryService for S {}
     let app = sbi_ext::eecs_ecs_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/eecs-ecsdiscovery/v1/ecs-info/discover")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_ecs_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_ecs_discovery", method, uri)).await;
+    for (method, template) in [("POST", "/eecs-ecsdiscovery/v1/ecs-info/discover")] {
+        Box::pin(probe(&app, "eecs_ecs_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_291() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_ecs_service_provisioning::server::EecsEcsServiceProvisioningService for S {}
     let app = sbi_ext::eecs_ecs_service_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eecs-esp/v1/request"),
         ("POST", "/eecs-esp/v1/subscriptions"),
-        ("GET", "/eecs-esp/v1/subscriptions/x1"),
-        ("PUT", "/eecs-esp/v1/subscriptions/x1"),
-        ("PATCH", "/eecs-esp/v1/subscriptions/x1"),
-        ("DELETE", "/eecs-esp/v1/subscriptions/x1"),
+        ("GET", "/eecs-esp/v1/subscriptions/{subscId}"),
+        ("PUT", "/eecs-esp/v1/subscriptions/{subscId}"),
+        ("PATCH", "/eecs-esp/v1/subscriptions/{subscId}"),
+        ("DELETE", "/eecs-esp/v1/subscriptions/{subscId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_ecs_service_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_ecs_service_provisioning", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "eecs_ecs_service_provisioning",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_292() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_ees_registration::server::EecsEesRegistrationService for S {}
     let app = sbi_ext::eecs_ees_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eecs-eesregistration/v1/registrations"),
-        ("GET", "/eecs-eesregistration/v1/registrations/x1"),
-        ("PUT", "/eecs-eesregistration/v1/registrations/x1"),
-        ("PATCH", "/eecs-eesregistration/v1/registrations/x1"),
-        ("DELETE", "/eecs-eesregistration/v1/registrations/x1"),
+        (
+            "GET",
+            "/eecs-eesregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PUT",
+            "/eecs-eesregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PATCH",
+            "/eecs-eesregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "DELETE",
+            "/eecs-eesregistration/v1/registrations/{registrationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_ees_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_ees_registration", method, uri)).await;
+        Box::pin(probe(&app, "eecs_ees_registration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_293() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eecs_target_ees_discovery::server::EecsTargetEesDiscoveryService for S {}
     let app = sbi_ext::eecs_target_ees_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/eecs-targeteesdiscovery/v1/ees-profiles")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eecs_target_ees_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eecs_target_ees_discovery", method, uri)).await;
+    for (method, template) in [("GET", "/eecs-targeteesdiscovery/v1/ees-profiles")] {
+        Box::pin(probe(&app, "eecs_target_ees_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_294() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_acr_management_event::server::EeesAcrManagementEventService for S {}
     let app = sbi_ext::eees_acr_management_event::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-acrmgntevent/v1/subscriptions"),
         ("GET", "/eees-acrmgntevent/v1/subscriptions"),
-        ("GET", "/eees-acrmgntevent/v1/subscriptions/x1"),
-        ("PUT", "/eees-acrmgntevent/v1/subscriptions/x1"),
-        ("PATCH", "/eees-acrmgntevent/v1/subscriptions/x1"),
-        ("DELETE", "/eees-acrmgntevent/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/eees-acrmgntevent/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/eees-acrmgntevent/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/eees-acrmgntevent/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/eees-acrmgntevent/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_acr_management_event: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_acr_management_event", method, uri)).await;
+        Box::pin(probe(&app, "eees_acr_management_event", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_295() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_acr_parameter_information::server::EeesAcrParameterInformationService for S {}
     let app = sbi_ext::eees_acr_parameter_information::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/eees-acr-param/v1/send-acrparamsinfo")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_acr_parameter_information: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_acr_parameter_information", method, uri)).await;
+    for (method, template) in [("POST", "/eees-acr-param/v1/send-acrparamsinfo")] {
+        Box::pin(probe(
+            &app,
+            "eees_acr_parameter_information",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_296() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_acr_status_update::server::EeesAcrStatusUpdateService for S {}
     let app = sbi_ext::eees_acr_status_update::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/eees-acrstatus-update/v1/request-acrupdate")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_acr_status_update: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_acr_status_update", method, uri)).await;
+    for (method, template) in [("POST", "/eees-acrstatus-update/v1/request-acrupdate")] {
+        Box::pin(probe(&app, "eees_acr_status_update", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_297() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_app_client_information::server::EeesAppClientInformationService for S {}
     let app = sbi_ext::eees_app_client_information::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-appclientinformation/v1/subscriptions"),
-        ("GET", "/eees-appclientinformation/v1/subscriptions/x1"),
-        ("PUT", "/eees-appclientinformation/v1/subscriptions/x1"),
-        ("PATCH", "/eees-appclientinformation/v1/subscriptions/x1"),
-        ("DELETE", "/eees-appclientinformation/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/eees-appclientinformation/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/eees-appclientinformation/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/eees-appclientinformation/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/eees-appclientinformation/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_app_client_information: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_app_client_information", method, uri)).await;
+        Box::pin(probe(&app, "eees_app_client_information", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_298() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_common_eas_announcement::server::EeesCommonEasAnnouncementService for S {}
     let app = sbi_ext::eees_common_eas_announcement::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/eees-cea/v1/declare")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_common_eas_announcement: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_common_eas_announcement", method, uri)).await;
+    for (method, template) in [("POST", "/eees-cea/v1/declare")] {
+        Box::pin(probe(
+            &app,
+            "eees_common_eas_announcement",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_299() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_eas_registration::server::EeesEasRegistrationService for S {}
     let app = sbi_ext::eees_eas_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-easregistration/v1/registrations"),
-        ("GET", "/eees-easregistration/v1/registrations/x1"),
-        ("PUT", "/eees-easregistration/v1/registrations/x1"),
-        ("PATCH", "/eees-easregistration/v1/registrations/x1"),
-        ("DELETE", "/eees-easregistration/v1/registrations/x1"),
+        (
+            "GET",
+            "/eees-easregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PUT",
+            "/eees-easregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PATCH",
+            "/eees-easregistration/v1/registrations/{registrationId}",
+        ),
+        (
+            "DELETE",
+            "/eees-easregistration/v1/registrations/{registrationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_eas_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_eas_registration", method, uri)).await;
+        Box::pin(probe(&app, "eees_eas_registration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_300() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_eec_context_relocation::server::EeesEecContextRelocationService for S {}
     let app = sbi_ext::eees_eec_context_relocation::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-eeccontextreloc/v1/eec-contexts"),
         ("GET", "/eees-eeccontextreloc/v1/eec-contexts"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_eec_context_relocation: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_eec_context_relocation", method, uri)).await;
+        Box::pin(probe(&app, "eees_eec_context_relocation", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_301() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_eel_managed_acr::server::EeesEelManagedAcrService for S {}
     let app = sbi_ext::eees_eel_managed_acr::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-eel-acr/v1/request-eelacr"),
         ("GET", "/eees-eel-acr/v1/subscriptions"),
         ("POST", "/eees-eel-acr/v1/subscriptions"),
-        ("GET", "/eees-eel-acr/v1/subscriptions/x1"),
+        ("GET", "/eees-eel-acr/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_eel_managed_acr: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_eel_managed_acr", method, uri)).await;
+        Box::pin(probe(&app, "eees_eel_managed_acr", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_302() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_session_with_qo_s::server::EeesSessionWithQoSService for S {}
     let app = sbi_ext::eees_session_with_qo_s::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-session-with-qos/v1/sessions"),
         ("GET", "/eees-session-with-qos/v1/sessions"),
-        ("PUT", "/eees-session-with-qos/v1/sessions/x1"),
-        ("PATCH", "/eees-session-with-qos/v1/sessions/x1"),
-        ("DELETE", "/eees-session-with-qos/v1/sessions/x1"),
-        ("GET", "/eees-session-with-qos/v1/sessions/x1"),
+        ("PUT", "/eees-session-with-qos/v1/sessions/{sessionId}"),
+        ("PATCH", "/eees-session-with-qos/v1/sessions/{sessionId}"),
+        ("DELETE", "/eees-session-with-qos/v1/sessions/{sessionId}"),
+        ("GET", "/eees-session-with-qos/v1/sessions/{sessionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_session_with_qo_s: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_session_with_qo_s", method, uri)).await;
+        Box::pin(probe(&app, "eees_session_with_qo_s", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_303() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_traffic_influence_eas::server::EeesTrafficInfluenceEasService for S {}
     let app = sbi_ext::eees_traffic_influence_eas::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-tie/v1/instances"),
-        ("GET", "/eees-tie/v1/instances/x1"),
-        ("PUT", "/eees-tie/v1/instances/x1"),
-        ("PATCH", "/eees-tie/v1/instances/x1"),
-        ("DELETE", "/eees-tie/v1/instances/x1"),
+        ("GET", "/eees-tie/v1/instances/{instanceId}"),
+        ("PUT", "/eees-tie/v1/instances/{instanceId}"),
+        ("PATCH", "/eees-tie/v1/instances/{instanceId}"),
+        ("DELETE", "/eees-tie/v1/instances/{instanceId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_traffic_influence_eas: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_traffic_influence_eas", method, uri)).await;
+        Box::pin(probe(&app, "eees_traffic_influence_eas", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_304() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_ue_identifier::server::EeesUeIdentifierService for S {}
     let app = sbi_ext::eees_ue_identifier::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-ueidentifier/v1/fetch"),
         ("POST", "/eees-ueidentifier/v1/get"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_ue_identifier: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_ue_identifier", method, uri)).await;
+        Box::pin(probe(&app, "eees_ue_identifier", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_305() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::eees_ue_location::server::EeesUeLocationService for S {}
     let app = sbi_ext::eees_ue_location::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/eees-uelocation/v1/fetch"),
         ("POST", "/eees-uelocation/v1/subscriptions"),
-        ("GET", "/eees-uelocation/v1/subscriptions/x1"),
-        ("PUT", "/eees-uelocation/v1/subscriptions/x1"),
-        ("PATCH", "/eees-uelocation/v1/subscriptions/x1"),
-        ("DELETE", "/eees-uelocation/v1/subscriptions/x1"),
+        ("GET", "/eees-uelocation/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/eees-uelocation/v1/subscriptions/{subscriptionId}"),
+        (
+            "PATCH",
+            "/eees-uelocation/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/eees-uelocation/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "eees_ue_location: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "eees_ue_location", method, uri)).await;
+        Box::pin(probe(&app, "eees_ue_location", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_306() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npkmf_discovery::server::NpkmfDiscoveryService for S {}
     let app = sbi_ext::npkmf_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("PUT", "/npkmf-discovery/v1/x1/announce-authorize/x1"),
-        ("PUT", "/npkmf-discovery/v1/x1/monitor-key/x1"),
-        ("PUT", "/npkmf-discovery/v1/x1/discovery-key/x1"),
+    for (method, template) in [
+        (
+            "PUT",
+            "/npkmf-discovery/v1/{ueId}/announce-authorize/{userInfoId}",
+        ),
+        ("PUT", "/npkmf-discovery/v1/{ueId}/monitor-key/{userInfoId}"),
+        (
+            "PUT",
+            "/npkmf-discovery/v1/{ueId}/discovery-key/{userInfoId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npkmf_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npkmf_discovery", method, uri)).await;
+        Box::pin(probe(&app, "npkmf_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_307() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npkmf_pkmf_key_request::server::NpkmfPkmfKeyRequestService for S {}
     let app = sbi_ext::npkmf_pkmf_key_request::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/npkmf-keyrequest/v1/prose-keys/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npkmf_pkmf_key_request: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npkmf_pkmf_key_request", method, uri)).await;
+    for (method, template) in [("POST", "/npkmf-keyrequest/v1/prose-keys/request")] {
+        Box::pin(probe(&app, "npkmf_pkmf_key_request", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_308() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::npkmf_user_id::server::NpkmfUserIdService for S {}
     let app = sbi_ext::npkmf_user_id::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/npkmf-userid/v1/resolve-id")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "npkmf_user_id: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "npkmf_user_id", method, uri)).await;
+    for (method, template) in [("POST", "/npkmf-userid/v1/resolve-id")] {
+        Box::pin(probe(&app, "npkmf_user_id", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_309() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_gba_sdm::server::NhssGbaSdmService for S {}
     let app = sbi_ext::nhss_gba_sdm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nhss-gba-sdm/v1/x1/subscriber-data"),
-        ("POST", "/nhss-gba-sdm/v1/x1/subscriptions"),
-        ("DELETE", "/nhss-gba-sdm/v1/x1/subscriptions/x1"),
-        ("PATCH", "/nhss-gba-sdm/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/nhss-gba-sdm/v1/{ueId}/subscriber-data"),
+        ("POST", "/nhss-gba-sdm/v1/{ueId}/subscriptions"),
+        (
+            "DELETE",
+            "/nhss-gba-sdm/v1/{ueId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nhss-gba-sdm/v1/{ueId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_gba_sdm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_gba_sdm", method, uri)).await;
+        Box::pin(probe(&app, "nhss_gba_sdm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_310() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_gba_ueau::server::NhssGbaUeauService for S {}
     let app = sbi_ext::nhss_gba_ueau::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [(
+    for (method, template) in [(
         "POST",
-        "/nhss-gba-ueau/v1/x1/security-information/generate-auth-data",
+        "/nhss-gba-ueau/v1/{ueId}/security-information/generate-auth-data",
     )] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_gba_ueau: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_gba_ueau", method, uri)).await;
+        Box::pin(probe(&app, "nhss_gba_ueau", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_311() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_ims_ee::server::NhssImsEeService for S {}
     let app = sbi_ext::nhss_ims_ee::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/nhss-ims-ee/v1/x1/ee-subscriptions"),
-        ("DELETE", "/nhss-ims-ee/v1/x1/ee-subscriptions/x1"),
-        ("PATCH", "/nhss-ims-ee/v1/x1/ee-subscriptions/x1"),
+    for (method, template) in [
+        ("POST", "/nhss-ims-ee/v1/{imsUeId}/ee-subscriptions"),
+        (
+            "DELETE",
+            "/nhss-ims-ee/v1/{imsUeId}/ee-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nhss-ims-ee/v1/{imsUeId}/ee-subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_ims_ee: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_ims_ee", method, uri)).await;
+        Box::pin(probe(&app, "nhss_ims_ee", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_312() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_ims_sdm::server::NhssImsSdmService for S {}
     let app = sbi_ext::nhss_ims_sdm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nhss-ims-sdm/v1/x1/ims-data/registration-status"),
-        ("GET", "/nhss-ims-sdm/v1/x1/ims-data/profile-data"),
+    for (method, template) in [
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/ims-data/profile-data/priority-levels",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/registration-status",
         ),
-        ("GET", "/nhss-ims-sdm/v1/x1/ims-data/profile-data/ifcs"),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/ims-data/profile-data"),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/ims-data/profile-data/service-level-trace-information",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/profile-data/priority-levels",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/ims-data/profile-data/charging-info",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/profile-data/ifcs",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/ims-data/location-data/server-name",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/profile-data/service-level-trace-information",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/ims-data/location-data/scscf-capabilities",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/profile-data/charging-info",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/ims-data/location-data/scscf-selection-assistance-info",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/location-data/server-name",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/access-data/ps-domain/location-data",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/location-data/scscf-capabilities",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/access-data/cs-domain/location-data",
+            "/nhss-ims-sdm/v1/{imsUeId}/ims-data/location-data/scscf-selection-assistance-info",
         ),
-        ("PUT", "/nhss-ims-sdm/v1/x1/repository-data/x1"),
-        ("DELETE", "/nhss-ims-sdm/v1/x1/repository-data/x1"),
-        ("GET", "/nhss-ims-sdm/v1/x1/repository-data/x1"),
-        ("GET", "/nhss-ims-sdm/v1/x1/identities/msisdns"),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/identities/ims-associated-identities",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/location-data",
         ),
-        ("GET", "/nhss-ims-sdm/v1/x1/identities/private-identities"),
-        ("GET", "/nhss-ims-sdm/v1/x1/srvcc-data"),
-        ("PATCH", "/nhss-ims-sdm/v1/x1/srvcc-data"),
-        ("GET", "/nhss-ims-sdm/v1/x1/service-data/psi-status"),
-        ("PATCH", "/nhss-ims-sdm/v1/x1/service-data/psi-status"),
-        ("GET", "/nhss-ims-sdm/v1/x1/service-data/dsai"),
-        ("PATCH", "/nhss-ims-sdm/v1/x1/service-data/dsai"),
+        (
+            "GET",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/cs-domain/location-data",
+        ),
         (
             "PUT",
-            "/nhss-ims-sdm/v1/x1/service-data/sms-registration-info",
+            "/nhss-ims-sdm/v1/{imsUeId}/repository-data/{serviceIndication}",
         ),
         (
             "DELETE",
-            "/nhss-ims-sdm/v1/x1/service-data/sms-registration-info",
+            "/nhss-ims-sdm/v1/{imsUeId}/repository-data/{serviceIndication}",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/service-data/sms-registration-info",
+            "/nhss-ims-sdm/v1/{imsUeId}/repository-data/{serviceIndication}",
         ),
-        ("GET", "/nhss-ims-sdm/v1/x1/identities/imeisv"),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/identities/msisdns"),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ip-address",
+            "/nhss-ims-sdm/v1/{imsUeId}/identities/ims-associated-identities",
         ),
-        ("GET", "/nhss-ims-sdm/v1/x1/access-data/ps-domain/tads-info"),
+        (
+            "GET",
+            "/nhss-ims-sdm/v1/{imsUeId}/identities/private-identities",
+        ),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/srvcc-data"),
+        ("PATCH", "/nhss-ims-sdm/v1/{imsUeId}/srvcc-data"),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/service-data/psi-status"),
+        (
+            "PATCH",
+            "/nhss-ims-sdm/v1/{imsUeId}/service-data/psi-status",
+        ),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/service-data/dsai"),
+        ("PATCH", "/nhss-ims-sdm/v1/{imsUeId}/service-data/dsai"),
+        (
+            "PUT",
+            "/nhss-ims-sdm/v1/{imsUeId}/service-data/sms-registration-info",
+        ),
+        (
+            "DELETE",
+            "/nhss-ims-sdm/v1/{imsUeId}/service-data/sms-registration-info",
+        ),
+        (
+            "GET",
+            "/nhss-ims-sdm/v1/{imsUeId}/service-data/sms-registration-info",
+        ),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/identities/imeisv"),
+        (
+            "GET",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/ip-address",
+        ),
+        (
+            "GET",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/tads-info",
+        ),
         (
             "POST",
-            "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ue-reach-subscriptions",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/ue-reach-subscriptions",
         ),
         (
             "DELETE",
-            "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ue-reach-subscriptions/x1",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/ue-reach-subscriptions/{subscriptionId}",
         ),
         (
             "PATCH",
-            "/nhss-ims-sdm/v1/x1/access-data/ps-domain/ue-reach-subscriptions/x1",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/ue-reach-subscriptions/{subscriptionId}",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/access-data/ps-domain/user-state",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/ps-domain/user-state",
         ),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/access-data/cs-domain/user-state",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/cs-domain/user-state",
         ),
-        ("GET", "/nhss-ims-sdm/v1/x1/access-data/cs-domain/csrn"),
         (
             "GET",
-            "/nhss-ims-sdm/v1/x1/access-data/wireline-domain/reference-location",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/cs-domain/csrn",
         ),
-        ("POST", "/nhss-ims-sdm/v1/x1/subscriptions"),
-        ("DELETE", "/nhss-ims-sdm/v1/x1/subscriptions/x1"),
-        ("PATCH", "/nhss-ims-sdm/v1/x1/subscriptions/x1"),
+        (
+            "GET",
+            "/nhss-ims-sdm/v1/{imsUeId}/access-data/wireline-domain/reference-location",
+        ),
+        ("POST", "/nhss-ims-sdm/v1/{imsUeId}/subscriptions"),
+        (
+            "DELETE",
+            "/nhss-ims-sdm/v1/{imsUeId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nhss-ims-sdm/v1/{imsUeId}/subscriptions/{subscriptionId}",
+        ),
         ("POST", "/nhss-ims-sdm/v1/shared-data-subscriptions"),
-        ("DELETE", "/nhss-ims-sdm/v1/shared-data-subscriptions/x1"),
-        ("PATCH", "/nhss-ims-sdm/v1/shared-data-subscriptions/x1"),
+        (
+            "DELETE",
+            "/nhss-ims-sdm/v1/shared-data-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nhss-ims-sdm/v1/shared-data-subscriptions/{subscriptionId}",
+        ),
         ("GET", "/nhss-ims-sdm/v1/shared-data"),
-        ("GET", "/nhss-ims-sdm/v1/x1/repository-data"),
+        ("GET", "/nhss-ims-sdm/v1/{imsUeId}/repository-data"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_ims_sdm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_ims_sdm", method, uri)).await;
+        Box::pin(probe(&app, "nhss_ims_sdm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_313() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_ims_uecm::server::NhssImsUecmService for S {}
     let app = sbi_ext::nhss_ims_uecm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/nhss-ims-uecm/v1/x1/authorize"),
-        ("PUT", "/nhss-ims-uecm/v1/x1/scscf-registration"),
+    for (method, template) in [
+        ("POST", "/nhss-ims-uecm/v1/{impu}/authorize"),
+        ("PUT", "/nhss-ims-uecm/v1/{imsUeId}/scscf-registration"),
         (
             "PUT",
-            "/nhss-ims-uecm/v1/x1/scscf-registration/scscf-restoration-info",
+            "/nhss-ims-uecm/v1/{imsUeId}/scscf-registration/scscf-restoration-info",
         ),
         (
             "GET",
-            "/nhss-ims-uecm/v1/x1/scscf-registration/scscf-restoration-info",
+            "/nhss-ims-uecm/v1/{imsUeId}/scscf-registration/scscf-restoration-info",
         ),
         (
             "DELETE",
-            "/nhss-ims-uecm/v1/x1/scscf-registration/scscf-restoration-info",
+            "/nhss-ims-uecm/v1/{imsUeId}/scscf-registration/scscf-restoration-info",
         ),
-        ("GET", "/nhss-ims-uecm/v1/x1/imsas-registrations"),
-        ("PUT", "/nhss-ims-uecm/v1/x1/imsas-registrations/x1"),
-        ("DELETE", "/nhss-ims-uecm/v1/x1/imsas-registrations/x1"),
-        ("GET", "/nhss-ims-uecm/v1/x1/imsas-registrations/x1"),
+        ("GET", "/nhss-ims-uecm/v1/{imsUeId}/imsas-registrations"),
+        (
+            "PUT",
+            "/nhss-ims-uecm/v1/{imsUeId}/imsas-registrations/{instanceId}",
+        ),
+        (
+            "DELETE",
+            "/nhss-ims-uecm/v1/{imsUeId}/imsas-registrations/{instanceId}",
+        ),
+        (
+            "GET",
+            "/nhss-ims-uecm/v1/{imsUeId}/imsas-registrations/{instanceId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_ims_uecm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_ims_uecm", method, uri)).await;
+        Box::pin(probe(&app, "nhss_ims_uecm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_314() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_ee::server::NhssEeService for S {}
     let app = sbi_ext::nhss_ee::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("POST", "/nhss-ee/v1/x1/ee-subscriptions"),
-        ("DELETE", "/nhss-ee/v1/x1/ee-subscriptions/x1"),
-        ("PATCH", "/nhss-ee/v1/x1/ee-subscriptions/x1"),
+    for (method, template) in [
+        ("POST", "/nhss-ee/v1/{ueId}/ee-subscriptions"),
+        (
+            "DELETE",
+            "/nhss-ee/v1/{ueId}/ee-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nhss-ee/v1/{ueId}/ee-subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_ee: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_ee", method, uri)).await;
+        Box::pin(probe(&app, "nhss_ee", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_315() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_pp::server::NhssPpService for S {}
     let app = sbi_ext::nhss_pp::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("PUT", "/nhss-pp/v1/x1/pp-data-store/x1"),
-        ("DELETE", "/nhss-pp/v1/x1/pp-data-store/x1"),
-        ("GET", "/nhss-pp/v1/x1/pp-data-store/x1"),
+    for (method, template) in [
+        ("PUT", "/nhss-pp/v1/{ueId}/pp-data-store/{afInstanceId}"),
+        ("DELETE", "/nhss-pp/v1/{ueId}/pp-data-store/{afInstanceId}"),
+        ("GET", "/nhss-pp/v1/{ueId}/pp-data-store/{afInstanceId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_pp: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_pp", method, uri)).await;
+        Box::pin(probe(&app, "nhss_pp", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_316() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_sdm::server::NhssSdmService for S {}
     let app = sbi_ext::nhss_sdm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nhss-sdm/v1/x1/ue-context-in-pgw-data"),
-        ("POST", "/nhss-sdm/v1/x1/subscriptions"),
-        ("DELETE", "/nhss-sdm/v1/x1/subscriptions/x1"),
-        ("PATCH", "/nhss-sdm/v1/x1/subscriptions/x1"),
+    for (method, template) in [
+        ("GET", "/nhss-sdm/v1/{ueId}/ue-context-in-pgw-data"),
+        ("POST", "/nhss-sdm/v1/{ueId}/subscriptions"),
+        (
+            "DELETE",
+            "/nhss-sdm/v1/{ueId}/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nhss-sdm/v1/{ueId}/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_sdm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_sdm", method, uri)).await;
+        Box::pin(probe(&app, "nhss_sdm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_317() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_ueau::server::NhssUeauService for S {}
     let app = sbi_ext::nhss_ueau::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nhss-ueau/v1/generate-av")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_ueau: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_ueau", method, uri)).await;
+    for (method, template) in [("POST", "/nhss-ueau/v1/generate-av")] {
+        Box::pin(probe(&app, "nhss_ueau", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_318() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nhss_uecm::server::NhssUecmService for S {}
     let app = sbi_ext::nhss_uecm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nhss-uecm/v1/deregister-sn"),
         ("POST", "/nhss-uecm/v1/imei-update"),
         ("POST", "/nhss-uecm/v1/roaming-status-update"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nhss_uecm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nhss_uecm", method, uri)).await;
+        Box::pin(probe(&app, "nhss_uecm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_319() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nupf_get_ue_private_i_paddr_and_identifiers::server::NupfGetUePrivateIPaddrAndIdentifiersService for S {}
     let app = sbi_ext::nupf_get_ue_private_i_paddr_and_identifiers::server::router(
         std::sync::Arc::new(S),
     );
     let mut sent = 0;
-    for (method, uri) in [("GET", "/nupf-gueip/v1/ue-ip-info")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nupf_get_ue_private_i_paddr_and_identifiers: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+    for (method, template) in [("GET", "/nupf-gueip/v1/ue-ip-info")] {
+        Box::pin(probe(
             &app,
             "nupf_get_ue_private_i_paddr_and_identifiers",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -13385,102 +10889,89 @@ async fn ops_319() -> usize {
 }
 
 async fn ops_320() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ntsctsf_asti::server::NtsctsfAstiService for S {}
     let app = sbi_ext::ntsctsf_asti::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ntsctsf-asti/v1/configurations"),
         ("POST", "/ntsctsf-asti/v1/configurations/retrieve"),
-        ("PUT", "/ntsctsf-asti/v1/configurations/x1"),
-        ("DELETE", "/ntsctsf-asti/v1/configurations/x1"),
+        ("PUT", "/ntsctsf-asti/v1/configurations/{configId}"),
+        ("DELETE", "/ntsctsf-asti/v1/configurations/{configId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ntsctsf_asti: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ntsctsf_asti", method, uri)).await;
+        Box::pin(probe(&app, "ntsctsf_asti", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_321() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ntsctsf_time_synchronization::server::NtsctsfTimeSynchronizationService for S {}
     let app = sbi_ext::ntsctsf_time_synchronization::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/ntsctsf-time-sync/v1/subscriptions"),
-        ("GET", "/ntsctsf-time-sync/v1/subscriptions/x1"),
-        ("PUT", "/ntsctsf-time-sync/v1/subscriptions/x1"),
-        ("DELETE", "/ntsctsf-time-sync/v1/subscriptions/x1"),
-        (
-            "POST",
-            "/ntsctsf-time-sync/v1/subscriptions/x1/configurations",
-        ),
         (
             "GET",
-            "/ntsctsf-time-sync/v1/subscriptions/x1/configurations/x1",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}",
         ),
         (
             "PUT",
-            "/ntsctsf-time-sync/v1/subscriptions/x1/configurations/x1",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}",
         ),
         (
             "DELETE",
-            "/ntsctsf-time-sync/v1/subscriptions/x1/configurations/x1",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "POST",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}/configurations",
+        ),
+        (
+            "GET",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}/configurations/{configurationId}",
+        ),
+        (
+            "PUT",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}/configurations/{configurationId}",
+        ),
+        (
+            "DELETE",
+            "/ntsctsf-time-sync/v1/subscriptions/{subscriptionId}/configurations/{configurationId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ntsctsf_time_synchronization: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ntsctsf_time_synchronization", method, uri)).await;
+        Box::pin(probe(
+            &app,
+            "ntsctsf_time_synchronization",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_322() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::a_io_te_a_io_t_device_history::server::AIoTeAIoTDeviceHistoryService for S {}
     let app = sbi_ext::a_io_te_a_io_t_device_history::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/aiote-history/v1/query-dev")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "a_io_te_a_io_t_device_history: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "a_io_te_a_io_t_device_history", method, uri)).await;
+    for (method, template) in [("POST", "/aiote-history/v1/query-dev")] {
+        Box::pin(probe(
+            &app,
+            "a_io_te_a_io_t_device_history",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_323() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::a_io_te_statistical_a_io_t_inventory::server::AIoTeStatisticalAIoTInventoryService
         for S
@@ -13488,28 +10979,18 @@ async fn ops_323() -> usize {
     }
     let app = sbi_ext::a_io_te_statistical_a_io_t_inventory::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/aiote-statinv/v1/subscriptions"),
-        ("GET", "/aiote-statinv/v1/subscriptions/x1"),
-        ("PUT", "/aiote-statinv/v1/subscriptions/x1"),
-        ("PATCH", "/aiote-statinv/v1/subscriptions/x1"),
-        ("DELETE", "/aiote-statinv/v1/subscriptions/x1"),
+        ("GET", "/aiote-statinv/v1/subscriptions/{subscriptionId}"),
+        ("PUT", "/aiote-statinv/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/aiote-statinv/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/aiote-statinv/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "a_io_te_statistical_a_io_t_inventory: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "a_io_te_statistical_a_io_t_inventory",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -13518,89 +10999,55 @@ async fn ops_323() -> usize {
 }
 
 async fn ops_324() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::naiotf_a_io_t::server::NaiotfAIoTService for S {}
     let app = sbi_ext::naiotf_a_io_t::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/naiotf-aiot/v1/request-inv"),
         ("POST", "/naiotf-aiot/v1/request-cmd"),
         ("GET", "/naiotf-aiot/v1/subscriptions"),
         ("POST", "/naiotf-aiot/v1/subscriptions"),
-        ("GET", "/naiotf-aiot/v1/subscriptions/x1"),
-        ("PUT", "/naiotf-aiot/v1/subscriptions/x1"),
-        ("PATCH", "/naiotf-aiot/v1/subscriptions/x1"),
-        ("DELETE", "/naiotf-aiot/v1/subscriptions/x1"),
+        ("GET", "/naiotf-aiot/v1/subscriptions/{subscId}"),
+        ("PUT", "/naiotf-aiot/v1/subscriptions/{subscId}"),
+        ("PATCH", "/naiotf-aiot/v1/subscriptions/{subscId}"),
+        ("DELETE", "/naiotf-aiot/v1/subscriptions/{subscId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "naiotf_a_io_t: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "naiotf_a_io_t", method, uri)).await;
+        Box::pin(probe(&app, "naiotf_a_io_t", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_325() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nscp_event_exposure::server::NscpEventExposureService for S {}
     let app = sbi_ext::nscp_event_exposure::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nscp-ee/v1/subscriptions"),
-        ("PATCH", "/nscp-ee/v1/subscriptions/x1"),
-        ("DELETE", "/nscp-ee/v1/subscriptions/x1"),
+        ("PATCH", "/nscp-ee/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nscp-ee/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nscp_event_exposure: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nscp_event_exposure", method, uri)).await;
+        Box::pin(probe(&app, "nscp_event_exposure", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_326() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nlmf_broadcast::server::NlmfBroadcastService for S {}
     let app = sbi_ext::nlmf_broadcast::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nlmf-broadcast/v1/cipher-key-data")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nlmf_broadcast: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nlmf_broadcast", method, uri)).await;
+    for (method, template) in [("POST", "/nlmf-broadcast/v1/cipher-key-data")] {
+        Box::pin(probe(&app, "nlmf_broadcast", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_327() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::jose_protected_message_forwarding::server::JoseProtectedMessageForwardingService
         for S
@@ -13608,25 +11055,15 @@ async fn ops_327() -> usize {
     }
     let app = sbi_ext::jose_protected_message_forwarding::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/n32f-forward/v1/n32f-process"),
         ("OPTIONS", "/n32f-forward/v1/n32f-process"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "jose_protected_message_forwarding: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "jose_protected_message_forwarding",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -13635,249 +11072,161 @@ async fn ops_327() -> usize {
 }
 
 async fn ops_328() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::sepp_telescopic_fqdn_mapping::server::SeppTelescopicFqdnMappingService for S {}
     let app = sbi_ext::sepp_telescopic_fqdn_mapping::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/nsepp-telescopic/v1/mapping")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "sepp_telescopic_fqdn_mapping: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "sepp_telescopic_fqdn_mapping", method, uri)).await;
+    for (method, template) in [("GET", "/nsepp-telescopic/v1/mapping")] {
+        Box::pin(probe(
+            &app,
+            "sepp_telescopic_fqdn_mapping",
+            method,
+            template,
+        ))
+        .await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_329() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::ndccf_context_management::server::NdccfContextManagementService for S {}
     let app = sbi_ext::ndccf_context_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "POST",
             "/ndccf-contextmanagement/v1/data-collection-profiles",
         ),
         (
             "DELETE",
-            "/ndccf-contextmanagement/v1/data-collection-profiles/x1",
+            "/ndccf-contextmanagement/v1/data-collection-profiles/{profileId}",
         ),
         (
             "PUT",
-            "/ndccf-contextmanagement/v1/data-collection-profiles/x1",
+            "/ndccf-contextmanagement/v1/data-collection-profiles/{profileId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "ndccf_context_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "ndccf_context_management", method, uri)).await;
+        Box::pin(probe(&app, "ndccf_context_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_330() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nadrf_ml_model_management::server::NadrfMlModelManagementService for S {}
     let app = sbi_ext::nadrf_ml_model_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nadrf-mlmodelmanagement/v1/mlmodel-store-records"),
         ("GET", "/nadrf-mlmodelmanagement/v1/mlmodel-store-records"),
         (
             "DELETE",
-            "/nadrf-mlmodelmanagement/v1/mlmodel-store-records/x1",
+            "/nadrf-mlmodelmanagement/v1/mlmodel-store-records/{storeTransId}",
         ),
         (
             "PUT",
-            "/nadrf-mlmodelmanagement/v1/mlmodel-store-records/x1",
+            "/nadrf-mlmodelmanagement/v1/mlmodel-store-records/{storeTransId}",
         ),
         ("POST", "/nadrf-mlmodelmanagement/v1/remove-stored-mlmodel"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nadrf_ml_model_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nadrf_ml_model_management", method, uri)).await;
+        Box::pin(probe(&app, "nadrf_ml_model_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_331() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmfaf_3da_data_management::server::Nmfaf3daDataManagementService for S {}
     let app = sbi_ext::nmfaf_3da_data_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nmfaf-3dadatamanagement/v1/configurations"),
-        ("PUT", "/nmfaf-3dadatamanagement/v1/configurations/x1"),
-        ("DELETE", "/nmfaf-3dadatamanagement/v1/configurations/x1"),
+        (
+            "PUT",
+            "/nmfaf-3dadatamanagement/v1/configurations/{transRefId}",
+        ),
+        (
+            "DELETE",
+            "/nmfaf-3dadatamanagement/v1/configurations/{transRefId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmfaf_3da_data_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmfaf_3da_data_management", method, uri)).await;
+        Box::pin(probe(&app, "nmfaf_3da_data_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_332() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmfaf_context_management::server::NmfafContextManagementService for S {}
     let app = sbi_ext::nmfaf_context_management::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nmfaf-contextmanagement/v1/transfer")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmfaf_context_management: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmfaf_context_management", method, uri)).await;
+    for (method, template) in [("POST", "/nmfaf-contextmanagement/v1/transfer")] {
+        Box::pin(probe(&app, "nmfaf_context_management", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_333() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nipsmgw_sm_service::server::NipsmgwSmServiceService for S {}
     let app = sbi_ext::nipsmgw_sm_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("PUT", "/nipsmgw-smservice/v1/mt-sm-infos/x1"),
-        ("POST", "/nipsmgw-smservice/v1/mt-sm-infos/x1/sendsms"),
+    for (method, template) in [
+        ("PUT", "/nipsmgw-smservice/v1/mt-sm-infos/{gpsi}"),
+        ("POST", "/nipsmgw-smservice/v1/mt-sm-infos/{gpsi}/sendsms"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nipsmgw_sm_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nipsmgw_sm_service", method, uri)).await;
+        Box::pin(probe(&app, "nipsmgw_sm_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_334() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nrouter_sm_service::server::NrouterSmServiceService for S {}
     let app = sbi_ext::nrouter_sm_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("PUT", "/nrouter-smservice/v1/mt-sm-infos/x1"),
-        ("POST", "/nrouter-smservice/v1/mt-sm-infos/x1/sendsms"),
+    for (method, template) in [
+        ("PUT", "/nrouter-smservice/v1/mt-sm-infos/{gpsi}"),
+        ("POST", "/nrouter-smservice/v1/mt-sm-infos/{gpsi}/sendsms"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nrouter_sm_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nrouter_sm_service", method, uri)).await;
+        Box::pin(probe(&app, "nrouter_sm_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_335() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmnpf_np_status::server::NmnpfNpStatusService for S {}
     let app = sbi_ext::nmnpf_np_status::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("GET", "/nmnpf-npstatus/v1/x1")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmnpf_np_status: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmnpf_np_status", method, uri)).await;
+    for (method, template) in [("GET", "/nmnpf-npstatus/v1/{gpsi}")] {
+        Box::pin(probe(&app, "nmnpf_np_status", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_336() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::niwmsc_sm_service::server::NiwmscSmServiceService for S {}
     let app = sbi_ext::niwmsc_sm_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/niwmsc-smservice/v1/mo-sm-infos/x1/sendsms")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "niwmsc_sm_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "niwmsc_sm_service", method, uri)).await;
+    for (method, template) in [("POST", "/niwmsc-smservice/v1/mo-sm-infos/{supi}/sendsms")] {
+        Box::pin(probe(&app, "niwmsc_sm_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_337() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmbsf_mbs_user_data_ingest_session::server::NmbsfMbsUserDataIngestSessionService
         for S
@@ -13885,35 +11234,37 @@ async fn ops_337() -> usize {
     }
     let app = sbi_ext::nmbsf_mbs_user_data_ingest_session::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/nmbsf-mbs-ud-ingest/v1/sessions"),
         ("POST", "/nmbsf-mbs-ud-ingest/v1/sessions"),
-        ("GET", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
-        ("PUT", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
-        ("PATCH", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
-        ("DELETE", "/nmbsf-mbs-ud-ingest/v1/sessions/x1"),
+        ("GET", "/nmbsf-mbs-ud-ingest/v1/sessions/{sessionId}"),
+        ("PUT", "/nmbsf-mbs-ud-ingest/v1/sessions/{sessionId}"),
+        ("PATCH", "/nmbsf-mbs-ud-ingest/v1/sessions/{sessionId}"),
+        ("DELETE", "/nmbsf-mbs-ud-ingest/v1/sessions/{sessionId}"),
         ("GET", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions"),
         ("POST", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions"),
-        ("GET", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
-        ("PUT", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
-        ("PATCH", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
-        ("DELETE", "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/x1"),
+        (
+            "GET",
+            "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nmbsf-mbs-ud-ingest/v1/status-subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmbsf_mbs_user_data_ingest_session: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(
+        Box::pin(probe(
             &app,
             "nmbsf_mbs_user_data_ingest_session",
             method,
-            uri,
+            template,
         ))
         .await;
         sent += 1;
@@ -13922,599 +11273,565 @@ async fn ops_337() -> usize {
 }
 
 async fn ops_338() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmbsf_mbs_user_service::server::NmbsfMbsUserServiceService for S {}
     let app = sbi_ext::nmbsf_mbs_user_service::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/nmbsf-mbs-us/v1/mbs-user-services"),
         ("POST", "/nmbsf-mbs-us/v1/mbs-user-services"),
-        ("GET", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
-        ("PUT", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
-        ("PATCH", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
-        ("DELETE", "/nmbsf-mbs-us/v1/mbs-user-services/x1"),
+        ("GET", "/nmbsf-mbs-us/v1/mbs-user-services/{mbsUserServId}"),
+        ("PUT", "/nmbsf-mbs-us/v1/mbs-user-services/{mbsUserServId}"),
+        (
+            "PATCH",
+            "/nmbsf-mbs-us/v1/mbs-user-services/{mbsUserServId}",
+        ),
+        (
+            "DELETE",
+            "/nmbsf-mbs-us/v1/mbs-user-services/{mbsUserServId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmbsf_mbs_user_service: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmbsf_mbs_user_service", method, uri)).await;
+        Box::pin(probe(&app, "nmbsf_mbs_user_service", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_339() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nmbstf_dist_session::server::NmbstfDistSessionService for S {}
     let app = sbi_ext::nmbstf_dist_session::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nmbstf-distsession/v1/dist-sessions"),
-        ("PATCH", "/nmbstf-distsession/v1/dist-sessions/x1"),
-        ("DELETE", "/nmbstf-distsession/v1/dist-sessions/x1"),
-        ("GET", "/nmbstf-distsession/v1/dist-sessions/x1"),
         (
-            "POST",
-            "/nmbstf-distsession/v1/dist-sessions/x1/subscriptions",
+            "PATCH",
+            "/nmbstf-distsession/v1/dist-sessions/{distSessionRef}",
         ),
         (
             "DELETE",
-            "/nmbstf-distsession/v1/dist-sessions/x1/subscriptions/x1",
+            "/nmbstf-distsession/v1/dist-sessions/{distSessionRef}",
+        ),
+        (
+            "GET",
+            "/nmbstf-distsession/v1/dist-sessions/{distSessionRef}",
+        ),
+        (
+            "POST",
+            "/nmbstf-distsession/v1/dist-sessions/{distSessionRef}/subscriptions",
+        ),
+        (
+            "DELETE",
+            "/nmbstf-distsession/v1/dist-sessions/{distSessionRef}/subscriptions/{subscriptionId}",
         ),
         (
             "PATCH",
-            "/nmbstf-distsession/v1/dist-sessions/x1/subscriptions/x1",
+            "/nmbstf-distsession/v1/dist-sessions/{distSessionRef}/subscriptions/{subscriptionId}",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nmbstf_dist_session: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nmbstf_dist_session", method, uri)).await;
+        Box::pin(probe(&app, "nmbstf_dist_session", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_340() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::pin_as_registration::server::PinAsRegistrationService for S {}
     let app = sbi_ext::pin_as_registration::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/pin-as-registration/v1/registrations"),
-        ("GET", "/pin-as-registration/v1/registrations/x1"),
-        ("PUT", "/pin-as-registration/v1/registrations/x1"),
-        ("PATCH", "/pin-as-registration/v1/registrations/x1"),
-        ("DELETE", "/pin-as-registration/v1/registrations/x1"),
+        (
+            "GET",
+            "/pin-as-registration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PUT",
+            "/pin-as-registration/v1/registrations/{registrationId}",
+        ),
+        (
+            "PATCH",
+            "/pin-as-registration/v1/registrations/{registrationId}",
+        ),
+        (
+            "DELETE",
+            "/pin-as-registration/v1/registrations/{registrationId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "pin_as_registration: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "pin_as_registration", method, uri)).await;
+        Box::pin(probe(&app, "pin_as_registration", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_341() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::pin_as_service_continuity::server::PinAsServiceContinuityService for S {}
     let app = sbi_ext::pin_as_service_continuity::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/pin-as-servicecontinuity/v1/subscriptions"),
-        ("GET", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
-        ("PUT", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
-        ("PATCH", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
-        ("DELETE", "/pin-as-servicecontinuity/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/pin-as-servicecontinuity/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/pin-as-servicecontinuity/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/pin-as-servicecontinuity/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/pin-as-servicecontinuity/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "pin_as_service_continuity: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "pin_as_service_continuity", method, uri)).await;
+        Box::pin(probe(&app, "pin_as_service_continuity", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_342() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::pin_as_service_switch::server::PinAsServiceSwitchService for S {}
     let app = sbi_ext::pin_as_service_switch::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/pin-as-serviceswitch/v1/subscriptions"),
-        ("GET", "/pin-as-serviceswitch/v1/subscriptions/x1"),
-        ("PUT", "/pin-as-serviceswitch/v1/subscriptions/x1"),
-        ("PATCH", "/pin-as-serviceswitch/v1/subscriptions/x1"),
-        ("DELETE", "/pin-as-serviceswitch/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/pin-as-serviceswitch/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/pin-as-serviceswitch/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/pin-as-serviceswitch/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/pin-as-serviceswitch/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "pin_as_service_switch: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "pin_as_service_switch", method, uri)).await;
+        Box::pin(probe(&app, "pin_as_service_switch", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_343() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nslpkmf_discovery::server::NslpkmfDiscoveryService for S {}
     let app = sbi_ext::nslpkmf_discovery::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         (
             "PUT",
-            "/Nslpkmf-discovery/v1/x1/announcement-authorization/x1",
+            "/Nslpkmf-discovery/v1/{ueId}/announcement-authorization/{userInfoId}",
         ),
-        ("PUT", "/Nslpkmf-discovery/v1/x1/monitor-authorization/x1"),
-        ("PUT", "/Nslpkmf-discovery/v1/x1/discovery-authorization/x1"),
+        (
+            "PUT",
+            "/Nslpkmf-discovery/v1/{ueId}/monitor-authorization/{userInfoId}",
+        ),
+        (
+            "PUT",
+            "/Nslpkmf-discovery/v1/{ueId}/discovery-authorization/{userInfoId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nslpkmf_discovery: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nslpkmf_discovery", method, uri)).await;
+        Box::pin(probe(&app, "nslpkmf_discovery", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_344() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nslpkmf_slpkmf_key_request::server::NslpkmfSlpkmfKeyRequestService for S {}
     let app = sbi_ext::nslpkmf_slpkmf_key_request::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [("POST", "/nslpkmf-keyrequest/v1/ranging-keys/request")] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nslpkmf_slpkmf_key_request: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nslpkmf_slpkmf_key_request", method, uri)).await;
+    for (method, template) in [("POST", "/nslpkmf-keyrequest/v1/ranging-keys/request")] {
+        Box::pin(probe(&app, "nslpkmf_slpkmf_key_request", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_345() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_dnai_mapping::server::NnefDnaiMappingService for S {}
     let app = sbi_ext::nnef_dnai_mapping::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-dnai-mapping/v1/subscriptions"),
-        ("GET", "/nnef-dnai-mapping/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-dnai-mapping/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/nnef-dnai-mapping/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnef-dnai-mapping/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_dnai_mapping: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_dnai_mapping", method, uri)).await;
+        Box::pin(probe(&app, "nnef_dnai_mapping", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_346() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_ecs_address::server::NnefEcsAddressService for S {}
     let app = sbi_ext::nnef_ecs_address::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-ecs-addr-cfg-info/v1/subscriptions"),
-        ("GET", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
-        ("PUT", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
-        ("PATCH", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-ecs-addr-cfg-info/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/nnef-ecs-addr-cfg-info/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nnef-ecs-addr-cfg-info/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nnef-ecs-addr-cfg-info/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnef-ecs-addr-cfg-info/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_ecs_address: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_ecs_address", method, uri)).await;
+        Box::pin(probe(&app, "nnef_ecs_address", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_347() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_inference::server::NnefInferenceService for S {}
     let app = sbi_ext::nnef_inference::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-inference/v1/subscriptions"),
-        ("PUT", "/nnef-inference/v1/subscriptions/x1"),
-        ("PATCH", "/nnef-inference/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-inference/v1/subscriptions/x1"),
+        ("PUT", "/nnef-inference/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nnef-inference/v1/subscriptions/{subscriptionId}"),
+        (
+            "DELETE",
+            "/nnef-inference/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_inference: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_inference", method, uri)).await;
+        Box::pin(probe(&app, "nnef_inference", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_348() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_traffic_influence_data::server::NnefTrafficInfluenceDataService for S {}
     let app = sbi_ext::nnef_traffic_influence_data::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-traffic-influence-data/v1/subscriptions"),
-        ("GET", "/nnef-traffic-influence-data/v1/subscriptions/x1"),
-        ("PUT", "/nnef-traffic-influence-data/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-traffic-influence-data/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/nnef-traffic-influence-data/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nnef-traffic-influence-data/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnef-traffic-influence-data/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_traffic_influence_data: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_traffic_influence_data", method, uri)).await;
+        Box::pin(probe(&app, "nnef_traffic_influence_data", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_349() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_training::server::NnefTrainingService for S {}
     let app = sbi_ext::nnef_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-training/v1/subscriptions"),
-        ("PUT", "/nnef-training/v1/subscriptions/x1"),
-        ("PATCH", "/nnef-training/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-training/v1/subscriptions/x1"),
+        ("PUT", "/nnef-training/v1/subscriptions/{subscriptionId}"),
+        ("PATCH", "/nnef-training/v1/subscriptions/{subscriptionId}"),
+        ("DELETE", "/nnef-training/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_training", method, uri)).await;
+        Box::pin(probe(&app, "nnef_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_350() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_ue_id::server::NnefUeIdService for S {}
     let app = sbi_ext::nnef_ue_id::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-ueid/v1/fetch"),
         ("POST", "/nnef-ueid/v1/get-ueid-mapping"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_ue_id: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_ue_id", method, uri)).await;
+        Box::pin(probe(&app, "nnef_ue_id", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_351() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_vfl_inference::server::NnefVflInferenceService for S {}
     let app = sbi_ext::nnef_vfl_inference::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-vfl-inference/v1/subscriptions"),
-        ("GET", "/nnef-vfl-inference/v1/subscriptions/x1"),
-        ("PUT", "/nnef-vfl-inference/v1/subscriptions/x1"),
-        ("PATCH", "/nnef-vfl-inference/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-vfl-inference/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/nnef-vfl-inference/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nnef-vfl-inference/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nnef-vfl-inference/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnef-vfl-inference/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_vfl_inference: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_vfl_inference", method, uri)).await;
+        Box::pin(probe(&app, "nnef_vfl_inference", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_352() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nnef_vfl_training::server::NnefVflTrainingService for S {}
     let app = sbi_ext::nnef_vfl_training::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nnef-vfl-training/v1/subscriptions"),
-        ("GET", "/nnef-vfl-training/v1/subscriptions/x1"),
-        ("PUT", "/nnef-vfl-training/v1/subscriptions/x1"),
-        ("PATCH", "/nnef-vfl-training/v1/subscriptions/x1"),
-        ("DELETE", "/nnef-vfl-training/v1/subscriptions/x1"),
+        (
+            "GET",
+            "/nnef-vfl-training/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nnef-vfl-training/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nnef-vfl-training/v1/subscriptions/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nnef-vfl-training/v1/subscriptions/{subscriptionId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nnef_vfl_training: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nnef_vfl_training", method, uri)).await;
+        Box::pin(probe(&app, "nnef_vfl_training", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_353() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudsf_data_repository::server::NudsfDataRepositoryService for S {}
     let app = sbi_ext::nudsf_data_repository::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nudsf-dr/v1/x1/x1/records"),
-        ("DELETE", "/nudsf-dr/v1/x1/x1/records"),
-        ("GET", "/nudsf-dr/v1/x1/x1/records/x1"),
-        ("PUT", "/nudsf-dr/v1/x1/x1/records/x1"),
-        ("PATCH", "/nudsf-dr/v1/x1/x1/records/x1"),
-        ("DELETE", "/nudsf-dr/v1/x1/x1/records/x1"),
-        ("GET", "/nudsf-dr/v1/x1/x1/records/x1/meta"),
-        ("PATCH", "/nudsf-dr/v1/x1/x1/records/x1/meta"),
-        ("GET", "/nudsf-dr/v1/x1/x1/records/x1/blocks"),
-        ("GET", "/nudsf-dr/v1/x1/x1/records/x1/blocks/x1"),
-        ("PUT", "/nudsf-dr/v1/x1/x1/records/x1/blocks/x1"),
-        ("DELETE", "/nudsf-dr/v1/x1/x1/records/x1/blocks/x1"),
-        ("GET", "/nudsf-dr/v1/x1/x1/subs-to-notify"),
-        ("GET", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
-        ("DELETE", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
-        ("PATCH", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
-        ("PUT", "/nudsf-dr/v1/x1/x1/subs-to-notify/x1"),
-        ("GET", "/nudsf-dr/v1/x1/x1/meta-schemas/x1"),
-        ("PUT", "/nudsf-dr/v1/x1/x1/meta-schemas/x1"),
-        ("DELETE", "/nudsf-dr/v1/x1/x1/meta-schemas/x1"),
+    for (method, template) in [
+        ("GET", "/nudsf-dr/v1/{realmId}/{storageId}/records"),
+        ("DELETE", "/nudsf-dr/v1/{realmId}/{storageId}/records"),
+        (
+            "GET",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}",
+        ),
+        (
+            "PUT",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}",
+        ),
+        (
+            "PATCH",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}",
+        ),
+        (
+            "DELETE",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}",
+        ),
+        (
+            "GET",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}/meta",
+        ),
+        (
+            "PATCH",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}/meta",
+        ),
+        (
+            "GET",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}/blocks",
+        ),
+        (
+            "GET",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}/blocks/{blockId}",
+        ),
+        (
+            "PUT",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}/blocks/{blockId}",
+        ),
+        (
+            "DELETE",
+            "/nudsf-dr/v1/{realmId}/{storageId}/records/{recordId}/blocks/{blockId}",
+        ),
+        ("GET", "/nudsf-dr/v1/{realmId}/{storageId}/subs-to-notify"),
+        (
+            "GET",
+            "/nudsf-dr/v1/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
+        ),
+        (
+            "DELETE",
+            "/nudsf-dr/v1/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
+        ),
+        (
+            "PATCH",
+            "/nudsf-dr/v1/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
+        ),
+        (
+            "PUT",
+            "/nudsf-dr/v1/{realmId}/{storageId}/subs-to-notify/{subscriptionId}",
+        ),
+        (
+            "GET",
+            "/nudsf-dr/v1/{realmId}/{storageId}/meta-schemas/{schemaId}",
+        ),
+        (
+            "PUT",
+            "/nudsf-dr/v1/{realmId}/{storageId}/meta-schemas/{schemaId}",
+        ),
+        (
+            "DELETE",
+            "/nudsf-dr/v1/{realmId}/{storageId}/meta-schemas/{schemaId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudsf_data_repository: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudsf_data_repository", method, uri)).await;
+        Box::pin(probe(&app, "nudsf_data_repository", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_354() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nudsf_timer::server::NudsfTimerService for S {}
     let app = sbi_ext::nudsf_timer::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
-        ("GET", "/nudsf-timer/v1/x1/x1/timers"),
-        ("DELETE", "/nudsf-timer/v1/x1/x1/timers"),
-        ("PUT", "/nudsf-timer/v1/x1/x1/timers/x1"),
-        ("PATCH", "/nudsf-timer/v1/x1/x1/timers/x1"),
-        ("DELETE", "/nudsf-timer/v1/x1/x1/timers/x1"),
-        ("GET", "/nudsf-timer/v1/x1/x1/timers/x1"),
+    for (method, template) in [
+        ("GET", "/nudsf-timer/v1/{realmId}/{storageId}/timers"),
+        ("DELETE", "/nudsf-timer/v1/{realmId}/{storageId}/timers"),
+        (
+            "PUT",
+            "/nudsf-timer/v1/{realmId}/{storageId}/timers/{timerId}",
+        ),
+        (
+            "PATCH",
+            "/nudsf-timer/v1/{realmId}/{storageId}/timers/{timerId}",
+        ),
+        (
+            "DELETE",
+            "/nudsf-timer/v1/{realmId}/{storageId}/timers/{timerId}",
+        ),
+        (
+            "GET",
+            "/nudsf-timer/v1/{realmId}/{storageId}/timers/{timerId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nudsf_timer: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nudsf_timer", method, uri)).await;
+        Box::pin(probe(&app, "nudsf_timer", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_355() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nucmf_uercm::server::NucmfUercmService for S {}
     let app = sbi_ext::nucmf_uercm::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("GET", "/nucmf-uecm/v1/dic-entries"),
         ("POST", "/nucmf-uecm/v1/dic-entries"),
-        ("GET", "/nucmf-uecm/v1/dic-entries/x1"),
+        ("GET", "/nucmf-uecm/v1/dic-entries/{dicEntryId}"),
         ("POST", "/nucmf-uecm/v1/subscriptions"),
-        ("DELETE", "/nucmf-uecm/v1/subscriptions/x1"),
+        ("DELETE", "/nucmf-uecm/v1/subscriptions/{subscriptionId}"),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nucmf_uercm: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nucmf_uercm", method, uri)).await;
+        Box::pin(probe(&app, "nucmf_uercm", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_356() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nucmf_provisioning::server::NucmfProvisioningService for S {}
     let app = sbi_ext::nucmf_provisioning::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nucmf-provisioning/v1/provisionings"),
-        ("GET", "/nucmf-provisioning/v1/provisionings/x1"),
-        ("PATCH", "/nucmf-provisioning/v1/provisionings/x1"),
-        ("PUT", "/nucmf-provisioning/v1/provisionings/x1"),
-        ("DELETE", "/nucmf-provisioning/v1/provisionings/x1"),
+        (
+            "GET",
+            "/nucmf-provisioning/v1/provisionings/{provisioningId}",
+        ),
+        (
+            "PATCH",
+            "/nucmf-provisioning/v1/provisionings/{provisioningId}",
+        ),
+        (
+            "PUT",
+            "/nucmf-provisioning/v1/provisionings/{provisioningId}",
+        ),
+        (
+            "DELETE",
+            "/nucmf-provisioning/v1/provisionings/{provisioningId}",
+        ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nucmf_provisioning: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nucmf_provisioning", method, uri)).await;
+        Box::pin(probe(&app, "nucmf_provisioning", method, template)).await;
         sent += 1;
     }
     sent
 }
 
 async fn ops_357() -> usize {
-    use tower::ServiceExt;
     struct S;
     impl sbi_ext::nchf_offline_only_charging::server::NchfOfflineOnlyChargingService for S {}
     let app = sbi_ext::nchf_offline_only_charging::server::router(std::sync::Arc::new(S));
     let mut sent = 0;
-    for (method, uri) in [
+    for (method, template) in [
         ("POST", "/nchf-offlineonlycharging/v1/offlinechargingdata"),
         (
             "POST",
-            "/nchf-offlineonlycharging/v1/offlinechargingdata/x1/update",
+            "/nchf-offlineonlycharging/v1/offlinechargingdata/{OfflineChargingDataRef}/update",
         ),
         (
             "POST",
-            "/nchf-offlineonlycharging/v1/offlinechargingdata/x1/release",
+            "/nchf-offlineonlycharging/v1/offlinechargingdata/{OfflineChargingDataRef}/release",
         ),
     ] {
-        let req = sbi_core::http::Request::builder()
-            .method(method)
-            .uri(uri)
-            .body(axum::body::Body::empty())
-            .unwrap();
-        let status = app.clone().oneshot(req).await.unwrap().status();
-        assert!(
-            status != 404 && status != 405,
-            "nchf_offline_only_charging: {method} {uri} -> {status}"
-        );
-        Box::pin(hostile(&app, "nchf_offline_only_charging", method, uri)).await;
+        Box::pin(probe(&app, "nchf_offline_only_charging", method, template)).await;
         sent += 1;
     }
     sent
