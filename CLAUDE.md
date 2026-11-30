@@ -50,7 +50,7 @@ Found by the 2026-11-29 review (fixed, tests in `sbi-core` and `sbi-ext/tests/tr
 of the three spec paths that have one (our own client got 404 from our own router); the service root `/` under a base path is served
 at `<base>` and `<base>/`; unrouted paths / wrong methods are `problem+json` (`server::with_problem_errors`, applied by the generated
 routers); `ReqwestTransport` reads at most 16 MiB of a response (`Error::ResponseTooLarge`). Realistic wire payloads of an AMF/SMF/UDM/NRF
-exchange round-trip (`sbi-base/tests/wire_payloads.rs`). The 6 `application/x-www-form-urlencoded` request bodies (NRF access token request, ...) are typed (`sbi_core::form`, test `sbi-base/tests/access_token_form.rs`). Routers and `ReqwestTransport` undo `Content-Encoding: gzip` (`sbi_core::encoding`, capped at the body limit).
+exchange round-trip (`sbi-base/tests/wire_payloads.rs`). The 6 `application/x-www-form-urlencoded` request bodies (NRF access token request, ...) are typed (`sbi_core::form`, test `sbi-base/tests/access_token_form.rs`). Routers and `ReqwestTransport` undo `Content-Encoding: gzip` (`sbi_core::encoding`, capped at the body limit). `SbiClient::execute` compresses a request body whose `Content-Encoding` is gzip (test `sbi-base/tests/gzip_request.rs`).
 Array parameters whose schema is a `$ref` to an array alias (`DatasetNames`, 8 query + 1 path, in Nudm_SDM, Nudm_UECM, Subscription_Data and Nhss_imsSDM) are written as lists (`dataset-names=AM,SMF_SEL`, path `a,b`), not as JSON text (`emit::is_list`, test `sbi-base/tests/array_parameters.rs`). The delimiter is a raw `,` (RFC 6570), elements are encoded one by one (`Query::push_values_csv`, `ENCODE_PATH`); routers read `%2C` too.
 TS 29.598 `multipart/mixed` / `multipart/parallel` bodies are `MultipartRelated` with their subtype (they were raw bytes sent without a `boundary`), and a `*/*` body is written as `application/octet-stream` (test `sbi-ext/tests/multipart_mixed.rs`).
 Generated routers of services that share a base path (6 modules under `/nudr-dr/v2`, 12 TS 26 ones) can be merged: `nest_base(router, base, serves_root)` adds the `{base}/` alias only for a service that has the path `/` (it used to panic in `Router::merge`; tests `sbi-base/tests/merged_routers.rs`, `sbi-ext/tests/merged_nudr_routers.rs`).
@@ -69,12 +69,12 @@ form-exploded object/map query parameters (11, sent as one JSON value, the specs
 Also checked: `cargo check --no-default-features` passes for every crate (cargo prints an "unused dependency
 `sbi-base`" manifest warning for `sbi-ext`/`sbi-mgmt` there, because without features no module uses it), and
 `cargo xtask verify-tests --only sbi-base` runs the new `spec_instances` test on a slice (10 passed).
-CI (`.github/workflows/ci.yml`) is green as of 64fc9c0 (2026-11-27). The repo is private, so it gets the small
+CI (`.github/workflows/ci.yml`) is green as of de0ad98 (2026-11-30; the whole job now takes about 12 min). The repo is private, so it gets the small
 2-core / 7 GB runner: rustc needs 5.7-7.1 GB for `sbi-base`/`sbi-ext`, hence the 10 GB swapfile step (without it
 clippy was killed with exit code 143) and `CARGO_INCREMENTAL=0` / `CARGO_PROFILE_DEV_DEBUG=0` (clean build ~2 GB
 instead of tens of GB). Emulated locally (2 CPUs, 7 GB, 10 GB swap): clippy 4m30s, test 6m23s, xtask check 31s.
 
-CI hardening (2026-11-29, takes effect on the next push, not yet seen running): `permissions: contents: read`, actions pinned to commit
+CI hardening (2026-11-29, seen running green on 2026-11-30): `permissions: contents: read`, actions pinned to commit
 SHAs, `timeout-minutes: 90`, `concurrency` cancels a superseded run of the same ref.
 
 Future work, deprioritised by the user (management plane is minor in their use): TS 28.572 `properties` + `oneOf`

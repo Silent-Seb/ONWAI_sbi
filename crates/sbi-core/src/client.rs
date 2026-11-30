@@ -259,6 +259,10 @@ impl<T: Transport, A: TokenProvider> SbiClient<T, A> {
     }
 
     /// Adds `Authorization: Bearer …` when the provider yields a token for `scope`, then sends.
+    ///
+    /// A request that declares `Content-Encoding: gzip` (the `content_encoding` option of the operations that
+    /// have one, TS 29.500 clause 6.9) has its body compressed here: the body of a [`Request`] is always the
+    /// plain one, so do not compress it yourself.
     pub async fn execute(&self, mut request: Request, scope: &str) -> Result<Response> {
         // path parameters and query values are percent-encoded, so a `{` can only be a server variable
         // of the base path that nobody set
@@ -270,6 +274,13 @@ impl<T: Transport, A: TokenProvider> SbiClient<T, A> {
             return Err(Error::Url(format!(
                 "server variable `{name}` of the base path is not set (SbiClient::with_variable)"
             )));
+        }
+        if let Some(body) = request.body.take() {
+            let coding = request
+                .headers
+                .get(http::header::CONTENT_ENCODING)
+                .and_then(|v| v.to_str().ok());
+            request.body = Some(crate::encoding::encode_body(coding, body)?);
         }
         if let Some(token) = self.auth.token(scope).await? {
             let mut v = HeaderValue::from_str(&format!("Bearer {token}"))

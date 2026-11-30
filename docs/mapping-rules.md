@@ -181,9 +181,10 @@ unit test and will engage if a later release introduces one.
   sees it (the handler gets the plain bytes and no `Content-Encoding`), cap the *decompressed* size at the body limit (`413`),
   answer a damaged stream with `400` and any other coding with `415`. `ReqwestTransport` does the same for a response (also
   when the caller set `Accept-Encoding` itself, which stops reqwest from decompressing) and fails with `Error::ContentEncoding`
-  for a coding it cannot undo. Answers are not compressed by the router, and the client does not compress a request: the
-  `content_encoding` option only writes the header, so set it only when you send an already compressed body yourself
-  (`Request::body`). A custom `Transport` has to decode on its own (`sbi_core::encoding::decode_body`).
+  for a coding it cannot undo. Answers are not compressed by the router. The client compresses a request body that declares
+  `Content-Encoding: gzip` (the `content_encoding` option of the operation) in `SbiClient::execute`; the body of a `Request` is
+  always the plain one, so never compress it yourself. A custom `Transport` has to decode a response on its own
+  (`sbi_core::encoding::decode_body`).
 - Reading a response: a redirect (3xx) with an empty body is still the redirect (`Response::json_or_empty` reads `{}`;
   `Location` is in `Reply::headers`). A typed 3xx/4xx/5xx variant whose body is not the declared type (an HTML page from a proxy, an
   error without the spec's body) comes back as `Other(Response)` with its status, headers (`Location`) and raw body,
