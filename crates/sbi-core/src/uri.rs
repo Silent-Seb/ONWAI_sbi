@@ -19,6 +19,10 @@ pub fn encode_component(s: &str) -> String {
     utf8_percent_encode(s, ENCODE).to_string()
 }
 
+/// Like [`ENCODE`], but a `,` stays: it is the delimiter of an array in a path (`/a,b`, OpenAPI
+/// `style: simple`), and RFC 3986 allows it in a segment.
+const ENCODE_PATH: &AsciiSet = &ENCODE.remove(b',');
+
 /// Renders a parameter value the way OpenAPI puts it into a URL or header: strings and numbers/bools as
 /// plain text, anything else (objects, arrays) as compact JSON.
 pub fn value_to_string<T: Serialize + ?Sized>(value: &T) -> Result<String> {
@@ -98,7 +102,7 @@ pub fn expand_path(template: &str, params: &[(&str, &str)]) -> Result<String> {
             .iter()
             .find(|(n, _)| *n == name)
             .ok_or_else(|| Error::Url(format!("no value for path parameter `{name}`")))?;
-        out.push_str(&encode_component(value));
+        out.push_str(&utf8_percent_encode(value, ENCODE_PATH).to_string());
         used += 1;
         rest = &rest[end + 1..];
     }
@@ -113,15 +117,40 @@ pub fn expand_path(template: &str, params: &[(&str, &str)]) -> Result<String> {
 
 /// Query-string builder following OpenAPI `style: form`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Query(Vec<(String, String)>);
+pub struct Query(Vec<Pair>);
+
+/// A query pair; `encoded` values (arrays with `explode: false`) already carry their delimiters.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Pair {
+    name: String,
+    value: String,
+    encoded: bool,
+}
 
 impl Query {
     pub fn new() -> Self {
         Self::default()
     }
     pub fn push(&mut self, name: &str, value: impl Display) -> &mut Self {
-        self.0.push((name.to_string(), value.to_string()));
+        self.0.push(Pair {
+            name: name.to_string(),
+            value: value.to_string(),
+            encoded: false,
+        });
         self
+    }
+    /// `name=a,b`: each element is encoded, the commas between them are the array delimiter and are not.
+    fn push_joined(&mut self, name: &str, parts: &[String]) {
+        let value = parts
+            .iter()
+            .map(|p| encode_component(p))
+            .collect::<Vec<_>>()
+            .join(",");
+        self.0.push(Pair {
+            name: name.to_string(),
+            value,
+            encoded: true,
+        });
     }
     pub fn push_opt(&mut self, name: &str, value: Option<impl Display>) -> &mut Self {
         if let Some(v) = value {
@@ -139,8 +168,8 @@ impl Query {
     /// `explode: false`: `?a=1,2`. Nothing is added for an empty slice.
     pub fn push_csv<T: Display>(&mut self, name: &str, values: &[T]) -> &mut Self {
         if !values.is_empty() {
-            let joined: Vec<String> = values.iter().map(ToString::to_string).collect();
-            self.push(name, joined.join(","));
+            let parts: Vec<String> = values.iter().map(ToString::to_string).collect();
+            self.push_joined(name, &parts);
         }
         self
     }
@@ -173,7 +202,8 @@ impl Query {
             .iter()
             .map(value_to_string)
             .collect::<Result<Vec<_>>>()?;
-        Ok(self.push(name, parts.join(",")))
+        self.push_joined(name, &parts);
+        Ok(self)
     }
     /// Parameters declared with `content: application/json` carry JSON text in the query value.
     pub fn push_json<T: Serialize + ?Sized>(&mut self, name: &str, value: &T) -> Result<&mut Self> {
@@ -187,7 +217,14 @@ impl Query {
     pub fn encode(&self) -> String {
         self.0
             .iter()
-            .map(|(k, v)| format!("{}={}", encode_component(k), encode_component(v)))
+            .map(|p| {
+                let value = if p.encoded {
+                    p.value.clone()
+                } else {
+                    encode_component(&p.value)
+                };
+                format!("{}={}", encode_component(&p.name), value)
+            })
             .collect::<Vec<_>>()
             .join("&")
     }
@@ -252,8 +289,20 @@ mod tests {
         q.push_values_exploded("s", &[1, 2]).unwrap();
         q.push_values_csv("c", &["x", "y"]).unwrap();
         q.push_values_csv("none", &[] as &[u8]).unwrap();
-        assert_eq!(q.encode(), "t=AMF&s=1&s=2&c=x%2Cy");
+        assert_eq!(q.encode(), "t=AMF&s=1&s=2&c=x,y");
         assert_eq!(list_to_string(&["AM", "SMF_SEL"]).unwrap(), "AM,SMF_SEL");
+        // the delimiter of an array stays a comma on the wire; a comma inside an element does not
+        let mut q = Query::new();
+        q.push_values_csv("c", &["a b", "x,y"]).unwrap();
+        assert_eq!(q.encode(), "c=a%20b,x%2Cy");
+        assert_eq!(
+            expand_path("/s/{ids}", &[("ids", "a,b")]).unwrap(),
+            "/s/a,b"
+        );
+        assert_eq!(
+            expand_path("/s/{id}", &[("id", "a/b c")]).unwrap(),
+            "/s/a%2Fb%20c"
+        );
         assert_eq!(list_to_string(&[] as &[u8]).unwrap(), "");
     }
 
@@ -292,7 +341,7 @@ mod tests {
         q.push_json("specs", &[1, 2][..]).unwrap();
         assert_eq!(
             q.encode(),
-            "target-nf-type=AMF&limit=5&snssais=1&snssais=2&tai=a%2Cb&filter=%7B%22a%22%3A1%7D&specs=%5B1%2C2%5D"
+            "target-nf-type=AMF&limit=5&snssais=1&snssais=2&tai=a,b&filter=%7B%22a%22%3A1%7D&specs=%5B1%2C2%5D"
         );
         let mut url = "https://h/x".to_string();
         q.append_to(&mut url);

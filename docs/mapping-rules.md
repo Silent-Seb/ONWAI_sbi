@@ -83,7 +83,7 @@ takes the `BASE_PATH` of the file that lists its paths (`/nudr-dr/v2` from TS 29
 | required query/header parameter | positional argument after the path parameters |
 | optional query/header parameters | fields of `<Op>Options` (`Default`), passed as the last argument |
 | query array, `explode: true` (default for `form`) | `?a=1&a=2` |
-| query array, `explode: false` | `?a=1,2` |
+| query array, `explode: false` | `?a=1,2`: the comma between elements is written as is (RFC 6570), a comma inside an element as `%2C`; routers split the decoded value, so `a%2Cb` is read too |
 | path parameter that is an array (`style: simple`) | `/a,b` (`sbi_core::uri::list_to_string`; the router splits at `,`). A `$ref` to an array alias counts as an array in every position |
 | parameter with `content: application/json` | compact JSON text |
 | request body | `body: &T`; several media types → `<Op>Body` enum (`Json`, `JsonPatch`, `MergePatch`, `Multipart`, `Binary`); optional body → `Option<…>` |

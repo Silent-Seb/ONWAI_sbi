@@ -56,12 +56,12 @@ async fn the_client_writes_arrays_as_comma_separated_lists() {
         .await;
     let urls = rec.0.lock().unwrap();
     assert!(
-        urls[0].ends_with("/imsi-001010000000001?dataset-names=AM%2CSMF_SEL"),
+        urls[0].ends_with("/imsi-001010000000001?dataset-names=AM,SMF_SEL"),
         "{}",
         urls[0]
     );
     assert!(
-        urls[1].ends_with("/shared-data/shared-1%2Cshared-2"),
+        urls[1].ends_with("/shared-data/shared-1,shared-2"),
         "{}",
         urls[1]
     );
@@ -123,6 +123,13 @@ async fn the_router_reads_what_other_stacks_send() {
     assert_eq!(a, 204);
     let b = status(format!("{root}/nudm-sdm/v2/shared-data/shared-1,shared-2")).await;
     assert_eq!(b, 204);
+    // some stacks escape the delimiter; a server reads both
+    let c = status(format!(
+        "{root}/nudm-sdm/v2/imsi-001010000000001?dataset-names=AM%2CSMF_SEL"
+    ))
+    .await;
+    assert_eq!(c, 204);
+    assert_eq!(udm.names.lock().unwrap()[1], names());
     assert_eq!(udm.names.lock().unwrap()[0], names());
     assert_eq!(udm.ids.lock().unwrap()[0], ids());
 }
