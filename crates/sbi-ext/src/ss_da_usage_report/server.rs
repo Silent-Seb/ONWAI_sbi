@@ -298,7 +298,7 @@ pub fn router_with<S: SsDaUsageReportService, A: ::sbi_core::serve::ScopeAuthori
             h_delete_ind_da_usage_report_sub(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

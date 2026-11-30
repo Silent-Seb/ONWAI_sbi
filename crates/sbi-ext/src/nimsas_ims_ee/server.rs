@@ -278,7 +278,7 @@ pub fn router_with<S: NimsasImsEeService, A: ::sbi_core::serve::ScopeAuthorizer>
             h_ims_event_subs_delete(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

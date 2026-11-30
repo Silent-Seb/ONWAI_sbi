@@ -928,7 +928,7 @@ pub fn router_with<S: NamfCommunicationService, A: ::sbi_core::serve::ScopeAutho
             h_amf_status_change_subscribe_modfy(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

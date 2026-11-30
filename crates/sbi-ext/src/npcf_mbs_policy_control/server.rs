@@ -227,5 +227,5 @@ pub fn router_with<S: NpcfMbsPolicyControlService, A: ::sbi_core::serve::ScopeAu
             h_update_ind_mbs_policy(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

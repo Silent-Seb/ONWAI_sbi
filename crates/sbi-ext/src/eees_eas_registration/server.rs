@@ -296,5 +296,5 @@ pub fn router_with<S: EeesEasRegistrationService, A: ::sbi_core::serve::ScopeAut
             h_delete_ind_eas_registration(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

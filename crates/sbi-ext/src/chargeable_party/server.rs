@@ -313,7 +313,7 @@ pub fn router_with<S: ChargeablePartyService, A: ::sbi_core::serve::ScopeAuthori
             h_delete_chargeable_party_transaction(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

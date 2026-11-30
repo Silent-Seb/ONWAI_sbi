@@ -84,5 +84,5 @@ pub fn router_with<S: SsValServiceDataService, A: ::sbi_core::serve::ScopeAuthor
             h_retrieve_val_serv_data(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

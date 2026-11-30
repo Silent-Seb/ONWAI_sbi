@@ -76,5 +76,5 @@ pub fn router_with<S: NsceNsAllocationService, A: ::sbi_core::serve::ScopeAuthor
             h_request_ns_allocation(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

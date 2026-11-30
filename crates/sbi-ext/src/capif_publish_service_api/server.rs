@@ -342,5 +342,5 @@ pub fn router_with<S: CapifPublishServiceApiService, A: ::sbi_core::serve::Scope
             h_delete_ind_apf_pub_api(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

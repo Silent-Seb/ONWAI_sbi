@@ -377,7 +377,7 @@ pub fn router_with<S: NnwdafEventsSubscriptionService, A: ::sbi_core::serve::Sco
             h_update_nwdaf_event_subscription_transfer(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

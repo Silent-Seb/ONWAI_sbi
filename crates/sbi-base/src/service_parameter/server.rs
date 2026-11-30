@@ -368,7 +368,7 @@ pub fn router_with<S: ServiceParameterService, A: ::sbi_core::serve::ScopeAuthor
             h_delete_an_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

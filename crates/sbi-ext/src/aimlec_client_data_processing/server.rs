@@ -78,5 +78,5 @@ pub fn router_with<S: AimlecClientDataProcessingService, A: ::sbi_core::serve::S
             h_client_data_processing(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

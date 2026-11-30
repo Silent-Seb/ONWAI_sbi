@@ -366,5 +366,5 @@ pub fn router_with<S: RacsParameterProvisioningService, A: ::sbi_core::serve::Sc
             h_delete_ind_racs_parameter_provisioning(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

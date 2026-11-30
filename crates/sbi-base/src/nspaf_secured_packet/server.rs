@@ -80,5 +80,5 @@ pub fn router_with<S: NspafSecuredPacketService, A: ::sbi_core::serve::ScopeAuth
             h_provide_secured_packet(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

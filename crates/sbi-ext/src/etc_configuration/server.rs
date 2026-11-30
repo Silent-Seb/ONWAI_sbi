@@ -83,5 +83,5 @@ pub fn router_with<S: EtcConfigurationService, A: ::sbi_core::serve::ScopeAuthor
             h_event_triggered_network_adaptation(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

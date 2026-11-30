@@ -302,7 +302,7 @@ pub fn router_with<S: AimlesMlModelPerfEvaluationService, A: ::sbi_core::serve::
             h_unsubscribe_ind_ml_model_perf_evaluation_sub(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

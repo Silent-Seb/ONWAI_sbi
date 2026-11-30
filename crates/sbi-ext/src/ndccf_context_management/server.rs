@@ -193,5 +193,5 @@ pub fn router_with<S: NdccfContextManagementService, A: ::sbi_core::serve::Scope
             h_update_dccf_data_collection_profile(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

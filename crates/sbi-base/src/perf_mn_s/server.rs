@@ -71,5 +71,5 @@ pub fn router_with<S: PerfMnSService, A: ::sbi_core::serve::ScopeAuthorizer>(
             h_post_notification_sink(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

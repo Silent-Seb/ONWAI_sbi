@@ -76,5 +76,5 @@ pub fn router_with<S: AimlecMlModTngCapEvaService, A: ::sbi_core::serve::ScopeAu
             h_ml_mod_train_cap_eva_req(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -97,5 +97,5 @@ pub fn router_with<S: EecsTargetEesDiscoveryService, A: ::sbi_core::serve::Scope
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_get_ees_profiles(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

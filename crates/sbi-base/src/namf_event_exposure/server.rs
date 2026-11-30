@@ -342,7 +342,7 @@ pub fn router_with<S: NamfEventExposureService, A: ::sbi_core::serve::ScopeAutho
             h_delete_amf_set_level_bulk_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

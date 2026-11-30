@@ -294,5 +294,5 @@ pub fn router_with<
             h_delete_ind_mbs_delivery(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

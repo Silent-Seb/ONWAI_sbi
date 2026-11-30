@@ -78,5 +78,5 @@ pub fn router_with<S: NsceMultiSlicesOptimizationService, A: ::sbi_core::serve::
             h_req_multi_slices_optim(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

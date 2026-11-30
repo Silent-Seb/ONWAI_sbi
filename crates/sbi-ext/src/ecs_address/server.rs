@@ -330,5 +330,5 @@ pub fn router_with<S: EcsAddressService, A: ::sbi_core::serve::ScopeAuthorizer>(
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_delete_eac_is(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

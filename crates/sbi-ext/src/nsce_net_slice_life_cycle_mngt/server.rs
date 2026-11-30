@@ -353,7 +353,7 @@ pub fn router_with<S: NsceNetSliceLifeCycleMngtService, A: ::sbi_core::serve::Sc
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_qo_e_metric_notify(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

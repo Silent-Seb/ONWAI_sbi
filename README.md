@@ -215,13 +215,15 @@ Full rules (in `docs/mapping-rules.md`):
 | `string` + `enum` | enum with `#[serde(rename)]` |
 | `anyOf: [ enum-string, string ]` (3GPP extensible enum) | `ExtEnum` with a known variant and an `Other(String)` fallback, so unknown values do not fail parsing |
 | `anyOf: [ T, NullValue ]` (`…Rm`) | `Nullable<T>`: absent / explicit `null` (remove) / value |
-| `oneOf` / `anyOf` of schemas | untagged enum (tagged where a `discriminator` exists) |
+| `oneOf` / `anyOf` of schemas | untagged enum, members ordered so the most specific one is tried first (a `discriminator` is a property of each member, so it stays untagged) |
 | `allOf` | `#[serde(flatten)]` composition |
 | `additionalProperties` | `HashMap<String, V>` |
-| `format: date-time / byte / binary` | `chrono::DateTime<Utc>` / base64 bytes / `bytes::Bytes` |
+| `format: date-time / byte / binary / uri` | `String` (the text is kept exactly as received; no `chrono` / `bytes` dependency) |
 | Recursive schemas | `Box<T>` on the back-edge |
 | Keywords and odd names (`type`, `self`, `3GPP_ACCESS`) | renamed idents plus `#[serde(rename)]` |
-| `multipart/related` | struct holding the JSON part and the binary parts by content-ID |
+| `multipart/related`, `multipart/mixed` | `MultipartRelated`: the first (JSON) part and the further parts by content-ID, written with a boundary |
+| `application/x-www-form-urlencoded` | the schema's struct, one `name=value` pair per property (arrays repeat, objects are JSON text) |
+| array parameter | query `?a=1&a=2` or `?a=1,2` (`explode`), path `/1,2`; `Content-Encoding: gzip` bodies are decoded by routers and `ReqwestTransport` |
 | `callbacks` | notification handler trait plus sender helper |
 
 Schemas and `operationId`s are **namespaced per YAML file**. 565 schema names and 116 `operationId`s occur

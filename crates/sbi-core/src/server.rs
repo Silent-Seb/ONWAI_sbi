@@ -333,17 +333,22 @@ where
 
 /// Nests `router` under the service's base path (`/namf-comm/v1`); an empty base path leaves it as is.
 ///
-/// The service root answers both at `/namf-comm/v1` and at `/namf-comm/v1/`: a spec path `/` is appended
-/// to the base path, so a client following the spec sends the slash, while axum nests the root route
-/// without it.
-pub fn nest_base(router: Router, base_path: &str) -> Router {
-    with_problem_errors(nest_base_only(router, base_path))
+/// `serves_root`: the service has the spec path `/`. It then answers both at `/namf-comm/v1` and at
+/// `/namf-comm/v1/`: a spec path `/` is appended to the base path, so a client following the spec sends the
+/// slash, while axum nests the root route without it. A service without a root adds no route for it, so
+/// routers that share a base path (the Nudr data modules all live under `/nudr-dr/v2`) can be merged into
+/// one `Router`.
+pub fn nest_base(router: Router, base_path: &str, serves_root: bool) -> Router {
+    with_problem_errors(nest_base_only(router, base_path, serves_root))
 }
 
-fn nest_base_only(router: Router, base_path: &str) -> Router {
+fn nest_base_only(router: Router, base_path: &str, serves_root: bool) -> Router {
     let base = base_path.trim_end_matches('/');
     if base.is_empty() {
         return router;
+    }
+    if !serves_root {
+        return Router::new().nest(base, router);
     }
     let inner = router.clone();
     let root_with_slash = move |mut request: axum::extract::Request| {
@@ -546,7 +551,7 @@ mod tests {
             std::sync::Arc::new(()),
             h,
         );
-        let app = nest_base(root, "/svc/v1");
+        let app = nest_base(root, "/svc/v1", true);
         for (uri, query) in [
             ("/svc/v1", "null"),
             ("/svc/v1/", "null"),
@@ -572,6 +577,44 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn services_that_share_a_base_path_can_be_merged() {
+        use tower::ServiceExt;
+        let h = |_s: std::sync::Arc<()>, _req: crate::serve::Incoming| async move {
+            crate::serve::empty_reply(204, HeaderMap::new())
+        };
+        let service = |path: &str| {
+            nest_base(
+                add_route(
+                    Router::new(),
+                    path,
+                    http::Method::GET,
+                    std::sync::Arc::new(()),
+                    h,
+                ),
+                "/nudr-dr/v2",
+                false,
+            )
+        };
+        // axum panics at `merge` when both routers answer the same extra path
+        let app = service("/a").merge(service("/b"));
+        for (path, status) in [
+            ("/nudr-dr/v2/a", 204),
+            ("/nudr-dr/v2/b", 204),
+            ("/nudr-dr/v2/c", 404),
+        ] {
+            let req = http::Request::builder()
+                .uri(path)
+                .body(Body::empty())
+                .unwrap();
+            assert_eq!(
+                app.clone().oneshot(req).await.unwrap().status(),
+                status,
+                "{path}"
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn unrouted_paths_and_methods_are_answered_with_a_problem() {
         use tower::ServiceExt;
         let h = |_s: std::sync::Arc<()>, _req: crate::serve::Incoming| async move {
@@ -585,8 +628,8 @@ mod tests {
             h,
         );
         for (app, prefix) in [
-            (nest_base(root.clone(), "/svc/v1"), "/svc/v1"),
-            (nest_base(root.clone(), ""), ""),
+            (nest_base(root.clone(), "/svc/v1", false), "/svc/v1"),
+            (nest_base(root.clone(), "", false), ""),
             (with_problem_errors(root), ""),
         ] {
             for (method, path, status) in [
@@ -677,6 +720,7 @@ mod tests {
                 h,
             ),
             "/svc",
+            false,
         );
         let req = http::Request::builder()
             .uri("/svc/x")

@@ -303,5 +303,5 @@ pub fn router_with<
             h_delete_ind_v2p_app_reqs_prov(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

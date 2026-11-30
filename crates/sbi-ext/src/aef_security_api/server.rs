@@ -116,5 +116,5 @@ pub fn router_with<S: AefSecurityApiService, A: ::sbi_core::serve::ScopeAuthoriz
             h_revoke_auth_serv_ap_is(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

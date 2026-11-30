@@ -304,7 +304,7 @@ pub fn router_with<S: NsceSliceReqVerifyAndAlignService, A: ::sbi_core::serve::S
             h_delete_ind_slice_req_ver_align_subsc(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

@@ -244,5 +244,5 @@ pub fn router_with<S: SsSAnGroupManagementService, A: ::sbi_core::serve::ScopeAu
             h_delete_ind_spatial_anchor_group(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

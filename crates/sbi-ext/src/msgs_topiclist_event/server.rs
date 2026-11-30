@@ -240,7 +240,7 @@ pub fn router_with<S: MsgsTopiclistEventService, A: ::sbi_core::serve::ScopeAuth
             h_post_request_topic_unsubscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

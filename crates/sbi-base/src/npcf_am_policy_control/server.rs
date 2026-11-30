@@ -248,7 +248,7 @@ pub fn router_with<S: NpcfAmPolicyControlService, A: ::sbi_core::serve::ScopeAut
             h_report_observed_event_triggers_for_individual_am_policy_association(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

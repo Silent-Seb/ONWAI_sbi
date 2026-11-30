@@ -321,5 +321,5 @@ pub fn router_with<
             h_destroy_consumption_reporting_configuration(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -363,5 +363,5 @@ pub fn router_with<S: SsLocationHistoryInfoEventService, A: ::sbi_core::serve::S
             h_get_hist_trans_qual_meas_reports(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -136,5 +136,5 @@ pub fn router_with<S: NsceNsInfoDeliveryService, A: ::sbi_core::serve::ScopeAuth
             h_deliver_net_slice_info(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -229,5 +229,5 @@ pub fn router_with<S: VaeV2VConfigRequirementService, A: ::sbi_core::serve::Scop
             h_delete_v2_v_configuration(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

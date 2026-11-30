@@ -457,5 +457,5 @@ pub fn router_with<
             h_request_delivery_boost(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

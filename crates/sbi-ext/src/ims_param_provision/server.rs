@@ -349,5 +349,5 @@ pub fn router_with<S: ImsParamProvisionService, A: ::sbi_core::serve::ScopeAutho
             h_delete_ind_ims_param_provisioning(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

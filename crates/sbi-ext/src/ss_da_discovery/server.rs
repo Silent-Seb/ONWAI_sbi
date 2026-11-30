@@ -82,5 +82,5 @@ pub fn router_with<S: SsDaDiscoveryService, A: ::sbi_core::serve::ScopeAuthorize
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_disc_digital_asset(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

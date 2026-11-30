@@ -481,5 +481,5 @@ pub fn router_with<S: CpProvisioningService, A: ::sbi_core::serve::ScopeAuthoriz
             h_delete_ind_cp_set_provisioning(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

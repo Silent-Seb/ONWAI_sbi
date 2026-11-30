@@ -483,5 +483,5 @@ pub fn router_with<S: UeIdService, A: ::sbi_core::serve::ScopeAuthorizer>(
             h_delete_ind_ue_id_mapping_provisioning(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

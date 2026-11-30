@@ -684,7 +684,7 @@ pub fn router_with<S: MbsUserDataIngestSessionService, A: ::sbi_core::serve::Sco
             h_delete_ind_mbs_user_data_ing_stat_subsc(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

@@ -76,5 +76,5 @@ pub fn router_with<S: NsceNsDiagnosticsService, A: ::sbi_core::serve::ScopeAutho
             h_request_ns_diagnostics(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

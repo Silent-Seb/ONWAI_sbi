@@ -194,7 +194,7 @@ pub fn router_with<S: NnwdafMlModelProvisionService, A: ::sbi_core::serve::Scope
             h_delete_nwdafml_model_provision_subcription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

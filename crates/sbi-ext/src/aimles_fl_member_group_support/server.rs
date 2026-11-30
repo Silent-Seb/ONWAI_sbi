@@ -306,5 +306,5 @@ pub fn router_with<S: AimlesFlMemberGroupSupportService, A: ::sbi_core::serve::S
             h_delete_fl_member_group_support(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

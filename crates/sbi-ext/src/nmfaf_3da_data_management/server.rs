@@ -190,5 +190,5 @@ pub fn router_with<S: Nmfaf3daDataManagementService, A: ::sbi_core::serve::Scope
             h_delete_mfaf_configuration(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

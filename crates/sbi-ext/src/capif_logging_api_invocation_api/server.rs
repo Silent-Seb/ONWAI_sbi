@@ -86,5 +86,5 @@ pub fn router_with<
             h_create_log_ent_serv_api_inv(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

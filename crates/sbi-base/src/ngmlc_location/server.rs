@@ -272,7 +272,7 @@ pub fn router_with<S: NgmlcLocationService, A: ::sbi_core::serve::ScopeAuthorize
             h_privacy_check_id_mapping(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

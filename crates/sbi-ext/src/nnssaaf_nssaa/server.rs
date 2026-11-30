@@ -138,7 +138,7 @@ pub fn router_with<S: NnssaafNssaaService, A: ::sbi_core::serve::ScopeAuthorizer
             h_confirm_slice_authentication(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

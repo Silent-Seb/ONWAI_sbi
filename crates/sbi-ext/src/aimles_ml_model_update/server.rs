@@ -76,5 +76,5 @@ pub fn router_with<S: AimlesMlModelUpdateService, A: ::sbi_core::serve::ScopeAut
             h_request_ml_model_update(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

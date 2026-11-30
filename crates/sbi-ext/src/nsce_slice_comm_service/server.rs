@@ -295,5 +295,5 @@ pub fn router_with<S: NsceSliceCommServiceService, A: ::sbi_core::serve::ScopeAu
             h_delete_ind_slice_comm_serv(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

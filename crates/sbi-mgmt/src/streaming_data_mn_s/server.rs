@@ -412,5 +412,5 @@ pub fn router_with<S: StreamingDataMnSService, A: ::sbi_core::serve::ScopeAuthor
             h_get_connections_connection_id_streams_stream_id(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -429,5 +429,5 @@ pub fn router_with<
             h_purge_content_publishing_cache(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

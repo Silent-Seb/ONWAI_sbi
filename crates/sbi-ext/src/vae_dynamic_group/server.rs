@@ -186,7 +186,7 @@ pub fn router_with<S: VaeDynamicGroupService, A: ::sbi_core::serve::ScopeAuthori
             h_delete_group_configuration(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

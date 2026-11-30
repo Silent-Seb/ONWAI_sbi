@@ -88,5 +88,5 @@ pub fn router_with<S: SsSmLocalizationService, A: ::sbi_core::serve::ScopeAuthor
             h_get_spatial_map_localization(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

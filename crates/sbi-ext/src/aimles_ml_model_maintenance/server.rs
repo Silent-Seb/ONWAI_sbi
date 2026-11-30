@@ -301,7 +301,7 @@ pub fn router_with<S: AimlesMlModelMaintenanceService, A: ::sbi_core::serve::Sco
             h_unsubscribe_ind_ml_model_maintenance_sub(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

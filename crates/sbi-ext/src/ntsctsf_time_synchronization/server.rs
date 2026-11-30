@@ -511,7 +511,7 @@ pub fn router_with<S: NtsctsfTimeSynchronizationService, A: ::sbi_core::serve::S
             h_delete_individual_time_synchronization_exposure_configuration(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

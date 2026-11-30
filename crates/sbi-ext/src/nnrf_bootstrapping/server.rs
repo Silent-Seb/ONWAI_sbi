@@ -81,5 +81,5 @@ pub fn router_with<S: NnrfBootstrappingService, A: ::sbi_core::serve::ScopeAutho
             h_bootstrapping_info_request(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

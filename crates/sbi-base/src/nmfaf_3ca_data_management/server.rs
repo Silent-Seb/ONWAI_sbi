@@ -76,7 +76,7 @@ pub fn router_with<S: Nmfaf3caDataManagementService, A: ::sbi_core::serve::Scope
             h_post_mfaf_data_analytics(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

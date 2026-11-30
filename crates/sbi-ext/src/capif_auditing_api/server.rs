@@ -83,5 +83,5 @@ pub fn router_with<S: CapifAuditingApiService, A: ::sbi_core::serve::ScopeAuthor
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_get_api_inv_logs(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

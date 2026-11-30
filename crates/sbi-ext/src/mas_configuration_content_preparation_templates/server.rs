@@ -255,5 +255,5 @@ pub fn router_with<
             h_destroy_content_preparation_template(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

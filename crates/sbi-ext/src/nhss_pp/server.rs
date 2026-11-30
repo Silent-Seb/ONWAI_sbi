@@ -178,5 +178,5 @@ pub fn router_with<S: NhssPpService, A: ::sbi_core::serve::ScopeAuthorizer>(
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_get_pp_data_entry(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

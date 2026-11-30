@@ -46,7 +46,7 @@ strongly connected group of files must live in one crate (`cargo xtask crates` p
 | removable attributes | `Nullable<T>` + `nullable::field` | `…Rm` aliases and `Option<Rm>` fields |
 | extensible enums | `ExtEnum<E>` | `type X = ExtEnum<XKnown>` |
 | consumer | `Transport`, `SbiClient`, `Request`/`Response`, `Reply`, `ProblemReply`, `TokenProvider` | `<Module>Client`, `<Module>Notifier` |
-| provider | `serve::{Incoming, QueryParams, *_reply}`, `server::{add_route, nest_base, with_problem_errors, BodyLimit}` | `<Module>Service`, `<Module>Notifications`, `router()`, `callback_router()` |
+| provider | `serve::{Incoming, QueryParams, *_reply}`, `server::{add_route, nest_base, with_problem_errors, BodyLimit}` (routers that share a base path, e.g. the Nudr data modules, can be `merge`d into one) | `<Module>Service`, `<Module>Notifications`, `router()`, `callback_router()` |
 | wire formats | `multipart_related`, `headers`, `uri` | body enums, parameter encoding |
 
 A handler returns the same `<Op>Response` enum a client receives; this symmetry is what the round-trip tests rely on.

@@ -181,7 +181,7 @@ pub fn router_with<S: NchfConvergedChargingService, A: ::sbi_core::serve::ScopeA
             h_post_chargingdata_charging_data_ref_release(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

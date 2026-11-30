@@ -117,5 +117,5 @@ pub fn router_with<S: NrouterSmServiceService, A: ::sbi_core::serve::ScopeAuthor
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_send_sms(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

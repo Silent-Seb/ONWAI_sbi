@@ -301,5 +301,5 @@ pub fn router_with<S: EeesTrafficInfluenceEasService, A: ::sbi_core::serve::Scop
             h_delete_ind_traff_influ_instance(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

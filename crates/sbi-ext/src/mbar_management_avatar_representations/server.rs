@@ -325,5 +325,5 @@ pub fn router_with<
             h_delete_avatar_representation(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

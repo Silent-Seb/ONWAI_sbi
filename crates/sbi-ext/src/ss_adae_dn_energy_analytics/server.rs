@@ -87,5 +87,5 @@ pub fn router_with<S: SsAdaeDnEnergyAnalyticsService, A: ::sbi_core::serve::Scop
             h_get_adea_dn_energy_analytics(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

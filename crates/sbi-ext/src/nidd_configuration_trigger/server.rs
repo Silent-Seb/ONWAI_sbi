@@ -79,5 +79,5 @@ pub fn router_with<S: NiddConfigurationTriggerService, A: ::sbi_core::serve::Sco
             h_nidd_configuration_trigger(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, true)
 }

@@ -126,5 +126,5 @@ pub fn router_with<S: NudmMtService, A: ::sbi_core::serve::ScopeAuthorizer>(
             h_provide_location_info(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

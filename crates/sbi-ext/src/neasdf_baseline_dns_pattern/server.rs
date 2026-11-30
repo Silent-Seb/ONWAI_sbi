@@ -217,5 +217,5 @@ pub fn router_with<S: NeasdfBaselineDnsPatternService, A: ::sbi_core::serve::Sco
             h_delete_base_dns_pattern(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

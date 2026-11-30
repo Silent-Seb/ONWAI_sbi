@@ -299,7 +299,7 @@ pub fn router_with<S: AimlesSplitOpEventService, A: ::sbi_core::serve::ScopeAuth
             h_unsubscribe_aimle_split_op_event_sub(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

@@ -296,7 +296,7 @@ pub fn router_with<S: SsConfirmLocationService, A: ::sbi_core::serve::ScopeAutho
             h_delete_ind_loc_confirm_subsc(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

@@ -713,7 +713,7 @@ pub fn router_with<S: GmDviaMbmSbyMb2Service, A: ::sbi_core::serve::ScopeAuthori
             h_delete_ind_delivery_via_mbms(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

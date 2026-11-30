@@ -282,5 +282,5 @@ pub fn router_with<S: AimlesSplitOpPipelineService, A: ::sbi_core::serve::ScopeA
             h_split_op_pipe_discovery(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

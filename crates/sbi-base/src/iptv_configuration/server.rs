@@ -357,5 +357,5 @@ pub fn router_with<S: IptvConfigurationService, A: ::sbi_core::serve::ScopeAutho
             h_delete_an_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

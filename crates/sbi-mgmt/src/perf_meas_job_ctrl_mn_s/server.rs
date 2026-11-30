@@ -211,5 +211,5 @@ pub fn router_with<S: PerfMeasJobCtrlMnSService, A: ::sbi_core::serve::ScopeAuth
             h_delete_meas_jobs_job_id(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

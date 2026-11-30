@@ -2518,7 +2518,7 @@ pub fn router_with<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAuthorizer>(
             h_get_repository_data_serv_ind_list(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

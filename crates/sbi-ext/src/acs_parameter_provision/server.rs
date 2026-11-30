@@ -359,5 +359,5 @@ pub fn router_with<S: AcsParameterProvisionService, A: ::sbi_core::serve::ScopeA
             h_delete_an_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

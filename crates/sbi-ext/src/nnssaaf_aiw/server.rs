@@ -135,5 +135,5 @@ pub fn router_with<S: NnssaafAiwService, A: ::sbi_core::serve::ScopeAuthorizer>(
             h_confirm_authentication(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

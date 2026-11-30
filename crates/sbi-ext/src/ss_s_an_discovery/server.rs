@@ -87,5 +87,5 @@ pub fn router_with<S: SsSAnDiscoveryService, A: ::sbi_core::serve::ScopeAuthoriz
             h_disc_spatial_anchors_profiles(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

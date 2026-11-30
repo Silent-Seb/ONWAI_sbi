@@ -70,7 +70,7 @@ pub fn router_with<S: AkmaService, A: ::sbi_core::serve::ScopeAuthorizer>(
             h_retrieve_akma_app_key(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

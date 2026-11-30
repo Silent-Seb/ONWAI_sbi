@@ -84,5 +84,5 @@ pub fn router_with<S: SsKeyInfoRetrievalService, A: ::sbi_core::serve::ScopeAuth
             h_retrieve_key_mgmt_info(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

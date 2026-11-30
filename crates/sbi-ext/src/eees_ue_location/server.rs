@@ -342,7 +342,7 @@ pub fn router_with<S: EeesUeLocationService, A: ::sbi_core::serve::ScopeAuthoriz
             h_delete_ind_location_info_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

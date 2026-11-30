@@ -139,5 +139,5 @@ pub fn router_with<S: MbsUserServiceAnnouncementService, A: ::sbi_core::serve::S
             h_retrieve_user_service_description(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

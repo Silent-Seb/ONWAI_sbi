@@ -356,5 +356,5 @@ pub fn router_with<S: SsGroupManagementService, A: ::sbi_core::serve::ScopeAutho
             h_modify_ind_val_group_doc(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

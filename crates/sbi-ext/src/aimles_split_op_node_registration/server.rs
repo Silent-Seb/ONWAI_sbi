@@ -305,5 +305,5 @@ pub fn router_with<
             h_unsubscribe_aimle_split_op_node_reg_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

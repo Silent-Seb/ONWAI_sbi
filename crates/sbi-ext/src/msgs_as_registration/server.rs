@@ -127,5 +127,5 @@ pub fn router_with<S: MsgsAsRegistrationService, A: ::sbi_core::serve::ScopeAuth
             h_delete_registrations_registration_id(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -245,5 +245,5 @@ pub fn router_with<S: NpcfMbsPolicyAuthorizationService, A: ::sbi_core::serve::S
             h_delete_mbs_app_session_ctxt(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

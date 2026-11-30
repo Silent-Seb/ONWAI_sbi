@@ -89,5 +89,5 @@ pub fn router_with<
             h_get_tl_model_selection_assistance(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -302,7 +302,7 @@ pub fn router_with<S: AimlesMlModelPerfMonitorService, A: ::sbi_core::serve::Sco
             h_delete_ml_model_performance_monitor(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

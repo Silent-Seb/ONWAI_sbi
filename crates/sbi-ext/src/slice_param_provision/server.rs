@@ -348,5 +348,5 @@ pub fn router_with<S: SliceParamProvisionService, A: ::sbi_core::serve::ScopeAut
             h_delete_ind_slice_param_provisioning(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

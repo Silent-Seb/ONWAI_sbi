@@ -87,5 +87,5 @@ pub fn router_with<S: SsUserProfileRetrievalService, A: ::sbi_core::serve::Scope
             h_retrieve_val_user_profile(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

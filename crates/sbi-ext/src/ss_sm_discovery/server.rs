@@ -83,5 +83,5 @@ pub fn router_with<S: SsSmDiscoveryService, A: ::sbi_core::serve::ScopeAuthorize
             h_disc_spatial_maps_smas(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

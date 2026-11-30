@@ -345,5 +345,5 @@ pub fn router_with<S: MbsUserServiceService, A: ::sbi_core::serve::ScopeAuthoriz
             h_delete_indiv_mbs_user_service(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

@@ -300,5 +300,5 @@ pub fn router_with<
             h_disenroll_service_ap_is(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

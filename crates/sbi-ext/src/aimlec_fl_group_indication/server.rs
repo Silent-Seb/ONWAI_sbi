@@ -78,5 +78,5 @@ pub fn router_with<S: AimlecFlGroupIndicationService, A: ::sbi_core::serve::Scop
             h_indicate_fl_member_info(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

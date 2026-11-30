@@ -200,5 +200,5 @@ pub fn router_with<S: NchfOfflineOnlyChargingService, A: ::sbi_core::serve::Scop
             h_post_offlinechargingdata_offline_charging_data_ref_release(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

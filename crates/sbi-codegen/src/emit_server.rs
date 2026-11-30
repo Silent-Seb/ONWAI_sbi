@@ -345,9 +345,10 @@ pub fn server_rs(m: &Module, ctx: &EmitCtx, commit: &str) -> Result<String> {
             op.path, op.method, op.name
         );
     }
+    let serves_root = m.ops.iter().any(|op| op.path == "/");
     let _ = writeln!(
         out,
-        "    {CORE}::server::nest_base(router, super::BASE_PATH)\n}}"
+        "    {CORE}::server::nest_base(router, super::BASE_PATH, {serves_root})\n}}"
     );
 
     if !m.callbacks.is_empty() {

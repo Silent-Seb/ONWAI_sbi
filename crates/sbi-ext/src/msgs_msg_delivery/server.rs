@@ -172,5 +172,5 @@ pub fn router_with<S: MsgsMsgDeliveryService, A: ::sbi_core::serve::ScopeAuthori
         |s: ::std::sync::Arc<::sbi_core::serve::Guarded<S, A>>,
          req: ::sbi_core::serve::Incoming| async move { h_post_deliver_report(&*s, req).await },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

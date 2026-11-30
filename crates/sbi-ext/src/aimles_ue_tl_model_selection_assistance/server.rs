@@ -84,5 +84,5 @@ pub fn router_with<
             h_ue_tl_mod_select_assist_req(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }

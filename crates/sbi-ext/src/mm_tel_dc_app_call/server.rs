@@ -117,7 +117,7 @@ pub fn router_with<S: MmTelDcAppCallService, A: ::sbi_core::serve::ScopeAuthoriz
             h_dc_media_update_request(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

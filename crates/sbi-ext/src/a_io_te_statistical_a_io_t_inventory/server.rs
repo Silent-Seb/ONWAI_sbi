@@ -307,7 +307,7 @@ pub fn router_with<
             h_unsubscribe_ind_stat_a_io_t_inv_info_sub(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not

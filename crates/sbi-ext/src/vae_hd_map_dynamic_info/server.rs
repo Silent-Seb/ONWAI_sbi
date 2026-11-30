@@ -171,7 +171,7 @@ pub fn router_with<S: VaeHdMapDynamicInfoService, A: ::sbi_core::serve::ScopeAut
             h_delete_hd_map_dynamic_info_subscription(&*s, req).await
         },
     );
-    ::sbi_core::server::nest_base(router, super::BASE_PATH)
+    ::sbi_core::server::nest_base(router, super::BASE_PATH, false)
 }
 
 /// Receives the notifications (callbacks) this service's producers send. Operations you do not
