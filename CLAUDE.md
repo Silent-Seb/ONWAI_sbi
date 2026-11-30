@@ -51,7 +51,7 @@ of the three spec paths that have one (our own client got 404 from our own route
 at `<base>` and `<base>/`; unrouted paths / wrong methods are `problem+json` (`server::with_problem_errors`, applied by the generated
 routers); `ReqwestTransport` reads at most 16 MiB of a response (`Error::ResponseTooLarge`). Realistic wire payloads of an AMF/SMF/UDM/NRF
 exchange round-trip (`sbi-base/tests/wire_payloads.rs`). The 6 `application/x-www-form-urlencoded` request bodies (NRF access token request, ...) are typed (`sbi_core::form`, test `sbi-base/tests/access_token_form.rs`). Routers and `ReqwestTransport` undo `Content-Encoding: gzip` (`sbi_core::encoding`, capped at the body limit).
-Array parameters whose schema is a `$ref` to an array alias (`DatasetNames`, 8 query + 1 path in TS 29.503/29.505/29.564 area) are written as lists (`dataset-names=AM,SMF_SEL`, path `a,b`), not as JSON text (`emit::is_list`, test `sbi-base/tests/array_parameters.rs`).
+Array parameters whose schema is a `$ref` to an array alias (`DatasetNames`, 8 query + 1 path, in Nudm_SDM, Nudm_UECM, Subscription_Data and Nhss_imsSDM) are written as lists (`dataset-names=AM,SMF_SEL`, path `a,b`), not as JSON text (`emit::is_list`, test `sbi-base/tests/array_parameters.rs`).
 Later the same day: 8 operations whose path placeholder the spec does not declare (or names differently, TS 29.505 `{ueGroupId}` vs
 `externalGroupId`) had a client that failed on every call and a router that answered 400; the generator now binds/declares them
 (`lower_ops`, test `every_operation_has_exactly_the_path_parameters_its_path_names`). Redirects with an empty body and typed error
