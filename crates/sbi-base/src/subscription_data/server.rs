@@ -3151,7 +3151,7 @@ async fn h_query_provisioned_data<
         let serving_plmn_id: crate::subscription_data::types::VarPlmnId =
             req.path("servingPlmnId")?;
         let options = QueryProvisionedDataOptions {
-            dataset_names: query.get("dataset-names")?,
+            dataset_names: query.get_csv("dataset-names")?,
             adjacent_plmns: query.get_csv("adjacent-plmns")?,
             single_nssai: query.get_json("single-nssai")?,
             dnn: query.get("dnn")?,
@@ -5737,7 +5737,7 @@ async fn h_get_shared_data<S: SubscriptionDataService, A: ::sbi_core::serve::Sco
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let shared_data_ids: crate::nudm_sdm::types::SharedDataIds =
-            query.require("shared-data-ids")?;
+            query.require_csv("shared-data-ids")?;
         let options = GetSharedDataOptions {
             supported_features: query.get("supported-features")?,
         };
@@ -6121,7 +6121,7 @@ async fn h_query_context_data<S: SubscriptionDataService, A: ::sbi_core::serve::
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let context_dataset_names: crate::subscription_data::types::ContextDatasetNames =
-            query.require("context-dataset-names")?;
+            query.require_csv("context-dataset-names")?;
         ::std::result::Result::Ok((ue_id, context_dataset_names))
     })();
     match args {
@@ -6869,7 +6869,7 @@ async fn h_query_ue_subscribed_data<
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let options = QueryUeSubscribedDataOptions {
-            dataset_names: query.get("dataset-names")?,
+            dataset_names: query.get_csv("dataset-names")?,
             serving_plmn: query.get("serving-plmn")?,
             adjacent_plmns: query.get_csv("adjacent-plmns")?,
             single_nssai: query.get_json("single-nssai")?,

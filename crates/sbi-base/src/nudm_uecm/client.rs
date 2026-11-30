@@ -43,7 +43,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> NudmU
         if let ::std::option::Option::Some(v) = &options.supported_features {
             query.push_value("supported-features", v)?;
         }
-        query.push_value("registration-dataset-names", registration_dataset_names)?;
+        query.push_values_csv("registration-dataset-names", registration_dataset_names)?;
         if let ::std::option::Option::Some(v) = &options.single_nssai {
             query.push_json("single-nssai", v)?;
         }

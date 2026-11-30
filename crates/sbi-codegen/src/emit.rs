@@ -57,6 +57,23 @@ impl EmitCtx<'_> {
         }
     }
 
+    /// Is `ty` an array, directly or through type aliases (`type DatasetNames = Vec<DataSetName>`)?
+    /// An array parameter is written as a list, not as the JSON text of one value.
+    pub fn is_list(&self, ty: &Ty) -> bool {
+        let mut cur = ty;
+        for _ in 0..32 {
+            match cur {
+                Ty::Vec(_) => return true,
+                Ty::Named(id) => match self.aliases.get(id) {
+                    Some(t) => cur = t,
+                    None => return false,
+                },
+                _ => return false,
+            }
+        }
+        false
+    }
+
     fn is_nullable(&self, ty: &Ty) -> bool {
         let mut cur = ty;
         for _ in 0..32 {

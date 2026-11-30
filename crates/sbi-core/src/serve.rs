@@ -52,6 +52,20 @@ impl Incoming {
         parse_scalar(raw).map_err(|e| bad(name, "path parameter", e))
     }
 
+    /// A path parameter whose schema is an array (`style: simple`): `AM,SMF_SEL` → `[AM, SMF_SEL]`.
+    pub fn path_csv<T: DeserializeOwned>(&self, name: &str) -> Parsed<Vec<T>> {
+        let raw = self
+            .path_params
+            .get(name)
+            .ok_or_else(|| bad(name, "path parameter", "missing"))?;
+        if raw.is_empty() {
+            return Ok(Vec::new());
+        }
+        raw.split(',')
+            .map(|p| parse_scalar(p).map_err(|e| bad(name, "path parameter", e)))
+            .collect()
+    }
+
     pub fn query(&self) -> QueryParams {
         QueryParams::parse(self.query.as_deref())
     }
@@ -381,6 +395,7 @@ mod tests {
             path_params: HashMap::from([
                 ("id".to_string(), "42".to_string()),
                 ("name".to_string(), "a b".to_string()),
+                ("ids".to_string(), "AM,SMF_SEL".to_string()),
             ]),
             query: Some(query.to_string()),
             headers: headers_of(headers.iter().copied()),
@@ -423,6 +438,15 @@ mod tests {
         assert_eq!(r.path::<i64>("id").unwrap(), 42);
         assert_eq!(r.path::<String>("name").unwrap(), "a b");
         assert_eq!(r.path::<String>("nope").unwrap_err().status, Some(400));
+        assert_eq!(
+            r.path_csv::<String>("ids").unwrap(),
+            vec!["AM".to_string(), "SMF_SEL".to_string()]
+        );
+        assert_eq!(
+            r.path_csv::<String>("name").unwrap(),
+            vec!["a b".to_string()]
+        );
+        assert!(r.path_csv::<i64>("ids").is_err());
         let q = r.query();
         assert_eq!(q.get::<i64>("limit").unwrap(), Some(5));
         assert_eq!(q.get::<i64>("absent").unwrap(), None);

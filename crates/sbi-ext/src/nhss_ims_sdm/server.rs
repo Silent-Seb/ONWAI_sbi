@@ -677,7 +677,7 @@ async fn h_get_profile_data<S: NhssImsSdmService, A: ::sbi_core::serve::ScopeAut
         let query = req.query();
         let ims_ue_id: crate::nhss_ims_sdm::types::ImsUeId = req.path("imsUeId")?;
         let options = GetProfileDataOptions {
-            dataset_names: query.get("dataset-names")?,
+            dataset_names: query.get_csv("dataset-names")?,
         };
         ::std::result::Result::Ok((ims_ue_id, options))
     })();

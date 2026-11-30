@@ -543,7 +543,7 @@ async fn h_get_registrations<S: NudmUecmService, A: ::sbi_core::serve::ScopeAuth
         let query = req.query();
         let ue_id: crate::ts29571_common_data::types::VarUeId = req.path("ueId")?;
         let registration_dataset_names: crate::nudm_uecm::types::RegistrationDatasetNames =
-            query.require("registration-dataset-names")?;
+            query.require_csv("registration-dataset-names")?;
         let options = GetRegistrationsOptions {
             supported_features: query.get("supported-features")?,
             single_nssai: query.get_json("single-nssai")?,

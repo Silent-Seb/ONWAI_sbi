@@ -68,7 +68,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> NhssI
         )?;
         let mut query = ::sbi_core::uri::Query::new();
         if let ::std::option::Option::Some(v) = &options.dataset_names {
-            query.push_value("dataset-names", v)?;
+            query.push_values_csv("dataset-names", v)?;
         }
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::GET,

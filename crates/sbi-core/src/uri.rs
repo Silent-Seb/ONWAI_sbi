@@ -31,6 +31,16 @@ pub fn value_to_string<T: Serialize + ?Sized>(value: &T) -> Result<String> {
     })
 }
 
+/// Renders an array parameter in the default path style (`simple`): the items, comma separated
+/// (`AM,SMF_SEL`).
+pub fn list_to_string<T: Serialize>(values: &[T]) -> Result<String> {
+    Ok(values
+        .iter()
+        .map(value_to_string)
+        .collect::<Result<Vec<_>>>()?
+        .join(","))
+}
+
 /// Joins `apiRoot` (e.g. `https://amf.example.com:8080`), the service base path (`/namf-comm/v1`) and a
 /// path (`/ue-contexts/imsi-001010000000001`), normalising the slashes between them.
 ///
@@ -243,6 +253,8 @@ mod tests {
         q.push_values_csv("c", &["x", "y"]).unwrap();
         q.push_values_csv("none", &[] as &[u8]).unwrap();
         assert_eq!(q.encode(), "t=AMF&s=1&s=2&c=x%2Cy");
+        assert_eq!(list_to_string(&["AM", "SMF_SEL"]).unwrap(), "AM,SMF_SEL");
+        assert_eq!(list_to_string(&[] as &[u8]).unwrap(), "");
     }
 
     #[test]

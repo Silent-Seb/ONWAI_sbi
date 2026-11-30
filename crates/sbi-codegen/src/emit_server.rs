@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 use anyhow::{Context, Result};
 
 use crate::emit::{self, EmitCtx};
-use crate::ir::{Body, CallbackOp, MediaClass, Module, Operation, Param, ParamIn, Ty};
+use crate::ir::{Body, CallbackOp, MediaClass, Module, Operation, Param, ParamIn};
 
 const CORE: &str = "::sbi_core";
 
@@ -152,9 +152,11 @@ fn body_extraction(op: &Operation, ctx: &EmitCtx) -> Option<(String, String)> {
 }
 
 /// Expression reading parameter `p` from the request; `required` selects the non-`Option` form.
-fn param_expr(p: &Param, required: bool) -> String {
+fn param_expr(ctx: &EmitCtx, p: &Param, required: bool) -> String {
+    let list = ctx.is_list(&p.ty);
     let suffix = if required { "require" } else { "get" };
     match p.location {
+        ParamIn::Path if list => format!("req.path_csv({:?})?", p.name),
         ParamIn::Path => format!("req.path({:?})?", p.name),
         ParamIn::Header => {
             let json = if p.as_json { "_json" } else { "" };
@@ -167,7 +169,7 @@ fn param_expr(p: &Param, required: bool) -> String {
         ParamIn::Query => {
             let kind = if p.as_json {
                 "_json"
-            } else if matches!(p.ty, Ty::Vec(_)) {
+            } else if list {
                 if p.explode { "_exploded" } else { "_csv" }
             } else {
                 ""
@@ -228,7 +230,7 @@ fn handler(out: &mut String, ctx: &EmitCtx, svc: &str, op: &Operation, prefix: &
             "        let {}: {} = {};",
             p.ident,
             arg_ty(ctx, p),
-            param_expr(p, true)
+            param_expr(ctx, p, true)
         );
         names.push(p.ident.clone());
     }
@@ -239,7 +241,7 @@ fn handler(out: &mut String, ctx: &EmitCtx, svc: &str, op: &Operation, prefix: &
     if !optional.is_empty() {
         let fields: Vec<String> = optional
             .iter()
-            .map(|p| format!("{}: {}", p.ident, param_expr(p, false)))
+            .map(|p| format!("{}: {}", p.ident, param_expr(ctx, p, false)))
             .collect();
         let _ = writeln!(
             out,

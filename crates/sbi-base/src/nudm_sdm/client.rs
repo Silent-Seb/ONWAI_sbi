@@ -39,7 +39,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> NudmS
         let p_supi = ::sbi_core::uri::value_to_string(supi)?;
         let path = ::sbi_core::uri::expand_path("/{supi}", &[("supi", p_supi.as_str())])?;
         let mut query = ::sbi_core::uri::Query::new();
-        query.push_value("dataset-names", dataset_names)?;
+        query.push_values_csv("dataset-names", dataset_names)?;
         if let ::std::option::Option::Some(v) = &options.plmn_id {
             query.push_json("plmn-id", v)?;
         }
@@ -945,7 +945,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> NudmS
     ) -> ::sbi_core::Result<GetSharedDataResponse> {
         let path = ::sbi_core::uri::expand_path("/shared-data", &[])?;
         let mut query = ::sbi_core::uri::Query::new();
-        query.push_value("shared-data-ids", shared_data_ids)?;
+        query.push_values_csv("shared-data-ids", shared_data_ids)?;
         if let ::std::option::Option::Some(v) = &options.supported_features {
             query.push_value("supportedFeatures", v)?;
         }
@@ -1079,7 +1079,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider> NudmS
         shared_data_id: &crate::nudm_sdm::types::SharedDataIds,
         options: &GetIndividualSharedDataOptions,
     ) -> ::sbi_core::Result<GetIndividualSharedDataResponse> {
-        let p_shared_data_id = ::sbi_core::uri::value_to_string(shared_data_id)?;
+        let p_shared_data_id = ::sbi_core::uri::list_to_string(shared_data_id)?;
         let path = ::sbi_core::uri::expand_path(
             "/shared-data/{sharedDataId}",
             &[("sharedDataId", p_shared_data_id.as_str())],

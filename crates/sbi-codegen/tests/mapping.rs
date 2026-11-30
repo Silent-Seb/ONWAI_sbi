@@ -824,3 +824,62 @@ fn a_form_body_is_typed_and_each_property_says_how_it_is_written() {
     let raw = &op("raw").request.as_ref().unwrap().bodies[0];
     assert_eq!(raw.class, MediaClass::Binary);
 }
+
+const ARRAYS: &str = r##"
+openapi: 3.0.0
+info: {title: Arrays, version: 1.0.0}
+servers: [{url: '{apiRoot}/nx-arr/v1'}]
+paths:
+  /sets/{ids}:
+    get:
+      operationId: GetSets
+      parameters:
+        - {name: ids, in: path, required: true, schema: {$ref: '#/components/schemas/Ids'}}
+        - name: names
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema: {$ref: '#/components/schemas/Names'}
+        - name: opt
+          in: query
+          schema: {$ref: '#/components/schemas/Names'}
+        - name: one
+          in: query
+          schema: {$ref: '#/components/schemas/Name'}
+      responses: {'204': {description: ok}}
+components:
+  schemas:
+    Name: {type: string}
+    Names: {type: array, items: {$ref: '#/components/schemas/Name'}, minItems: 1}
+    Ids: {$ref: '#/components/schemas/Names'}
+"##;
+
+#[test]
+fn a_parameter_whose_schema_refers_to_an_array_is_a_list_not_json_text() {
+    let corpus = Corpus::from_strs(&[("TS99995_Arrays.yaml", ARRAYS)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: "k",
+    };
+    let client = sbi_codegen::emit_client::client_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    let server = sbi_codegen::emit_server::server_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    // an alias of an alias of an array is still an array
+    assert!(client.contains("uri::list_to_string(ids)"), "{client}");
+    assert!(server.contains("req.path_csv(\"ids\")"), "{server}");
+    assert!(client.contains("query.push_values_csv(\"names\", names)"));
+    assert!(server.contains("query.require_csv(\"names\")"));
+    // no style: `form` + `explode: true`, repeated pairs
+    assert!(client.contains("push_values_exploded(\"opt\", v)"));
+    assert!(server.contains("query.get_exploded(\"opt\")"));
+    // a parameter of a non-array alias is unchanged
+    assert!(client.contains("query.push_value(\"one\", v)"));
+    assert!(server.contains("query.get(\"one\")"));
+}

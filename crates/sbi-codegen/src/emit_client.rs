@@ -121,14 +121,15 @@ fn request_param(ctx: &EmitCtx, op: &Operation) -> Option<String> {
     })
 }
 
-fn param_value(p: &Param, expr: &str) -> String {
+fn param_value(ctx: &EmitCtx, p: &Param, expr: &str) -> String {
+    let list = ctx.is_list(&p.ty);
     match p.location {
         ParamIn::Path => unreachable!("path parameters are expanded separately"),
         ParamIn::Query if p.as_json => format!("query.push_json({:?}, {expr})?;", p.name),
-        ParamIn::Query if matches!(p.ty, Ty::Vec(_)) && p.explode => {
+        ParamIn::Query if list && p.explode => {
             format!("query.push_values_exploded({:?}, {expr})?;", p.name)
         }
-        ParamIn::Query if matches!(p.ty, Ty::Vec(_)) => {
+        ParamIn::Query if list => {
             format!("query.push_values_csv({:?}, {expr})?;", p.name)
         }
         ParamIn::Query => format!("query.push_value({:?}, {expr})?;", p.name),
@@ -205,8 +206,14 @@ fn operation(
     for p in &path_params {
         let _ = writeln!(
             out,
-            "        let p_{} = {CORE}::uri::value_to_string({})?;",
-            p.ident, p.ident
+            "        let p_{} = {CORE}::uri::{}({})?;",
+            p.ident,
+            if ctx.is_list(&p.ty) {
+                "list_to_string"
+            } else {
+                "value_to_string"
+            },
+            p.ident
         );
     }
     let pairs: Vec<String> = path_params
@@ -228,13 +235,13 @@ fn operation(
         let _ = writeln!(out, "        let mut query = {CORE}::uri::Query::new();");
         for p in op.params.iter().filter(|p| p.location == ParamIn::Query) {
             if p.required {
-                let _ = writeln!(out, "        {}", param_value(p, &p.ident));
+                let _ = writeln!(out, "        {}", param_value(ctx, p, &p.ident));
             } else {
                 let _ = writeln!(
                     out,
                     "        if let ::std::option::Option::Some(v) = &options.{} {{ {} }}",
                     p.ident,
-                    param_value(p, "v")
+                    param_value(ctx, p, "v")
                 );
             }
         }
@@ -256,13 +263,13 @@ fn operation(
     // ---- headers
     for p in op.params.iter().filter(|p| p.location == ParamIn::Header) {
         if p.required {
-            let _ = writeln!(out, "        {}", param_value(p, &p.ident));
+            let _ = writeln!(out, "        {}", param_value(ctx, p, &p.ident));
         } else {
             let _ = writeln!(
                 out,
                 "        if let ::std::option::Option::Some(v) = &options.{} {{ {} }}",
                 p.ident,
-                param_value(p, "v")
+                param_value(ctx, p, "v")
             );
         }
     }

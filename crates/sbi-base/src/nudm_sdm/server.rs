@@ -541,7 +541,8 @@ async fn h_get_data_sets<S: NudmSdmService, A: ::sbi_core::serve::ScopeAuthorize
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let supi: crate::ts29571_common_data::types::Supi = req.path("supi")?;
-        let dataset_names: crate::nudm_sdm::types::DatasetNames = query.require("dataset-names")?;
+        let dataset_names: crate::nudm_sdm::types::DatasetNames =
+            query.require_csv("dataset-names")?;
         let options = GetDataSetsOptions {
             plmn_id: query.get_json("plmn-id")?,
             adjacent_plmns: query.get_json("adjacent-plmns")?,
@@ -1490,7 +1491,7 @@ async fn h_get_shared_data<S: NudmSdmService, A: ::sbi_core::serve::ScopeAuthori
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
         let shared_data_ids: crate::nudm_sdm::types::SharedDataIds =
-            query.require("shared-data-ids")?;
+            query.require_csv("shared-data-ids")?;
         let options = GetSharedDataOptions {
             supported_features: query.get("supportedFeatures")?,
             supported_features2: query.get("supported-features")?,
@@ -1650,7 +1651,7 @@ async fn h_get_individual_shared_data<S: NudmSdmService, A: ::sbi_core::serve::S
     let svc = &*state.service;
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
         let query = req.query();
-        let shared_data_id: crate::nudm_sdm::types::SharedDataIds = req.path("sharedDataId")?;
+        let shared_data_id: crate::nudm_sdm::types::SharedDataIds = req.path_csv("sharedDataId")?;
         let options = GetIndividualSharedDataOptions {
             supported_features: query.get("supported-features")?,
             if_none_match: req.header("If-None-Match")?,

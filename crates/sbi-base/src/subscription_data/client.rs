@@ -533,7 +533,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         )?;
         let mut query = ::sbi_core::uri::Query::new();
         if let ::std::option::Option::Some(v) = &options.dataset_names {
-            query.push_value("dataset-names", v)?;
+            query.push_values_csv("dataset-names", v)?;
         }
         if let ::std::option::Option::Some(v) = &options.adjacent_plmns {
             query.push_values_csv("adjacent-plmns", v)?;
@@ -2615,7 +2615,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     ) -> ::sbi_core::Result<GetSharedDataResponse> {
         let path = ::sbi_core::uri::expand_path("/subscription-data/shared-data", &[])?;
         let mut query = ::sbi_core::uri::Query::new();
-        query.push_value("shared-data-ids", shared_data_ids)?;
+        query.push_values_csv("shared-data-ids", shared_data_ids)?;
         if let ::std::option::Option::Some(v) = &options.supported_features {
             query.push_value("supported-features", v)?;
         }
@@ -2915,7 +2915,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             &[("ueId", p_ue_id.as_str())],
         )?;
         let mut query = ::sbi_core::uri::Query::new();
-        query.push_value("context-dataset-names", context_dataset_names)?;
+        query.push_values_csv("context-dataset-names", context_dataset_names)?;
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::GET,
             self.inner.url(super::BASE_PATH, &path),
@@ -3555,7 +3555,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         )?;
         let mut query = ::sbi_core::uri::Query::new();
         if let ::std::option::Option::Some(v) = &options.dataset_names {
-            query.push_value("dataset-names", v)?;
+            query.push_values_csv("dataset-names", v)?;
         }
         if let ::std::option::Option::Some(v) = &options.serving_plmn {
             query.push_value("serving-plmn", v)?;
