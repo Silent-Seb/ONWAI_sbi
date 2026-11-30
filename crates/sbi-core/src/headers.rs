@@ -39,7 +39,7 @@ pub enum MediaKind {
     MergePatch,
     /// `application/problem+json`
     Problem,
-    /// `multipart/related`
+    /// `multipart/related`, `multipart/mixed`, `multipart/parallel`
     Multipart,
     /// `application/x-www-form-urlencoded`
     Form,
@@ -56,7 +56,10 @@ pub fn media_kind(content_type: &str) -> MediaKind {
         MediaKind::MergePatch
     } else if e == APPLICATION_PROBLEM_JSON {
         MediaKind::Problem
-    } else if e == MULTIPART_RELATED {
+    } else if matches!(
+        e.as_str(),
+        MULTIPART_RELATED | "multipart/mixed" | "multipart/parallel"
+    ) {
         MediaKind::Multipart
     } else if e == APPLICATION_FORM {
         MediaKind::Form

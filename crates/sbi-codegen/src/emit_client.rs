@@ -82,10 +82,25 @@ fn body_enum(out: &mut String, ctx: &EmitCtx, name: &str, bodies: &[Body]) {
     let _ = writeln!(out, "}}\n");
 }
 
+/// `related`, `mixed` or `parallel`: the subtype of a `multipart/*` media type.
+pub(crate) fn multipart_subtype(content_type: &str) -> &'static str {
+    let e = content_type.to_ascii_lowercase();
+    if e.starts_with("multipart/mixed") {
+        "mixed"
+    } else if e.starts_with("multipart/parallel") {
+        "parallel"
+    } else {
+        "related"
+    }
+}
+
 /// Statements that attach `expr` (a reference to the body value) to `req`.
 fn apply_body(b: &Body, expr: &str) -> String {
     match b.class {
-        MediaClass::Multipart => format!("req = req.multipart_related({expr})?;"),
+        MediaClass::Multipart => match multipart_subtype(&b.content_type) {
+            "related" => format!("req = req.multipart_related({expr})?;"),
+            sub => format!("req = req.multipart_as({sub:?}, {expr})?;"),
+        },
         MediaClass::Binary => {
             format!("req = req.body({:?}, ({expr}).to_vec())?;", b.content_type)
         }
@@ -340,7 +355,7 @@ fn decode_body(enum_ident: &Option<String>, bodies: &[Body], status: u16) -> Str
             }
             if bodies.iter().any(|b| b.class == MediaClass::Multipart) {
                 arms.push(format!(
-                    "::std::option::Option::Some(\"multipart/related\") => {e}::Multipart({})",
+                    "::std::option::Option::Some(\"multipart/related\" | \"multipart/mixed\" | \"multipart/parallel\") => {e}::Multipart({})",
                     decode_one(MediaClass::Multipart, status)
                 ));
             }
@@ -476,9 +491,12 @@ fn responses(out: &mut String, ctx: &EmitCtx, op: &Operation) {
 /// Expression turning `r: Reply<body>` into an `Outgoing` with status `status`.
 fn encode_body(status: u16, enum_ident: &Option<String>, bodies: &[Body]) -> String {
     let one = |class: MediaClass, ct: &str, body: &str| match class {
-        MediaClass::Multipart => {
-            format!("{CORE}::serve::multipart_reply({status}, r.headers, &{body})")
-        }
+        MediaClass::Multipart => match multipart_subtype(ct) {
+            "related" => format!("{CORE}::serve::multipart_reply({status}, r.headers, &{body})"),
+            sub => {
+                format!("{CORE}::serve::multipart_reply_as({sub:?}, {status}, r.headers, &{body})")
+            }
+        },
         MediaClass::Binary => {
             format!("{CORE}::serve::bytes_reply({status}, r.headers, {ct:?}, {body})")
         }

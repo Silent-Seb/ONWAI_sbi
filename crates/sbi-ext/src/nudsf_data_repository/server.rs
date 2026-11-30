@@ -56,7 +56,7 @@ pub trait NudsfDataRepositoryService: ::std::marker::Send + ::std::marker::Sync 
         realm_id: ::std::string::String,
         storage_id: ::std::string::String,
         record_id: ::std::string::String,
-        body: ::std::vec::Vec<u8>,
+        body: ::sbi_core::multipart_related::MultipartRelated,
         options: CreateOrModifyRecordOptions,
     ) -> impl ::std::future::Future<Output = CreateOrModifyRecordResponse> + ::std::marker::Send
     {
@@ -75,7 +75,7 @@ pub trait NudsfDataRepositoryService: ::std::marker::Send + ::std::marker::Sync 
         realm_id: ::std::string::String,
         storage_id: ::std::string::String,
         record_id: ::std::string::String,
-        body: ::std::vec::Vec<u8>,
+        body: ::sbi_core::multipart_related::MultipartRelated,
         options: PatchRecordOptions,
     ) -> impl ::std::future::Future<Output = PatchRecordResponse> + ::std::marker::Send {
         async move { PatchRecordResponse::Other(::sbi_core::serve::not_implemented("PatchRecord")) }
@@ -451,7 +451,7 @@ async fn h_create_or_modify_record<
         let realm_id: ::std::string::String = req.path("realmId")?;
         let storage_id: ::std::string::String = req.path("storageId")?;
         let record_id: ::std::string::String = req.path("recordId")?;
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
         let options = CreateOrModifyRecordOptions {
             get_previous: query.get("get-previous")?,
             supported_features: query.get("supported-features")?,
@@ -487,7 +487,7 @@ async fn h_patch_record<S: NudsfDataRepositoryService, A: ::sbi_core::serve::Sco
         let realm_id: ::std::string::String = req.path("realmId")?;
         let storage_id: ::std::string::String = req.path("storageId")?;
         let record_id: ::std::string::String = req.path("recordId")?;
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
         let options = PatchRecordOptions {
             supported_features: query.get("supported-features")?,
             if_match: req.header("If-Match")?,
@@ -1272,7 +1272,7 @@ pub trait NudsfDataRepositoryNotifications:
     /// `POST /record_expired`
     fn record_expired(
         &self,
-        body: ::std::vec::Vec<u8>,
+        body: ::sbi_core::multipart_related::MultipartRelated,
         options: RecordExpiredOptions,
     ) -> impl ::std::future::Future<Output = RecordExpiredResponse> + ::std::marker::Send {
         async move { RecordExpiredResponse::Other(::sbi_core::serve::not_implemented("record_expired")) }
@@ -1283,7 +1283,7 @@ pub trait NudsfDataRepositoryNotifications:
     /// `POST /record_expired2`
     fn record_expired2(
         &self,
-        body: ::std::vec::Vec<u8>,
+        body: ::sbi_core::multipart_related::MultipartRelated,
         options: RecordExpired2Options,
     ) -> impl ::std::future::Future<Output = RecordExpired2Response> + ::std::marker::Send {
         async move {
@@ -1296,7 +1296,7 @@ pub trait NudsfDataRepositoryNotifications:
     /// `POST /on_data_change`
     fn on_data_change(
         &self,
-        body: ::std::vec::Vec<u8>,
+        body: ::sbi_core::multipart_related::MultipartRelated,
     ) -> impl ::std::future::Future<Output = OnDataChangeResponse> + ::std::marker::Send {
         async move { OnDataChangeResponse::Other(::sbi_core::serve::not_implemented("on_data_change")) }
     }
@@ -1322,7 +1322,7 @@ async fn hc_record_expired<S: NudsfDataRepositoryNotifications>(
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
         let options = RecordExpiredOptions {
             content_location: req.header("Content-Location")?,
         };
@@ -1341,7 +1341,7 @@ async fn hc_record_expired2<S: NudsfDataRepositoryNotifications>(
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
         let options = RecordExpired2Options {
             content_location: req.header("Content-Location")?,
         };
@@ -1360,7 +1360,7 @@ async fn hc_on_data_change<S: NudsfDataRepositoryNotifications>(
     req: ::sbi_core::serve::Incoming,
 ) -> ::sbi_core::serve::Outgoing {
     let args = (|| -> ::std::result::Result<_, ::sbi_core::problem::GenericProblem> {
-        let body: ::std::vec::Vec<u8> = req.bytes();
+        let body: ::sbi_core::multipart_related::MultipartRelated = req.multipart()?;
         ::std::result::Result::Ok(body)
     })();
     match args {

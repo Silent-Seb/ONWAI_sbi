@@ -84,10 +84,11 @@ takes the `BASE_PATH` of the file that lists its paths (`/nudr-dr/v2` from TS 29
 | optional query/header parameters | fields of `<Op>Options` (`Default`), passed as the last argument |
 | query array, `explode: true` (default for `form`) | `?a=1&a=2` |
 | query array, `explode: false` | `?a=1,2` |
+| path parameter that is an array (`style: simple`) | `/a,b` (`sbi_core::uri::list_to_string`; the router splits at `,`). A `$ref` to an array alias counts as an array in every position |
 | parameter with `content: application/json` | compact JSON text |
 | request body | `body: &T`; several media types → `<Op>Body` enum (`Json`, `JsonPatch`, `MergePatch`, `Multipart`, `Binary`); optional body → `Option<…>` |
-| `multipart/related` | `&sbi_core::multipart_related::MultipartRelated` (JSON root part + binary parts) |
-| other media types (`octet-stream`, `x-pem-file`, `*/*`, a form without a schema) | `&[u8]` / `Vec<u8>`; the caller encodes |
+| `multipart/related`, `multipart/mixed`, `multipart/parallel` | `&sbi_core::multipart_related::MultipartRelated` (first part + further parts; the subtype is kept: `Request::multipart_as`, `serve::multipart_reply_as`; only `related` writes `type`/`start`). `mixed` is TS 29.598 `Nudsf_DataRepository` records |
+| other media types (`octet-stream`, `x-pem-file`, `*/*`, a form without a schema) | `&[u8]` / `Vec<u8>`; the caller encodes. A media range (`*/*`) is sent as `application/octet-stream` |
 | `application/x-www-form-urlencoded` with a schema (the NRF access token request, TS 29.510; CAPIF token request, TS 29.222; TS 26.510/26.512 cache purge) | the schema's type, sent and read through `sbi_core::form`. Per property: scalars and (extensible) enums are text, an array is repeated `name=value` pairs (`style: form, explode: true`, the OpenAPI default), a property whose `encoding` says `contentType: application/json` is JSON text, and an object (no rule in the specs) is JSON text too. A space is written `%20` and read as `+` or `%20`; a malformed number or boolean is a `400` naming the field, a JSON body is `415` |
 | response | `<Op>Response` enum, one variant per declared 1xx–3xx status and per 4xx/5xx status that has its own (non-problem) body, e.g. `Ok200`, `Created201`, `TemporaryRedirect307`; each holds `Reply<B>` (headers + typed body) |
 | several media types for one status | `<Op><Variant>Body` enum chosen by the response `Content-Type` |

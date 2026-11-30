@@ -102,9 +102,9 @@ impl PostSmContextsResponse {
             201 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostSmContextsCreated201Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => PostSmContextsCreated201Body::Multipart(resp.multipart_related()?),
                     _ => PostSmContextsCreated201Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Created201(::sbi_core::client::Reply {
@@ -144,9 +144,9 @@ impl PostSmContextsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostSmContextsBadRequest400Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsBadRequest400Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsBadRequest400Body::Multipart(resp.multipart_related()?),
                         _ => PostSmContextsBadRequest400Body::Json(resp.json()?),
                     })
                 })();
@@ -166,9 +166,9 @@ impl PostSmContextsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostSmContextsForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsForbidden403Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsForbidden403Body::Multipart(resp.multipart_related()?),
                         _ => PostSmContextsForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -185,9 +185,9 @@ impl PostSmContextsResponse {
             404 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
                     ::std::result::Result::Ok(match resp.media_type().as_deref() {
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsNotFound404Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsNotFound404Body::Multipart(resp.multipart_related()?),
                         _ => PostSmContextsNotFound404Body::Json(resp.json()?),
                     })
                 })();
@@ -207,11 +207,11 @@ impl PostSmContextsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostSmContextsInternalServerError500Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsInternalServerError500Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsInternalServerError500Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => PostSmContextsInternalServerError500Body::Json(resp.json()?),
                     })
                 })();
@@ -231,9 +231,9 @@ impl PostSmContextsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostSmContextsBadGateway502Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsBadGateway502Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsBadGateway502Body::Multipart(resp.multipart_related()?),
                         _ => PostSmContextsBadGateway502Body::Problem(resp.json()?),
                     })
                 })();
@@ -253,11 +253,11 @@ impl PostSmContextsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostSmContextsServiceUnavailable503Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsServiceUnavailable503Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsServiceUnavailable503Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => PostSmContextsServiceUnavailable503Body::Json(resp.json()?),
                     })
                 })();
@@ -277,11 +277,11 @@ impl PostSmContextsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostSmContextsGatewayTimeout504Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostSmContextsGatewayTimeout504Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostSmContextsGatewayTimeout504Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => PostSmContextsGatewayTimeout504Body::Json(resp.json()?),
                     })
                 })();
@@ -586,9 +586,9 @@ impl UpdateSmContextResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdateSmContextOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => UpdateSmContextOk200Body::Multipart(resp.multipart_related()?),
                     _ => UpdateSmContextOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -633,9 +633,9 @@ impl UpdateSmContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdateSmContextBadRequest400Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextBadRequest400Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextBadRequest400Body::Multipart(resp.multipart_related()?),
                         _ => UpdateSmContextBadRequest400Body::Json(resp.json()?),
                     })
                 })();
@@ -655,9 +655,9 @@ impl UpdateSmContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdateSmContextForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextForbidden403Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextForbidden403Body::Multipart(resp.multipart_related()?),
                         _ => UpdateSmContextForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -674,9 +674,9 @@ impl UpdateSmContextResponse {
             404 => {
                 let decoded: ::sbi_core::Result<_> = (|| {
                     ::std::result::Result::Ok(match resp.media_type().as_deref() {
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextNotFound404Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextNotFound404Body::Multipart(resp.multipart_related()?),
                         _ => UpdateSmContextNotFound404Body::Json(resp.json()?),
                     })
                 })();
@@ -696,11 +696,11 @@ impl UpdateSmContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdateSmContextInternalServerError500Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextInternalServerError500Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextInternalServerError500Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => UpdateSmContextInternalServerError500Body::Json(resp.json()?),
                     })
                 })();
@@ -720,9 +720,9 @@ impl UpdateSmContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdateSmContextBadGateway502Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextBadGateway502Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextBadGateway502Body::Multipart(resp.multipart_related()?),
                         _ => UpdateSmContextBadGateway502Body::Problem(resp.json()?),
                     })
                 })();
@@ -742,11 +742,11 @@ impl UpdateSmContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdateSmContextServiceUnavailable503Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextServiceUnavailable503Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextServiceUnavailable503Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => UpdateSmContextServiceUnavailable503Body::Json(resp.json()?),
                     })
                 })();
@@ -766,11 +766,11 @@ impl UpdateSmContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdateSmContextGatewayTimeout504Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdateSmContextGatewayTimeout504Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdateSmContextGatewayTimeout504Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => UpdateSmContextGatewayTimeout504Body::Json(resp.json()?),
                     })
                 })();
@@ -1171,9 +1171,9 @@ impl PostPduSessionsResponse {
             201 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        PostPduSessionsCreated201Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => PostPduSessionsCreated201Body::Multipart(resp.multipart_related()?),
                     _ => PostPduSessionsCreated201Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Created201(::sbi_core::client::Reply {
@@ -1213,9 +1213,9 @@ impl PostPduSessionsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostPduSessionsBadRequest400Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostPduSessionsBadRequest400Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostPduSessionsBadRequest400Body::Multipart(resp.multipart_related()?),
                         _ => PostPduSessionsBadRequest400Body::Json(resp.json()?),
                     })
                 })();
@@ -1235,9 +1235,9 @@ impl PostPduSessionsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostPduSessionsForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostPduSessionsForbidden403Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostPduSessionsForbidden403Body::Multipart(resp.multipart_related()?),
                         _ => PostPduSessionsForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -1257,9 +1257,9 @@ impl PostPduSessionsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostPduSessionsNotFound404Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostPduSessionsNotFound404Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostPduSessionsNotFound404Body::Multipart(resp.multipart_related()?),
                         _ => PostPduSessionsNotFound404Body::Json(resp.json()?),
                     })
                 })();
@@ -1279,11 +1279,11 @@ impl PostPduSessionsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostPduSessionsInternalServerError500Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostPduSessionsInternalServerError500Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostPduSessionsInternalServerError500Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => PostPduSessionsInternalServerError500Body::Json(resp.json()?),
                     })
                 })();
@@ -1303,11 +1303,11 @@ impl PostPduSessionsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostPduSessionsServiceUnavailable503Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostPduSessionsServiceUnavailable503Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostPduSessionsServiceUnavailable503Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => PostPduSessionsServiceUnavailable503Body::Json(resp.json()?),
                     })
                 })();
@@ -1327,11 +1327,11 @@ impl PostPduSessionsResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             PostPduSessionsGatewayTimeout504Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            PostPduSessionsGatewayTimeout504Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => PostPduSessionsGatewayTimeout504Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => PostPduSessionsGatewayTimeout504Body::Json(resp.json()?),
                     })
                 })();
@@ -1531,9 +1531,9 @@ impl UpdatePduSessionResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        UpdatePduSessionOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => UpdatePduSessionOk200Body::Multipart(resp.multipart_related()?),
                     _ => UpdatePduSessionOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -1578,7 +1578,9 @@ impl UpdatePduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdatePduSessionBadRequest400Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => {
                             UpdatePduSessionBadRequest400Body::Multipart(resp.multipart_related()?)
                         }
                         _ => UpdatePduSessionBadRequest400Body::Json(resp.json()?),
@@ -1600,9 +1602,9 @@ impl UpdatePduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdatePduSessionForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdatePduSessionForbidden403Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdatePduSessionForbidden403Body::Multipart(resp.multipart_related()?),
                         _ => UpdatePduSessionForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -1622,9 +1624,9 @@ impl UpdatePduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdatePduSessionNotFound404Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdatePduSessionNotFound404Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdatePduSessionNotFound404Body::Multipart(resp.multipart_related()?),
                         _ => UpdatePduSessionNotFound404Body::Json(resp.json()?),
                     })
                 })();
@@ -1644,11 +1646,11 @@ impl UpdatePduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdatePduSessionInternalServerError500Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdatePduSessionInternalServerError500Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdatePduSessionInternalServerError500Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => UpdatePduSessionInternalServerError500Body::Json(resp.json()?),
                     })
                 })();
@@ -1668,11 +1670,11 @@ impl UpdatePduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             UpdatePduSessionServiceUnavailable503Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            UpdatePduSessionServiceUnavailable503Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => UpdatePduSessionServiceUnavailable503Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => UpdatePduSessionServiceUnavailable503Body::Json(resp.json()?),
                     })
                 })();
@@ -1817,9 +1819,9 @@ impl ReleasePduSessionResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        ReleasePduSessionOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => ReleasePduSessionOk200Body::Multipart(resp.multipart_related()?),
                     _ => ReleasePduSessionOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -2421,9 +2423,9 @@ impl ModifyPduSessionResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => ModifyPduSessionOk200Body::Multipart(resp.multipart_related()?),
                     _ => ModifyPduSessionOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -2468,7 +2470,9 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionBadRequest400Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => {
                             ModifyPduSessionBadRequest400Body::Multipart(resp.multipart_related()?)
                         }
                         _ => ModifyPduSessionBadRequest400Body::Json(resp.json()?),
@@ -2490,9 +2494,9 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionForbidden403Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionForbidden403Body::Multipart(resp.multipart_related()?),
                         _ => ModifyPduSessionForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -2512,9 +2516,9 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionNotFound404Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionNotFound404Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionNotFound404Body::Multipart(resp.multipart_related()?),
                         _ => ModifyPduSessionNotFound404Body::Json(resp.json()?),
                     })
                 })();
@@ -2534,9 +2538,9 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionConflict409Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionConflict409Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionConflict409Body::Multipart(resp.multipart_related()?),
                         _ => ModifyPduSessionConflict409Body::Json(resp.json()?),
                     })
                 })();
@@ -2556,11 +2560,11 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionInternalServerError500Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionInternalServerError500Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionInternalServerError500Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionInternalServerError500Body::Json(resp.json()?),
                     })
                 })();
@@ -2580,11 +2584,11 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionServiceUnavailable503Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionServiceUnavailable503Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionServiceUnavailable503Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionServiceUnavailable503Body::Json(resp.json()?),
                     })
                 })();
@@ -2604,11 +2608,11 @@ impl ModifyPduSessionResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionGatewayTimeout504Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionGatewayTimeout504Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionGatewayTimeout504Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionGatewayTimeout504Body::Json(resp.json()?),
                     })
                 })();
@@ -2840,9 +2844,9 @@ impl ModifyPduSessionIsmfResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        ModifyPduSessionIsmfOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => ModifyPduSessionIsmfOk200Body::Multipart(resp.multipart_related()?),
                     _ => ModifyPduSessionIsmfOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -2887,11 +2891,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfBadRequest400Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfBadRequest400Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfBadRequest400Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfBadRequest400Body::Json(resp.json()?),
                     })
                 })();
@@ -2911,11 +2915,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfForbidden403Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfForbidden403Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -2935,11 +2939,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfNotFound404Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfNotFound404Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfNotFound404Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfNotFound404Body::Json(resp.json()?),
                     })
                 })();
@@ -2959,11 +2963,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfConflict409Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfConflict409Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfConflict409Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfConflict409Body::Json(resp.json()?),
                     })
                 })();
@@ -2983,11 +2987,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfInternalServerError500Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfInternalServerError500Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfInternalServerError500Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfInternalServerError500Body::Json(resp.json()?),
                     })
                 })();
@@ -3007,11 +3011,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfServiceUnavailable503Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfServiceUnavailable503Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfServiceUnavailable503Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfServiceUnavailable503Body::Json(resp.json()?),
                     })
                 })();
@@ -3031,11 +3035,11 @@ impl ModifyPduSessionIsmfResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             ModifyPduSessionIsmfGatewayTimeout504Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            ModifyPduSessionIsmfGatewayTimeout504Body::Multipart(
-                                resp.multipart_related()?,
-                            )
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => ModifyPduSessionIsmfGatewayTimeout504Body::Multipart(
+                            resp.multipart_related()?,
+                        ),
                         _ => ModifyPduSessionIsmfGatewayTimeout504Body::Json(resp.json()?),
                     })
                 })();

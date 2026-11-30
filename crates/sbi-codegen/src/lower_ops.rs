@@ -30,7 +30,10 @@ pub(crate) fn classify(content_type: &str) -> MediaClass {
         MediaClass::MergePatch
     } else if e == "application/problem+json" {
         MediaClass::Problem
-    } else if e == "multipart/related" {
+    } else if matches!(
+        e.as_str(),
+        "multipart/related" | "multipart/mixed" | "multipart/parallel"
+    ) {
         MediaClass::Multipart
     } else if e == "application/x-www-form-urlencoded" {
         MediaClass::Form
@@ -549,7 +552,12 @@ impl<'a> Cx<'a> {
             };
             out.push(Body {
                 class,
-                content_type: ct.to_string(),
+                // a media range (`*/*`: a Nudsf block of any type) is not a type a message can carry
+                content_type: if ct.contains('*') {
+                    "application/octet-stream".to_string()
+                } else {
+                    ct.to_string()
+                },
                 ty,
                 form,
             });
@@ -676,6 +684,11 @@ mod tests {
             MediaClass::Problem
         );
         assert_eq!(classify("multipart/related"), MediaClass::Multipart);
+        assert_eq!(classify("multipart/mixed"), MediaClass::Multipart);
+        assert_eq!(
+            classify("Multipart/Parallel; boundary=x"),
+            MediaClass::Multipart
+        );
         assert_eq!(classify("application/x-pem-file"), MediaClass::Binary);
         assert_eq!(classify("*/*"), MediaClass::Binary);
     }

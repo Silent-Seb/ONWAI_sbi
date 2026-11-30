@@ -171,9 +171,9 @@ impl RetrieveKeyRequestResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        RetrieveKeyRequestOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => RetrieveKeyRequestOk200Body::Multipart(resp.multipart_related()?),
                     _ => RetrieveKeyRequestOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))

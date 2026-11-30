@@ -883,3 +883,68 @@ fn a_parameter_whose_schema_refers_to_an_array_is_a_list_not_json_text() {
     assert!(client.contains("query.push_value(\"one\", v)"));
     assert!(server.contains("query.get(\"one\")"));
 }
+
+const WILDCARD: &str = r##"
+openapi: 3.0.0
+info: {title: Wild, version: 1.0.0}
+servers: [{url: '{apiRoot}/nx-wild/v1'}]
+paths:
+  /blocks:
+    put:
+      operationId: PutBlock
+      requestBody:
+        required: true
+        content:
+          '*/*': {schema: {type: string, format: binary}}
+      responses:
+        '200':
+          description: ok
+          content:
+            '*/*': {schema: {type: string, format: binary}}
+  /records:
+    put:
+      operationId: PutRecord
+      requestBody:
+        required: true
+        content:
+          multipart/mixed: {schema: {type: object}}
+      responses:
+        '200':
+          description: ok
+          content:
+            multipart/parallel: {schema: {type: object}}
+"##;
+
+#[test]
+fn a_media_range_is_not_written_as_a_content_type_and_multipart_subtypes_are_kept() {
+    use sbi_codegen::ir::MediaClass;
+    let corpus = Corpus::from_strs(&[("TS99994_Wild.yaml", WILDCARD)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let op = |n: &str| b.modules[0].ops.iter().find(|o| o.name == n).unwrap();
+    let block = &op("put_block").request.as_ref().unwrap().bodies[0];
+    assert_eq!(block.class, MediaClass::Binary);
+    assert_eq!(block.content_type, "application/octet-stream");
+    let rec = &op("put_record").request.as_ref().unwrap().bodies[0];
+    assert_eq!(rec.class, MediaClass::Multipart);
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: "k",
+    };
+    let client = sbi_codegen::emit_client::client_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    let ops = sbi_codegen::emit_client::ops_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    assert!(
+        client.contains("req.multipart_as(\"mixed\", body)"),
+        "{client}"
+    );
+    assert!(
+        ops.contains("multipart_reply_as(\"parallel\", 200"),
+        "{ops}"
+    );
+    assert!(!client.contains("\"*/*\"") && !ops.contains("\"*/*\""));
+}

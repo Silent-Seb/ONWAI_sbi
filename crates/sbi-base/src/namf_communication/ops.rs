@@ -62,9 +62,9 @@ impl CreateUeContextResponse {
             201 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        CreateUeContextCreated201Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => CreateUeContextCreated201Body::Multipart(resp.multipart_related()?),
                     _ => CreateUeContextCreated201Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Created201(::sbi_core::client::Reply {
@@ -123,9 +123,9 @@ impl CreateUeContextResponse {
                         ::std::option::Option::Some("application/problem+json") => {
                             CreateUeContextForbidden403Body::Problem(resp.json()?)
                         }
-                        ::std::option::Option::Some("multipart/related") => {
-                            CreateUeContextForbidden403Body::Multipart(resp.multipart_related()?)
-                        }
+                        ::std::option::Option::Some(
+                            "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                        ) => CreateUeContextForbidden403Body::Multipart(resp.multipart_related()?),
                         _ => CreateUeContextForbidden403Body::Json(resp.json()?),
                     })
                 })();
@@ -537,9 +537,9 @@ impl UeContextTransferResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        UeContextTransferOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => UeContextTransferOk200Body::Multipart(resp.multipart_related()?),
                     _ => UeContextTransferOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -1280,9 +1280,9 @@ impl NonUeN2MessageTransferResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
-                        NonUeN2MessageTransferOk200Body::Multipart(resp.multipart_related()?)
-                    }
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => NonUeN2MessageTransferOk200Body::Multipart(resp.multipart_related()?),
                     _ => NonUeN2MessageTransferOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -1952,7 +1952,9 @@ impl N2InfoNotifyHandoverCompleteResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
-                    ::std::option::Option::Some("multipart/related") => {
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => {
                         N2InfoNotifyHandoverCompleteOk200Body::Multipart(resp.multipart_related()?)
                     }
                     _ => N2InfoNotifyHandoverCompleteOk200Body::Json(resp.json()?),

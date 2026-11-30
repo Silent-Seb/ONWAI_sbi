@@ -64,7 +64,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::POST,
             self.inner.url(super::BASE_PATH, &path),
         );
-        req = req.body("*/*", (body).to_vec())?;
+        req = req.body("application/octet-stream", (body).to_vec())?;
         let resp = self
             .inner
             .execute(req, "content-preparation-template_create")
@@ -89,7 +89,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
             ::sbi_core::http::Method::PUT,
             self.inner.url(super::BASE_PATH, &path),
         );
-        req = req.body("*/*", (body).to_vec())?;
+        req = req.body("application/octet-stream", (body).to_vec())?;
         let resp = self
             .inner
             .execute(req, "content-preparation-template_replace")

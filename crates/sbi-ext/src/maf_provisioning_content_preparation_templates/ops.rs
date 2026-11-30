@@ -40,7 +40,9 @@ impl CreateContentPreparationTemplateResponse {
     /// Converts a handler's answer into the HTTP reply to send (server side).
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
-            Self::Created201(r) => ::sbi_core::serve::bytes_reply(201, r.headers, "*/*", r.body),
+            Self::Created201(r) => {
+                ::sbi_core::serve::bytes_reply(201, r.headers, "application/octet-stream", r.body)
+            }
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,
         }
@@ -80,7 +82,9 @@ impl RetrieveContentPreparationTemplateResponse {
     /// Converts a handler's answer into the HTTP reply to send (server side).
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
-            Self::Ok200(r) => ::sbi_core::serve::bytes_reply(200, r.headers, "*/*", r.body),
+            Self::Ok200(r) => {
+                ::sbi_core::serve::bytes_reply(200, r.headers, "application/octet-stream", r.body)
+            }
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,
         }
@@ -130,7 +134,9 @@ impl ReplaceContentPreparationTemplateResponse {
     /// Converts a handler's answer into the HTTP reply to send (server side).
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
-            Self::Ok200(r) => ::sbi_core::serve::bytes_reply(200, r.headers, "*/*", r.body),
+            Self::Ok200(r) => {
+                ::sbi_core::serve::bytes_reply(200, r.headers, "application/octet-stream", r.body)
+            }
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,

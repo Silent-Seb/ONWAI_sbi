@@ -27,7 +27,7 @@ pub struct SearchRecordOptions {
 #[derive(Debug, Clone)]
 pub enum SearchRecordOk200Body {
     Json(crate::nudsf_data_repository::types::RecordSearchResultDescriptor),
-    Binary(::std::vec::Vec<u8>),
+    Multipart(::sbi_core::multipart_related::MultipartRelated),
 }
 
 /// Result of the `search_record` operation.
@@ -53,6 +53,9 @@ impl SearchRecordResponse {
             200 => {
                 let headers = resp.headers.clone();
                 let body = match resp.media_type().as_deref() {
+                    ::std::option::Option::Some(
+                        "multipart/related" | "multipart/mixed" | "multipart/parallel",
+                    ) => SearchRecordOk200Body::Multipart(resp.multipart_related()?),
                     _ => SearchRecordOk200Body::Json(resp.json()?),
                 };
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
@@ -79,8 +82,8 @@ impl SearchRecordResponse {
                 SearchRecordOk200Body::Json(b) => {
                     ::sbi_core::serve::json_reply(200, r.headers, "application/json", &b)
                 }
-                SearchRecordOk200Body::Binary(b) => {
-                    ::sbi_core::serve::bytes_reply(200, r.headers, "multipart/mixed", b)
+                SearchRecordOk200Body::Multipart(b) => {
+                    ::sbi_core::serve::multipart_reply_as("mixed", 200, r.headers, &b)
                 }
             },
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
@@ -171,7 +174,7 @@ pub enum GetRecordResponse {
     /// - 200 Get. The resource exists, its value must be sent in the response message - 412 Precondition Failed, the previous value must be sent in response message if requested.
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
-    Ok200(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    Ok200(::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>),
     /// Not Modified
     ///
     /// Declared response headers: Cache-Control, ETag, Retry-After.
@@ -193,7 +196,7 @@ impl GetRecordResponse {
         match resp.status.as_u16() {
             200 => {
                 let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
+                let body = resp.multipart_related()?;
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
@@ -220,7 +223,7 @@ impl GetRecordResponse {
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
             Self::Ok200(r) => {
-                ::sbi_core::serve::bytes_reply(200, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 200, r.headers, &r.body)
             }
             Self::NotModified304(r) => {
                 ::sbi_core::serve::json_reply(304, r.headers, "application/problem+json", &r.body)
@@ -253,11 +256,11 @@ pub enum CreateOrModifyRecordResponse {
     /// - 200 Get. The resource exists, its value must be sent in the response message - 412 Precondition Failed, the previous value must be sent in response message if requested.
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
-    Ok200(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    Ok200(::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>),
     /// Create case. The resource has been successfully created, location header indicates the URI of the created Record.
     ///
     /// Declared response headers: Location, Cache-Control, ETag, Last-Modified.
-    Created201(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    Created201(::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>),
     /// Update case. The resource has been successfully updated and no additional content is included in the response message.
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
@@ -273,7 +276,9 @@ pub enum CreateOrModifyRecordResponse {
     /// - 200 Get. The resource exists, its value must be sent in the response message - 412 Precondition Failed, the previous value must be sent in response message if requested.
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
-    PreconditionFailed412(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    PreconditionFailed412(
+        ::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>,
+    ),
     /// Any other error status (4xx/5xx) with the decoded problem details, if the server sent some.
     Problem(
         ::sbi_core::client::ProblemReply<::sbi_base::ts29571_common_data::types::ProblemDetails>,
@@ -289,12 +294,12 @@ impl CreateOrModifyRecordResponse {
         match resp.status.as_u16() {
             200 => {
                 let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
+                let body = resp.multipart_related()?;
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             201 => {
                 let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
+                let body = resp.multipart_related()?;
                 ::std::result::Result::Ok(Self::Created201(::sbi_core::client::Reply {
                     headers,
                     body,
@@ -323,7 +328,7 @@ impl CreateOrModifyRecordResponse {
             }
             412 => {
                 let decoded: ::sbi_core::Result<_> =
-                    (|| ::std::result::Result::Ok(resp.body.to_vec()))();
+                    (|| ::std::result::Result::Ok(resp.multipart_related()?))();
                 match decoded {
                     ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
                         Self::PreconditionFailed412(::sbi_core::client::Reply {
@@ -345,17 +350,17 @@ impl CreateOrModifyRecordResponse {
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
             Self::Ok200(r) => {
-                ::sbi_core::serve::bytes_reply(200, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 200, r.headers, &r.body)
             }
             Self::Created201(r) => {
-                ::sbi_core::serve::bytes_reply(201, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 201, r.headers, &r.body)
             }
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
             Self::NotModified304(r) => {
                 ::sbi_core::serve::json_reply(304, r.headers, "application/problem+json", &r.body)
             }
             Self::PreconditionFailed412(r) => {
-                ::sbi_core::serve::bytes_reply(412, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 412, r.headers, &r.body)
             }
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,
@@ -476,7 +481,7 @@ pub enum DeleteRecordResponse {
     /// must be sent in the response message if requested.
     ///
     /// Declared response headers: ETag, Last-Modified.
-    Ok200(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    Ok200(::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>),
     /// Successful case.
     ///
     /// Declared response headers: ETag, Last-Modified.
@@ -492,7 +497,9 @@ pub enum DeleteRecordResponse {
     /// - 200 Get. The resource exists, its value must be sent in the response message - 412 Precondition Failed, the previous value must be sent in response message if requested.
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
-    PreconditionFailed412(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    PreconditionFailed412(
+        ::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>,
+    ),
     /// Any other error status (4xx/5xx) with the decoded problem details, if the server sent some.
     Problem(
         ::sbi_core::client::ProblemReply<::sbi_base::ts29571_common_data::types::ProblemDetails>,
@@ -508,7 +515,7 @@ impl DeleteRecordResponse {
         match resp.status.as_u16() {
             200 => {
                 let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
+                let body = resp.multipart_related()?;
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             204 => {
@@ -534,7 +541,7 @@ impl DeleteRecordResponse {
             }
             412 => {
                 let decoded: ::sbi_core::Result<_> =
-                    (|| ::std::result::Result::Ok(resp.body.to_vec()))();
+                    (|| ::std::result::Result::Ok(resp.multipart_related()?))();
                 match decoded {
                     ::std::result::Result::Ok(body) => ::std::result::Result::Ok(
                         Self::PreconditionFailed412(::sbi_core::client::Reply {
@@ -556,14 +563,14 @@ impl DeleteRecordResponse {
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
             Self::Ok200(r) => {
-                ::sbi_core::serve::bytes_reply(200, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 200, r.headers, &r.body)
             }
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
             Self::NotModified304(r) => {
                 ::sbi_core::serve::json_reply(304, r.headers, "application/problem+json", &r.body)
             }
             Self::PreconditionFailed412(r) => {
-                ::sbi_core::serve::bytes_reply(412, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 412, r.headers, &r.body)
             }
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,
@@ -752,7 +759,7 @@ pub enum GetBlockListResponse {
     /// Expected response to a successful request
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
-    Ok200(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    Ok200(::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>),
     /// Successful response, the record contains no blocks
     NoContent204(::sbi_core::client::Reply<()>),
     /// Any other error status (4xx/5xx) with the decoded problem details, if the server sent some.
@@ -770,7 +777,7 @@ impl GetBlockListResponse {
         match resp.status.as_u16() {
             200 => {
                 let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
+                let body = resp.multipart_related()?;
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             204 => {
@@ -792,7 +799,7 @@ impl GetBlockListResponse {
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
             Self::Ok200(r) => {
-                ::sbi_core::serve::bytes_reply(200, r.headers, "multipart/parallel", r.body)
+                ::sbi_core::serve::multipart_reply_as("parallel", 200, r.headers, &r.body)
             }
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
@@ -869,7 +876,9 @@ impl GetBlockResponse {
     /// Converts a handler's answer into the HTTP reply to send (server side).
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
-            Self::Ok200(r) => ::sbi_core::serve::bytes_reply(200, r.headers, "*/*", r.body),
+            Self::Ok200(r) => {
+                ::sbi_core::serve::bytes_reply(200, r.headers, "application/octet-stream", r.body)
+            }
             Self::NotModified304(r) => {
                 ::sbi_core::serve::json_reply(304, r.headers, "application/problem+json", &r.body)
             }
@@ -973,11 +982,13 @@ impl CreateOrModifyBlockResponse {
     /// Converts a handler's answer into the HTTP reply to send (server side).
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
-            Self::Ok200(r) => ::sbi_core::serve::bytes_reply(200, r.headers, "*/*", r.body),
+            Self::Ok200(r) => {
+                ::sbi_core::serve::bytes_reply(200, r.headers, "application/octet-stream", r.body)
+            }
             Self::Created201(r) => ::sbi_core::serve::empty_reply(201, r.headers),
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
             Self::PreconditionFailed412(r) => {
-                ::sbi_core::serve::bytes_reply(412, r.headers, "*/*", r.body)
+                ::sbi_core::serve::bytes_reply(412, r.headers, "application/octet-stream", r.body)
             }
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,
@@ -1064,10 +1075,12 @@ impl DeleteBlockResponse {
     /// Converts a handler's answer into the HTTP reply to send (server side).
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
-            Self::Ok200(r) => ::sbi_core::serve::bytes_reply(200, r.headers, "*/*", r.body),
+            Self::Ok200(r) => {
+                ::sbi_core::serve::bytes_reply(200, r.headers, "application/octet-stream", r.body)
+            }
             Self::NoContent204(r) => ::sbi_core::serve::empty_reply(204, r.headers),
             Self::PreconditionFailed412(r) => {
-                ::sbi_core::serve::bytes_reply(412, r.headers, "*/*", r.body)
+                ::sbi_core::serve::bytes_reply(412, r.headers, "application/octet-stream", r.body)
             }
             Self::Problem(p) => ::sbi_core::serve::problem_outgoing(p),
             Self::Other(r) => r,
@@ -1542,7 +1555,7 @@ pub enum GetMetaSchemaResponse {
     /// - 200 Get. The resource exists, its value must be sent in the response message - 412 Precondition Failed, the previous value must be sent in response message if requested.
     ///
     /// Declared response headers: Cache-Control, ETag, Last-Modified.
-    Ok200(::sbi_core::client::Reply<::std::vec::Vec<u8>>),
+    Ok200(::sbi_core::client::Reply<::sbi_core::multipart_related::MultipartRelated>),
     /// Not Modified
     ///
     /// Declared response headers: Cache-Control, ETag, Retry-After.
@@ -1564,7 +1577,7 @@ impl GetMetaSchemaResponse {
         match resp.status.as_u16() {
             200 => {
                 let headers = resp.headers.clone();
-                let body = resp.body.to_vec();
+                let body = resp.multipart_related()?;
                 ::std::result::Result::Ok(Self::Ok200(::sbi_core::client::Reply { headers, body }))
             }
             304 => {
@@ -1591,7 +1604,7 @@ impl GetMetaSchemaResponse {
     pub fn into_outgoing(self) -> ::sbi_core::serve::Outgoing {
         match self {
             Self::Ok200(r) => {
-                ::sbi_core::serve::bytes_reply(200, r.headers, "multipart/mixed", r.body)
+                ::sbi_core::serve::multipart_reply_as("mixed", 200, r.headers, &r.body)
             }
             Self::NotModified304(r) => {
                 ::sbi_core::serve::json_reply(304, r.headers, "application/problem+json", &r.body)

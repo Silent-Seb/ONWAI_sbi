@@ -1,6 +1,9 @@
 //! `multipart/related` (RFC 2387) as used by SBI operations that carry binary N1/N2/SMS payloads next
 //! to a JSON document (e.g. `Namf_Communication`, `Nsmf_PDUSession`, `Nsmsf_SMService`).
 //!
+//! The same message model carries `multipart/mixed` and `multipart/parallel` (`Nudsf_DataRepository`
+//! records: a `meta` part followed by block parts); [`MultipartRelated::encode_as`] picks the subtype.
+//!
 //! By 3GPP convention the first part is the root JSON object (`jsonData`) and further parts are binary
 //! payloads referenced from it by `Content-Id`. Parts are kept as raw bytes; the generated code decodes
 //! the root with serde and hands out the binary parts untouched.
@@ -81,11 +84,20 @@ impl MultipartRelated {
         })
     }
 
-    /// Serialises the message. Returns the `Content-Type` header value and the body.
+    /// Serialises the message as `multipart/related`. Returns the `Content-Type` header value and the body.
     pub fn encode(&self, boundary: &str) -> Result<(String, Bytes)> {
+        self.encode_as("related", boundary)
+    }
+
+    /// Serialises the message as `multipart/<subtype>` (`related`, `mixed` or `parallel`). Only `related`
+    /// names its root part (`type`, `start`) in the `Content-Type`.
+    pub fn encode_as(&self, subtype: &str, boundary: &str) -> Result<(String, Bytes)> {
+        if !matches!(subtype, "related" | "mixed" | "parallel") {
+            return Err(bad(format!("unsupported multipart subtype `{subtype}`")));
+        }
         let root = self
             .root()
-            .ok_or_else(|| bad("a multipart/related message needs a root part"))?;
+            .ok_or_else(|| bad(format!("a multipart/{subtype} message needs a first part")))?;
         if boundary.is_empty() || boundary.len() > 70 || boundary.contains(['"', '\r', '\n']) {
             return Err(bad("invalid boundary"));
         }
@@ -113,12 +125,12 @@ impl MultipartRelated {
         }
         out.extend_from_slice(format!("{delim}--\r\n").as_bytes());
 
-        let mut ct = format!(
-            "multipart/related; boundary=\"{boundary}\"; type=\"{}\"",
-            root.content_type
-        );
-        if let Some(id) = &root.content_id {
-            ct.push_str(&format!("; start=\"{id}\""));
+        let mut ct = format!("multipart/{subtype}; boundary=\"{boundary}\"");
+        if subtype == "related" {
+            ct.push_str(&format!("; type=\"{}\"", root.content_type));
+            if let Some(id) = &root.content_id {
+                ct.push_str(&format!("; start=\"{id}\""));
+            }
         }
         Ok((ct, Bytes::from(out)))
     }
@@ -212,9 +224,12 @@ fn parse_part(content: &[u8]) -> Result<Part> {
 fn boundary_param(content_type: &str) -> Result<String> {
     let mut it = content_type.split(';');
     let essence = it.next().unwrap_or("").trim().to_ascii_lowercase();
-    if essence != "multipart/related" {
+    if !matches!(
+        essence.as_str(),
+        "multipart/related" | "multipart/mixed" | "multipart/parallel"
+    ) {
         return Err(bad(format!(
-            "content type is `{essence}`, not multipart/related"
+            "content type is `{essence}`, not multipart/related, mixed or parallel"
         )));
     }
     for p in it {
@@ -273,6 +288,20 @@ mod tests {
         assert_eq!(back, m);
         assert_eq!(back.part("<n2>").unwrap().body.len(), 19);
         assert_eq!(back.root().unwrap().content_id.as_deref(), Some("jsonData"));
+    }
+
+    #[test]
+    fn mixed_and_parallel_messages_have_a_boundary_and_no_related_parameters() {
+        let m = sample();
+        for sub in ["mixed", "parallel"] {
+            let (ct, body) = m.encode_as(sub, "B0UNDARY").unwrap();
+            assert_eq!(ct, format!("multipart/{sub}; boundary=\"B0UNDARY\""));
+            assert_eq!(MultipartRelated::decode(&ct, &body).unwrap(), m);
+        }
+        assert!(m.encode_as("alternative", "b").is_err());
+        assert!(
+            MultipartRelated::decode("multipart/alternative; boundary=b", b"--b--\r\n").is_err()
+        );
     }
 
     #[test]

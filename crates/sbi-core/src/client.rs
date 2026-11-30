@@ -93,7 +93,12 @@ impl Request {
 
     /// `multipart/related` body with a freshly generated boundary.
     pub fn multipart_related(self, message: &MultipartRelated) -> Result<Self> {
-        let (ct, body) = message.encode(&new_boundary())?;
+        self.multipart_as("related", message)
+    }
+
+    /// `multipart/<subtype>` body (`related`, `mixed` or `parallel`) with a freshly generated boundary.
+    pub fn multipart_as(self, subtype: &str, message: &MultipartRelated) -> Result<Self> {
+        let (ct, body) = message.encode_as(subtype, &new_boundary())?;
         self.body(&ct, body)
     }
 }
@@ -144,7 +149,7 @@ impl Response {
         self.json()
     }
 
-    /// Parses the body as `multipart/related`.
+    /// Parses the body as `multipart/related` (or `mixed` / `parallel`).
     pub fn multipart_related(&self) -> Result<MultipartRelated> {
         let ct = self
             .content_type()

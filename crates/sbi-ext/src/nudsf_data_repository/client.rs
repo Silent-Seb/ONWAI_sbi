@@ -162,7 +162,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         realm_id: &str,
         storage_id: &str,
         record_id: &str,
-        body: &[u8],
+        body: &::sbi_core::multipart_related::MultipartRelated,
         options: &CreateOrModifyRecordOptions,
     ) -> ::sbi_core::Result<CreateOrModifyRecordResponse> {
         let p_realm_id = ::sbi_core::uri::value_to_string(realm_id)?;
@@ -194,7 +194,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         if let ::std::option::Option::Some(v) = &options.if_match {
             req = req.header_named("If-Match", v)?;
         }
-        req = req.body("multipart/mixed", (body).to_vec())?;
+        req = req.multipart_as("mixed", body)?;
         let resp = self.inner.execute(req, super::SCOPE).await?;
         CreateOrModifyRecordResponse::from_response(resp)
     }
@@ -207,7 +207,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         realm_id: &str,
         storage_id: &str,
         record_id: &str,
-        body: &[u8],
+        body: &::sbi_core::multipart_related::MultipartRelated,
         options: &PatchRecordOptions,
     ) -> ::sbi_core::Result<PatchRecordResponse> {
         let p_realm_id = ::sbi_core::uri::value_to_string(realm_id)?;
@@ -233,7 +233,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         if let ::std::option::Option::Some(v) = &options.if_match {
             req = req.header_named("If-Match", v)?;
         }
-        req = req.body("multipart/mixed", (body).to_vec())?;
+        req = req.multipart_as("mixed", body)?;
         let resp = self.inner.execute(req, super::SCOPE).await?;
         PatchRecordResponse::from_response(resp)
     }
@@ -477,7 +477,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         if let ::std::option::Option::Some(v) = &options.if_match {
             req = req.header_named("If-Match", v)?;
         }
-        req = req.body("*/*", (body).to_vec())?;
+        req = req.body("application/octet-stream", (body).to_vec())?;
         let resp = self.inner.execute(req, super::SCOPE).await?;
         CreateOrModifyBlockResponse::from_response(resp)
     }
@@ -881,7 +881,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     pub async fn record_expired(
         &self,
         callback_uri: &str,
-        body: &[u8],
+        body: &::sbi_core::multipart_related::MultipartRelated,
         options: &RecordExpiredOptions,
     ) -> ::sbi_core::Result<RecordExpiredResponse> {
         let mut req = ::sbi_core::client::Request::new(
@@ -891,7 +891,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         if let ::std::option::Option::Some(v) = &options.content_location {
             req = req.header_named("Content-Location", v)?;
         }
-        req = req.body("multipart/mixed", (body).to_vec())?;
+        req = req.multipart_as("mixed", body)?;
         let resp = self.inner.execute(req, "").await?;
         RecordExpiredResponse::from_response(resp)
     }
@@ -902,7 +902,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     pub async fn record_expired2(
         &self,
         callback_uri: &str,
-        body: &[u8],
+        body: &::sbi_core::multipart_related::MultipartRelated,
         options: &RecordExpired2Options,
     ) -> ::sbi_core::Result<RecordExpired2Response> {
         let mut req = ::sbi_core::client::Request::new(
@@ -912,7 +912,7 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
         if let ::std::option::Option::Some(v) = &options.content_location {
             req = req.header_named("Content-Location", v)?;
         }
-        req = req.body("multipart/mixed", (body).to_vec())?;
+        req = req.multipart_as("mixed", body)?;
         let resp = self.inner.execute(req, "").await?;
         RecordExpired2Response::from_response(resp)
     }
@@ -923,13 +923,13 @@ impl<T: ::sbi_core::client::Transport, A: ::sbi_core::auth::TokenProvider>
     pub async fn on_data_change(
         &self,
         callback_uri: &str,
-        body: &[u8],
+        body: &::sbi_core::multipart_related::MultipartRelated,
     ) -> ::sbi_core::Result<OnDataChangeResponse> {
         let mut req = ::sbi_core::client::Request::new(
             ::sbi_core::http::Method::POST,
             callback_uri.to_string(),
         );
-        req = req.body("multipart/mixed", (body).to_vec())?;
+        req = req.multipart_as("mixed", body)?;
         let resp = self.inner.execute(req, "").await?;
         OnDataChangeResponse::from_response(resp)
     }

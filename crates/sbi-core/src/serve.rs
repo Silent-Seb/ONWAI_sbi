@@ -143,7 +143,7 @@ impl Incoming {
         crate::form::decode(&self.body, fields).map_err(GenericProblem::bad_request)
     }
 
-    /// The body as `multipart/related`.
+    /// The body as `multipart/related` (or `mixed` / `parallel`).
     pub fn multipart(&self) -> Parsed<MultipartRelated> {
         let ct = self
             .headers
@@ -305,7 +305,17 @@ pub fn bytes_reply(status: u16, headers: HeaderMap, content_type: &str, body: Ve
 }
 
 pub fn multipart_reply(status: u16, headers: HeaderMap, message: &MultipartRelated) -> Outgoing {
-    match message.encode(&new_boundary()) {
+    multipart_reply_as("related", status, headers, message)
+}
+
+/// `multipart/<subtype>` reply (`related`, `mixed` or `parallel`).
+pub fn multipart_reply_as(
+    subtype: &str,
+    status: u16,
+    headers: HeaderMap,
+    message: &MultipartRelated,
+) -> Outgoing {
+    match message.encode_as(subtype, &new_boundary()) {
         Ok((ct, body)) => reply(status, headers, Some(&ct), body),
         Err(e) => problem_reply(GenericProblem::internal(e.to_string())),
     }
