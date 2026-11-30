@@ -18,13 +18,25 @@ use crate::headers::{self, media_essence};
 use crate::multipart_related::{MultipartRelated, new_boundary};
 use crate::uri::{Query, join_url};
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Request {
     pub method: Method,
     /// Absolute URL including the query string.
     pub url: String,
     pub headers: HeaderMap,
     pub body: Option<Bytes>,
+}
+
+// not derived: the body can be an access token request and the query a callback token
+impl std::fmt::Debug for Request {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Request")
+            .field("method", &self.method)
+            .field("url", &crate::redact::Url(&self.url))
+            .field("headers", &crate::redact::Headers(&self.headers))
+            .field("body", &self.body.as_ref().map(|b| crate::redact::Body(b)))
+            .finish()
+    }
 }
 
 impl Request {
@@ -103,11 +115,22 @@ impl Request {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Response {
     pub status: StatusCode,
     pub headers: HeaderMap,
     pub body: Bytes,
+}
+
+// not derived: the body can be an access token response
+impl std::fmt::Debug for Response {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Response")
+            .field("status", &self.status)
+            .field("headers", &crate::redact::Headers(&self.headers))
+            .field("body", &crate::redact::Body(&self.body))
+            .finish()
+    }
 }
 
 impl Response {
@@ -168,12 +191,23 @@ pub struct Reply<B> {
 
 /// An error status (4xx/5xx) without a dedicated variant: the `ProblemDetails` body when the server sent
 /// one the generated type could parse, and always the raw response.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ProblemReply<P> {
     pub status: StatusCode,
     pub headers: HeaderMap,
     pub details: Option<P>,
     pub body: Bytes,
+}
+
+impl<P: std::fmt::Debug> std::fmt::Debug for ProblemReply<P> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ProblemReply")
+            .field("status", &self.status)
+            .field("headers", &crate::redact::Headers(&self.headers))
+            .field("details", &self.details)
+            .field("body", &crate::redact::Body(&self.body))
+            .finish()
+    }
 }
 
 impl Response {

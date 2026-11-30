@@ -58,7 +58,7 @@ Later the same day: 8 operations whose path placeholder the spec does not declar
 `externalGroupId`) had a client that failed on every call and a router that answered 400; the generator now binds/declares them
 (`lower_ops`, test `every_operation_has_exactly_the_path_parameters_its_path_names`). Redirects with an empty body and typed error
 answers with an unusable body are answers, not decode errors (`Response::json_or_empty`). `xtask gen` refuses an empty or non-git spec
-directory and a mass removal (`--force`). Debug redaction list is 31 names. `cargo xtask verify-roundtrip`: 39/39 slices, 0 new failures.
+directory and a mass removal (`--force`). Debug redaction list is 31 names. Raw `Request`/`Response`/`Incoming` print no bodies, query values or credential headers (`sbi_core::redact`). `cargo xtask verify-roundtrip`: 39/39 slices, 0 new failures.
 
 `cargo deny check` (`deny.toml`) passes (advisories, licences, bans, sources); not in CI.
 

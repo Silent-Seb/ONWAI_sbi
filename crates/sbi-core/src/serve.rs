@@ -19,7 +19,7 @@ use crate::problem::GenericProblem;
 pub type Outgoing = Response;
 
 /// A received request, after routing.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct Incoming {
     /// Values of the path template's `{placeholders}`, percent-decoded.
     pub path_params: HashMap<String, String>,
@@ -27,6 +27,19 @@ pub struct Incoming {
     pub query: Option<String>,
     pub headers: HeaderMap,
     pub body: Bytes,
+}
+
+// not derived: the request has the caller's `Authorization` header, a query token and a body
+impl std::fmt::Debug for Incoming {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let query = self.query.as_ref().map(|q| format!("?{q}"));
+        f.debug_struct("Incoming")
+            .field("path_params", &self.path_params)
+            .field("query", &query.as_deref().map(crate::redact::Url))
+            .field("headers", &crate::redact::Headers(&self.headers))
+            .field("body", &crate::redact::Body(&self.body))
+            .finish()
+    }
 }
 
 type Parsed<T> = Result<T, GenericProblem>;
@@ -161,8 +174,19 @@ impl Incoming {
 }
 
 /// Decoded query string. Repeated names keep their order.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct QueryParams(Vec<(String, String)>);
+
+// not derived: a value can be a callback token
+impl std::fmt::Debug for QueryParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut m = f.debug_map();
+        for (k, _) in &self.0 {
+            m.entry(k, &crate::redact::Redacted);
+        }
+        m.finish()
+    }
+}
 
 impl QueryParams {
     pub fn parse(query: Option<&str>) -> Self {
