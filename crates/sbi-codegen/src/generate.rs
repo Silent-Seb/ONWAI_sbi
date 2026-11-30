@@ -427,6 +427,80 @@ fn cargo_toml(
     s
 }
 
+/// Sent to every route by the generated `all_routers` test: whatever a peer puts in the body, the query or
+/// `Content-Encoding`, the router answers (it must not panic, and a handler that is not implemented is a `501`):
+/// nothing is a server error other than that, and every error is an `application/problem+json`.
+const HOSTILE_HELPER: &str = r##"
+async fn hostile(app: &axum::Router, name: &str, method: &str, uri: &str) {
+    use tower::ServiceExt;
+    let bodies: [(&str, Option<&str>, &[u8]); 10] = [
+        ("application/json", None, b"{"),
+        ("application/json", None, b"null"),
+        ("application/json", None, b"[1,2]"),
+        ("application/json", None, b"\"x\""),
+        ("application/json-patch+json", None, b"{}"),
+        ("application/octet-stream", None, &[0xff, 0xfe, 0x00]),
+        ("multipart/related; boundary=b", None, b"--b\r\n"),
+        ("application/x-www-form-urlencoded", None, b"a=%ff&&=&b=1&b=2"),
+        ("application/json", Some("gzip"), b"not gzip"),
+        ("application/json", Some("br"), b"{}"),
+    ];
+    for (content_type, encoding, body) in bodies {
+        for query in ["", "?a=%ff&a=1&&=&%00=%00", "?x=1,2,,3&y=[1&z=%7B"] {
+            let mut req = sbi_core::http::Request::builder()
+                .method(method)
+                .uri(format!("{uri}{query}"))
+                .header("content-type", content_type);
+            if let Some(e) = encoding {
+                req = req.header("content-encoding", e);
+            }
+            let req = req.body(axum::body::Body::from(body.to_vec())).unwrap();
+            let resp = app.clone().oneshot(req).await.unwrap();
+            let status = resp.status().as_u16();
+            assert!(
+                status < 500 || status == 501,
+                "{name}: {method} {uri}{query} ({content_type}, {encoding:?}) -> {status}"
+            );
+            if status >= 400 {
+                let ct = resp
+                    .headers()
+                    .get("content-type")
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or("");
+                assert!(
+                    ct.starts_with("application/problem+json"),
+                    "{name}: {method} {uri}{query} ({content_type}) -> {status} with `{ct}`"
+                );
+            }
+        }
+    }
+}
+"##;
+
+/// Answers a peer might send to a client: every operation's response decoder gets all of them and must return a
+/// value or an error, never panic.
+const HOSTILE_ANSWERS: &str = r##"
+fn hostile_answers() -> Vec<sbi_core::client::Response> {
+    let mut out = Vec::new();
+    for status in [200u16, 201, 204, 307, 308, 400, 404, 409, 500, 999] {
+        for content_type in [None, Some("application/json"), Some("application/problem+json"), Some("multipart/related; boundary=b")] {
+            for body in [&b""[..], b"{", b"null", b"[1]", b"\"x\"", b"{\"cause\":1}", b"\xff"] {
+                let mut headers = sbi_core::http::HeaderMap::new();
+                if let Some(c) = content_type {
+                    headers.insert("content-type", c.parse().unwrap());
+                }
+                out.push(sbi_core::client::Response {
+                    status: sbi_core::http::StatusCode::from_u16(status).unwrap(),
+                    headers,
+                    body: body.to_vec().into(),
+                });
+            }
+        }
+    }
+    out
+}
+"##;
+
 /// `tests/all_routers.rs` of a crate: every generated router and callback router can be built. axum panics
 /// while a router is assembled when two routes clash, which a spec update could introduce; this finds it
 /// without a request. `None` when the crate has no provider side.
@@ -483,9 +557,12 @@ fn router_smoke_test(crate_name: &str, mods: &[&crate::ir::Module]) -> Option<St
         out.push_str(rest);
         out
     };
-    t.push_str("\n#[tokio::test]\nasync fn every_operation_is_reachable_at_its_spec_path() {\n    use tower::ServiceExt;\n    let mut sent = 0;\n");
+    t.push_str(HOSTILE_HELPER);
+    // one function per module, awaited boxed: a single test function holding every module's locals overflows
+    // the stack of a debug build
+    let mut calls = String::new();
     let mut total = 0;
-    for m in &with_ops {
+    for (i, m) in with_ops.iter().enumerate() {
         let svc = service_ident(&m.service.client_ident);
         let base = fill(&m.service.base_path);
         let reqs: Vec<String> = m
@@ -495,16 +572,20 @@ fn router_smoke_test(crate_name: &str, mods: &[&crate::ir::Module]) -> Option<St
             .collect();
         total += reqs.len();
         t.push_str(&format!(
-            "    {{\n        struct S;\n        impl {pkg}::{0}::server::{svc} for S {{}}\n        let app = {pkg}::{0}::server::router(std::sync::Arc::new(S));\n        for (method, uri) in [{1}] {{\n            let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n            let status = app.clone().oneshot(req).await.unwrap().status();\n            assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n            sent += 1;\n        }}\n    }}\n",
+            "\nasync fn ops_{2}() -> usize {{\n    use tower::ServiceExt;\n    struct S;\n    impl {pkg}::{0}::server::{svc} for S {{}}\n    let app = {pkg}::{0}::server::router(std::sync::Arc::new(S));\n    let mut sent = 0;\n    for (method, uri) in [{1}] {{\n        let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n        let status = app.clone().oneshot(req).await.unwrap().status();\n        assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n        Box::pin(hostile(&app, \"{0}\", method, uri)).await;\n        sent += 1;\n    }}\n    sent\n}}\n",
             m.ident,
-            reqs.join(", ")
+            reqs.join(", "),
+            i
         ));
+        calls.push_str(&format!("    sent += Box::pin(ops_{i}()).await;\n"));
     }
-    t.push_str(&format!("    assert_eq!(sent, {total});\n}}\n"));
+    t.push_str(&format!(
+        "\n#[tokio::test]\nasync fn every_operation_is_reachable_at_its_spec_path() {{\n    let mut sent = 0;\n{calls}    assert_eq!(sent, {total});\n}}\n"
+    ));
     if !with_cb.is_empty() {
-        t.push_str("\n#[tokio::test]\nasync fn every_callback_is_reachable_at_its_route() {\n    use tower::ServiceExt;\n    let mut sent = 0;\n");
+        let mut calls = String::new();
         let mut total = 0;
-        for m in &with_cb {
+        for (i, m) in with_cb.iter().enumerate() {
             let recv = notifications_ident(&m.service.client_ident);
             let routes = crate::emit_server::callback_routes(&m.callbacks);
             let reqs: Vec<String> = m
@@ -515,13 +596,47 @@ fn router_smoke_test(crate_name: &str, mods: &[&crate::ir::Module]) -> Option<St
                 .collect();
             total += reqs.len();
             t.push_str(&format!(
-                "    {{\n        struct S;\n        impl {pkg}::{0}::server::{recv} for S {{}}\n        let app = {pkg}::{0}::server::callback_router(std::sync::Arc::new(S));\n        for (method, uri) in [{1}] {{\n            let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n            let status = app.clone().oneshot(req).await.unwrap().status();\n            assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n            sent += 1;\n        }}\n    }}\n",
+                "\nasync fn callbacks_{2}() -> usize {{\n    use tower::ServiceExt;\n    struct S;\n    impl {pkg}::{0}::server::{recv} for S {{}}\n    let app = {pkg}::{0}::server::callback_router(std::sync::Arc::new(S));\n    let mut sent = 0;\n    for (method, uri) in [{1}] {{\n        let req = sbi_core::http::Request::builder().method(method).uri(uri).body(axum::body::Body::empty()).unwrap();\n        let status = app.clone().oneshot(req).await.unwrap().status();\n        assert!(status != 404 && status != 405, \"{0}: {{method}} {{uri}} -> {{status}}\");\n        Box::pin(hostile(&app, \"{0}\", method, uri)).await;\n        sent += 1;\n    }}\n    sent\n}}\n",
                 m.ident,
-                reqs.join(", ")
+                reqs.join(", "),
+                i
             ));
+            calls.push_str(&format!("    sent += Box::pin(callbacks_{i}()).await;\n"));
         }
-        t.push_str(&format!("    assert_eq!(sent, {total});\n}}\n"));
+        t.push_str(&format!(
+            "\n#[tokio::test]\nasync fn every_callback_is_reachable_at_its_route() {{\n    let mut sent = 0;\n{calls}    assert_eq!(sent, {total});\n}}\n"
+        ));
     }
+    // the client side: every response decoder (operations and callbacks) against hostile answers
+    t.push_str(HOSTILE_ANSWERS);
+    let mut calls = String::new();
+    let mut count = 0;
+    for (i, m) in with_ops.iter().enumerate() {
+        let idents: Vec<String> = m
+            .ops
+            .iter()
+            .map(|o| o.response_ident.clone())
+            .chain(m.callbacks.iter().map(|c| c.op.response_ident.clone()))
+            .collect();
+        count += idents.len();
+        let decoders: Vec<String> = idents
+            .iter()
+            .map(|r| {
+                format!(
+                    "        let _ = {pkg}::{0}::ops::{r}::from_response(r.clone());\n",
+                    m.ident
+                )
+            })
+            .collect();
+        t.push_str(&format!(
+            "\nfn decoders_{i}(answers: &[sbi_core::client::Response]) {{\n    for r in answers {{\n{}    }}\n}}\n",
+            decoders.concat()
+        ));
+        calls.push_str(&format!("    decoders_{i}(&answers);\n"));
+    }
+    t.push_str(&format!(
+        "\n#[test]\nfn every_response_decoder_survives_hostile_answers() {{\n    let answers = hostile_answers();\n{calls}    assert!(answers.len() > 100);\n    let _ = {count};\n}}\n"
+    ));
     Some(t)
 }
 
