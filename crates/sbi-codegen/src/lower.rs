@@ -650,8 +650,13 @@ fn is_constraint_only(v: &Value) -> bool {
 /// An enum member as the string it stands for. With `as_text` (a `type: string` enum) a YAML boolean is an
 /// unquoted `TRUE`/`FALSE` that the parser turned into a bool: the spec means the uppercase string (5 enums
 /// in Rel-20, e.g. `WlanRtt`, all written uppercase), not `"true"`.
+///
+/// A double quote inside a string member is a typo of the spec (TS 29.518 `FailureReason` lists
+/// `SECURITY_MODE_REJECT"`; no 3GPP enumeration has a quote in a value) and is dropped, so the peer gets the
+/// value its own specification names.
 fn scalar_to_string(v: &Value, as_text: bool) -> Option<String> {
     match v {
+        Value::String(s) if s.contains('"') => Some(s.replace('"', "")),
         Value::String(s) => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
         Value::Bool(b) if as_text => Some(b.to_string().to_uppercase()),

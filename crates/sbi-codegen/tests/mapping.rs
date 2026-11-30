@@ -948,3 +948,39 @@ fn a_media_range_is_not_written_as_a_content_type_and_multipart_subtypes_are_kep
     );
     assert!(!client.contains("\"*/*\"") && !ops.contains("\"*/*\""));
 }
+
+const QUOTED_ENUM: &str = r##"
+openapi: 3.0.0
+info: {title: Quote, version: 1.0.0}
+servers: [{url: '{apiRoot}/nx-q/v1'}]
+paths: {}
+components:
+  schemas:
+    Reason:
+      anyOf:
+        - type: string
+          enum:
+            - AUTHENTICATION_FAILURE
+            - SECURITY_MODE_REJECT"
+            - UNSPECIFIED
+        - type: string
+"##;
+
+#[test]
+fn a_stray_quote_in_an_enum_member_is_a_typo_and_is_dropped() {
+    let corpus = Corpus::from_strs(&[("TS99993_Quote.yaml", QUOTED_ENUM)]).unwrap();
+    let cfg =
+        Config::parse("[[crate]]\nname='k'\nkernel=true\n[[crate]]\nname='d'\ndefault=true\n")
+            .unwrap();
+    let names: Vec<String> = corpus.files.keys().cloned().collect();
+    let p = plan(&names, &BTreeMap::new(), &cfg);
+    let b = build(&corpus, &p);
+    let ctx = EmitCtx {
+        names: &b.names,
+        aliases: &b.aliases,
+        crate_name: "k",
+    };
+    let src = emit::types_rs(&b.modules[0], &ctx, "deadbeef").unwrap();
+    assert!(src.contains("rename = \"SECURITY_MODE_REJECT\""), "{src}");
+    assert!(!src.contains("SECURITY_MODE_REJECT\\\""), "{src}");
+}

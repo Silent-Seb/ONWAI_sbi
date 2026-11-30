@@ -58,7 +58,8 @@ Later the same day: 8 operations whose path placeholder the spec does not declar
 `externalGroupId`) had a client that failed on every call and a router that answered 400; the generator now binds/declares them
 (`lower_ops`, test `every_operation_has_exactly_the_path_parameters_its_path_names`). Redirects with an empty body and typed error
 answers with an unusable body are answers, not decode errors (`Response::json_or_empty`). `xtask gen` refuses an empty or non-git spec
-directory and a mass removal (`--force`). Debug redaction list is 31 names. Raw `Request`/`Response`/`Incoming` print no bodies, query values or credential headers (`sbi_core::redact`). `cargo xtask verify-roundtrip`: 39/39 slices, 0 new failures.
+directory and a mass removal (`--force`). Debug redaction list is 31 names. Raw `Request`/`Response`/`Incoming` print no bodies, query values or credential headers (`sbi_core::redact`).
+A `"` inside a string enum member is a spec typo and is dropped (TS 29.518 `FailureReason` `SECURITY_MODE_REJECT"`, the only one in TS 29). Independent checks of the TS 29 generated code against the YAML all agree (2026-11-30): fields vs `required`/`properties` of 3,008 plain object schemas (only deliberate difference: a required `nullable` property is an always-written `Option`), enum values of 903 enums, query parameters, request-body presence/`required`, 1xx-3xx statuses of 1,983 operations, and all 307 callbacks. `cargo xtask verify-roundtrip`: 39/39 slices, 0 new failures.
 
 `cargo deny check` (`deny.toml`) passes (advisories, licences, bans, sources); not in CI.
 

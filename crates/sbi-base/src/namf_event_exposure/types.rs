@@ -1692,7 +1692,7 @@ pub enum FailureReasonKnown {
     SubscriptionReject,
     #[serde(rename = "AUTHENTICATION_FAILURE")]
     AuthenticationFailure,
-    #[serde(rename = "SECURITY_MODE_REJECT\"")]
+    #[serde(rename = "SECURITY_MODE_REJECT")]
     SecurityModeReject,
     #[serde(rename = "MISSING_OR_INVALID_INFORMATION")]
     MissingOrInvalidInformation,
