@@ -70,8 +70,8 @@ form-exploded object/map query parameters (11, sent as one JSON value, the specs
 Also checked: `cargo check --no-default-features` passes for every crate (cargo prints an "unused dependency
 `sbi-base`" manifest warning for `sbi-ext`/`sbi-mgmt` there, because without features no module uses it), and
 `cargo xtask verify-tests --only sbi-base` runs the new `spec_instances` test on a slice (10 passed).
-CI (`.github/workflows/ci.yml`) is green as of b713f5d (2026-12-01; the whole job now takes about 12 min). The repo is private, so it gets the small
-2-core / 7 GB runner: rustc needs 5.7-7.1 GB for `sbi-base`/`sbi-ext`, hence the 10 GB swapfile step (without it
+CI (`.github/workflows/ci.yml`) is green as of b713f5d (2026-12-01; the whole job now takes about 12 min). That was measured while the repo was private, on the
+small 2-core / 7 GB runner (the repo is public since 2027-01-01 and gets a larger one; not re-measured): rustc needs 5.7-7.1 GB for `sbi-base`/`sbi-ext`, hence the 10 GB swapfile step (without it
 clippy was killed with exit code 143) and `CARGO_INCREMENTAL=0` / `CARGO_PROFILE_DEV_DEBUG=0` (clean build ~2 GB
 instead of tens of GB). Emulated locally (2 CPUs, 7 GB, 10 GB swap): clippy 4m30s, test 6m23s, xtask check 31s.
 

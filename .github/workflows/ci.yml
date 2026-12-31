@@ -29,8 +29,8 @@ jobs:
     timeout-minutes: 90   # normal runs took 23-31 min before the doc step (+~4 min); a hung one should not run for the 6 h default
     steps:
       # Compiling the generated crates takes up to ~7 GB of RAM in one rustc process (measured: sbi-base with
-      # all features 6.7 GB, `clippy --workspace --all-targets` 7.1 GB). A private repository gets the small
-      # 2-core / 7 GB runner, where the OS kills the step (exit code 143) without swap.
+      # all features 6.7 GB, `clippy --workspace --all-targets` 7.1 GB). On the 2-core / 7 GB runner of a private
+      # repository the OS killed the step (exit code 143) without swap; the repository is public now, the swap stays as margin.
       - name: Add swap
         run: |
           sudo swapoff -a || true
