@@ -81,6 +81,8 @@ SHAs, `timeout-minutes: 90`, `concurrency` cancels a superseded run of the same 
 Future work, deprioritised by the user (management plane is minor in their use): TS 28.572 `properties` + `oneOf`
 (11 known round-trip failures in `plan_management`; do not start without being asked).
 
-Other open items: runnable `examples/`, `CHANGELOG`/`CONTRIBUTING`, package metadata (`repository`, `readme`;
+Runnable examples are in `crates/onwai-sbi/examples/` (listed in the README); add user-visible changes to `CHANGELOG.md`.
+
+Other open items: `CONTRIBUTING`, package metadata (`repository`, `readme`;
 `publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 28 generator
 warnings (5 TS 28.572 `properties` + `oneOf` schemas, `AreaScope`, `allOf` members that are not objects).

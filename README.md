@@ -14,7 +14,7 @@ can follow each 3GPP release by re-running the generator.
 > axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
 > Every generated item, client, server and callback compiles (the whole workspace builds with `--all-features`, clippy `-D warnings` is clean), and clients, servers and callbacks are exercised end-to-end against each
 > other (see *Verification*). Provider-side OAuth2 is a hook (`router_with` + `ScopeAuthorizer`, fed with the spec's scope sets); token validation is yours. Not done yet: richer string formats
-> (`chrono`/`uuid`), constraint validation, runnable `examples/`, and a first release.
+> (`chrono`/`uuid`), constraint validation, and a first release. What changed is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -87,6 +87,7 @@ ONWAI_sbi/
 ├── README.md
 ├── LICENSE                      # Apache-2.0 (code)
 ├── NOTICE.md                    # 3GPP copyright + spec provenance + pinned commit
+├── CHANGELOG.md
 ├── Cargo.toml                   # workspace
 ├── rust-toolchain.toml
 ├── .gitmodules                  # specs/5G_APIs -> forge.3gpp.org/rep/all/5G_APIs (REL-20, pinned)
@@ -102,7 +103,7 @@ ONWAI_sbi/
 │   ├── sbi-base/                # GENERATED: the 122-file mutually-referencing "kernel" (see below)
 │   ├── sbi-ext/                 # GENERATED: the other 367 files — NEF/CAPIF exposure, SA6 edge/SEAL/V2X/UAS, AI/ML, 5GMS, ...
 │   ├── sbi-mgmt/                # GENERATED: 6 acyclic TS 28 management (MnS) files
-│   └── onwai-sbi/               # facade crate: re-exports everything behind feature flags
+│   └── onwai-sbi/               # facade crate: re-exports everything behind feature flags; examples/
 ├── docs/                        # architecture, mapping rules, regenerating / new releases
 └── .github/workflows/ci.yml
 ```
@@ -191,6 +192,15 @@ the callback at that path and the notifier appends it, so `callback_uri` is the 
 
 Handlers return the same `<Op>Response` enum a client receives, so a producer and a consumer written with this library
 agree on encoding by construction.
+
+### Runnable examples
+
+Each runs on its own over the loopback interface (the first build compiles `sbi-base`, which takes minutes and several GB of memory):
+
+```bash
+cargo run -p onwai-sbi --example nrf_register            # a small NRF and its consumer: register, read back, 404, 501
+cargo run -p onwai-sbi --example nf_status_notification  # a callback: the notifier and the receiving router
+```
 
 ### Cargo features
 

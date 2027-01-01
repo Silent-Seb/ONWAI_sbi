@@ -30,3 +30,11 @@ sbi-mgmt = { path = "../sbi-mgmt", optional = true }
 
 [lints]
 workspace = true
+
+# what the examples need; `cargo run -p onwai-sbi --example <name>` turns these features on
+[dev-dependencies]
+sbi-base = { path = "../sbi-base", features = ["nnrf-nf-management", "server"] }
+sbi-core = { path = "../sbi-core", features = ["reqwest", "axum"] }
+axum.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
