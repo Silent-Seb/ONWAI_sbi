@@ -83,6 +83,5 @@ Future work, deprioritised by the user (management plane is minor in their use):
 
 Runnable examples are in `crates/onwai-sbi/examples/` (listed in the README); add user-visible changes to `CHANGELOG.md`.
 
-Other open items: `CONTRIBUTING`, package metadata (`repository`, `readme`;
-`publish = false` for now), richer string formats (`chrono`/`uuid`), constraint validation, and the 28 generator
+Other open items (`publish = false` for now): richer string formats (`chrono`/`uuid`), constraint validation, and the 28 generator
 warnings (5 TS 28.572 `properties` + `oneOf` schemas, `AreaScope`, `allOf` members that are not objects).

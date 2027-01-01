@@ -14,7 +14,8 @@ can follow each 3GPP release by re-running the generator.
 > axum routers**, and **359 callbacks** (a notifier to send them, a trait + router to receive them).
 > Every generated item, client, server and callback compiles (the whole workspace builds with `--all-features`, clippy `-D warnings` is clean), and clients, servers and callbacks are exercised end-to-end against each
 > other (see *Verification*). Provider-side OAuth2 is a hook (`router_with` + `ScopeAuthorizer`, fed with the spec's scope sets); token validation is yours. Not done yet: richer string formats
-> (`chrono`/`uuid`), constraint validation, and a first release. What changed is in [`CHANGELOG.md`](CHANGELOG.md).
+> (`chrono`/`uuid`), constraint validation, and a first release. What changed is in [`CHANGELOG.md`](CHANGELOG.md), how to work on the library in
+> [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
@@ -88,6 +89,7 @@ ONWAI_sbi/
 ├── LICENSE                      # Apache-2.0 (code)
 ├── NOTICE.md                    # 3GPP copyright + spec provenance + pinned commit
 ├── CHANGELOG.md
+├── CONTRIBUTING.md
 ├── Cargo.toml                   # workspace
 ├── rust-toolchain.toml
 ├── .gitmodules                  # specs/5G_APIs -> forge.3gpp.org/rep/all/5G_APIs (REL-20, pinned)

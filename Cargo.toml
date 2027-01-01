@@ -9,6 +9,9 @@ rust-version = "1.100"
 license = "Apache-2.0"
 authors = ["ONWAI_sbi contributors"]
 publish = false
+repository = "https://github.com/Silent-Seb/ONWAI_sbi"
+keywords = ["3gpp", "5g", "sbi", "openapi"]
+categories = ["network-programming", "api-bindings"]
 
 [workspace.dependencies]
 # runtime
