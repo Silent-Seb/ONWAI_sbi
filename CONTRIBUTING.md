@@ -23,10 +23,10 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
 cargo xtask check
-cargo deny check        # `cargo install cargo-deny --locked`; not part of CI
+cargo deny check        # `cargo install cargo-deny --locked`; CI runs it too
 ```
 
-CI runs all but the last on every push. The full build needs about 11 GB of memory; on a smaller host use `cargo xtask verify` and
+CI runs all of these on every push. The full build needs about 11 GB of memory; on a smaller host use `cargo xtask verify` and
 `cargo xtask verify-tests`, which compile in slices.
 
 ## Tests

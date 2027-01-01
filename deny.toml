@@ -1,5 +1,5 @@
 # `cargo deny check` (https://github.com/EmbarkStudios/cargo-deny): advisories, licences, duplicate/banned crates
-# and crate sources of the dependency tree. Not part of CI yet; run it before a release.
+# and crate sources of the dependency tree. CI runs it as the `deny` job.
 
 [advisories]
 version = 2
